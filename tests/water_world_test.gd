@@ -540,7 +540,8 @@ func _test_rio_e_canal_continuo() -> bool:
 	if canal.is_empty():
 		return _check(false, "rio_e_canal_continuo", _signature(
 			"a projecao do rio nao existe: sem river_columns() nao ha conjunto de canal para "
-			+ "caminhar, e a arvore de hoje so tem as cubas fechadas de _basin (world_gen.gd:104-106)"))
+			+ "caminhar, e a arvore de hoje so tem as cubas fechadas de _basin "
+			+ "(o termo `cuba` em _relief_height, src/world/world_gen.gd)"))
 	var nascente: Vector2i = canal.keys()[0]
 	for c: Vector2i in canal:
 		if _thalweg(h, c) > _thalweg(h, nascente):
@@ -592,7 +593,8 @@ func _test_rio_nao_e_cuba() -> bool:
 	if canal.is_empty():
 		return _check(false, "rio_nao_e_cuba", _signature(
 			"sem canal nao ha o que distinguir: as cubas de _basin sao o unico agua do mundo, "
-			+ "e nenhuma delas tem foz (world_gen.gd:104-106, :195-196)"))
+			+ "e nenhuma delas tem foz (o termo `cuba` em _relief_height e o range de agua "
+			+ "em generate_chunk, src/world/world_gen.gd)"))
 	var cubas: Array = _colunas_alagadas(w, canal, true)
 	var fozes: int = 0
 	for c: Vector2i in canal:
@@ -687,7 +689,8 @@ func _test_agua_entra_na_cava() -> bool:
 	if sc.is_empty() or not _rodar_sim(h):
 		return _check(false, "agua_entra_na_cava", _signature(
 			("cava_possivel=%s sim=%s: sem water_sim.gd nada escoe, e a agua de hoje "
-			+ "so existe onde a geracao a pos (world_gen.gd:195-196) -- abrir um buraco na "
+			+ "so existe onde a geracao a pos (o range de agua em generate_chunk, "
+			+ "src/world/world_gen.gd) -- abrir um buraco na "
 			+ "barranca nao muda nenhuma celula") % [
 				str(not sc.is_empty()), str(_rodar_sim(h))]))
 	var w: VoxelWorld = h["world"]

@@ -22,14 +22,20 @@ const ARM_REMEMBER := 2
 # o histograma dessa grade por id de bloco. Derivar bioma e leitura, nao escrita: se
 # qualquer um dos tres se mover, o lote mudou o terreno e a premissa do dossie 09.2
 # esta quebrada — nao e caso de "melhorar a assercao".
+#
+# Re-pino do dossie 26: `GEN_VERSION` foi de 4 a 5 porque o relevo ganhou o corte do
+# leito, entao o mundo recem-gerado NAO e mais o mundo de `e7e30e6`. Os tres numeros que
+# mudam sao os da corrida de `a537117+` nesta arvore (log `.tools/_s26_suite2.log`,
+# 2026-11-25) e o que nao muda e a testemunha de que o corte e local: `rel16` seguem os
+# 4x4 = 16 colunas amostradas porque nenhuma delas cai no traco do rio.
 const BIOME_BASE_REL16_SHA := "f1fca48dc6d1db6e0ce0484ca5b16a8202ccedaafd0a0efcd1fc98d3ee71c9af"
-const BIOME_BASE_TOP_SHA := "2b630c0085cc2e58ee280ba9edf82d91d53dd7efd6fe6faa609c8ca2436a436a"
-const BIOME_BASE_TOP_HIST := "1=491 3=6 4=145 5=313 7=69"
+const BIOME_BASE_TOP_SHA := "f15ff667ca32e90b26e286f87507a0527a86d1f66de8c450208c74310bef766e"
+const BIOME_BASE_TOP_HIST := "1=478 3=6 4=159 5=313 7=68"
 # A grade de cima e uma amostra: com 4 em 4 blocos ela nao viu nenhuma coluna mudar
 # quando o limiar de umidade foi de -0,30 para -0,50 de proposito, e passou verde
 # sobre um terreno trocado. Esta e a premissa inteira, byte por byte, e e ela que
 # morde.
-const BIOME_BASE_FULL_SHA := "75fb058ed409b617afc03ac67444eb5f02f26dfd6c51ca81c30b22e640c147a1"
+const BIOME_BASE_FULL_SHA := "dc13e4f6203ddcbc06943b5556c04ee8defcae96c1bfb63cfd54cdde5cc880e0"
 
 var main: Node3D = null
 var _steps: Array = []
@@ -535,8 +541,14 @@ func _check_meshing() -> void:
 	# deslocamento nao acrescenta triangulo nenhum: se este numero se mover, a perna
 	# mexeu na malharia — que e justamente o terreno que o re-rome das pernas 17 e 18
 	# espera encontrar no mesmo lugar (dossie 23 §5.1, `agua_nao_muda_a_malha`).
-	_check("agua nao muda a malha", tri_a == 214448 and tri_b == 214448,
-		"base=214448  espelho=%d  sessao=%d" % [tri_a, tri_b])
+	# Re-pino do dossie 26: aqui o numero SE MOVE por decisao de versao, nao por malharia.
+	# `GEN_VERSION` foi de 4 a 5 e o traco do rio poe agua exposta onde havia capim:
+	# 214.448 -> 219.796 (+5.348), medido em `.tools/_s26_suite2.log` (`espelho=219796
+	# sessao=219796`) e conferido nos dois bracos do bake-off, que dao o MESMO 219796.
+	# O que a checagem continua pagando e a igualdade espelho==sessao==referencia: o rio
+	# troca o que o mundo contem, nao quem malha.
+	_check("agua nao muda a malha", tri_a == 219796 and tri_b == 219796,
+		"base=219796  espelho=%d  sessao=%d" % [tri_a, tri_b])
 	_check_biome_nao_altera_terreno(_scratch)
 
 	var cx := 20
@@ -1568,8 +1580,8 @@ func _check_biome_nao_altera_terreno(w: VoxelWorld) -> void:
 	if full_sha != BIOME_BASE_FULL_SHA:
 		divergentes += 1
 	_check("bioma_nao_altera_terreno", divergentes == 0,
-		"divergentes=%d/%d  voxels=%d  full=%s  rel16=%s  hist=%s" % [
-			divergentes, 4, full.size(), full_sha.substr(0, 12), rel_sha.substr(0, 12), line])
+		"divergentes=%d/%d  voxels=%d  full=%s  rel16=%s  top=%s  hist=%s" % [
+			divergentes, 4, full.size(), full_sha, rel_sha, top_sha, line])
 
 
 ## Corpo com o volume dentro de solido nao anda por eixo nenhum: o primeiro

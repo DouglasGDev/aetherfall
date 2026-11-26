@@ -32,17 +32,25 @@ const SCENARIO := "voxel_bakeoff"
 ## braço aqui enquanto A-vs-C nao estiver de pe (dossie 07 §4).
 const ARM_A := "A"
 const ARM_C := "C"
-## Referencia do braco A (a arvore landada): 214.448 triangulos no mundo RECEM-GERADO de
+## Referencia do braco A (a arvore landada): 219.796 triangulos no mundo RECEM-GERADO de
 ## 64 chunks da seed 20261116, contado no boot, antes de qualquer edicao. O numero
 ## publicado em README e status e 214.480 e vem do diagnostico FINAL da suíte, que roda
 ## 13-14 edicoes antes de imprimir — os dois sao instantes diferentes do mesmo mundo e a
 ## tabela do bake-off precisa de um so. Checar e o ponto: um braco que muda a saide do
 ## mesher nao e um braco de "onde lem os bytes do vizinho".
-const REF_TRIANGLES := 214448
+## Re-pino do dossie 26 (`GEN_VERSION` 4 -> 5): o traco do rio escava o leito e poe agua
+## exposta onde antes havia capim, entao a saida do mesher MUDA por decisao de versao.
+## +5.348 triangulos, medidos nos dois bracos da mesma arvore (`.tools/_s26_bakeoff_A.log`
+## e `_s26_bakeoff_C.log`, 2026-11-25, ambos `triangles_boot=219796`). O que a checagem
+## continua pagando nao e o valor absoluto e sim que A e C batem no mesmo numero: o corte
+## troca o MUNDO, nao o caminho de leitura.
+const REF_TRIANGLES := 219796
 ## SHA256 dos 64 `data` de chunk concatenados (cz externo, cx interno) depois do lote de
 ## edicoes. Nao depende do caminho de leitura — `A` responde pelo `_flat`, `C` pelo halo
 ## — entao os dois bracos tem de bater no mesmo byte ou a comparacao e fraude.
-const REF_BODY_SHA := "619e891c95dc5b44e2ebafabdf069bff16c9213beb47108a8f3cae43bb7a32cf"
+## Re-pino do dossie 26: `c81486d5...` e o corpo dos DOIS bracos na arvore do rio (mesmos
+## logs de cima, `corpo_sha256` identico), entao a identidade A==C sobrevive ao corte.
+const REF_BODY_SHA := "c81486d5fdb6bf4609ff015c9457decc879194eee31c98ebd7d73fab2c8df665"
 # Grade 5x5 de colunas mineradas ao redor do spawn + 5 blocos devolvidos ao mundo: o
 # vaivem do jogador normal (cava um pouco, tapa um pouco) = 30 edicoes aceitas.
 const GRID := 5

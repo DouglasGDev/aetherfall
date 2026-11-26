@@ -3,7 +3,10 @@ class_name WorldGen
 ## Nota de determinismo: features (arvores, blocos) so escrevem dentro do chunk de origem,
 ## com inset de 3, para que a ordem de geracao de vizinhos nao altere o resultado.
 
-const GEN_VERSION: int = 4
+# 5: o relevo ganha o corte do rio (dossie 26 §3.2). Save v4 e recusa com mensagem
+# (main.gd:1136) porque o leito mora em `surface_height`, nao em `edits`: o mundo
+# recriado pela semente nao devolve a mesma grade de antes.
+const GEN_VERSION: int = 5
 const TREE_DENSITY: float = 0.018
 const BOULDER_DENSITY: float = 0.004
 const FEATURE_INSET: int = 3
@@ -25,6 +28,45 @@ const CARVE_CRUST: int = 5
 # do chao e 95,8% das colunas tinham buraco embaixo -- o horizonte inteiro
 # virava grade, e e isso que a camera mostrava como "bloco transparente".
 const CAVE_MIN_DEPTH: int = 12
+
+# ------------------------------------------------------------------ rio (dossie 26)
+#
+# O rio e projecao, nao estado: as tabelas nascem de (world_seed) uma vez no `setup` e
+# `surface_height` devolve o leito cortado na celula de canal. Gravado como `edits`
+# depois do `generate()` haveria duas verdades de relevo no mesmo mundo, e quem pergunta
+# a altura (o Etter em main.gd:1006, o lobo em wolf.gd:420, o spawn em main.gd:844)
+# discordaria de quem pergunta ao bloco — a classe do furo #22.
+
+# Ordem fixa dos quatro vizinhos: e ela que desempata duas colunas de mesma altura, entao
+# o traco nao depende da ordem de varredura nem de dicionario de chunks.
+const RIVER_NBR: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+# Bacia minima do canal principal e onde a correnteza vale 1 no `COLOR.a`. Os numeros abaixo
+# saem da varredura da primeira corrida (mundo 128x128, semente do produto), nao de preferencia:
+# documentados na pagina §3.2 com a testemunha impressa pelo runner.
+const RIVER_MIN_ACCUM: int = 120
+# Bacia minima para a celula entrar no traco do tronco. Abaixo disso e vala de chuva.
+const RIVER_HEAD_ACCUM: int = 14
+const RIVER_CUT_GAIN: float = 2.0
+const RIVER_MAX_CUT: int = 6
+# Piso do corte: a lamina de agua do §3.3 tem `corte - 1` blocos, entao corte 1 e vala seca.
+# Medido na primeira corrida do tronco com o piso em 1: `celulas_de_canal_sem_agua=7 de 7` --
+# o canal existia e nao tinha agua nenhuma. 2 e o minimo que faz o rio ter lamina.
+const RIVER_MIN_CUT: int = 2
+# Ganho do `COLOR.a` de agua (correnteza 0..1): ->1 no tronco principal, 0 fora do canal.
+const RIVER_FLOW_GAIN: float = 1.2
+# Piso da correnteza dentro do canal: medido no traco desta semente, **21** das 249 celulas tem
+# bacia abaixo de `RIVER_MIN_ACCUM` (a cabeceira) e o log delas vale negativo — somadas as que tem
+# bacia entre 120 e 137, onde o log existe mas vale menos de 0,18, sao **23** celulas no piso
+# (`.tools/_s26_probe_floor.log`: `celulas=249 bacia_abaixo_do_min=21 flow_no_piso=23 flow_no_teto=217`).
+# Sem piso o rio nascia com `COLOR.a` 0 -- indistinguivel do lago justamente na checagem 4 do
+# gate, que pergunta "rio ou lago?". O rio nao para na cabeceira so porque a bacia ali e pequena.
+# Fora do canal o valor continua exatamente 0.
+const RIVER_FLOW_MIN: float = 0.18
+# Raio de influencia de `_spawn_flatten`: dentro dele a altura e constante e "vizinho
+# mais baixo" nao existe, entao o traco exclui o disco — o furo #69, decidido antes da
+# descida e nao depois.
+const SPAWN_DISC: float = 16.0
 
 # Bioma = a regra que `surface_block` ja aplicava, agora nomeada e lida por quem
 # precisa dela. Quatro, porque e o que a altura e os dois ruidos distinguem sem
@@ -60,6 +102,28 @@ var _cave := FastNoiseLite.new()
 var _tunnel := FastNoiseLite.new()
 var _tunnel_b := FastNoiseLite.new()
 
+# As tabelas do rio, uma entrada por coluna do mapa (16 384 no mundo de 128x128): cinco
+# `PackedInt32Array` = 320 KiB mais o disco (16 KiB), por gerador. O nivel de preenchimento e a
+# ordem de coleta do burn-in nao viram estado: vivem dentro de `_burn_in` e morrem la.
+# Construidas uma vez no `setup`, lidas por indice em `surface_height`: o caminho quente nao
+# refaz ruido nenhum.
+var _w: int = 0
+var _h: int = 0
+var _base := PackedInt32Array()
+var _down := PackedInt32Array()
+var _accum := PackedInt32Array()
+# -1 fora do canal; dentro dele, a altura do leito ja com a monotonicidade do §3.2.
+var _thal := PackedInt32Array()
+# O topo da lamina, -1 fora do canal. Grandeza propria porque o leito e a superficie tem
+# monotonicidades diferentes: o relevo pode subir rio abaixo (soleira de lago) e ai `base - 1`
+# subiria junto com ele — agua correndo ladeira acima. E a mesma clausula do §3.5 que a checagem
+# 6 do gate cobra no escoamento, valendo ja na geracao.
+var _wtop := PackedInt32Array()
+# Os indices lineares do tronco, do mais montante ao mais jusante.
+var _river := PackedInt32Array()
+# Disco do spawn (`_spawn_flatten` tem influencia ate d = 16): excluido do traco.
+var _disc := PackedByteArray()
+
 
 func setup(p_seed: int) -> void:
 	world_seed = p_seed
@@ -81,6 +145,7 @@ func setup(p_seed: int) -> void:
 	_tunnel_b.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_tunnel_b.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_tunnel_b.frequency = 0.021
+	_build_river()
 
 
 static func _noise(n: FastNoiseLite, s: int, freq: float, fractal: int, oct: int) -> void:
@@ -91,7 +156,21 @@ static func _noise(n: FastNoiseLite, s: int, freq: float, fractal: int, oct: int
 	n.frequency = freq
 
 
+## Altura da coluna: o relevo natural, menos o corte do leito onde o tronco passa.
+## Fora do canal e exatamente a linha de antes, e e isso que a checagem de indiferenca
+## do dossie 26 §1 cobra coluna por coluna.
 func surface_height(x: int, z: int) -> int:
+	var i: int = _index(x, z)
+	if i < 0:
+		return _relief_height(x, z)
+	var t: int = _thal[i]
+	return _base[i] if t < 0 else t
+
+
+## O relevo antes do corte: os tres termos de ruido e o recorte de spawn, na ordem de
+## sempre. E a grandeza que o burn-in acumula -- o rio desce do que o mundo e, nao do que o
+## rio ja escavou, que e como um traco calculado em duas etapas viraria cascata.
+func _relief_height(x: int, z: int) -> int:
 	var n1: float = (_height.get_noise_2d(float(x), float(z)) + 1.0) * 0.5
 	var m: float = (_mountain.get_noise_2d(float(x), float(z)) + 1.0) * 0.5
 	var mask: float = clampf((m - 0.42) / 0.58, 0.0, 1.0)
@@ -118,6 +197,258 @@ func _spawn_flatten(x: int, z: int, h: float) -> float:
 	var base: float = 30.0 + _height.get_noise_2d(cx, cz) * 3.0
 	var w: float = clampf((d - 6.0) / 10.0, 0.0, 1.0)
 	return lerpf(base, h, w * w * (3.0 - 2.0 * w))
+
+
+# ------------------------------------------------------------------ o rio (dossie 26 §3.2)
+
+func _index(x: int, z: int) -> int:
+	if _base.is_empty() or x < 0 or z < 0 or x >= _w or z >= _h:
+		return -1
+	return z * _w + x
+
+
+## As tabelas do rio: relevo natural -> `down` (burn-in) -> `accum` (ordem de coleta ao
+## reves) -> o tronco escolhido -> o leito monotono. Uma varredura de 16 384 colunas por
+## `setup`; depois disso `surface_height` nao pergunta ruido nenhum.
+func _build_river() -> void:
+	_w = VoxelConfig.world_size_x()
+	_h = VoxelConfig.world_size_z()
+	var n: int = _w * _h
+	_base.resize(n)
+	_down.resize(n)
+	_accum.resize(n)
+	_thal.resize(n)
+	_thal.fill(-1)
+	_wtop.resize(n)
+	_wtop.fill(-1)
+	_disc.resize(n)
+	_river.resize(0)
+	var cx: float = float(_w) * 0.5
+	var cz: float = float(_h) * 0.5
+	for z in _h:
+		for x in _w:
+			var i: int = z * _w + x
+			_base[i] = _relief_height(x, z)
+			var d: float = Vector2(float(x) - cx, float(z) - cz).length()
+			_disc[i] = 1 if d <= SPAWN_DISC else 0
+	var order: PackedInt32Array = _burn_in(n)
+	_accumulate(order)
+	_carve_trunk(n)
+
+
+## A rota da agua, por preenchimento de soleira (*burn-in* / priority-flood), e nao pelo
+## vizinho de menor `base` celula a celula. Medido na primeira corrida do traco: o ruido faz
+## micro-fosso em cada vala, `_down` virava -1 no fundo de cada uma, e a maior bacia que a
+## varredura achou foi de 20 colunas contra os `RIVER_MIN_ACCUM` de 120 -- `celulas=7` e
+## `flow_max=0,000`, um rio sem agua e sem correnteza nenhuma. Aqui a agua sobe ate transpor a
+## soleira mais baixa, entao a bacia depende do caminho minimo-maximo e nao de uma descida
+## estritamente decrescente: e o que faz o §3.2 valer sem fosso artificial.
+##
+## A fila e de baldes por nivel (0..`CHUNK_SIZE_Y`), linear no numero de colunas: o relevo desta
+## geracao vale no maximo 27+10+23 = 60, entao nenhum indice estoura. Cada celula e reivindicada
+## uma vez, pelo vizinho alcancado de nivel mais baixo, e o empate fica com a ordem de coleta --
+## nunca com `Dictionary`, dicionario de chunks nem ordem de varredura de chamador. Devolve a
+## ordem de coleta, que e ordem topologica de `_down`: o pai sai antes do filho.
+func _burn_in(n: int) -> PackedInt32Array:
+	var top: int = VoxelConfig.CHUNK_SIZE_Y
+	var buckets: Array = []
+	buckets.resize(top + 1)
+	for b in top + 1:
+		buckets[b] = []
+	_down.fill(-1)
+	var level := PackedInt32Array()
+	level.resize(n)
+	level.fill(-1)
+	var order := PackedInt32Array()
+	for i in n:
+		if _base[i] <= VoxelConfig.SEA_LEVEL:
+			level[i] = _base[i]
+			buckets[level[i]].append(i)
+	for lv in top + 1:
+		# Balde como Array comum de proposito: `PackedInt32Array` dentro de elemento de `Array`
+		# e copiado na leitura, e o `append` do filho cairia no vazio.
+		var q: Array = buckets[lv]
+		var k: int = 0
+		while k < q.size():
+			var i: int = q[k]
+			k += 1
+			order.append(i)
+			var x: int = i % _w
+			var z: int = i / _w
+			for d: Vector2i in RIVER_NBR:
+				var px: int = x + d.x
+				var pz: int = z + d.y
+				if px < 0 or pz < 0 or px >= _w or pz >= _h:
+					continue
+				var j: int = pz * _w + px
+				if level[j] >= 0:
+					continue
+				var nl: int = maxi(_base[j], lv)
+				if nl > top:
+					continue
+				level[j] = nl
+				_down[j] = i
+				buckets[nl].append(j)
+	return order
+
+
+## Quantas colunas drenam por cada celula: o tamanho da subarvore dela em `_down`. Andando a
+## ordem de coleta ao reves o filho sempre chega antes do pai, entao o numero esta fechado
+## quando a celula e lida -- a mesma classe de ordem do `_due()` da perna 17. Celula que
+## nenhuma soleira alcancou fica em 1 (ela mesma) e sem pai: nunca e elegivel.
+func _accumulate(order: PackedInt32Array) -> void:
+	var n: int = _base.size()
+	for i in n:
+		_accum[i] = 1
+	for k in range(order.size() - 1, -1, -1):
+		var cell: int = order[k]
+		var d: int = _down[cell]
+		if d >= 0:
+			_accum[d] += _accum[cell]
+
+
+## Celula que pode entrar no tronco: bacia acima da cabeca d'agua, terreno hoje seco
+## (`base > SEA_LEVEL` — abaixo disso a coluna ja e lago, e o §3.3 nao pede corte ali) e
+## fora do disco de spawn (#69).
+func _eligible(i: int) -> bool:
+	return _accum[i] >= RIVER_HEAD_ACCUM and _base[i] > VoxelConfig.SEA_LEVEL \
+		and _disc[i] == 0
+
+
+## O corte do §3.2: log da bacia acima do minimo, com teto e piso. Abaixo de `RIVER_MIN_ACCUM`
+## o log e negativo e o piso segura a vala de dois blocos -- o minimo com lamina de agua, que e
+## o que faz o rio ter cabeca em vez de comecar como canon.
+func _cut_of(i: int) -> int:
+	var f: float = log(float(_accum[i]) / float(RIVER_MIN_ACCUM)) * RIVER_CUT_GAIN
+	return clampi(1 + int(floor(f)), RIVER_MIN_CUT, RIVER_MAX_CUT)
+
+
+## O tronco que desagua em `m`: anda montante acima pelo filho de maior bacia (filho e a
+## celula cujo `down` e a atual), desempate pela ordem fixa de `RIVER_NBR`. Subindo, a bacia e
+## sempre estritamente menor -- a subarvore do filho cabe na do pai e o pai conta mais um --
+## entao o caminho e finito e sem laco, e e por isso que a checagem 1 do gate pode exigir
+## `alcancadas == celulas` de um conjunto que e uma linha.
+func _upstream_trunk(m: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var cur: int = m
+	out.append(cur)
+	while true:
+		var nxt: int = -1
+		var x: int = cur % _w
+		var z: int = cur / _w
+		for d: Vector2i in RIVER_NBR:
+			var px: int = x + d.x
+			var pz: int = z + d.y
+			if px < 0 or pz < 0 or px >= _w or pz >= _h:
+				continue
+			var j: int = pz * _w + px
+			if _down[j] != cur or not _eligible(j):
+				continue
+			if nxt < 0 or _accum[j] > _accum[nxt]:
+				nxt = j
+		if nxt < 0:
+			break
+		out.append(nxt)
+		cur = nxt
+	out.reverse()
+	return out
+
+
+## Boca candidata e toda celula elegivel cujo jusante nao e. Ganha o tronco mais longo entre os
+## que cumprem as duas clausulas do §3.2 lidas na boca: o leito encosta no nivel do mar (`<=
+## SEA_LEVEL`) e a superficie da agua se junta ao mar com no maximo uma queda de dois blocos --
+## sem isso o rio desaguaria num talude e a cena seria uma cachoeira de sete metros na foz.
+## Empate fica com o primeiro da varredura (linha a linha), que e a mesma ordem fixa que decide
+## tudo aqui. As duas passadas de `mini` sao a monotonicidade: onde o leito ou a lamina subiria
+## rio abaixo, o corte cresce ate nao subir.
+func _carve_trunk(n: int) -> void:
+	var best := PackedInt32Array()
+	var best_beds := PackedInt32Array()
+	var best_tops := PackedInt32Array()
+	for m in n:
+		if not _eligible(m):
+			continue
+		if _down[m] >= 0 and _eligible(_down[m]):
+			continue
+		var t := _upstream_trunk(m)
+		var beds := PackedInt32Array()
+		beds.resize(t.size())
+		var tops := PackedInt32Array()
+		tops.resize(t.size())
+		var prev: int = 1 << 30
+		var top: int = 1 << 30
+		for k in t.size():
+			prev = mini(_base[t[k]] - _cut_of(t[k]), prev)
+			beds[k] = prev
+			top = mini(_base[t[k]] - 1, top)
+			tops[k] = top
+		if prev > VoxelConfig.SEA_LEVEL or top > VoxelConfig.SEA_LEVEL + 2 \
+				or t.size() <= best.size():
+			continue
+		best = t
+		best_beds = beds
+		best_tops = tops
+	if best.is_empty():
+		return
+	_river = best
+	for k in best.size():
+		_thal[best[k]] = best_beds[k]
+		_wtop[best[k]] = maxi(best_tops[k], VoxelConfig.SEA_LEVEL)
+
+
+## As celulas do canal, da nascente ate a boca. Vazio quando a semente nao deu descida que
+## chegasse ao mar — ou quando ninguem chamou `setup`.
+func river_columns() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for i in _river:
+		out.append(Vector2i(i % _w, i / _w))
+	return out
+
+
+func is_river(x: int, z: int) -> bool:
+	var i: int = _index(x, z)
+	return i >= 0 and _thal[i] >= 0
+
+
+## Altura do leito escavado. -1 fora do canal: fora dele nao ha corte nenhum, e a checagem
+## 2 do gate compara pares de celula de canal, nunca um chao inventado.
+func thalweg_at(x: int, z: int) -> int:
+	var i: int = _index(x, z)
+	return -1 if i < 0 else _thal[i]
+
+
+## Para onde a agua da celula corre. `(-1,-1)` fora do canal e na celula sem vizinho mais
+## baixo. O tronco e um caminho de `down`, entao a correnteza que o gate caminha e a mesma
+## que o escoamento vai seguir (§3.5 regra 3).
+func downstream_of(x: int, z: int) -> Vector2i:
+	var i: int = _index(x, z)
+	if i < 0 or _thal[i] < 0:
+		return Vector2i(-1, -1)
+	var d: int = _down[i]
+	if d < 0:
+		return Vector2i(-1, -1)
+	return Vector2i(d % _w, d / _w)
+
+
+## Correnteza 0..1 da celula: o portador que o §3.4 poe no `COLOR.a` da agua -- 0 fora do canal
+## (lago, barranca, montanha) e `RIVER_FLOW_MIN`..1 dentro dele, crescente com a bacia. Leitura
+## das tabelas, nenhum estado novo gravado no mundo.
+func flow_at(x: int, z: int) -> float:
+	var i: int = _index(x, z)
+	if i < 0 or _thal[i] < 0:
+		return 0.0
+	var f: float = log(float(_accum[i]) / float(RIVER_MIN_ACCUM)) * RIVER_FLOW_GAIN
+	return clampf(f, RIVER_FLOW_MIN, 1.0)
+
+
+## O topo da lamina do rio (§3.3): a superficie monotona que `_carve_trunk` fechou, nunca abaixo
+## do mar — na juncao os dois se encontram e a foz vira estuario do jeito que o `SEA_LEVEL` ja
+## fazia. Fora do canal devolve o nivel de sempre, a linha que nao muda.
+func river_water_top(x: int, z: int) -> int:
+	var i: int = _index(x, z)
+	if i < 0 or _wtop[i] < 0:
+		return VoxelConfig.SEA_LEVEL
+	return _wtop[i]
 
 
 ## Bioma da coluna: funcao pura dos mesmos dois ruidos e da mesma altura que o bloco
@@ -192,7 +523,7 @@ func generate_chunk(c: VoxelChunk) -> void:
 				if y > 1 and y <= h - CARVE_CRUST and not _near_spawn(gx, gz) and _carved(gx, y, gz, h):
 					b = BlockDefs.Block.AIR
 				c.set_block(x, y, z, b)
-			for y in range(h + 1, VoxelConfig.SEA_LEVEL + 1):
+			for y in range(h + 1, river_water_top(gx, gz) + 1):
 				c.set_block(x, y, z, BlockDefs.Block.WATER)
 	c.dirty = true
 
