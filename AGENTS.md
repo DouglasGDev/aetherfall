@@ -1398,6 +1398,31 @@ pernas em paralelo), e aqui **quem cede o número é a folha que não tem pouso 
 registro da 24 já está citado com (3) em `docs/melhorias-status.md` e nos logs da perna. A
 colisão se fecha por referência, não por reescrita da outra perna.
 
+**Registro de 2026-11-26 — a 26 está em voo com código pousado na branch, e dois costumes de folha
+entram no contrato.** O estado, com as letras: rio `53d55e1`, cor `56b8015`, escoamento `e7e48e6`, banco
+largo `d8f9af9`, ponta `a7a06d0`, com o gate da água em **16/16** e o pin medido no clone limpo de
+`0d162fd`; **nada empurrado** — o `push` e o `merge --no-ff` na `main` continuam palavra do dono, e a prova
+de publicação é `git ls-remote --heads origin`. A fila serializada é a registrada na abertura, **26 → 22 →
+18 → 20 → 13**, e nada nela se moveu por esta rodada: a 24 cumpriu a posição dela (`7b8924f`, registro em
+`7d44230`), a 26 cumpre a
+dela quando pousar, e a 18 **re-rome o gate** na árvore resultante porque o teto de malha do escoamento é a
+régua contra a qual o crescimento drena. Duas regras de conduta saem desta passada, ambas de folha e ambas
+já pagas com número na rodada (20) do status:
+
+1. **Índice de furo é namespace móvel, e a varredura que o declara livre é foto.** Os furos desta perna
+   nasceram **#88/#89/#90/#91**, colidiram com `feat/oraculo-nativo-fase4b-22` e subiram para
+   **#95–#98** (`c2c0663`). *Motivo medido:* a varredura que publicou **#84/#85** rodou três horas e meia
+   antes de os índices alheios entrarem na outra branch. *Como se cumpre:* conferir o índice com `git grep`
+   em **todas as branches**, não só nas árvores de trabalho, e pelo **verbo** que acompanha o número
+   (`furo #NN` em prosa) — `#87` e `#91` aparecem em `origin/main` dentro de linhas `AMOSTRA …
+   [svchost#87:…]`, que é serviço do Windows, não furo.
+2. **A testemunha de uma corrida é arquivo, e o instrumento pisa a dela quando o nome é fixo.** O
+   vermelho do bake-off da era estreita foi **substituído** pela corrida verde no mesmo caminho
+   (**#97**), e o `MED_RUN stderr_bytes=…` que o watchdog anuncia no stdout **nunca** chega ao `-Out`
+   (**#98**), porque o arquivo é escrito duas linhas antes. *Como se cumpre:* `-Out` com sufixo de veredito,
+   ou cópia para `docs/evidence/` **antes** de correr o que substitui a testemunha — foi o que este lote
+   passou a fazer, e é por isso que os `_red` e `_testemunha` do banco largo existem.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do

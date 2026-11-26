@@ -1143,6 +1143,20 @@ Dezoito arquivos entram com este parágrafo: os **nove** `.log` e os **nove** `.
 `docs/` + 18 do pin, menos o manifesto). Os hashes dos **172** nomes já listados não se movem, exceto o
 desta folha.
 
+**Oito arquivos entram com o fecho, e eles são da régua, não da corrida.** Os quatro pares
+`regua26c_anchors_1.log` / `_2.log`, `regua26c_cites_*`, `regua26c_ids_pagina26_*` e
+`regua26c_ids_folha_*` são as três réguas corridas **duas vezes cada** na árvore final, com a linha 1
+nomeando qual das duas corridas é o arquivo; os corpos dos quatro pares saíram **byte a byte iguais** ao
+`diff`, que é a testemunha de que a régua é função da árvore e não da janela. O manifesto vai regenerado por
+último sobre os **198** nomes medidos com `ls -a` nesta pasta (**190** de antes do parágrafo mais os **8**
+novos, ele próprio fora da lista). A regeneração move **um** hash entre os **190** já listados — o desta
+folha — e não perde nome nenhum. Os números da árvore final, com o corpus na mão: âncoras **42 · 3 799 ·
+216 · 4 613 · 139** (**61** BRANCO + **73** rótulo fora do corpo + **5** link quebrado, **zero** na página
+26 e **zero** nesta folha), cites **3 640 / 132 / 0**, e os **132** fecham por raiz — **90** em `.tools/`,
+que é rasgo e tem **0** arquivos rastreados, **31** em `src/` e **11** em `tests/` —, ids da página **242 /
+42**. É a mesma régua da linha 20 do §9 (**42 · 3 776 · 216 · 4 580 · 139**) lida **23 ponteiros** e **33
+links** depois, e a diferença é esta folha mais o status mais a folha de contrato: prosa, não código.
+
 Duas coisas a tabela não compra. A composta do clone (**9 143,16** / **9 608,11**) **não** se compara às
 duas da worktree (**9 323,82** / **10 407,72**) como se fosse a mesma régua em dois códigos: são janelas
 diferentes na mesma árvore, e a dispersão de 1 084 ms entre os braços C é maior que a folga que sobra do
@@ -1175,11 +1189,23 @@ O bloco inteiro da perna passa a ser **#84–#87** (cava-lâmina, memoização, 
 seco da cláusula de chuva) e **#95–#98**, com **#88–#94** de fora — a 4b e o passe de âncoras dela. A
 soma dos **38** identificadores que o `verify_plan_ids.py` devolve ausentes na página 26 fecha por balde,
 com a régua na mão: **10** hex (nove SHAs desta história mais `c81486d5…`), **3** tokens do watchdog
-(`MED_RUN`, `decorrido_s`, `timeout_morto`), **2** prefixos de log (`base26b`, `feat26`), **15** campos e
-asserções da sonda, **4** campos de gate/bake-off, **2** ids de bloco de outras pernas (`PLANT` da 18,
-`WATER_RIVER` que esta recusa criar), **1** nome de régua (`cites`) e **1** palavra de git (`mtime`) =
-**38**. O **31** que a linha 20 do §9 do dossiê publicava era do corpo antes de o §7.4 e o §9
-acrescentarem os nomes; está corrigido no commit do pin, e o **238** de identificadores não se moveu.
+(`MED_RUN`, `decorrido_s`, `timeout_morto`), **2** prefixos de nome (`base26b` de log, `feat26` de
+branch), **15** campos e asserções da sonda, **4** campos de gate/bake-off, **2** ids de bloco de outras
+pernas (`PLANT` da 18, `WATER_RIVER` que esta recusa criar), **1** nome de régua (`cites`) e **1** palavra
+de git (`mtime`) = **38**. O **31** que a linha 20 do §9 do dossiê publicava era do corpo antes de o §7.4 e
+o §9 acrescentarem os nomes; está corrigido no commit do pin.
+
+**E o parágrafo do pin moveu a própria régua que ele confere — é o **#94** dentro desta folha.** Medido no
+tip `a7a06d0`, com o arquivo do `c2c0663` re-copiado para o lado como testemunha: **238 / 38** no
+`c2c0663` contra **241 / 41** no tip, e os três nomes a mais são exatamente os que o §"O clone limpo do
+tip" escreve em backticks — `a620352`, `c2c0663` e `stderr_bytes` (os dois primeiros são SHAs, o terceiro é
+a linha do watchdog que o **#98** nomeia). A soma re-fecha nos mesmos baldes com **+2 hex** e **+1 token**:
+**12** hex, **4** tokens do watchdog, **2** prefixos de nome, **15** campos da sonda, **4** de
+gate/bake-off, **2** ids de bloco, **1** nome de régua, **1** palavra de git = **41**. Um número de censo
+publicado num parágrafo que é ele próprio uma linha do censo só vale para a árvore em que foi corrido, e é
+por isso que os dois pares acima têm commit no nome. A linha 23 do §9 da página, escrita depois deste
+parágrafo, acrescenta o décimo terceiro hex ao citar o mesmo SHA, e fecha a página em **242 / 42** na
+árvore do commit de documentos — que é o **#94** se repetindo uma folha depois de nomeado.
 
 ### O que §15 **não** afirma
 

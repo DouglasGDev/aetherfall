@@ -11549,3 +11549,206 @@ frio, pin e as três réguas). O **#68** (borda do atlas) fica com o item 4. A f
 26 pelo §8 da página. `Channel.COUNT`, `FORMAT_VERSION` e a projeção do `TickJournal` seguem intocados — o que
 se move é o **mundo** que entra nela, e uma corrida com rio não reproduz os hashes publicados pelo motivo
 registrado em 2026-11-21, não por mudança de projeção.
+
+## Rodada 2026-11-26 (20) — a água viva fecha os três itens que a (19) deixou em aberto: o portador de cor, o escoamento com fila e o banco largo (branch `feat/agua-viva-rio-e-escoamento-26`, worktree `.qoder/worktrees/agua-viva-26`, merge da `main` `4168a99`, código `56b8015` + `e7e48e6` + `d8f9af9`, pin do tip `0d162fd` medido em clone limpo, tip `a7a06d0`; **nada empurrado**)
+
+A Rodada (19) terminou com o rio traçado e o gate da água em **6 vermelhos de 16**. Esta fecha os três
+itens que ela listava como faltando — o **4** (o portador de cor), o **5** (`src/world/water_sim.gd`) e o
+**6** (sonda com janela, clone limpo, pin e as três réguas) — e acrescenta um que nenhum §9 previa: o
+**3b**, o banco largo, que nasce da reclamação literal do dono sobre a corrida do rio. Nada aqui é
+empurrado: a `main` continua a do pouso da 24, o `push` é palavra dele, e o gate de fase continua aberto
+(mandato 4). O índice **(20)** é o desta folha: a primária tem a lista mais longa e um passe de pautas em
+2026-11-26, e a colisão de sufixo fica registrada por referência, não por reescrita da outra folha.
+
+### O que entrou em `src/`, com as letras
+
+O footprint da perna desde o merge da `main` é **8 arquivos, +884/−32** em `src` (`git diff --numstat
+7d44230..HEAD -- src`) e **5, +1 143/−30** em `tests`. Por commit, um assunto cada:
+
+- **`56b8015` — o portador de cor (item 4).** Quatro tiles novos no atlas (`TILE_RIVER_BROOK/CREEK/RUN/MAIN`
+  = **23…26** em [src/world/block_defs.gd:59-62](../src/world/block_defs.gd#L59-L62), a gravura em
+  [src/world/voxel_atlas.gd:33-36](../src/world/voxel_atlas.gd#L33-L36) com o corpo de `_river()` em
+  [:269](../src/world/voxel_atlas.gd#L269); **+61/0**), a banda de bacia escolhida na geração por
+  `river_band()` [src/world/world_gen.gd:546](../src/world/world_gen.gd#L546), o `COLOR.a` do surface de
+  água escrito com `gen.flow_at()` no mesher
+  ([src/world/voxel_world.gd:447](../src/world/voxel_world.gd#L447), **+27/−15**) e os três compradores no
+  `fragment()` — `river_gain` **0,70**, `current_gain` **0,90**, `river_foam` **0,45** declarados em
+  [src/world/water_surface.gd:91-93](../src/world/water_surface.gd#L91-L93) e mixados em
+  [:219](../src/world/water_surface.gd#L219); **+53/−8**). Os tiles **0…22** saem byte a byte idênticos, e
+  é por isso que o re-pino do bake-off não tocou em nenhuma outra referência de atlas.
+- **`e7e48e6` — o escoamento (item 5).** Arquivo novo, [src/world/water_sim.gd](../src/world/water_sim.gd),
+  **219** linhas, `step()` [:79](../src/world/water_sim.gd#L79) e `stats()`
+  [:98](../src/world/water_sim.gd#L98), com fila, relógio e teto próprios; as **seis** ligações em
+  `src/main.gd` (+56/−4): o campo [main.gd:79](../src/main.gd#L79), a construção em
+  `setup_water_flow()` [:1312-1314](../src/main.gd#L1312-L1314) chamada no boot
+  [:183](../src/main.gd#L183), o passo [:360-361](../src/main.gd#L360-L361), o `clear()` no load
+  [:1184-1185](../src/main.gd#L1184-L1185) e a chave `water_flow` no `diagnostics()`
+  [:1391](../src/main.gd#L1391). O gate ganhou **+59/−9** e passou a montar a cava com lâmina, não com o
+  bloco cheio (**#84**).
+- **`d8f9af9` — o banco largo (item 3b, não previsto).** `RIVER_BANK_RINGS = 2`
+  ([world_gen.gd:87](../src/world/world_gen.gd#L87)), `RIVER_BANK_WIDE_ACCUM = 4 × RIVER_MIN_ACCUM`
+  ([:88](../src/world/world_gen.gd#L88)) e a escolha de anéis por [:459](../src/world/world_gen.gd#L459):
+  **+93/−4** em `world_gen.gd`, com o canal de **249 → 443** células. O instrumento acompanha: gate
+  **+70/−15**, suíte **+80/−27**, bake-off **+27/−4**.
+
+`Channel.COUNT` continua **3**, `FORMAT_VERSION` **1**, `GEN_VERSION` **5** (subiu 4 → 5 com o rio, não
+subiu de novo), e nenhuma linha de `src/ai/`, `src/entities/`, `native/` ou dos ids de bloco foi escrita —
+`WATER_RIVER` foi **recusado** (§3.4 da página) e os quatro tiles entram no intervalo que a 23 abriu, não
+numa id nova.
+
+### O gate da água: seis vermelhos viram 16/16, e cada verde passou a exigir um número
+
+[`pin26b_gate.log`](evidence/agua-viva-26/pin26b_gate.log) fecha `16 checagens 0 falhas 9/9 testes
+concluidos 20.175 s`, exit **0**, no clone limpo. As linhas que a (19) deixou vermelhas hoje têm a
+testemunha literal:
+
+```
+OK rio_e_canal_continuo  nascente=34,99 foz=71,44 celulas=443 leito=249 saltos=0 componentes=1
+                         thalweg_nascente=52 thalweg_foz=21 mar=true sem_fim=false celulas_sem_mar=0
+                         lacos=0 saltos_banco=0
+OK rio_nao_e_cuba        cubas=2044 canais_com_foz=1 cubas_com_agua=2044 celulas_de_canal=443
+OK cor_tem_portador      a_rio=0.176 a_lago=0.000 esp_quad=0.000 vertices_no_quad=4 grupos=4
+                         flow_at=0.180 distintos_rio=1 distintos_lago=1 lago_sem_tinta=420
+OK agua_entra_na_cava    passos=2 fundo=true topo=false fonte=40 events_no_harness=4 fila_final=0
+                         quiet=true cava=[(5, 41, 55), (5, 40, 55)]
+OK agua_nao_sobe         acima_da_fonte=0 molhadas=1 fonte=40 cava=[(5, 41, 55), (5, 40, 55)]
+OK escoamento_paga_o_orcamento  worst_frame_ms=10.16 teto_dreno_ms=14.13 budget=8.00 nivel=3.47
+                         scan=1.93 commit=0.73 janela_hitch=33.30
+OK quiesce_esgota_a_agua passos=2 fila=0 gatilho=1 agua_viva=1 agua_no_disco=1 agua_pos_load=1 quiet=true
+```
+
+Duas coisas nesse bloco têm de ser ditas com o nome do teto, porque é ele que paga o **#69**. (1)
+`escoamento_paga_o_orcamento` compara o escoamento contra `MESH_FRAME_BUDGET_US = 8000` **µs** e contra a
+janela de travada de **33,30 ms** — os dois existem nesta árvore porque a 24 pousou (`4168a99`) — e o número
+só vale como **grandeza contra o teto**: o **#31** não correu com amostrador nesta janela. (2) O
+`a_lago=0.000` não é mais o defeito que a (19) registrou (`a_rio=1.000 a_lago=-1.000`): o alfa do lago é **0
+por aritmética**, porque `flow_at` devolve o piso fora do canal, e os **420** vértices de lago sem tinta
+continuam impressos — agora como testemunha de que o portador não pintou o que não devia. Isso fecha três
+itens de §9 de uma perna; não fecha gate de fase.
+
+### A sonda com janela: a cor que se vê, medida em pixels de caixa e não em uniform
+
+[`sonda26_k_rio.log`](evidence/agua-viva-26/sonda26_k_rio.log) (02:53:25 → 02:53:48, `pid=31276`, exit **0**)
+e [`sonda26_l_rio.log`](evidence/agua-viva-26/sonda26_l_rio.log) (02:56:37 → 02:57:02, `pid=31320`, exit **0**),
+as duas **com janela**, `SHADER ERROR` **0** nas duas:
+
+| Grandeza | `k` | `l` | Δ |
+| --- | --- | --- | --- |
+| `cor_rio_lago` — distância RGB entre a média da caixa do rio e a do lago | **0,43359** | **0,43551** | 0,00192 |
+| `cor_portador` — diferença **pareada** do mesmo sítio com os três uniforms a zero | **0,11228** | **0,10922** | 0,00306 |
+| `cor_verm` — o mesmo gesto pintando o portador de vermelho puro | **0,27877** | **0,27591** | 0,00286 |
+| chão — `drgb(lago, lago_abl)` na coluna onde `COLOR.a = 0` | **0,00157** | **0,00176** | 0,00019 |
+
+As três asserções valem com piso **0,05** **e** razão **> 3 × chão**, e quem decide é o piso: com o chão
+medido a **0,0016**, qualquer razão passa. A régua quase foi outra duas vezes — a fração de distância
+sobrevivente à ablação deu **1,168** na corrida `i`, maior que um, porque boa parte da separação rio↔lago
+vem dos **tiles do atlas** e nenhum uniform de runtime alcança o atlas; e antes dela a régua era de
+**matiz**, que as duas corridas estabilizam em **0,00961 / 0,00946** e declaram inútil: o `river_color`
+escolhido é um petróleo da mesma família do azul-esverdeado do lago, e o portador distingue os dois
+**escurecendo e saturando**, quase sem girar matiz.
+
+### O banco largo, as seis assinaturas que se moveram e o divisor seco
+
+A tabela completa está no §7.4 da página. O resumo com as três passadas, base → leito 249 → canal 443:
+`BIOME_BASE_REL16_SHA` **imóvel** nas duas (`f1fca48d…`, porque nem o traçado nem os dois anéis caem nas 16
+colunas amostradas), `TOP_SHA` `2b630c00… → f15ff667… → 46e8dbd5…`, `TOP_HIST` com **−13 GRASS / +14 SAND**
+no estreito e só **−2 / +2** no largo — o banco recua **altura, não tipo de bloco**, medido em
+[`largo26_probe_bed.log`](evidence/agua-viva-26/largo26_probe_bed.log) (`coluna=8,96 rio=true thal=47
+wtop=48 biome=0`, com neve sobre terra e água acima) —, `FULL_SHA` `75fb058e… → dc13e4f6… → 21bc9679…`,
+`tri` **214 448 → 219 796 → 220 910** e `REF_BODY_SHA` `619e891c… → c81486d5… → b26e09dd…`. Cada re-pino
+teve o vermelho antes: os dois braços do bake-off na árvore do banco deram `12 checagens 2 falhas` com
+`220910/219796` e `b26e09dd5434a919773dd94a8494a3a8`
+([`largo26_bakeoff_ref_velho_A.log`](evidence/agua-viva-26/largo26_bakeoff_ref_velho_A.log),
+[`_C.log`](evidence/agua-viva-26/largo26_bakeoff_ref_velho_C.log)) e reviram verdes depois, **12 / 0** nos
+dois.
+
+E a largura devolveu uma régua que a suíte vinha declarando sem correr (**#87**, §7.3 da página):
+`chuva_nao_escreve_o_mundo` tinha a metade numérica condicionada a `banda_val := edits_na_janela == 0`, e na
+era estreita a janela saía `edits_na_janela=1` **sempre** — o verde era o verde da renúncia. Com o banco
+largo a régua rodou, deu **5** vermelhos
+([`largo26_suite_red.log`](evidence/agua-viva-26/largo26_suite_red.log), `278 checagens 5 falhas 69,0 s`),
+depois **4**, e fecha a era em **2** — os dois do **#38**, nenhum de água.
+
+### O pin do tip, em clone limpo, e o que ele não compra
+
+`C:/tmp/aetherfall-pin-26b`, `HEAD` = **`0d162fd`**, `HEAD:src` = `c5c4dd76…` (byte a byte o de `d8f9af9`) e
+`HEAD:tests` = `47593024…`; `--import` frio **17,3 s** exit **0** e `git status --porcelain` **vazio** depois
+dele — o **#25** já foi pago na `main` por `a620352`, e este é o primeiro pin da perna sem os dois `??`.
+Suíte **278 / 2 / 69,4 s**, gate **16 / 0 / 9/9 / 20,175 s**, reações **330 / 9 / 46,384 s** (`apoio=lamina`
+com `bloco_de_baixo=5`, `trips_solo=0 trips_matilha=0`), blocos **16 / 0 / 9/9 / 26,605 s**, RNG **27 / 0 /
+2,923 s**, journal **128 / 0 / 7/7 / 7,625 s**, bake-off **12 / 0** nos dois braços com composta **9 143,16
+(A) / 9 608,11 (C)** contra o teto herdado **11 313,03**. Zero `SCRIPT ERROR` nos nove logs; os vermelhos
+somados são o **#38** (`extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore`), nenhum desta
+perna. O pin é de `0d162fd` e vale no tip `a7a06d0` **por identidade de árvore**: `git diff --name-only
+0d162fd a7a06d0 -- src tests` devolve vazio. A composta do clone **não** se compara à da worktree
+(**9 323,82 / 10 407,72**) como se fosse a mesma régua em dois códigos: janelas diferentes na mesma árvore,
+com dispersão de 1 084 ms maior que a folga do teto — é o **#60** com o par na mão e o **#62** porque a
+composta mudou de grandeza sem mudar de teto.
+
+### Os furos do lote: **#84–#87** e **#95–#98**, com dono escrito
+
+- **#84** — a cava escolhida pelo gate não era uma cava: a escolha era por *posição* e o palco montava
+  bloco cheio onde devia haver lâmina. Dono e paga: esta perna, `e7e48e6`.
+- **#85** — a premissa que o próprio instrumento moveu: pago o #84, o gate voltou vermelho na checagem 6
+  porque a checagem 5 **drena** a fila e escreve no mundo, e a 6 re-perguntava `_cava()` a um grid que a
+  irmã acabara de escoar. É o irmão de **tempo** do #84, e o conserto é memoizar a cava por harness e
+  publicar a mesma linha `cava=` nas três checagens. Dono: esta perna, pago no `e7e48e6` — afrouxar a
+  checagem 6 era a alternativa que o mandato 1 proíbe (verde pelo motivo errado).
+- **#86** — um `--import` frio pode terminar em `0xC0000005` no *teardown* **sem perder a importação**. A
+  consequência é do instrumento e vale para as próximas pernas: **o `exit` do `med_run` não é o veredito do
+  pin** — o veredito é o par (classe no `global_script_class_cache.cfg`, gate verde no clone). Ainda não tem
+  reprodução (1 de 2 no braço 1, 0 de 1 no braço 4), stack nem o `-verbose` que nomearia o objeto. Dono:
+  quem re-correr um pin frio com amostrador ligado e `--verbose` no import.
+- **#87** — o divisor seco, descrito acima. Dono: esta perna, pago pelo banco largo com os dois vermelhos
+  arquivados.
+- **#95** — a sonda imprime `chao_espacial=-1.00000` e `razao_espacial=-1.00` quando o segundo lago não
+  enquadra: **sentinela, não medida**. As asserções (a)–(c) não usam esse chão, a linha `lago2=0` existe
+  para a ausência não virar verde silencioso, e o campo é publicado como **não medido**. Fecha quando a
+  sonda largar o `lago2` ou alargar a faixa de depressão dele com o motivo escrito — nada disso é `src/`.
+- **#96** — o arquivo `base26b_sonda_pino.log` tem prefixo de era B e a primeira linha imprime a árvore do
+  clone de `24462e4`, era A. Nenhum veredito depende disso, porque as duas bases têm `GEN_VERSION = 4` e
+  `river_columns` **ausente**, mas o nome promete o que a corrida não é.
+- **#97** — o instrumento pisa a própria evidência: `med_run.ps1` escreve `-Out` por nome fixo e a corrida
+  verde **substituiu** o log vermelho da era estreita. A régua que fecha é nomeada — `-Out` com sufixo de
+  veredito, ou cópia para `docs/evidence/` **antes** da corrida que substitui — e é o que este lote passou a
+  fazer, que é por isso que os `_red` e `_testemunha` do banco existem.
+- **#98** — no mesmo watchdog, `Set-Content -LiteralPath $Out` é a linha **69** e o
+  `[void]$log.Add("MED_RUN stderr_bytes=…")` é a **72**: a linha que ele anuncia no stdout nunca entra no
+  log arquivado. Nos nove `pin26b_*.log` a contagem de `stderr_bytes` é **0**.
+
+**E o índice é foto, não estado.** Os quatro de cima nasceram **#88/#89/#90/#91** e subiram para
+**#95–#98** (`c2c0663`, 10 linhas de prosa, zero de código), porque `feat/oraculo-nativo-fase4b-22` dera
+**#88** e **#90** a outras duas peças às **03:20:12** e o meu bloco entrou às **05:11:22** (`0d162fd`). A
+varredura que publicou **#84/#85** às **01:50:23** não estava errada, estava **velha**: num corpus onde três
+pernas escrevem ao mesmo tempo, "livre conferido por varredura" vale até o próximo commit de outra folha, e
+a régua que precisa ser corrida é `git grep` em **todas as branches**. Um índice se confere pelo **verbo**
+que o acompanha (`furo #NN` em prosa), não pelo `#NN` solto: `origin/main` tem **#87** e **#91** apenas
+dentro de linhas `AMOSTRA … [svchost#87:…]`, serviço do Windows. O bloco da perna é **#84–#87** e
+**#95–#98**, com **#88–#94** de fora.
+
+### As três réguas, cada uma com o corpus nomeado
+
+Corridas na árvore do tip, todas com a lista de arquivos na mão — uma contagem sem corpus é uma afirmação,
+não um número. Cada régua foi corrida **duas vezes** na árvore final e os oito arquivos estão arquivados em
+[`docs/evidence/agua-viva-26/`](evidence/agua-viva-26/regua26c_anchors_1.log) como `regua26c_*_1.log` e
+`regua26c_*_2.log` — os corpos dos quatro pares saíram byte a byte iguais, e o que os distingue é a linha 1:
+
+| Régua | Corpus | Veredito |
+| --- | --- | --- |
+| `tools/check_doc_anchors.py` | varredura da árvore, não recebe argv | **42 arquivos · 3 799 ponteiros · 216 rótulos · 4 613 links · 139 casos**, e os 139 fecham por tipo: **61** BRANCO + **73** ROTULO FORA DO CORPO + **5** LINK QUEBRADO. **Zero** na página 26 e **zero** na folha de evidência. Distribuição: **43** neste status, 12 na página 12, 10 + 10 nas 14 e 10-alcateia, 9 na 09, 8 na 13 e 8 em `docs/engine/simclock.md`, 5 cada nas 18/17/11, **5** em `AGENTS.md`, 4 na 24, 3 cada nas 20/16/15, 2 na 22, 1 cada na 23, na 07, em `design/11` e `design/10` |
+| `tools/verify_plan_cites.py` | **42 arquivos** = 25 `docs/planos/*.md` + `docs/engine/*.md` + 12 `docs/design/*.md` + este status + `AGENTS.md` + `README.md` + `evidence/agua-viva-26/readback.md` | **3 640** citações com número de linha conferidas, **132** arquivos citados que não existem, **0** números fora do arquivo. **Zero** das 132 sai da página 26 ou da folha; o balde fecha: 50 neste status + 29 na página 24 + 14 em `design/07` + 9 em `planos/README` + 9 em `AGENTS.md` + 4 na página 07 + **2×6** + **1×5** = **132** |
+| `tools/verify_plan_ids.py` | a página 26 e, separada, a [`readback.md`](evidence/agua-viva-26/readback.md) | página 26: **242** identificadores / **42** ausentes = **13** hex + **4** tokens do watchdog + **2** prefixos de nome + **19** campos de sonda/gate/bake-off + **2** ids de bloco de outras pernas + **1** nome de régua + **1** palavra de git; folha: **162** / **52** = **18** hex + **34** nomes de processo, campo, prefixo e ferramenta. Os **38** de antes do pin subiram em exatamente três nomes — `a620352`, `c2c0663` e `stderr_bytes` —, que é o **#94** morando nesta própria folha: o décimo oitavo hex do parágrafo da folha é o `a7a06d0` que o parágrafo do pin cita, e ele só existe porque a 26 tem ponta antes de ter pouso. |
+
+### O que esta rodada fecha, e o que ela deixa escrito
+
+Fecha os **itens 4, 5 e 6 de §9** da página e o **3b** que o §9 não previa; o §9 da perna fica fechado até a
+linha 23, sem pendência dentro dela além do pouso. **Nenhum gate de fase se fecha** (mandato 4). Ficam
+escritos como débito, não como feito: o **#95** (o chão espacial não medido), o **#96** (renomear ou
+re-correr o log de base), os **#97/#98** (as duas linhas do `med_run.ps1` que esta perna lê mas não
+conserta — o arquivo vive na árvore primária), o **#60** e o **#62** herdados da 24, o **#31** sem o par
+vermelha↔verde com o amostrador ligado, e os **2** vermelhos do **#38**, que só fecham quando a 22 pousar. A
+fila serializada passa a **26 → 22 → 18 → 20 → 13**: a 26 cumpriu a posição dela e espera o `merge --no-ff`
+na `main` com a palavra do dono, com re-rome do gate na árvore resultante (item 5 de "Branches") e prova de
+publicação por `git ls-remote --heads origin`. `Channel.COUNT`, `FORMAT_VERSION` e a projeção do
+`TickJournal` seguem intocados; uma corrida com rio e escoamento não reproduz os hashes publicados — porque
+o **mundo** mudou, pelo motivo registrado em 2026-11-21, e não por mudança de projeção.
