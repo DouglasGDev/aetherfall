@@ -881,7 +881,7 @@ Duas réguas caíram antes de chegar aqui, cada uma com o número que a derrubou
   ruído. Com a lâmina conferida (`LAMINA_FOLGA := 2`), a corrida `j` mostrou que a lista de lagos
   compatíveis tem **28** colunas e **nenhuma** enquadra dentro da faixa de depressão.
 
-**E é aqui que abre o furo #88, dono perna 26.** Nas duas corridas de cima a sonda ainda imprime
+**E é aqui que abre o furo #95, dono perna 26.** Nas duas corridas de cima a sonda ainda imprime
 `lago2` e dele deriva `chao_espacial` e `razao_espacial`: `CAND lista=lago2 aceitos=28` e
 `MATIZ sitio=lago2 enquadramento=0 tentativas_recusadas=3584 recusas={"pe": 2425, "borda": 848, "angulo":
 311}`, idêntico nas duas. O veredito sai com `chao_espacial=-1.00000` e `razao_espacial=-1.00…` — **um
@@ -889,7 +889,7 @@ sentinela, não uma medida** — e `k`, escrita antes do sentinela negativo, imp
 campo, que é o **pior** valor possível para uma razão de ruído: a régua leria "os dois lagos são
 indistinguíveis" onde o que houve foi "nenhum dos dois foi enquadrado". As asserções (a)–(c) **não** usam
 esse chão (usam o pareado), a linha `lago2=0` no veredito existe justamente para a ausência não virar
-verde silencioso, e a página publica o campo como o que ele é: **não medido**. O #88 fecha quando a sonda
+verde silencioso, e a página publica o campo como o que ele é: **não medido**. O #95 fecha quando a sonda
 ou larga o segundo lago, ou alarga a faixa de depressão dele com o motivo escrito — e nada disso é
 código de `src/`.
 
@@ -907,7 +907,7 @@ unidade dela. A primeira corrida desta sonda deu `rio_tem_cor=1` com o rio **sem
 Dois cuidados com esta linha, ambos de instrumento e ambos escritos antes de alguém confiar no prefixo do
 nome. **(1)** O arquivo se chama `base26b_*`, mas a própria primeira linha dele imprime
 `arvore=C:/tmp/aetherfall-base26/` — o clone que está em **`24462e4`**, não o `base26b` de `7d44230`. Ou
-seja: **era A, sem a perna 24 dentro**, e o prefixo afirma a era B. É o **furo #89**, dono esta perna, e o
+seja: **era A, sem a perna 24 dentro**, e o prefixo afirma a era B. É o **furo #96**, dono esta perna, e o
 conserto é renomear o arquivo ou re-correr no clone certo — **nenhum veredito desta página depende disso**,
 porque as duas bases foram conferidas por `git show <rev>:src/world/world_gen.gd` e as duas têm
 `GEN_VERSION = 4` e `river_columns` **ausente** (contagem **0** nos três pontos: `24462e4`, `26c7f33`,
@@ -955,7 +955,7 @@ lado é leitura de corrida arquivada, e a tabela traz os **três**: a **base** (
 nenhuma linha de rio), o leito estreito e o canal largo desta árvore. A base tem duas eras porque a
 `main` andou no meio da perna (com a 24 dentro: `7d44230`, e o bake-off passa de **11** para **12**
 checagens por causa do `corte_nao_cobra_latencia_maior_que_o_pico` daquela perna, não do rio); nenhum
-veredito desta tabela depende de era, e o caso está nomeado no §5.2 como **furo #89**:
+veredito desta tabela depende de era, e o caso está nomeado no §5.2 como **furo #96**:
 
 | Assinatura | Onde | base → leito 249 → canal 443 | Por que se move |
 | --- | --- | --- | --- |
@@ -991,7 +991,7 @@ Quatro coisas desta tabela têm de ser ditas como são, e não como se a régua 
   espelho=214448` na base ([`base26_7d44230_suite.log`](../evidence/agua-viva-26/base26_7d44230_suite.log)),
   `219796` ×3 no leito estreito ([`pin26_suite.log`](../evidence/agua-viva-26/pin26_suite.log),
   [`sim26_suite.log`](../evidence/agua-viva-26/sim26_suite.log)), `220910` ×3 no largo. É o
-  **furo #90**, dono perna 26: *o instrumento pisa a própria evidência quando o verde reusa o nome do
+  **furo #97**, dono perna 26: *o instrumento pisa a própria evidência quando o verde reusa o nome do
   vermelho*, e a régua que o fecha é nomeada aqui — `-Out` com sufixo de veredito, ou cópia para
   `docs/evidence/` **antes** da corrida que o substitui, que é o que esta passada passou a fazer (os
   `_red` / `_testemunha` do lote largo existem por causa disso).
@@ -1095,7 +1095,7 @@ Godot nos dois lados ainda faltando. O lote largo re-cobrou a conta e devolveu o
 [`pin26_reacoes.log`](../evidence/agua-viva-26/pin26_reacoes.log):617, no **clone limpo** de `e7e48e6`
 (01:33:21→01:34:12, `--path C:/tmp/aetherfall-pin-26`), fecha `330 checagens 10 falhas 49,520 s` com
 `trips_solo=0 trips_matilha=1`. Contagem honesta das **oito** leituras da checagem nesta perna — **sete** com log arquivado, a de 21:24 sem
-log por causa do **#90**: **2** trips, **um de cada lado**, **zero** nos dois clones de base
+log por causa do **#97**: **2** trips, **um de cada lado**, **zero** nos dois clones de base
 ([`base26_26c7f33_reacoes.log`](../evidence/agua-viva-26/base26_26c7f33_reacoes.log) `327 / 9 / 43,681 s`
 e [`base26_7d44230_reacoes.log`](../evidence/agua-viva-26/base26_7d44230_reacoes.log) `330 / 9 / 41,882 s`,
 os dois com `trips_solo=0 trips_matilha=0`) e **zero** nas quatro corridas de branch que restam — e os **9** do lote largo
@@ -1342,7 +1342,7 @@ como "conflito de inserção lado a lado" resolvido **mantendo os dois blocos**:
 | 17 | `b934a6c` | pin do clone limpo de `e7e48e6` com `--import` frio (`C:/tmp/aetherfall-pin-26`) | `src=d91bb1cd…`, `tests=07e9244e…`; suíte **278 · 2 · 71,1 s**, bake-off **12 / 0** nos dois braços com `10 063,18 / 9 874,50`, gate **16 / 0 / 9/9 / 21,283 s**, reações **330 · 10 · 49,520 s** (`trips_matilha=1`, §7.1); os quatro logs de import, com o crash do fim (**#86**) arquivado ao lado do verde — [readback §14](../evidence/agua-viva-26/readback.md) |
 | 18 | `d8f9af9` | item 3b: o banco alarga (`RIVER_BANK_RINGS=2`, `RIVER_BANK_WIDE_ACCUM=4×`, canal **249 → 443**) e a corrida devolve a cláusula de chuva sem a renúncia que a mantinha verde (**#87**) | gate [`largo26_gate.log`](../evidence/agua-viva-26/largo26_gate.log) `16 / 0 / 9/9 / 19,959 s` com `celulas=443 leito=249 saltos=0 componentes=1 salto_banco=0` e `leito_nunca_sobe violacoes=0 passos=442 jusante_fora=1`; os **quatro** re-pinos da §7 medidos antes de escritos (`largo26_bakeoff_ref_velho_A/C.log` `12 / 2` → `largo26_bakeoff_A/C.log` `12 / 0`); a suíte em **5 → 4 → 2** (§7.3); a sonda do leito [`largo26_probe_bed.log`](../evidence/agua-viva-26/largo26_probe_bed.log) `1,6 s` exit 0 — [readback §15](../evidence/agua-viva-26/readback.md) |
 | 19 | este `test/` | o comentário do re-pino em `tests/af_bakeoff.gd` apontava o §3.1 da página; a largura do banco é o **§3.2**, onde `_widen_channel` foi decidido | nenhum número se move: é comentário, e o ponteiro é o que a régua de âncoras confere (`verify_plan_cites.py`) |
-| 20 | este `docs/` | §7.1 com a testemunha do lote largo, **§7.3** (o divisor seco, **#87**), **§7.4** (a composta em três eras, **#62** com números das dez leituras), o readback **§15**, a rodada no status com **#87–#90**, o `AGENTS.md`, o pin final do tip e as três réguas | (esta passada — os números entram com a corrida, não antes) |
+| 20 | este `docs/` | §7.1 com a testemunha do lote largo, **§7.3** (o divisor seco, **#87**), **§7.4** (a composta em três eras, **#62** com números das dez leituras), o readback **§15**, a rodada no status com **#87–#97**, o `AGENTS.md`, o pin final do tip e as três réguas | (esta passada — os números entram com a corrida, não antes) |
 
 O que **não** está mais na lista, e por quê: o item 5 (`water_sim.gd`) e o item 3b (a largura, que o
 previsto não tinha — ele foi acrescentado pelo pedido do dono na conversa, lido como "não parece um rio de

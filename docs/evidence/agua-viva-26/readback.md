@@ -1099,7 +1099,7 @@ foi pago na `main` por `423423d`, os quatro `.png.import` da água.
 | `cor_portador` | **0,11228** | **0,10922** | o `COLOR.a` tem valor próprio no **mesmo mirante**: 62× o chão |
 | `cor_verm` | **0,27877** | **0,27591** | pintar o portador de vermelho puro mexe a caixa na mesma ordem |
 | `move_rio` | 0,3194 | 0,3832 | **não reproduz** — é o mandato 3 (simulação ao vivo não determinística), não o instrumento |
-| `chao_espacial` | `0.00000` | `-1.00000` | **não medido**: `CAND lista=lago2 aceitos=28` e `MATIZ sitio=lago2 enquadramento=0 tentativas_recusadas=3584`, idênticos nas duas → o **#88** |
+| `chao_espacial` | `0.00000` | `-1.00000` | **não medido**: `CAND lista=lago2 aceitos=28` e `MATIZ sitio=lago2 enquadramento=0 tentativas_recusadas=3584`, idênticos nas duas → o **#95** |
 
 A lista de candidatos do rio é a da era larga: `CAND lista=rio aceitos=140 recusados={"canal_pouco": 166,
 "janela_fora_do_mundo": 137}`, e `canal_pouco` é uma cláusula que só existe depois do banco
@@ -1125,7 +1125,7 @@ na árvore larga. As quatro grandezas publicadas (as três de cor e o chão pare
 4. **A régua composta não fechou o #62**, e este § não diz que a árvore larga ficou "mais rápida": diz que
    os dois braços ficam **abaixo do teto herdado** e que a dispersão entre janelas (226 / 742 ms) é da
    mesma ordem da folga que sobra (1 647,46 / 905,31 ms).
-5. **O `lago2` continua não medido** (**#88**) e o `move_rio` continua sem pareamento (mandato 3).
+5. **O `lago2` continua não medido** (**#95**) e o `move_rio` continua sem pareamento (mandato 3).
 6. **As três réguas rodaram nesta árvore**, com os números na rodada do status (o commit delas é o último,
    e a folha parava aqui antes desta passada). O que elas mudaram **aqui**: quatro ponteiros de
    `src/main.gd` do §3.1 e do §3.6 do dossiê estavam **dentro do arquivo e fora do conteúdo** — `:343-344`
@@ -1142,5 +1142,5 @@ na árvore larga. As quatro grandezas publicadas (as três de cor e o chão pare
    das duas palavras existe em `tests/water_world_test.gd` nem no [`sim26_gate_agua_commit.log`](sim26_gate_agua_commit.log)
    citado ao lado. Corrigida na mesma passada, com as letras que o log imprime (`agua_entra_na_cava`
    `fundo=true topo=false fila_final=0 quiet=true`, `quiesce_esgota_a_agua` `agua_no_disco=1 quiet=true`,
-   as duas com `cava=[(6, 49, 85), (6, 48, 85)]`). É o **#89** do lado do nome: um log arquivado e uma
+   as duas com `cava=[(6, 49, 85), (6, 48, 85)]`). É o **#96** do lado do nome: um log arquivado e uma
    frase que o log não sustenta.
