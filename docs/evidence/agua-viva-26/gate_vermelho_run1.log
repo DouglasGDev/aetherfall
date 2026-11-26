@@ -1,0 +1,41 @@
+﻿MED_RUN inicio=20:27:22 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:/Aetherfall/.qoder/worktrees/agua-viva-26 --script tests/water_world_test.gd
+MED_RUN pid=13624
+MED_RUN fim=20:27:34 decorrido_s=11.5 exit=1 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 1 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn banda 2 (46-70 m de jogador): lar aceito a 63.2 m do jogador
+toca 2 fundada: centro a 63.2 m do jogador, separacao minima 75.5 m
+spawn mordaca (4-18 m de toca): lar aceito a 52.4 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 48.3 m do jogador
+OK boot real concluiu lobos=5 fila=0 tick=0
+OK tres mundos de prova da mesma semente gen sem malha  seed=20261116  sim_na_geometria=false  sim_no_escoamento=false  sim_no_custo=false
+OK block_changed ouvido por este runner conexoes=2  consumidores_na_arvore=1
+FALHA rio_e_canal_continuo ausencia: a projecao do rio nao existe: sem river_columns() nao ha conjunto de canal para caminhar, e a arvore de hoje so tem as cubas fechadas de _basin (world_gen.gd:104-106) || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_rio_e_canal_continuo nao devolveu true
+FALHA leito_nunca_sobe ausencia: sem thalweg_at nem downstream_of nao ha par para comparar: o relevo de hoje e base - ruido, e nao base - corte monotono: nada impede o leito de subir || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_leito_nunca_sobe nao devolveu true
+FALHA rio_nao_e_cuba ausencia: sem canal nao ha o que distinguir: as cubas de _basin sao o unico agua do mundo, e nenhuma delas tem foz (world_gen.gd:104-106, :195-196) || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_rio_nao_e_cuba nao devolveu true
+FALHA cor_tem_portador ausencia: sem flow_at() o mesher nao tem o que escrever no COLOR.a e o canal continua constante: medida aqui a_lago=-1.000 valores_unicos_no_grupo=1 || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_cor_tem_portador nao devolveu true
+FALHA agua_entra_na_cava ausencia: cava_possivel=false sim=false: sem water_sim.gd nada escoe, e a agua de hoje so existe onde a geracao a pos (world_gen.gd:195-196) -- abrir um buraco na barranca nao muda nenhuma celula || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_agua_entra_na_cava nao devolveu true
+FALHA agua_nao_sobe ausencia: sem escoamento nao ha coluna para censar, e a assercao de hoje e verdadeira por ausencia de movimento, nao por regra de nivel: nada empurra agua para cima || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_agua_nao_sobe nao devolveu true
+FALHA escoamento_paga_o_orcamento ausencia: sem fila propria nao ha escritas por tick a contar, e o teto da perna 24 ainda nao mora nesta arvore: o escoamento seria drenado dentro do orcamento de gravidade || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_escoamento_paga_o_orcamento nao devolveu true
+FALHA quiesce_esgota_a_agua ausencia: o quiesce de hoje drena block_updates e block_spawner apenas (main.gd:1298-1307): sem a fila de agua no diagnostics() o disco pode gravar o mundo com agua no meio do caminho  cava_possivel=false || gen.river_columns=NAO gen=0/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO
+VERMELHO _test_quiesce_esgota_a_agua nao devolveu true
+OK limpeza somente dos nós deste runner palco_livre=true
+FALHA todos os testes devolveram true 1/9
+OK censo de checagens 16/16
+16 checagens 9 falhas 1/9 testes concluidos 10.458 s
+
