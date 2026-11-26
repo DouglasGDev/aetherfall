@@ -679,8 +679,9 @@ falsas sobre esta, e é por isso que ficam nomeadas aqui em vez de corrigidas de
    `block_physics` **16 / 0**, RNG **27 / 0**, journal **128 / 0**, bake-off **12 / 0** — são da árvore
    **anterior** ao `water_sim.gd`. O `water_sim` escreve no mundo durante o tick e no quiesce do save, então
    nada do que §12 afirma cobre os outros contratos; eles estão em **§13**, corridos depois desta seção.
-3. **Não há pin.** Nenhum clone limpo deste commit foi corrido com `--import` frio, e "número publicado = número
-   medido nesta revisão" (ciclo, item 6) não se satisfaz com a worktree. O `28,200 s` acima é da worktree.
+3. **Não há pin aqui.** Nenhum clone limpo deste commit foi corrido nesta seção, e "número publicado = número
+   medido nesta revisão" (ciclo, item 6) não se satisfaz com a worktree. O `28,200 s` acima é da worktree; o
+   pin do clone de `e7e48e6` existe e está em **§14**, corrido depois.
 4. **As três réguas não rodaram aqui.** Consequência direta do `block_changed` acima: a `verify_plan_ids.py` da
    página 26 deixa de ter `FLOW_PER_TICK`, `FLOW_QUEUED`, `WATER_MIN_DEPTH`, `water_sim` e
    `diagnostics[water_flow]` na lista de ausências, e o **21** do §10 é número de outra árvore.
@@ -749,11 +750,178 @@ reações. Nenhum teto foi movido e nada foi silenciado para chegar aí.
 
 ### O que §13 **não** afirma
 
-1. **Não há pin.** As oito linhas acima são da **worktree**. O clone limpo com `--import` frio é item 6, e é ele
-   que pineia número no documento.
+1. **Não há pin aqui.** As oito linhas acima são da **worktree**. O clone limpo de `e7e48e6` com `--import`
+   frio é **§14**, e é ele que pineia número no documento.
 2. **Não há janela livre** em nenhuma das corridas desta seção — ver os dois logs `sim26_janela_*.log`. Nada
    aqui é comparação entre árvores.
 3. **Nenhum pixel**: a sonda do §5.2 continua não corrida, e `block_physics`/reações não exercitam o
    `RenderingDevice`.
 4. **As três réguas de documento não rodaram nesta árvore** (item 4 do §12), e o `artifacts.sha256` regenerado
    deste commit é a única contagem nova dele.
+
+## 14. O clone limpo de `e7e48e6`, o `--import` que cai no fim sem perder nada, e o par que desfaz o vermelho do clone
+
+Item 6 do ciclo de trabalho: **número publicado = número medido nesta revisão**. A revisão pineada é
+`e7e48e6715eb923729b0f4be34c7b95ada8fd965` e o clone é `C:/tmp/aetherfall-pin-26`, `git rev-parse HEAD` igual
+ao da branch. As duas árvores conferidas dos dois lados:
+
+| Árvore | branch `e7e48e6` | clone |
+| --- | --- | --- |
+| `HEAD:src` | `d91bb1cd4d60db06cf678e15b2492a9e37842db8` | `d91bb1cd4d60db06cf678e15b2492a9e37842db8` |
+| `HEAD:tests` | `07e9244ed3fda311688a38da9f030ab2c1e9af14` | `07e9244ed3fda311688a38da9f030ab2c1e9af14` |
+
+Não há derivação entre as duas árvores de código, então o que o clone medir vale por **identidade de árvore**
+sobre o que está commitado — que é o que a 22 Fase 4 pediu como prova no pouso da 17, e aqui não precisou de
+run extra para valer.
+
+### As quatro corridas de `--import`, e as duas hipóteses que elas matam
+
+| # | Braço | `MED_RUN` pid / fim / decorrido | exit | Arquivo |
+| --- | --- | --- | --- | --- |
+| 1 | frio, `…_win64_console.exe` | `13940` / 01:30:56 / 22,2 s | **−1073741819** | [`pin26_import_frio_console_1.log`](pin26_import_frio_console_1.log) |
+| 2 | quente, mesmo exe | `25812` / 01:44:57 / 5,5 s | 0 | [`pin26_import_quente.log`](pin26_import_quente.log) |
+| 3 | frio, `…_win64.exe` (sem console) | `28172` / 01:45:53 / 16,8 s | 0 | [`pin26_import_frio_semconsole.log`](pin26_import_frio_semconsole.log) |
+| 4 | frio, **mesmo exe do braço 1** | `14140` / 01:46:11 / 13,0 s | **0** | [`pin26_import_frio_console_2.log`](pin26_import_frio_console_2.log) |
+
+O braço 1 é o que motivou a série: o código de saída é `0xC0000005` e, ainda assim, o log termina com
+
+```
+[   0% ] reimport | Started (Re)Importando Recursos (81 steps)
+[ DONE ] reimport
+[   0% ] loading_editor_layout | Started Carregando editor (5 steps)
+[ DONE ] loading_editor_layout
+```
+
+com os dois `[ DONE ] reimport` impressos, `.godot/global_script_class_cache.cfg` contendo `WaterSim`,
+`git status --porcelain -- src tests` **vazio** no clone, e o `.err` (607 B) carregando apenas os blocos
+esperados de `native/af_mind` ausente — o **furo #38**, não um erro desta perna. Vinte e cinco segundos
+depois, **o gate correu nesse mesmo clone e deu 16/0** (§ abaixo). As três hipóteses:
+
+1. *"o código da 26 derruba o import"* — **morta pelos braços 3 e 4**: mesma árvore, mesma máquina, sete e
+   quinze minutos depois, `exit=0`.
+2. *"é o `…_console.exe` no caminho do `--import`"* — **morta pelo braço 4**: o mesmo executável, com o
+   `.godot` apagado de novo, devolve `exit=0` em 13,0 s. (Teste feito porque os dois pins da perna 24 usaram
+   o exe **sem** console e saíram 0 — `med24_mainpin_import.log` 15,5 s e `med24_pouso_pin_import.log` 15,1 s
+   na primária.)
+3. *"é a janela"* — **é o que sobra**, e sem testemunha: o amostrador deste lote só liga às 05:35:54 UTC
+   (= 01:35:54 local, **#58**), e o braço 1 correu 01:30:34 — **cinco minutos antes** da primeira amostra. No
+   lote amostrado, o mesmo arquivo imprime `MsMpEng` a 143–253 %, `rustc` a 225 % e `link` a 277 % de um núcleo
+   (`pin26_carga_bloco.log`, 05:36:04–05:36:08), o que diz como a mesa estava *depois*, não como ela estava às
+   01:30. Vizinhança, não pareamento.
+
+Fica como **#86**, com a régua que o fecha escrita antes de qualquer uso: **um `--import` frio pode terminar
+em `0xC0000005` no *teardown* sem perder a importação**. A consequência operacional é sobre o instrumento, e
+é ela que vale para as próximas pernas — **o `exit` do `med_run` não é o veredito do pin**; o veredito é o par
+(a classe no `global_script_class_cache.cfg`, o gate verde no clone), e é por isso que os dois estão impressos
+aqui. O que **#86** ainda **não** tem: reprodução (1 de 2 no braço 1, 0 de 1 no braço 4), stack, e o `-verbose`
+que nomearia o objeto. Dono: quem re-correr um pin frio com o amostrador ligado e `--verbose` no `--import`.
+Nada nesta folha afirma que o crash é da água, nem que ele não é.
+
+### O gate no clone, com as linhas literais
+
+`pin26_gate.log` — `pid=30900`, 01:31:34 → 01:31:56, **exit 0**, zero `SCRIPT ERROR`:
+
+```
+16 checagens 0 falhas 9/9 testes concluidos 21.283 s
+OK block_changed ouvido por este runner conexoes=3  consumidores_na_arvore=2
+OK rio_e_canal_continuo nascente=34,99 foz=71,44 celulas=249 saltos=0 alcancadas=249 componentes=1 thalweg_nascente=52 thalweg_foz=21 mar=true sem_fim=false
+OK agua_entra_na_cava passos=2 fundo=true topo=false fonte=48 events_no_harness=4 fila_final=0 quiet=true cava=[(6, 49, 85), (6, 48, 85)]
+OK agua_nao_sobe acima_da_fonte=0 molhadas=1 fonte=48 cava=[(6, 49, 85), (6, 48, 85)]
+OK escoamento_paga_o_orcamento worst_frame_ms=10.84 teto_dreno_ms=15.28 budget=8.00 nivel=5.42 scan=1.31 commit=0.55 janela_hitch=33.30 | escritas_pico=2 teto_escritas=24 passos=2 frames_de_malha=13 chunks_malhados=5 quiet=true
+OK quiesce_esgota_a_agua passos=2 fila=0 gatilho=2 ticks=0 agua_viva=1 agua_no_disco=1 agua_pos_load=1 quiet=true slot_ok=true cava=[(6, 49, 85), (6, 48, 85)]
+```
+
+O que se pedia ao pin era a **reprodução**, e ela está nos quatro números que o §12 publicou da worktree e o
+clone devolveu iguais: `cava=[(6, 49, 85), (6, 48, 85)]`, `celulas=249 saltos=0 componentes=1`,
+`thalweg_nascente=52 thalweg_foz=21 mar=true`, `passos=2 fundo=true topo=false fonte=48`. O que **não** é
+igual é o tempo do dreno — `worst_frame_ms=10,84 / teto_dreno_ms=15,28 / nivel=5,42` aqui contra
+`11,28 / 17,36 / 6,80` no §12, mesma árvore, veredito igual. É a face do **#61** que aquele furo descreve (o
+`teto_dreno` monta-se com o `level_us` lido **antes** do dreno), e aqui ela aparece como folga de 4,5 ms entre
+duas corridas do mesmo binário: a checagem passa nas duas, e nenhum dos dois números serve para comparar
+árvores.
+
+### As sete suítes no clone, e os três vermelhos que não são do clone
+
+| Runner | pid / fim / exit | Rodapé | Contra a worktree (§13) |
+| --- | --- | --- | --- |
+| `tests/smoke_test.tscn` | `26364` / 01:33:21 / **1** | `== 278 checagens  2 falhas  71.1 s de teste ==` | **278 / 2** — iguais |
+| `tests/aether_reactions_test.gd` | `26272` / 01:34:12 / **1** | `330 checagens 10 falhas 49.520 s` | **330 / 9** — **+1**, § abaixo |
+| `tests/block_physics_test.gd` (1ª) | `31296` / 01:34:42 / **1** | `16 checagens 2 falhas 8/9 testes concluidos 28.470 s` | **16 / 0** — **+2**, § abaixo |
+| `tests/block_physics_test.gd` (2ª) | `20184` / 01:36:30 / 0 | `16 checagens 0 falhas 9/9 testes concluidos 28.086 s` | **16 / 0** — igual |
+| `tests/simulation_rng_test.gd` | `23588` / 01:34:46 / 0 | `27 checagens 0 falhas 3.372 s` | **27 / 0** — igual |
+| `tests/tick_journal_test.gd` | `27636` / 01:34:55 / 0 | `128 checagens 0 falhas 7/7 testes concluidos 7.409 s` | **128 / 0** — igual |
+| `tests/af_bakeoff.gd --arm=A` | `15176` / 01:35:10 / 0 | `12 checagens 0 falhas 12.946 s` | **12 / 0** — igual |
+| `tests/af_bakeoff.gd --arm=C` | `15172` / 01:35:24 / 0 | `12 checagens 0 falhas 12.414 s` | **12 / 0** — igual |
+
+Os censo não se moveram em nenhum runner, e as duas invariâncias de geometria saem byte a byte as do §13 e as
+do re-rome:
+
+```
+OK triangles do boot == referencia            219796/219796
+OK corpo do mundo == SHA de referencia        c81486d5fdb6bf4609ff015c9457decc
+  [PASS] agua nao muda a malha                  base=219796  espelho=219796  sessao=219796
+GATE braco=A ... edit_count=52 triangles_lote=219832 corpo=c81486d5fdb6bf46
+```
+
+A composta do bake-off no clone: **10 063,18 ms** (A) e **9 874,50 ms** (C) contra o teto herdado de
+**11 313,03 ms** — a mesma leitura da worktree (`10 035,11` / `10 173,60`), com a mesma recusa deste documento
+de ler o Δ como efeito: `mean_build_us` 72 663 / 72 143 aqui contra os 52 × `span_us` (147 025 / 149 095) que
+o **#62** já nomeou como as duas grandezas que o teto antigo somava.
+
+### O vermelho do clone era a janela, e o par com testemunha prova antes de qualquer afirmação
+
+`queda_nao_custou_tempo_de_ninguem` caiu no clone (`pin26_block_vermelho.log`) com
+`B cascata no tick 500: ticks=1000 worst=27.20 ms ... teto do passo=25.0 ms dos 50 ms do budget` — 2,2 ms
+acima do teto — e as reações caíram com a décima falha, `nenhum estouro de subtree no budget | trips_solo=0
+trips_matilha=1`, que a worktree não tinha. Lido assim, o par "clone vermelho × worktree verde" tentaria virar
+causa de perna. Ele **não vira**, e a razão é um experimento de dez segundos com amostrador ligado, na ordem
+clone→worktree, com as duas árvores de código idênticas (`src d91bb1cd…`, `tests 07e9244e…` nos dois lados):
+
+```
+[clone   ] MED_RUN pid=20184 01:36:01 -> 01:36:30 exit=0  16 checagens 0 falhas 9/9 28.086 s
+           OK queda_nao_custou_tempo_de_ninguem A worst=14.79 | B worst=16.17 ms
+[worktree] MED_RUN pid=22500 01:36:30 -> 01:37:05 exit=1  16 checagens 2 falhas 8/9 33.269 s
+           FALHA queda_nao_custou_tempo_de_ninguem A worst=16.88 | B worst=41.53 ms  teto=25.0
+```
+
+Ou seja: **a mesma revisão commitada ficou verde no clone e vermelha na worktree, corrida imediatamente
+depois**, e o `worst` do braço B moveu 16,17 → 41,53 ms (+157 %) sem nenhuma linha de código entre as duas. A
+testemunha é `pin26_carga_bloco.log` (`tools/carga_por_janela.ps1 -n 75 -step 1 -proj C:\Aetherfall`, amostras
+em UTC):
+
+| Janela | Amostras | Motor da corrida | `engine-probe:26492` | `load` |
+| --- | --- | --- | --- | --- |
+| **verde** (clone, 05:36:00–05:36:28) | 16 | `pid=3280` a 93–105 % | acima de 500 % em **2** (808, 823) | 11–67 % |
+| **vermelha** (worktree, 05:36:29–05:37:02) | 18 | `pid=27500` a 79–106 % | **752–831 % em 14** e **1223/1282/1350 % em 3** | ≥ 63 % em 17 de 18, **100 %** em 2 |
+
+O processo estrangeiro que decide o par é `engine-probe` — **8 a 13 núcleos** durante a janela vermelha inteira
+e só as duas últimas amostras da verde. A régua de 25 ms mede o passo de simulação **deste** processo com a
+máquina disputada por outro; ela não separa as duas coisas. Isso é a pena dos **#31 / #56 / #60** na forma mais
+limpa que ela já apareceu nesta casa: duas corridas da *mesma* árvore, a dez segundos de distância, vereditos
+opostos, com testemunha dos dois lados. Consequência publicada, não escondida: **o `16 / 0` do clone e o
+`16 / 0` da worktree valem, e o `27,20 ms` do clone vermelho vale como número de janela carregada** — nenhum
+deles vale como comparação entre árvores, e o par vermelha↔verde com a mesa livre continua débito deste elo
+(o **#31** não fecha aqui; fecha a régua, não a causa).
+
+Uma correção de leitura que este próprio documento carregava: o item 2 de "O que §12 **não** afirma" nega as
+outras suítes com a frase literal **"Nenhuma das outras suítes"**, e o §13 — que é o título que diz "as cinco
+suítes re-corridas com a fila ligada" — imprime **oito** linhas, todas da **worktree**. Com §14 a folha passa a
+ter **nove** corridas da worktree (o gate do §12 + as oito do §13) e **oito** do clone (o gate + sete, com
+`block_physics` duas vezes), cobrindo os **sete** runners nos dois lados. O que falta nas duas metades é a
+janela livre, não a corrida.
+
+### O que §14 **não** afirma
+
+1. **Nenhum pixel.** A sonda com janela do §5.2 (`SHADER ERROR 0`, o par de PNG do mesmo enquadramento) continua
+   não corrida nesta árvore — o pin é headless, e headless não exercita o `RenderingDevice`.
+2. **Nenhuma das três réguas de documento** rodou aqui; isso é item 6 e está depois desta folha.
+3. **O pin é de `e7e48e6`.** O commit seguinte, `3dc1d55`, renumerou os dois furos do §12 (**#75→#84**,
+   **#77→#85**) e escreveu **comentário** em `tests/water_world_test.gd`: `src` continua `d91bb1cd…` e `tests`
+   passa a `3bc9ce2e…`. A única corrida re-feita ali é o gate
+   ([`sim26_gate_pos_renumero.log`](sim26_gate_pos_renumero.log), `pid=26336`, 01:50:02, exit 0,
+   **`16 checagens 0 falhas 9/9 testes concluidos 24.151 s`**); as outras sete não foram re-corridas e os
+   números delas desta folha são os de `e7e48e6`.
+4. **O crash do import não tem dono de código.** Ele tem número (**#86**), tem as quatro corridas e tem a
+   afirmação negativa que elas sustentam (não é da água, não é do exe); não tem stack nem reprodução.
+5. **Nada foi pushado.** A branch está em `3dc1d55` local; `git ls-remote --heads origin` continua sendo a
+   única prova de publicação, e o `push` é palavra do dono.
