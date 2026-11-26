@@ -687,6 +687,19 @@ escrita assim, com o dono de pagar a dívida sendo a próxima perna que rodar a 
 o amostrador ligado; (3) a fila serializada, que volta a **22 → 17 → 18 → 20 → 13** no pouso da 23 — a
 23 entrou na frente de todas por decisão do dono, e a 22 ainda está em voo na árvore primária.
 
+**Pauta autorizada em 2026-11-25, nada escrito ainda: o pedido de água viva.** A palavra dele — *"ter cor
+de rio quando for rio, trabalahr fsica dos fluidos, pois ela nao tem comportamento de fluido, nao entra onde
+deveria entrar"* — abre [`docs/planos/26-agua-viva-rio-e-escoamento.md`](planos/26-agua-viva-rio-e-escoamento.md),
+branch `feat/agua-viva-rio-e-escoamento-26` em worktree próprio (`.qoder/worktrees/agua-viva-26`, base
+`36e842c`), com o registro no [`AGENTS.md`](../AGENTS.md) como "Extensão de 2026-11-25 (3)" e a rodada
+"Rodada 2026-11-25 (14)" abaixo. A leitura da base devolve as três ausências com número — `Block.WATER`
+escrito em **uma** linha ([world_gen.gd:196](../src/world/world_gen.gd#L196)), a fila filtrando por
+`has_gravity` ([block_update_queue.gd:89](../src/world/block_update_queue.gd#L89)) e o `COLOR.a` da água
+escrito `1.0` sem comprador ([voxel_world.gd:775-779](../src/world/voxel_world.gd#L775-L779)) — e a página
+abre os furos **#64**, **#65** e **#66**, cada um com dono. A exceção de ordem é **24 → 26 → 22 → 18 → 20 →
+13** e a consequência de versão está declarada antes do código: `GEN_VERSION 4 → 5`, com as cinco assinaturas
+re-pinadas por corrida real, não por edição. **Nenhuma linha de `src/` existe por esta pauta.**
+
 ## Falta
 
 Por dependência, não por preferência (cada item aberto tem um dossiê de leitura em [`docs/planos/`](planos/README.md): premissa nomeada, estado do código com `arquivo:linha`, gate headless e custo pelas quatro perguntas — nenhum dossiê rodou a engine e nenhum fecha gate):
@@ -9971,3 +9984,114 @@ Ficam escritos como dívida, não como feito:
 - **#57** (o README mandando correr uma cena que o Passo 4 da 22 aposentou) tem dono escrito e nenhuma
   linha trocada: é da perna 22, que ainda está em voo com **+389/−28** não commitados em `src` e
   `tests` na ponta `114bcd2` do worktree.
+
+## Rodada 2026-11-25 (14) — a água viva vira pauta: o dossiê 26 escrito antes de qualquer linha de `src/` (branch `feat/agua-viva-rio-e-escoamento-26`, base `36e842c`, worktree `.qoder/worktrees/agua-viva-26`)
+
+Nenhuma linha de `src/` existe por esta rodada, e ela não fecha gate de fase (mandato 4). É pauta +
+registro de ordem, escritos **antes** do código como exige o mesmo mandato.
+
+### O pedido, nas palavras do dono
+
+*"certo, a agua tem que melhorar, ter cor de rio quando for rio, trabalahr fsica dos fluidos, pois ela nao
+tem comportamento de fluido, nao entra onde deveria entrar e aswsim vai, melhorar isso pro favor e outras
+cosias que faltavam, textura, cresciemnto de mato, arvore, plantas e assim vai, tudo relacioado ao ambiente
+pra ser vivo"*. Três metades, e a leitura deu casas diferentes para cada uma: **leito de rio com cor** e
+**água que entra onde deve** são o dossiê 26; **textura, crescimento de mato, árvore e plantas** já têm
+página — a **18** (grama que cresce, `PLANT` = id 17) e a **Fase 5 da 23** (materiais dos blocos) — e esta
+perna não escreve nelas, só fixa a posição delas na fila (§8 da página) para não abrir duas frentes sobre o
+mesmo [`block_defs.gd`](../src/world/block_defs.gd).
+
+### O que a leitura da base devolveu, com o número
+
+Quatro coisas, e nenhuma é adjetivo:
+
+1. **Não há rio: há cubas.** `Block.WATER` é escrito em **uma** linha de todo `src/` — o grep de
+   `Block.WATER` devolve a tabela de propriedades, duas leituras e o writer
+   [`world_gen.gd:196`](../src/world/world_gen.gd#L196), que preenche `h + 1 … SEA_LEVEL` coluna por coluna
+   no boot. O que parece rio é a cuba que `_basin` afunda
+   ([`world_gen.gd:104-106`](../src/world/world_gen.gd#L104-L106), ruído de frequência `0,0055` e **1
+   oitava**) até abaixo do mar, com a margem `WETLAND → SAND`
+   ([`:129-130`](../src/world/world_gen.gd#L129-L130), [`:165-168`](../src/world/world_gen.gd#L165-L168)).
+   Cuba não tem jusante: aberta, nada a move, e um buraco abaixo do nível do mar não enche.
+2. **A fila existente recusa água por construção.** [`block_update_queue.gd:89`](../src/world/block_update_queue.gd#L89)
+   filtra por `has_gravity`, `_gravity` é verdade só para `SAND`
+   ([`block_defs.gd:156`](../src/world/block_defs.gd#L156)), a célula guarda **um** valor
+   ([`:20`](../src/world/block_update_queue.gd#L20), [`:95`](../src/world/block_update_queue.gd#L95)) e
+   `_due()` ordena por Y descendo ([`:103-117`](../src/world/block_update_queue.gd#L103-L117)). É
+   gravidade de sólido. Reaproveitá-la para fluido foi o braço rejeitado do §3.5 da página.
+3. **A cor do rio não tem portador — e o portador existe, escrito `1.0`.** O `COLOR` do grupo de água fecha
+   com alfa constante ([`voxel_world.gd:775-779`](../src/world/voxel_world.gd#L775-L779)) enquanto a cor vem
+   de dois `uniform` **globais** ([`water_surface.gd:58-59`](../src/world/water_surface.gd#L58-L59))
+   misturados por profundidade (`:175`, `:186-187`). É o espelho do **#43** do lado da água: canal escrito,
+   lido por ninguém. Dono: esta perna, pagando a checagem `cor_tem_portador`.
+4. **O atlas tem ordem, não índice livre.** Os 14 pintores consomem **um único** `RandomNumberGenerator` em
+   sequência ([`voxel_atlas.gd:13-14`](../src/world/voxel_atlas.gd#L13-L14), chamadas
+   [`:16-29`](../src/world/voxel_atlas.gd#L16-L29), `_bench` por último em `:29`), então inserir um pintor no
+   meio re-deriva os tiles de todos os blocos depois dele; `generate_mipmaps(false)`
+   ([`:36`](../src/world/voxel_atlas.gd#L36)) sem tratamento de borda faz o tile vizinho sangrar no mip da
+   água. Tiles livres `23…63`, reserva `10…18` em [`block_defs.gd:39`](../src/world/block_defs.gd#L39).
+
+A quarta leitura da lista acima é a que mais pesa no traçado, e vale contá-la junto: `_spawn_flatten`
+([`world_gen.gd:111-119`](../src/world/world_gen.gd#L111-L119)) substitui a altura por um `base` fixo até
+`d ≤ 6` e mistura até `d = 16`, então dentro do disco não existe "vizinho mais baixo" — um traçado ingênuo
+**morre ali** ou **atravessa o spawn por dentro**, e o spawn é onde o jogador nasce.
+
+### O que a página decide
+
+Rio por **acumulação D8** sobre o relevo com o corte **dentro de `surface_height`** (§3.2), mais uma
+segunda passada que torna o thalweg **monótono** — "água nunca sobe" sai verdade por construção, não por
+checagem. Rejeitado o braço "rio como `edits`" porque `apply_edits` escreve por `_write_raw` e **não** emite
+`block_changed` ([`voxel_world.gd:214`](../src/world/voxel_world.gd#L214)) e deixaria o relevo com duas
+fontes, enquanto locomoção do lobo, `y` do rastro, spawn seguro e malharia leem todos `surface_height`. O
+número que reabre o braço: **+120 ms** sobre os `936–962 ms` de geração medidos. A correnteza entra como
+`COLOR.a` da água (§3.4, sem id de bloco novo) e o escoamento como `src/world/water_sim.gd` com fila,
+relógio e teto próprios (§3.5), rodando depois de `block_updates.flush(clock.tick)`
+([`main.gd:343-344`](../src/main.gd#L343-L344)) e pagando a malha **dentro** do orçamento de 8 000 µs que a
+perna 24 criou. O gate (§5.1) é um runner **próprio** — `tests/water_world_test.gd`, oito checagens — e o
+motivo é fila, não gosto: a 24 e a 22 Fase 4 estão ambas escrevendo `tests/aether_reactions_test.gd`. No
+gate, o trio de peças do frame é lido **depois** do dreno, que é exatamente o conserto do **#61**.
+
+### Ordem, exceção registrada antes do código
+
+A fila viva era **24 → 22 → 18 → 20 → 13** e passa a **24 → 26 → 22 → 18 → 20 → 13**, com a 23 Fase 5 atrás
+da 18. A 26 vem **depois da 24** porque as duas escrevem `voxel_world.gd` e os §§3.4/3.6 consomem o orçamento
+que ela está criando agora — co-escrita sem ordem decidida é o incidente do dossiê 03 (item 6 de
+"Branches"). Vem **antes da 22** porque o choque entre as duas é de **merge**, não de arquivo. Vem **antes
+da 18** porque o teto de malha do escoamento é a régua contra a qual o crescimento dela drena, e a 18
+**re-rome o gate** na árvore resultante (item 5). A perna roda em worktree separado porque a árvore primária
+está checkoutada em `perf/malha-orcamento-de-tempo-24` e o worktree da 22 Fase 4 está em voo.
+
+### Consequência de versão, declarada agora
+
+`GEN_VERSION: 4 → 5` ([`world_gen.gd:6`](../src/world/world_gen.gd#L6)), então save velho é recusado com
+mensagem ([`main.gd:1136`](../src/main.gd#L1136)) — o precedente da casa, sem migração: a projeção nasce da
+seed. Cinco números publicados deixam de valer e só voltam por corrida real na árvore do código: as quatro
+assinaturas de terreno ([`smoke_test.gd:24-31`](../tests/smoke_test.gd#L24-L31), comparadas em
+`bioma_nao_altera_terreno` [`:1563-1571`](../tests/smoke_test.gd#L1563-L1571)), o `tri == 214448` de
+`agua_nao_muda_a_malha` ([`smoke_test.gd:538-539`](../tests/smoke_test.gd#L538-L539) e
+[`af_bakeoff.gd:41`](../tests/af_bakeoff.gd#L41)), o `REF_BODY_SHA`
+([`af_bakeoff.gd:45`](../tests/af_bakeoff.gd#L45)) e os hashes do journal, que carimba a versão
+([`tick_journal.gd:36`](../src/persistence/tick_journal.gd#L36)). `Channel.COUNT`
+([`aether_field.gd:9`](../src/world/aether_field.gd#L9)) continua **3** e `FORMAT_VERSION`
+([`tick_journal.gd:4`](../src/persistence/tick_journal.gd#L4)) continua **1**: a projeção se move por
+decisão de versão explícita, registrada aqui, e não por vazamento de código de render.
+
+### Furos que esta leitura abre, com dono
+
+- **#64** — o `COLOR.a` do grupo de água é escrito `1.0` em
+  [`voxel_world.gd:775-779`](../src/world/voxel_world.gd#L775-L779) e não tem comprador no shader. Dono:
+  perna 26 §3.4, com a checagem `cor_tem_portador` pagando o número.
+- **#65** — os 14 pintores do atlas dividem **um** RNG em sequência e o mip não tem tratamento de borda:
+  tile novo no meio re-deriva os vizinhos, e o mip da água sangra no do bloco ao lado. Dono: perna 26 §3.7
+  para os quatro tiles novos (pintados **depois** de `_bench`); o sangramento de mip em geral fica aberto.
+- **#66** — a plataforma de spawn é um disco de altura constante, onde "vizinho mais baixo" não existe.
+  Dono: perna 26 §3.2, que exclui o disco do canal e ordena o traçado por altura, não por índice.
+
+### O que nada disso fecha
+
+Nenhum gate de fase. A fila P0/P1 continua aberta nos mesmos elos — budget HOT dos cinco lobos sem
+colheita, censo multi-semente sem corrida, bake-off de AF sem número — e as cinco assinaturas que a 26
+re-pinha só valem depois da corrida do commit de código, não desta pauta. Fica aberto também o fato lido
+nesta passada e não resolvido por ela: a `main` **local** está **17 commits** à frente da `origin/main`
+publicada (`36e842c` contra `114bcd2`) — trabalho de outra mão ainda não publicado —, então o pin desta
+perna é contra a `main` local e o `push` continua palavra do dono.
