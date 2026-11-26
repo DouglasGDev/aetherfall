@@ -67,11 +67,16 @@ var weather: Weather = null
 ## anel ao WaterFx por `Callable`. Nenhum dos tres no conhece o tipo do outro além do que o
 ## `main.gd` liga aqui.
 var rain_fx: RainFx = null
-## A queda de bloco (dossie 17 §3): a fila e o UNICO leitor de `world.block_changed` e o
+## A queda de bloco (dossie 17 §3): a fila era o UNICO leitor de `world.block_changed` e o
 ## spawner e o dono dos graos em voo. Nenhum dos dois varre o mundo -- o numero que prova e
 ## `reads == 0` em 1.000 ticks sem edicao, na checagem `queda_sem_varredura_de_mundo`.
 var block_updates: BlockUpdateQueue = null
 var block_spawner: FallingBlockSpawner = null
+## A agua que escoa (dossie 26 §3.1/§3.5): a segunda leitora de `world.block_changed` em `src/`.
+## Estado proprio, teto proprio (`FLOW_PER_TICK`/`FLOW_QUEUED`) e relogio proprio -- por isso nao
+## e o `BlockUpdateQueue` com uma regra a mais: as duas físicas passariam a dividir um orcamento,
+## que e exatamente o fork que o §3.5 rejeitou. `setup_water_flow` e o unico lugar onde ela nasce.
+var water_sim: WaterSim = null
 var wolves: Array = []
 var elapsed: float = 0.0
 var stats := {"mined": 0, "placed": 0, "wolves_felled": 0, "deaths": 0}
@@ -172,6 +177,10 @@ func _ready() -> void:
 	# participar da gravidade. A primeira leitura de `block_changed` numa pilha gerada seria o
 	# boot movendo o mundo.
 	setup_block_physics(self)
+	# Dossie 26 §3.1: a agua escoando e a SEGUNDA leitora de `world.block_changed` e nasce pela
+	# mesma porta, depois da geracao. O rio ja veio do `generate`; o que entra aqui e a coluna que
+	# se move quando o jogador abre uma celula na barranca.
+	setup_water_flow()
 
 	aether = AetherField.new()
 	aether.setup(world)
@@ -341,6 +350,15 @@ func _sim_tick() -> void:
 	# aqui so integra no tick seguinte (o `fresh` do corpo recusa o primeiro passo), senao a
 	# conversao e a queda cairiam no mesmo `worst_step_ms` e a atribuicao do budget sumiria.
 	block_updates.flush(clock.tick)
+	# Dossie 26 §3.6: o escoamento roda depois da fila de gravidade e antes dos graos em voo,
+	# dentro do cronometro do passo -- `begin_step`/`end_step` mede essas escritas e o journal le o
+	# grid depois delas. A fila da agua e alimentada pelo sinal, que e sincrono, entao o que a
+	# posicao compra e isto: a celula que a fila de gravidade acabou de esvaziar ja esta aberta
+	# quando a coluna decide por onde escorrer. O `water_sim` e nulo numa sessao montada a mao (os
+	# harnesses que nunca passam pelo `_ready`) -- o Nil no caminho do tick e o defeito que a
+	# perna 17 mediu em 11.693 chamadas.
+	if water_sim != null:
+		water_sim.step(dt)
 	block_spawner.step(dt)
 	_aether_cd -= dt
 	if _aether_cd <= 0.0:
@@ -1161,6 +1179,10 @@ func load_game() -> void:
 	# (voxel_world.gd:214-224 escreve por `_write_raw`), entao a fila nao se encheu sozinha.
 	block_updates.clear()
 	block_spawner.clear()
+	# Dossie 26 §3.6: pelo mesmo motivo, e pela mesma porta. Uma celula pendente da sessao anterior
+	# escorreria sobre um grid restaurado, escrevendo agua que o disco nao gravou.
+	if water_sim != null:
+		water_sim.clear()
 	var p: Dictionary = d.get("player", {})
 	player.feet_to_spawn(Vector3(float(p["feet"][0]), float(p["feet"][1]), float(p["feet"][2])))
 	player.yaw = float(p.get("yaw", 0.0))
@@ -1281,6 +1303,17 @@ func setup_block_physics(stage: Node3D) -> void:
 	block_updates.attach(world, block_spawner)
 
 
+## Monta o escoamento sobre o mesmo `world`. Metodo, e nao linha solta dentro do `_ready`, pela
+## mesma razao declarada em `setup_block_physics`: quem monta sessao escrevendo campo na mao nao
+## passa pelo `_ready`, e aqui a ausencia e tratada como ausencia (o tick protege de Nil, o
+## `diagnostics()` devolve fila vazia) porque nenhuma das suítes antigas pede água viva.
+## `setup_water_flow` nao precisa de palco: o escoamento escreve pelo `set_block` do mundo e nao
+## poe node no ar, entao ao contrario da queda de bloco ele nao tem corpo visual para pendurar.
+func setup_water_flow() -> void:
+	water_sim = WaterSim.new()
+	water_sim.setup(world)
+
+
 ## Os numeros da queda de bloco, num lugar so: o F3, o `diagnostics()` e a suíte (dossie 17
 ## §3.6) leem a mesma tabela. `reads` e `events` sao os dois lados da promessa de que a fila
 ## nao varre -- sem eles "a fila e barata" seria adjetivo.
@@ -1295,16 +1328,31 @@ func block_stats() -> Dictionary:
 ## Quiesce do save (dossie 17 §3.7). O `clock.tick` NAO avanca aqui: o journal exige
 ## `tick == last + 1` e o save nao e passo de simulacao -- por isso a fila usa o proprio
 ## contador interno para adiar o re-teste, e nao o tick que ganha como diagnostico.
+##
+## Dossie 26 §3.6: a fila de agua entra no mesmo laço, com o mesmo contador proprio, porque o
+## disco nao pode gravar coluna em movimento. Sem isso o save gravaria a agua no meio do caminho e
+## o load -- que limpa o estado transitorio -- devolveria uma celula molhada que ninguem escreveu.
 func settle_block_updates(max_steps: int = 400) -> Dictionary:
 	var steps: int = 0
 	while steps < max_steps:
-		if int(block_updates.stats()["queued"]) == 0 and block_spawner.falling.is_empty():
+		if _settled():
 			break
 		block_updates.flush(clock.tick)
+		if water_sim != null:
+			water_sim.step(clock.step_duration())
 		block_spawner.step(clock.step_duration())
 		steps += 1
-	return {"steps": steps, "quiet": int(block_updates.stats()["queued"]) == 0
-			and block_spawner.falling.is_empty()}
+	return {"steps": steps, "quiet": _settled()}
+
+
+## As tres condicoes do repouso, uma vez so: o `while` e o retorno tem de perguntar a mesma coisa,
+## e um numero que so aparece na saida do quiesce e o que o `diagnostics()` publica.
+func _settled() -> bool:
+	if int(block_updates.stats()["queued"]) != 0:
+		return false
+	if not block_spawner.falling.is_empty():
+		return false
+	return water_sim == null or int(water_sim.stats()["queued"]) == 0
 
 
 func diagnostics() -> Dictionary:
@@ -1337,6 +1385,10 @@ func diagnostics() -> Dictionary:
 		# Dossie 17 §3.6: ao lado de `dropped_ticks` porque e a mesma categoria -- quantos
 		# passos o orcamento nao absorbheu. Estourar o teto da fila adia grao, nao perde.
 		"block_updates": block_stats(),
+		# Dossie 26 §3.6: a fila da agua sai do lado do da gravidade porque e a mesma categoria --
+		# quantas celulas aguardam, quantas escritas o ultimo passo custou, e o teto que decide as
+		# duas perguntas. Sem esta chave "o escoamento tem orcamento proprio" seria adjetivo.
+		"water_flow": water_sim.stats() if water_sim != null else {},
 		"on_ground": player.body.on_ground, "feet": player.body.feet_pos,
 		"journal": tick_journal.diagnostics(),
 		# Dossie 23 §3.6: o teto do FX e aritmética dos `amount` declarados e os

@@ -63,6 +63,10 @@ const MAX_DRAIN_STEPS: int = 900
 ## Profundidade da cava aberta na barranca — duas células, o mínimo que distingue "molhou a
 ## borda" de "encheu o buraco".
 const CAVA_DEPTH: int = 2
+## Lâmina mínima da coluna-fonte para a cava valer como candidato: `WATER_MIN_DEPTH + 1`. É a
+## cláusula de conservação do §3.5 (a fonte cede uma célula e continua com `WATER_MIN_DEPTH`),
+## lida aqui como número porque a seleção precisa de um critério, não de adjetivo.
+const CAVA_LAMINA_MIN: int = 3
 ## A janela de travada do §5.2 da página: nenhum teto composto de malharia pode ser publicado
 ## acima dela, senão o corte apenas trocou de vítima (furo #41).
 const HITCH_WINDOW_MS: float = 33.30
@@ -379,7 +383,33 @@ func _colunas_alagadas(w: VoxelWorld, canal: Dictionary, fora_do_canal: bool) ->
 
 ## A cava encostada no rio: a célula da barranca que está acima do nível da lâmina, aberta em
 ## duas células. Sem canal não há onde encostar — daí o `{}` — e é isso que a checagem 5 nomeia.
+## A cava encostada no rio, escolhida por **geometria satisfeita**, não por ordem de tabela.
+##
+## As checagens 5 e 6 pedem juntas `fundo == WATER` e "nenhuma célula acima da fonte molhada",
+## e as duas só coexistem quando o fundo cavado cai EXATAMENTE no nível da lâmina: o fundo é
+## `top - (CAVA_DEPTH - 1)`, logo `top - wy == CAVA_DEPTH - 1` (= 1 com a cava de duas células).
+## Com `top - wy == 2` o fundo fica uma célula acima da fonte, a água teria de subir para
+## molhá-lo, e a asserção da 6 nega a da 5 — o par fica insatisível por geometria e não por
+## falta de escoamento, que é justamente a classe do **#75**.
+## `docs/evidence/agua-viva-26/sim26_probe_cava.gd`, corrida em `sim26_cava_probe.log`, mede os
+## 291 candidatos do mundo-pinado: 184 com `delta == 1` e 125 desses com lâmina ≥ 3, e o primeiro
+## da ordem de `river_columns()` é `delta=2, lamina=1` (`34,99 -> 35,99`). A seleção antiga
+## devolvia esse primeiro candidato, não o primeiro que as checagens podem molhar.
+##
+## A lâmina mínima é o `WATER_MIN_DEPTH + 1` do §3.5: uma coluna rasa demais para ceder não é
+## candidata, e aceitá-la faria a checagem 5 falhar pela cláusula de conservação em vez do
+## caminho.
+##
+## A escolha é **memorizada por mundo de prova** e feita no mundo intacto: a checagem 5 cava e
+## drena `this h`, e a 6 lê o mesmo buraco. Reescolher depois do dreno devolve outro candidato —
+## medido na primeira corrida com o `water_sim` na árvore, a 5 molhando `(6,49,85)/(6,48,85)` e a 6
+## cavando `(4,49,83)/(4,48,83)` e achando `molhadas=0` porque ninguém abriu aquela célula. A
+## cavando `(4,49,83)/(4,48,83)` e achando `molhadas=0` porque ninguém abriu aquela célula. A
+## asserção da 6 é sobre a coluna que a 5 encheu; uma cava re-escolhida entre as duas perguntas
+## assaria um buraco que nenhum passo molhou — isso é o **#77**, irmão de tempo do **#75**.
 func _cava(h: Dictionary) -> Dictionary:
+	if h.has("cava_escolhida"):
+		return h["cava_escolhida"]
 	var w: VoxelWorld = h.get("world")
 	var canal: Dictionary = _canal(h)
 	if w == null or canal.is_empty():
@@ -393,13 +423,29 @@ func _cava(h: Dictionary) -> Dictionary:
 			if canal.has(nb) or not VoxelConfig.in_world_bounds(Vector3i(nb.x, 1, nb.y)):
 				continue
 			var top := w.surface_height(nb.x, nb.y)
-			if top <= wy or top > wy + CAVA_DEPTH + 1:
+			if top - wy != CAVA_DEPTH - 1:
+				continue
+			if _lamina(w, c.x, c.y, wy) < CAVA_LAMINA_MIN:
 				continue
 			var cells: Array = []
 			for k in CAVA_DEPTH:
 				cells.append(Vector3i(nb.x, top - k, nb.y))
-			return {"rio": c, "wy": wy, "cava": cells, "fonte": wy, "borda": top}
+			var escolha := {"rio": c, "wy": wy, "cava": cells, "fonte": wy, "borda": top,
+					"delta": top - wy, "lamina": _lamina(w, c.x, c.y, wy)}
+			h["cava_escolhida"] = escolha
+			return escolha
+	h["cava_escolhida"] = {}
 	return {}
+
+
+## Quantos `WATER` contíguos a coluna tem descendo de `wy` — a lâmina que o §3.5 conserva.
+func _lamina(w: VoxelWorld, x: int, z: int, wy: int) -> int:
+	var n: int = 0
+	var y: int = wy
+	while y >= 0 and w.get_block(Vector3i(x, y, z)) == WATER:
+		n += 1
+		y -= 1
+	return n
 
 
 func _dig(h: Dictionary, sc: Dictionary, record: bool) -> int:
@@ -708,11 +754,11 @@ func _test_agua_entra_na_cava() -> bool:
 	var sc: Dictionary = _cava(h)
 	if sc.is_empty() or not _rodar_sim(h):
 		return _check(false, "agua_entra_na_cava", _signature(
-			("cava_possivel=%s sim=%s: sem water_sim.gd nada escoe, e a agua de hoje "
+			("cava_possivel=%s sim=%s cava=%s: sem water_sim.gd nada escoe, e a agua de hoje "
 			+ "so existe onde a geracao a pos (o range de agua em generate_chunk, "
 			+ "src/world/world_gen.gd) -- abrir um buraco na "
 			+ "barranca nao muda nenhuma celula") % [
-				str(not sc.is_empty()), str(_rodar_sim(h))]))
+				str(not sc.is_empty()), str(_rodar_sim(h)), str(sc.get("cava", []))]))
 	var w: VoxelWorld = h["world"]
 	var abertos := _dig(h, sc, false)
 	var d: Dictionary = _drenar(h, MAX_DRAIN_STEPS)
@@ -723,9 +769,9 @@ func _test_agua_entra_na_cava() -> bool:
 	var log: Array = h["log"]
 	return _check(abertos == CAVA_DEPTH and int(d["passos"]) > 0 and bool(no_fundo),
 		"agua_entra_na_cava", ("passos=%d fundo=%s topo=%s fonte=%d events_no_harness=%d "
-		+ "fila_final=%d quiet=%s") % [
+		+ "fila_final=%d quiet=%s cava=%s") % [
 			int(d["passos"]), str(no_fundo), str(no_topo), int(sc["fonte"]), log.size(),
-			int(d["fila"]), str(bool(d["quiet"]))])
+			int(d["fila"]), str(bool(d["quiet"])), str(sc["cava"])])
 
 
 # §5.1 item 6 — a cláusula de massa do §3.5: nível assenta no nível da fonte, nunca acima.
@@ -735,8 +781,9 @@ func _test_agua_nao_sobe() -> bool:
 	var sc: Dictionary = _cava(h)
 	if sc.is_empty() or not _rodar_sim(h):
 		return _check(false, "agua_nao_sobe", _signature(
-			"sem escoamento nao ha coluna para censar, e a assercao de hoje e verdadeira por "
-			+ "ausencia de movimento, nao por regra de nivel: nada empurra agua para cima"))
+			("sem escoamento nao ha coluna para censar, e a assercao de hoje e verdadeira por "
+			+ "ausencia de movimento, nao por regra de nivel: nada empurra agua para cima | cava=%s")
+			% str(sc.get("cava", []))))
 	var w: VoxelWorld = h["world"]
 	var acima := 0
 	var molhadas := 0
@@ -803,13 +850,16 @@ func _test_quiesce_esgota_a_agua() -> bool:
 	var sc: Dictionary = _cava(h)
 	if sc.is_empty() or not dg.has(DIAG_KEY) or not _has_method_in(_main, "settle_block_updates"):
 		return _check(false, "quiesce_esgota_a_agua", _signature(
-			("o quiesce de hoje drena block_updates e block_spawner apenas (main.gd:1298-1307): "
+			("o quiesce do save drena a fila de gravidade e os graos em voo, e so esses dois: "
 			+ "sem a fila de agua no diagnostics() o disco pode gravar o mundo com agua no meio "
 			+ "do caminho  cava_possivel=%s") % str(not sc.is_empty())))
 	# A cava aqui e gravada (`record = true`): a pergunta e o que o disco ve, e a lavra do
 	# jogador e gravada pelo mesmo motivo. O `load_game()` no fim devolve a sessão ao que era.
 	_dig(h, sc, true)
 	var ticks := 0
+	# O gatilho e lido DEPOIS da lavra: `dg` acima é o snapshot que prova a chave, e o `queued`
+	# de antes do `set_block` é zero por construção — a fila só existe porque o sinal chegou.
+	dg = _main.diagnostics()
 	var fila_no_gatilho := int((dg.get(DIAG_KEY, {}) as Dictionary).get("queued", 0))
 	while ticks < 6 and fila_no_gatilho == 0:
 		_tick(1)

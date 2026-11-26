@@ -519,3 +519,225 @@ projectado_no_mesh faces×banda + colunas×flow = 2411 us = 2.411 ms de um boot 
    árvore nova — é o item 6 do ciclo de trabalho, não uma economia.
 4. **O teto de 11 313,03 ms não foi re-baseado** (**#62**) e a dispersão entre janelas medida aqui (×1,54 na
    mesma árvore) é testemunha contra a régua, não a favor do corte.
+
+## 12. O `feat/` do item 5 — a fila escrita, ligada no mundo, e os dois furos de instrumento que o gate cobrou
+
+**O comando, com a testemunha.** `tests/water_world_test.gd` pelo `.tools/med_run.ps1` na worktree —
+`sim26_gate_agua_commit.log`: `MED_RUN pid=11780`, `inicio=01:15:32`, `fim=01:16:01`,
+`decorrido_s=29.5 exit=0 timeout_morto=False`:
+
+```
+16 checagens 0 falhas 9/9 testes concluidos 28.200 s
+```
+
+`grep -c` nos dois arquivos da corrida dá **0** `SCRIPT ERROR` e **0** `WARNING` — conferido por contagem, não
+por "não vi nenhuma". As duas outras verdes do mesmo par de mãos são a mesma árvore: `sim26_gate_agua.log`
+(`pid=19048`, **23,023 s**) e `sim26_gate_agua_amostrado.log` (`pid=31264`, **21,784 s**), esta última com a
+janela amostrada em `sim26_janela_amostrado.log`.
+
+### O que foi escrito
+
+[`src/world/water_sim.gd`](../../src/world/water_sim.gd) — **219 linhas** (mais o `.uid`, que entra no mesmo
+commit para o clone limpo não imprimir `??`). É o braço A do §3.5: fila de **células a tentar** com relógio
+interno, e os tetos `FLOW_PER_TICK = 24` (escritas, não passos — 1 movência = 2 escritas),
+`MAX_TRIES_PER_TICK = 16` (exames, ⇒ no máximo **224** leituras de grid por passo), `FLOW_QUEUED = 2048`,
+`WATER_MIN_DEPTH = 2`, `RECHECK_DELAY = 1`.
+
+| Lugar em `src/main.gd` | Linha hoje | O que entra | Por que ali |
+| --- | --- | --- | --- |
+| estado | [`:79`](../../src/main.gd#L79) | `var water_sim: WaterSim = null` | o dono da fila é a `main`, não um nó: o escoamento escreve pelo `set_block` do mundo e não põe corpo no ar |
+| boot | [`:183`](../../src/main.gd#L183) | `setup_water_flow()` logo depois de `setup_block_physics(self)` | anexa **depois** da geração — o primeiro `block_changed` de uma pilha gerada seria o boot movendo o rio (mesmo argumento da perna 17) |
+| tick | [`:360-361`](../../src/main.gd#L360) | `if water_sim != null: water_sim.step(dt)` | depois do `block_updates.flush(clock.tick)` e antes de `block_spawner.step`, **dentro** do cronômetro do passo (§3.6) |
+| load | [`:1184-1185`](../../src/main.gd#L1184) | `water_sim.clear()` | um grão pendente vindo do disco seria uma coluna se mexendo sozinha sobre um grid restaurado |
+| quiesce | [`:1335-1345`](../../src/main.gd#L1335), com `_settled()` em [`:1350-1355`](../../src/main.gd#L1350) | a fila drena no `while` do save | o `while` e o retorno têm de perguntar a mesma coisa — daí a condição extraída, não duplicada |
+| diagnóstico | [`:1391`](../../src/main.gd#L1391) | `"water_flow": water_sim.stats() if water_sim != null else {}` | sem a chave, "o escoamento tem orçamento próprio" é adjetivo; a checagem 8 e o F3 leem por nome |
+
+**O §3.1 da página prometia "três linhas" em `main.gd`; são seis lugares.** A diferença não é crescimento por
+gosto: o §3.1 contava estado + boot + tick. As três que faltam são contrato — o quiesce do item 8 e a chave do
+`diagnostics()` (ambos §3.6, conferidos por nome na §5.1.1) e o `clear()` do load, que é a condição de
+repouso do disco. Está registrado aqui como **desvio de página**, e a página é re-derivada no item 6 com a
+mesma na mão, não o contrário.
+
+**Uma peça de instrumento, e ela é pré-requisito de compilação:** o `class_name WaterSim` novo não é visto por
+`--check-only` antes de o cache de classes ser reimportado. `--check-only src/main.gd` devolvia
+`Parse Error: Could not find type "WaterSim"` (e `Identifier "WaterSim" not declared` em `:1313`) até correr
+`Godot ... --headless --path . --import` na worktree — `.godot/global_script_class_cache.cfg` passou a conter
+a classe e o gate curto ficou limpo. Não é defeito do código: é a ordem do comando, e ela vale para qualquer
+perna que introduz um `class_name`.
+
+### As quatro vermelhas que este `feat/` paga, com a linha literal
+
+```
+OK agua_entra_na_cava passos=2 fundo=true topo=false fonte=48 events_no_harness=4 fila_final=0 quiet=true cava=[(6, 49, 85), (6, 48, 85)]
+OK agua_nao_sobe acima_da_fonte=0 molhadas=1 fonte=48 cava=[(6, 49, 85), (6, 48, 85)]
+OK escoamento_paga_o_orcamento worst_frame_ms=11.28 teto_dreno_ms=17.36 budget=8.00 nivel=6.80 scan=1.53 commit=1.03 janela_hitch=33.30 | escritas_pico=2 teto_escritas=24 passos=2 frames_de_malha=15 chunks_malhados=5 quiet=true
+OK quiesce_esgota_a_agua passos=2 fila=0 gatilho=2 ticks=0 agua_viva=1 agua_no_disco=1 agua_pos_load=1 quiet=true slot_ok=true cava=[(6, 49, 85), (6, 48, 85)]
+```
+
+O par delas é `sim26_gate_sem_sim.log` — **`16 checagens 5 falhas 5/9 testes concluidos 12,417 s`**, onde a
+quinta é o rodapé `todos os testes devolveram true 5/9` e as quatro acima estavam no `ausencia:` que foram
+escritas para imprimir. Nenhum teto se moveu entre os dois logs: o `MESH_FRAME_BUDGET_US=8000` que a checagem 7
+cobra já morava na árvore desde o merge `4168a99`, e a linha literal do vermelho diz
+`MESH_FRAME_BUDGET_US=8000` **junto** com `sim.gd=NAO` — a régua da perna 24 estava lá, só não tinha o que
+medir. Repare no `passos=2` e no `escritas_pico=2`: a fila esgota em dois passos de 20 Hz e o passo mais caro
+custou **2 escritas** — uma movência, porque `set_block(alvo)` + `set_block(origem)` são a unidade — contra o
+teto de 24, que são **12** movências. A promessa do §3.5 é de volume no lugar certo, não de vazão.
+
+### Dois furos de instrumento que o gate cobrou **antes** de ficar verde
+
+**#75 — a cava escolhida não era uma cava.** A escolha do palco era por *posição* (`top - wy == CAVA_DEPTH - 1`).
+A sonda do palco ([`sim26_probe_cava.gd`](sim26_probe_cava.gd), `pid=23096`, exit 0, em
+`sim26_cava_probe.log`) mede o que aquele critério devolve:
+
+```
+CAVA primeiro={ "rio": "34,99", "wy": 53, "borda": "35,99", "top": 55, "delta": 2, "lamina": 1, "alvo_na_fonte": 2, "celulas_cavadas": "35,55,99 e 35,54,99" }
+CAVA lamina_do_primeiro=1 WATER_MIN_DEPTH=2 deixa_ceder=false
+CAVA primeira_satisfivel=7,85->6,85 wy=48 lamina=3 cavadas=6,49,85 e 6,48,85 piso=2
+CAVA delta1=184 delta1_com_lamina_ge3=125
+```
+
+A primeira coluna tem **lâmina 1**: afundar duas células ali não abre caixa d'água, abre um sulco na barranca,
+e a regra 2 de `water_sim` (`_lamina(p) <= WATER_MIN_DEPTH` ⇒ não cede) recusa — corretamente. De **184**
+colunas com `delta == 1`, **125** têm lâmina ≥ 3, ou seja, o critério velho não era raro nem era impossível,
+era só a escolha errada. O `_cava()` passou a exigir `delta == CAVA_DEPTH - 1` **e**
+`_lamina(...) >= CAVA_LAMINA_MIN (3)`, e a coluna escolhida agora **sai impressa** nas checagens 5, 6 e 8
+(`cava=[(6, 49, 85), (6, 48, 85)]`) — uma premissa que não se imprime não pode ser contestada pela corrida.
+
+**#77 — a premissa que o próprio instrumento moveu.** Com o #75 pago, o gate voltou vermelho na checagem 6 com
+`cava=[(4, 49, 83), (4, 48, 83)]` contra o `(6, 49, 85)` da checagem 5 (`sim26_gate_reescolha_red.log`,
+`pid=26216`, `fim=01:06:45`, **exit 1**, `16 checagens 2 falhas 8/9 testes concluidos 21,003 s`). Causa: a
+checagem 5 **drena** a fila e escreve no mundo; a checagem 6 re-perguntava `_cava()` a um grid que a irmã
+acabou de escoar. É o irmão de **tempo** do #75 — a mesma classe de defeito, a escolha do palco re-derivada por
+quem consome o palco — e por isso ganhou número próprio em vez de virar nota do #75. Conserto: `_cava()`
+memoiza por harness (`h["cava_escolhida"]`) e a checagem 5 publica a cava que usou. No log do verde as três
+linhas acima carregam o **mesmo** `cava=`, que é o que torna as três a mesma pergunta.
+
+Os dois números novos têm dono e régua escritos no §9 da página, e **nenhum dos dois consertos toca em teto**:
+o #75 muda o **palco**, o #77 muda **quando** o palco é lido. A alternativa — afrouxar a checagem 6 para
+aceitar qualquer coluna — está registrada como o que o mandato 1 proíbe (verde pelo motivo errado).
+
+### A mesa das três corridas, e o que isso limita
+
+`sim26_janela_amostrado.log` (a janela da corrida amostrada, amostras em UTC, corrida em hora local — **#58**)
+imprime em todas as linhas do lote os **outros** processos do mesmo motor na mesa e a carga alheia:
+
+```
+AMOSTRA t=05:09:27 load=24% ram_livre=17090/32687 MB pid=31424 cpu=0% ... pid=31176 cpu=99% ram=115MB pid=31264 cpu=0% ... pid=13744 cpu=99% ... alheias= [QuantumEngine:14228=82%]
+AMOSTRA t=05:09:46 load=54% ... alheias= [cargo#1:31496=462%] [VaultPlugin:22280=110%]
+```
+
+Os três `pid` além do medido (`31264`) estão na lista porque o filtro do amostrador é
+`ExecutablePath.StartsWith(proj)` com `proj=C:\Aetherfall`, e o executável compartilhado mora em
+`C:\Aetherfall\.tools\` — ou seja, **qualquer** corrida de qualquer árvore (primária, worktree da 22, esta) casa.
+O log não separa de que árvore são o `31176` e o `13744`, e não se deve afirmar que são; o que ele prova é que
+havia **outros dois** processos do mesmo motor a 88–104 % de um núcleo durante a janela, mais
+`QuantumEngine` / `rustc` / `cargo` / `VaultPlugin` alheios. Face do **#56/#53**: o pareamento só é seguro pelo
+`MED_RUN pid=`, nunca pela lista. Então: **nenhuma das três corridas desta seção tem janela livre**, e por isso
+o `worst_frame_ms=11,28` e o `teto_dreno_ms=17,36` valem como **grandeza contra o teto da checagem** — que é o
+contrato do §5.1.1 — e **não** como comparação entre árvores. É a mesma pena dos **#31/#56** que o pouso da 17
+registrou; o par vermelha↔verde com a mesa livre segue sendo débito deste elo, e a régua de 25 ms da suíte vai
+ter de rodar com a mesa vazia.
+
+### O que `block_changed` passou a ser, re-derivado contra esta árvore
+
+`grep -rn block_changed src` devolve **12** linhas: **8** de comentário, **1** de declaração
+([`voxel_world.gd:6`](../../src/world/voxel_world.gd#L6)), **1** de emit ([`:603`](../../src/world/voxel_world.gd#L603))
+e **2** de `connect` — [`block_update_queue.gd:35`](../../src/world/block_update_queue.gd#L35) e
+[`water_sim.gd:66`](../../src/world/water_sim.gd#L66). O sinal tem, desde este commit, **duas** leitoras em
+`src/`, e o bloco de comentários de [`main.gd:70-79`](../../src/main.gd#L70) já carrega a mudança de tempo
+("a fila **era** o UNICO leitor", `:70`) ao lado da frase nova ("a segunda leitora de `world.block_changed`
+em `src/`", [`:75`](../../src/main.gd#L75)). As frases que este ponto torna velhas — e a re-derivação delas é
+item 6, não item 5 — estão em
+`docs/melhorias-status.md` (**"Hoje o diretório tem exatamente uma conexão"**, `:9727`; a seção do pouso da
+17, `:9924`), `docs/evidence/fisica-de-blocos-17/readback.md:170-171`, `docs/planos/12-bicho-cavando-voxel.md:27`
+("a fila e o UNICO leitor", citando `main.gd:70`) e o AGENTS.md da primária nas três ocorrências de "sem
+consumidor / exatamente uma conexão". Nenhuma delas é **falsa sobre a árvore em que foi escrita**; todas são
+falsas sobre esta, e é por isso que ficam nomeadas aqui em vez de corrigidas de passagem.
+
+### O que §12 **não** afirma
+
+1. **Nenhum pixel.** A sonda com janela do §5.2 (`SHADER ERROR 0`, o par de PNG do mesmo enquadramento, o
+   "parece rio") não correu nesta árvore. Headless não exercita o `RenderingDevice`, e o `agua_nao_sobe` verde
+   confere **coluna molhada**, não cor na tela.
+2. **Nenhuma das outras suítes.** Os logs `rerome26_*` desta pasta — suíte **278 / 2**, reações **330 / 9**,
+   `block_physics` **16 / 0**, RNG **27 / 0**, journal **128 / 0**, bake-off **12 / 0** — são da árvore
+   **anterior** ao `water_sim.gd`. O `water_sim` escreve no mundo durante o tick e no quiesce do save, então
+   nada do que §12 afirma cobre os outros contratos; eles estão em **§13**, corridos depois desta seção.
+3. **Não há pin.** Nenhum clone limpo deste commit foi corrido com `--import` frio, e "número publicado = número
+   medido nesta revisão" (ciclo, item 6) não se satisfaz com a worktree. O `28,200 s` acima é da worktree.
+4. **As três réguas não rodaram aqui.** Consequência direta do `block_changed` acima: a `verify_plan_ids.py` da
+   página 26 deixa de ter `FLOW_PER_TICK`, `FLOW_QUEUED`, `WATER_MIN_DEPTH`, `water_sim` e
+   `diagnostics[water_flow]` na lista de ausências, e o **21** do §10 é número de outra árvore.
+5. **A janela livre não existiu**, § acima: o vermelho↔verde da *mesma* árvore com a mesa desocupada continua
+   débito deste elo, e nenhuma das três corridas fecha o **#31**.
+
+## 13. As cinco suítes re-corridas com a fila ligada, e a testemunha que não deixa o Δ virar causa
+
+Depois do §12, no mesmo dia e serialmente (nunca dois lote com régua ao mesmo tempo), os outros contratos
+correram nesta árvore. `MED_RUN` de cada um, com o rodapé literal do arquivo arquivado:
+
+| Runner | pid / fim / exit | Rodapé | Contra o re-rome (`rerome26_*`, sem fila) |
+| --- | --- | --- | --- |
+| `tests/smoke_test.tscn` | `28468` / 01:24:15 / **1** | `== 278 checagens  2 falhas  73.0 s de teste ==` | **278 / 2** — iguais |
+| `tests/aether_reactions_test.gd` | `22512` / 01:25:31 / **1** | `330 checagens 9 falhas 50.155 s` | **330 / 9** — iguais |
+| `tests/block_physics_test.gd` | `28360` / 01:26:01 / 0 | `16 checagens 0 falhas 9/9 testes concluidos 28.279 s` | **16 / 0** — iguais |
+| `tests/simulation_rng_test.gd` | `30996` / 01:26:20 / 0 | `27 checagens 0 falhas 3.118 s` | **27 / 0** — igual |
+| `tests/tick_journal_test.gd` | `29068` / 01:26:30 / 0 | `128 checagens 0 falhas 7/7 testes concluidos 7.860 s` | **128 / 0** — igual |
+| `tests/af_bakeoff.gd --arm=A` | `23420` / 01:26:44 / 0 | `12 checagens 0 falhas 12.584 s` | **12 / 0** — igual |
+| `tests/af_bakeoff.gd --arm=C` | `31176` / 01:26:58 / 0 | `12 checagens 0 falhas 13.250 s` | **12 / 0** — igual |
+| `tests/af_bakeoff.gd --arm=A` (com amostrador) | `23644` / 01:27:41 / 0 | `12 checagens 0 falhas 12.875 s` | — |
+
+**Os dois exit 1 não são desta perna, e a lista de nomes prova:** `grep -o "FALHA [a-z_]*"` no log das reações
+devolve `extensao_carrega_classe` ×4, `extensao_pack_no_processo`, `contrato_igal_ao_http`,
+`af_cache_determina_replay`, `budget_do_oraculo`, `censo` — o **furo #38**, exatamente os nove do re-rome, com
+`native/af_mind` ausente da worktree (o `.err` das sete corridas carrega as mesmas três linhas de erro —
+`ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'` com os dois `at:` e o
+`ERR_FILE_NOT_FOUND` de cima, 447–452 bytes em todas). Na suíte, os dois `[FAIL]` são `portao aberto volta a pedir` e
+`recusa da fila nomeia o motivo`, ambos com `motivo=extensao ausente: AfMindOracle nao esta na ClassDB`.
+Zero `SCRIPT ERROR` em todos os `.log`. O censo não se moveu em nenhum runner: a fila nova não acrescenta
+checagem fora do gate da água, e não derruba nenhuma dentro dele.
+
+**As duas invariâncias que valem mais que qualquer tempo aqui:**
+
+```
+OK triangles do boot == referencia            219796/219796
+OK corpo do mundo == SHA de referencia        c81486d5fdb6bf4609ff015c9457decc
+```
+
+— idênticos nos dois braços e nas três corridas do bake-off, e iguais aos do re-rome (`219796`, `c81486d5…`).
+O `water_sim` anexa depois da geração e o bake-off não chama `step()`, então a geometria e o corpo do mundo
+**não podem** se mover — e não se moveram. É essa a régua que o §12 precisava: quem temeria que a fila mudasse
+a malha tem o par de SHA, não um adjetivo.
+
+**E o número de tempo que esta seção se recusa a ler como efeito.** A composta do braço A saiu
+`composta=10035.11` (sem amostrador) e `composta=10173.60` (com), contra `composta=8517.78` do re-rome — **+18
+a +20 %** — com `mesh_ms` 6267–6425 contra 5242. Não publico isso como custo da fila, e o motivo é a janela:
+`sim26_janela_bakeoff.log` imprime em **todas** as 19 amostras do lote outro processo do mesmo motor a **92–103 %** (`pid=22608`), mais um
+segundo (`31192`) em 7 delas e `QuantumEngine` a 85–101 %; `sim26_janela_suite.log` dá o mesmo
+panorama nas **110** amostras do lote da suíte. Duas corridas da **mesma** árvore, a 60 segundos de distância, já se
+movem 1,4 % uma contra a outra (`10035,11` × `10173,60`), o que é da ordem da dispersão que o **#60** mediu
+(×1,54). Então: **a composta continua abaixo do teto herdado de 11 313,03 ms** — que é o contrato da checagem
+— e **o Δ contra o re-rome não tem testemunha**, pelo mesmo débito dos **#31/#56**. A régua livre é item 6.
+
+**Uma nota de instrumento que estas corridas pagaram de graça:** o `pid` **não identifica** uma corrida ao longo
+do tempo. `31176` aparece em `sim26_janela_amostrado.log` às 05:09:27 UTC como um Godot **estrangeiro** a 99 %
+e em `sim26_bakeoff_C.log` às 01:26:58 como o `MED_RUN pid=` **desta** corrida — Windows reciclou o número entre
+as duas janelas. Pareamento é `(pid, janela)`, nunca `pid` sozinho, e é a face nova do **#58** (as duas
+grandezas de relógio que o par já carrega).
+
+**As três réguas de timing que estes runners imprimem passaram com a mesa carregada**, o que é a forma honesta
+de dizer que passaram sem folga: `nenhum tick perdido` `perdidos=0  pior passo=12,09 ms` na suíte,
+`espalhamento_nao_estoura_o_passo perdidos=0 pior passo=21,15 ms (regua 25)` no `smoke` e
+`worst_sim_ms=13.96 ms pico_do_passo=13962 us media=2842.1 us/passo total=3978916 us em 1400 passos` nas
+reações. Nenhum teto foi movido e nada foi silenciado para chegar aí.
+
+### O que §13 **não** afirma
+
+1. **Não há pin.** As oito linhas acima são da **worktree**. O clone limpo com `--import` frio é item 6, e é ele
+   que pineia número no documento.
+2. **Não há janela livre** em nenhuma das corridas desta seção — ver os dois logs `sim26_janela_*.log`. Nada
+   aqui é comparação entre árvores.
+3. **Nenhum pixel**: a sonda do §5.2 continua não corrida, e `block_physics`/reações não exercitam o
+   `RenderingDevice`.
+4. **As três réguas de documento não rodaram nesta árvore** (item 4 do §12), e o `artifacts.sha256` regenerado
+   deste commit é a única contagem nova dele.
