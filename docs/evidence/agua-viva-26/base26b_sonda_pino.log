@@ -1,0 +1,32 @@
+﻿MED_RUN inicio=03:23:23 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--path C:/tmp/aetherfall-base26 res://.tools/rio26_sonda.tscn -- --rio=3,56 --lago=104,52
+MED_RUN pid=26236
+MED_RUN fim=03:23:36 decorrido_s=13.1 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 1 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn banda 2 (46-70 m de jogador): lar aceito a 63.2 m do jogador
+toca 2 fundada: centro a 63.2 m do jogador, separacao minima 75.5 m
+spawn mordaca (4-18 m de toca): lar aceito a 52.4 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 48.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 58.6 m do jogador
+nascimento: filhote 5 dos adultos 0+3 na toca 0, 14.5 m do centro da toca 0
+af_mind_runtime  ausente (runtime)  sem runtime do llama em C:/tmp/aetherfall-base26/.tools/llama/runtime
+SONDA  arvore=C:/tmp/aetherfall-base26/  moldura=(1920, 1080)  seed=20261116  gen_version=4  tem_river_columns=0  forcado={ "rio": { "x": 3, "z": 56 }, "lago": { "x": 104, "z": 52 } }
+CAND  lista=rio forcado  aceitos=0  recusados={ "sem_agua": 1 }
+MATIZ  sitio=rio  candidatos=0  (nenhuma coluna da lista e agua enquadravel)
+CAND  lista=lago forcado  aceitos=1  recusados={  }
+MATIZ  sitio=lago  idx=0  coluna=(104,52)  lamina=12  fracao=1.00  flow=-1.0000  dentro=1  mirante=(105,29) olho=(105.50,51.62,29.50) depressao=47  centro=(960.0,540.0)
+MATIZ  sitio=lago  h=0.60093  s=0.1622  v=0.6439  rgb=(0.5461,0.5844,0.6438)  pixels=2304  amostras=10  png=C:/tmp/aetherfall-base26/.tools/rio26_px/lago-106548-t2.png
+MOV  sitio=lago  dt=2148 ms  camera_deslocou=0.0000 m  ge1=1314  ge3=744  fracao_ge3=0.3229
+MATIZ  sitio=lago  candidatos=1  antes_de_enquadrar=0  tentativas_recusadas=0  recusas={  }  primeiros=[]
+CAND  lista=lago2  aceitos=28  recusados={ "sem_agua": 3124, "lamina_diferente": 335 }
+MATIZ  sitio=lago2  enquadramento=0  candidatos=28  tentativas_recusadas=3584  recusas={ "pe": 2425, "borda": 848, "angulo": 311 }  primeiros=["(114,60)flow=-1.00", "(116,58)flow=-1.00", "(116,60)flow=-1.00"]
+VEREDITO  insuficiente=1  sitios_medidos=1  (nenhum numero desta corrida e publicado)
+SONDA ok
+

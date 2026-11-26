@@ -1,0 +1,36 @@
+﻿MED_RUN inicio=02:05:08 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--path C:/Aetherfall/.qoder/worktrees/agua-viva-26 res://.tools/rio26_sonda.tscn
+MED_RUN pid=31232
+MED_RUN fim=02:05:25 decorrido_s=17.3 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 1 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn banda 2 (46-70 m de jogador): lar aceito a 63.2 m do jogador
+toca 2 fundada: centro a 63.2 m do jogador, separacao minima 75.5 m
+spawn mordaca (4-18 m de toca): lar aceito a 52.4 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 48.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 58.6 m do jogador
+nascimento: filhote 5 dos adultos 0+3 na toca 0, 14.5 m do centro da toca 0
+af_mind_runtime  ausente (runtime)  sem runtime do llama em C:/Aetherfall/.qoder/worktrees/agua-viva-26/.tools/llama/runtime
+SONDA  arvore=C:/Aetherfall/.qoder/worktrees/agua-viva-26/  moldura=(1920, 1080)  seed=20261116  gen_version=5  tem_river_columns=1  forcado={  }
+MATIZ  sitio=rio  idx=59  coluna=(2,55)  lamina=5  flow=1.0000  dentro=1  mirante=(2,52) olho=(2.50,42.62,52.50) centro=(960.0,540.0)
+MATIZ  sitio=rio  h=0.61102  h_med=0.60833  s=0.5850  v=0.3469  amostras=2304  png=C:/Aetherfall/.qoder/worktrees/agua-viva-26/.tools/rio26_px/rio-2103-t2.png
+MOV  sitio=rio  dt=1258 ms  camera_deslocou=0.0000 m  ge1=2265  ge3=2189  fracao_ge3=0.9501
+MATIZ  sitio=rio  candidatos=240  antes_de_enquadrar=59  tentativas_recusadas=7552  recusas={ "cone": 3404, "borda": 4057, "pe": 30, "olho": 61 }  primeiros=["(0,0)flow=1.00", "(0,1)flow=1.00", "(0,2)flow=1.00"]
+MATIZ  sitio=lago  idx=0  coluna=(100,52)  lamina=12  flow=0.0000  dentro=1  mirante=(101,39) olho=(101.50,29.62,39.50) centro=(960.0,540.0)
+MATIZ  sitio=lago  h=0.60194  h_med=0.60173  s=0.3231  v=0.7537  amostras=2304  png=C:/Aetherfall/.qoder/worktrees/agua-viva-26/.tools/rio26_px/lago-102452-t2.png
+MOV  sitio=lago  dt=1682 ms  camera_deslocou=0.0000 m  ge1=2210  ge3=1985  fracao_ge3=0.8615
+MATIZ  sitio=lago  candidatos=240  antes_de_enquadrar=0  tentativas_recusadas=0  recusas={  }  primeiros=[]
+MATIZ  sitio=lago2  idx=0  coluna=(112,54)  lamina=11  flow=0.0000  dentro=1  mirante=(117,44) olho=(117.50,29.62,44.50) centro=(960.0,540.0)
+MATIZ  sitio=lago2  h=0.60407  h_med=0.60417  s=0.2970  v=0.7279  amostras=2304  png=C:/Aetherfall/.qoder/worktrees/agua-viva-26/.tools/rio26_px/lago2-114742-t2.png
+MOV  sitio=lago2  dt=1693 ms  camera_deslocou=0.0000 m  ge1=2228  ge3=2044  fracao_ge3=0.8872
+MATIZ  sitio=lago2  candidatos=240  antes_de_enquadrar=0  tentativas_recusadas=0  recusas={  }  primeiros=[]
+CHAO  lago_vs_lago2=0.00213  rio_vs_lago=0.00907  rio_vs_lago2=0.00694  razao=4.26
+VEREDITO  rio_tem_cor=0  chao=0.00213  rio_lago=0.00907  rio_lago2=0.00694  move_rio=0.9501  move_lago=0.8615
+SONDA ok
+

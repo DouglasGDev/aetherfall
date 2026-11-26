@@ -40,17 +40,40 @@ const ARM_C := "C"
 ## mesher nao e um braco de "onde lem os bytes do vizinho".
 ## Re-pino do dossie 26 (`GEN_VERSION` 4 -> 5): o traco do rio escava o leito e poe agua
 ## exposta onde antes havia capim, entao a saida do mesher MUDA por decisao de versao.
-## +5.348 triangulos, medidos nos dois bracos da mesma arvore (`.tools/_s26_bakeoff_A.log`
-## e `_s26_bakeoff_C.log`, 2026-11-25, ambos `triangles_boot=219796`). O que a checagem
+## +5.348 triangulos, medidos nos dois bracos da mesma arvore do clone limpo
+## (`docs/evidence/agua-viva-26/pin26_bakeoff_A.log` e `pin26_bakeoff_C.log`, 2026-11-25,
+## ambos `triangles_boot=219796`). O que a checagem
 ## continua pagando nao e o valor absoluto e sim que A e C batem no mesmo numero: o corte
 ## troca o MUNDO, nao o caminho de leitura.
-const REF_TRIANGLES := 219796
+## Re-pino do alargamento (dossie 26 §3.1): o banco que a largura reclamou abre face de
+## agua e de borda onde o traco estreito tinha capim continuo — **+1.114** triangulos
+## (219.796 -> 220.910), medidos nos dois bracos na mesma arvore
+## (`docs/evidence/agua-viva-26/largo26_bakeoff_ref_velho_A.log` 03:19:46 e
+## `largo26_bakeoff_ref_velho_C.log` 03:19:59, ambos `triangles=220910`,
+## `triangles_lote=220946`) — os dois vermelhos do `ref` ainda velho, que e justamente a
+## prova de que o numero novo foi medido antes de ser escrito. Re-pino feito, os mesmos
+## dois bracos reviram verdes (`largo26_bakeoff_A.log` 03:21:22, `largo26_bakeoff_C.log`
+## 03:21:35).
+## O numero e o MESMO da suíte (`agua nao muda a malha base=220910`), e e por isso que as duas
+## pagam juntas: um desvio entre elas seria o mesher lendo o rio por dois caminhos.
+const REF_TRIANGLES := 220910
 ## SHA256 dos 64 `data` de chunk concatenados (cz externo, cx interno) depois do lote de
 ## edicoes. Nao depende do caminho de leitura — `A` responde pelo `_flat`, `C` pelo halo
 ## — entao os dois bracos tem de bater no mesmo byte ou a comparacao e fraude.
 ## Re-pino do dossie 26: `c81486d5...` e o corpo dos DOIS bracos na arvore do rio (mesmos
 ## logs de cima, `corpo_sha256` identico), entao a identidade A==C sobrevive ao corte.
-const REF_BODY_SHA := "c81486d5fdb6bf4609ff015c9457decc879194eee31c98ebd7d73fab2c8df665"
+## Re-pino do alargamento: `b26e09dd...` e o corpo dos DOIS bracos na arvore do banco largo
+## (`docs/evidence/agua-viva-26/largo26_bakeoff_A.log` e `largo26_bakeoff_C.log`, sha pleno
+## identico nas duas linhas `corpo_sha256=`; identico tambem nos dois `ref_velho`, que foram
+## a mesma arvore com o `REF_TRIANGLES` ainda em 219.796). Os `composta=` dos quatro correm
+## abaixo do teto herdado (`9097,42`/`9665,57`/`9323,82`/`10407,72` contra `11313,03`), o que
+## vale como grandeza e **nao** como "ficou mais rapido": a composta trocou de definicao no
+## dossie 24 (`mean_build_us` no lugar do span) e o teto e o da formula antiga — furo #62.
+## O que muda aqui e o MUNDO que entra na projecao — `GEN_VERSION` ja era 5
+## antes deste corte, e nenhum dos tres canais, o FORMAT_VERSION ou a projeção do journal foi
+## tocado — entao o hash velho deixa de descrever esta arvore por decisao de versao, nao por
+## deriva. A assercao que sobrevive e a mesma: A == C byte a byte.
+const REF_BODY_SHA := "b26e09dd5434a919773dd94a8494a3a8610098f7d20886a7d2ec0d3aaa998e67"
 # Grade 5x5 de colunas mineradas ao redor do spawn + 5 blocos devolvidos ao mundo: o
 # vaivem do jogador normal (cava um pouco, tapa um pouco) = 30 edicoes aceitas.
 const GRID := 5

@@ -1,0 +1,33 @@
+﻿MED_RUN inicio=02:59:27 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:/Aetherfall/.qoder/worktrees/agua-viva-26 --script tests/water_world_test.gd
+MED_RUN pid=17024
+MED_RUN fim=02:59:48 decorrido_s=20.9 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 1 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn banda 2 (46-70 m de jogador): lar aceito a 63.2 m do jogador
+toca 2 fundada: centro a 63.2 m do jogador, separacao minima 75.5 m
+spawn mordaca (4-18 m de toca): lar aceito a 52.4 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 48.3 m do jogador
+OK boot real concluiu lobos=5 fila=0 tick=0
+OK tres mundos de prova da mesma semente gen sem malha  seed=20261116  sim_na_geometria=true  sim_no_escoamento=true  sim_no_custo=true
+OK block_changed ouvido por este runner conexoes=3  consumidores_na_arvore=2
+OK rio_e_canal_continuo nascente=34,99 foz=71,44 celulas=443 leito=249 saltos=0 alcancadas=249 componentes=1 thalweg_nascente=52 thalweg_foz=21 mar=true sem_fim=false celulas_sem_mar=0 lacos=0 saltos_banco=0
+OK leito_nunca_sobe violacoes=0 passos=442 celulas=443 jusante_fora=1
+OK rio_nao_e_cuba cubas=2044 canais_com_foz=1 cubas_com_agua=2044 celulas_de_canal=443
+OK cor_tem_portador a_rio=0.176 a_lago=0.000 esp_quad=0.000 vertices_no_quad=4 grupos=4 flow_at=0.180 distintos_rio=1 distintos_lago=1 rio=34,99 wy=53 lago=71,50 wy=26 lago_n=4 lago_grupos=105 lago_sem_tinta=420 lago_y=26.88..26.88 lago_vertices=420
+OK agua_entra_na_cava passos=2 fundo=true topo=false fonte=40 events_no_harness=4 fila_final=0 quiet=true cava=[(5, 41, 55), (5, 40, 55)]
+OK agua_nao_sobe acima_da_fonte=0 molhadas=1 fonte=40 cava=[(5, 41, 55), (5, 40, 55)]
+OK escoamento_paga_o_orcamento worst_frame_ms=9.83 teto_dreno_ms=14.14 budget=8.00 nivel=3.45 scan=1.97 commit=0.72 janela_hitch=33.30 | escritas_pico=2 teto_escritas=24 passos=2 frames_de_malha=12 chunks_malhados=5 quiet=true
+OK quiesce_esgota_a_agua passos=2 fila=0 gatilho=1 ticks=0 agua_viva=1 agua_no_disco=1 agua_pos_load=1 quiet=true slot_ok=true cava=[(5, 41, 55), (5, 40, 55)]
+OK limpeza somente dos nós deste runner palco_livre=true
+OK todos os testes devolveram true 9/9
+OK censo de checagens 16/16
+16 checagens 0 falhas 9/9 testes concluidos 19.959 s
+

@@ -33,7 +33,7 @@ const SIM_PATH: String = "res://src/world/water_sim.gd"
 ## O contrato de nomes que este gate exige. A página grava a mesma lista no §5.1.1: quem
 ## implementar com outro nome recebe o vermelho por nome, não um `call` que aborta o passo.
 const GEN_METHODS: Array[String] = [
-	"river_columns", "is_river", "thalweg_at", "downstream_of", "flow_at"]
+	"river_columns", "thalweg_columns", "is_river", "thalweg_at", "downstream_of", "flow_at"]
 const SIM_METHODS: Array[String] = ["setup", "step", "stats"]
 const SIM_CONSTS: Array[String] = ["FLOW_PER_TICK", "FLOW_QUEUED", "WATER_MIN_DEPTH"]
 ## A chave do escoamento no `diagnostics()` — sem ela o teto da fila é adjetivo (§3.5, §3.6).
@@ -270,6 +270,24 @@ func _canal(h: Dictionary) -> Dictionary:
 	if not _has_method_in(g, "river_columns"):
 		return out
 	var raw = g.call("river_columns")
+	if not (raw is Array):
+		return out
+	for e: Variant in (raw as Array):
+		if e is Vector2i:
+			out[e as Vector2i] = true
+	return out
+
+
+## O **leito** como Dictionary Vector2i -> true: o fio d'água, sem os bancos que a largura
+## reclamou. Vazio quando a projeção não expõe `thalweg_columns()`, e quem chama traduz vazio
+## em ausência nomeada — a checagem 1 não pode confundir "a peça não existe" com "o leito tem
+## zero células", porque a segunda frase passaria como verdade por construção.
+func _leito(h: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var g: Variant = _gen(h)
+	if not _has_method_in(g, "thalweg_columns"):
+		return out
+	var raw = g.call("thalweg_columns")
 	if not (raw is Array):
 		return out
 	for e: Variant in (raw as Array):
@@ -596,7 +614,14 @@ func _rodar_sim(h: Dictionary) -> bool:
 
 
 # ------------------------------------------------------------------- gate
-# §5.1 item 1 — o canal é UM caminho, não uma nuvem de células com acúmulo alto.
+# §5.1 item 1 — o canal é UM caminho, não uma nuvem de células com acúmulo alto. Desde a
+# largura da faixa (`_widen_channel`, `RIVER_BANK_RINGS`), isso são duas asserções com nomes
+# próprios: o LEITO é uma linha contínua que deságua, e a FAIXA inteira drena pelo canal.
+# Medido na árvore do banco largo (`docs/evidence/agua-viva-26/largo26_gate.log`, 2026-11-26):
+# `celulas=443 leito=249 saltos=0 alcancadas=249 componentes=1 sem_fim=false
+# celulas_sem_mar=0 lacos=0 saltos_banco=0` — o leito é 249 das 443 células, e as 194 de banco
+# entram na asserção (ii) porque `downstream_of` é uma árvore de pai único: o fio nunca
+# "chega" ao banco, quem chega é o banco ao fio.
 
 func _test_rio_e_canal_continuo() -> bool:
 	var h: Dictionary = _h_geo
@@ -607,22 +632,52 @@ func _test_rio_e_canal_continuo() -> bool:
 			"a projecao do rio nao existe: sem river_columns() nao ha conjunto de canal para "
 			+ "caminhar, e a arvore de hoje so tem as cubas fechadas de _basin "
 			+ "(o termo `cuba` em _relief_height, src/world/world_gen.gd)"))
-	var nascente: Vector2i = canal.keys()[0]
-	for c: Vector2i in canal:
+	var leito: Dictionary = _leito(h)
+	if leito.is_empty():
+		return _check(false, "rio_e_canal_continuo", _signature(
+			"o canal existe mas o fio d'agua nao tem nome: sem thalweg_columns() a assercao de "
+			+ "que o rio e UMA linha continua nao tem sobre o que ser feita, porque "
+			+ "river_columns() hoje devolve a faixa (leito + bancos de RIVER_BANK_RINGS)"))
+	# (i) O LEITO é um caminho: a cadeia a montante do ponto mais alto percorre o fio inteiro,
+	# só em 4-vizinhos, sem laço, e deságua no mar.
+	var nascente: Vector2i = leito.keys()[0]
+	for c: Vector2i in leito:
 		if _thalweg(h, c) > _thalweg(h, nascente):
 			nascente = c
-	var cadeia: Dictionary = _cadeia(h, canal, nascente)
+	var cadeia_leito: Dictionary = _cadeia(h, leito, nascente)
+	var foz: Vector2i = cadeia_leito["foz"]
+	var chega_ao_mar: bool = _thalweg(h, foz) <= VoxelConfig.SEA_LEVEL \
+			and _thalweg(h, foz) >= 0
+	var leito_ok: bool = _has_method_in(g, "downstream_of") \
+			and (cadeia_leito["cells"] as Array).size() == leito.size() \
+			and int(cadeia_leito["saltos"]) == 0 and not bool(cadeia_leito["sem_fim"]) \
+			and chega_ao_mar
+	# (ii) A FAIXA inteira drena: toda célula de canal — leito e banco — chega ao mar caminhando
+	# só por dentro do canal. É a cláusula que a largura abriu: um banco com `_down` torto ou
+	# órfão continuaria verde enquanto o fio estivesse certo, e é exatamente isso que a corrida
+	# com `alcancadas=249` contra `celulas=443` deixou de poder esconder.
+	var sem_mar: int = 0
+	var lacos: int = 0
+	var saltos_banco: int = 0
+	for c: Vector2i in canal:
+		var cai: Dictionary = _cadeia(h, canal, c)
+		if bool(cai["sem_fim"]):
+			lacos += 1
+			continue
+		var ft: int = _thalweg(h, cai["foz"] as Vector2i)
+		if ft < 0 or ft > VoxelConfig.SEA_LEVEL:
+			sem_mar += 1
+		if c != nascente and int(cai["saltos"]) > 0:
+			saltos_banco += 1
 	var comp: int = _componentes(canal)
-	var foz: Vector2i = cadeia["foz"]
-	var chega_ao_mar: bool = _thalweg(h, foz) <= VoxelConfig.SEA_LEVEL
-	var ok: bool = _has_method_in(g, "downstream_of") and comp == 1 \
-			and (cadeia["cells"] as Array).size() == canal.size() \
-			and int(cadeia["saltos"]) == 0 and not bool(cadeia["sem_fim"]) and chega_ao_mar
-	var ev: String = ("nascente=%d,%d foz=%d,%d celulas=%d saltos=%d alcancadas=%d "
-		+ "componentes=%d thalweg_nascente=%d thalweg_foz=%d mar=%s sem_fim=%s") % [
-		nascente.x, nascente.y, foz.x, foz.y, canal.size(), int(cadeia["saltos"]),
-		(cadeia["cells"] as Array).size(), comp, _thalweg(h, nascente), _thalweg(h, foz),
-		str(chega_ao_mar), str(bool(cadeia["sem_fim"]))]
+	var ok: bool = leito_ok and comp == 1 and sem_mar == 0 and lacos == 0
+	var ev: String = ("nascente=%d,%d foz=%d,%d celulas=%d leito=%d saltos=%d alcancadas=%d "
+		+ "componentes=%d thalweg_nascente=%d thalweg_foz=%d mar=%s sem_fim=%s "
+		+ "celulas_sem_mar=%d lacos=%d saltos_banco=%d") % [
+		nascente.x, nascente.y, foz.x, foz.y, canal.size(), leito.size(),
+		int(cadeia_leito["saltos"]), (cadeia_leito["cells"] as Array).size(), comp,
+		_thalweg(h, nascente), _thalweg(h, foz),
+		str(chega_ao_mar), str(bool(cadeia_leito["sem_fim"])), sem_mar, lacos, saltos_banco]
 	return _check(ok, "rio_e_canal_continuo", ev)
 
 

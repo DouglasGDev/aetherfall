@@ -58,7 +58,9 @@ const RIVER_FLOW_GAIN: float = 1.2
 # Piso da correnteza dentro do canal: medido no traco desta semente, **21** das 249 celulas tem
 # bacia abaixo de `RIVER_MIN_ACCUM` (a cabeceira) e o log delas vale negativo — somadas as que tem
 # bacia entre 120 e 137, onde o log existe mas vale menos de 0,18, sao **23** celulas no piso
-# (`.tools/_s26_probe_floor.log`: `celulas=249 bacia_abaixo_do_min=21 flow_no_piso=23 flow_no_teto=217`).
+# (`.tools/_s26_probe_floor.log`, arquivado em
+# `docs/evidence/agua-viva-26/rerome26_probe_floor.log`: `celulas=249 bacia_abaixo_do_min=21
+# flow_no_piso=23 flow_no_teto=217`).
 # Sem piso o rio nascia com `COLOR.a` 0 -- indistinguivel do lago justamente na checagem 4 do
 # gate, que pergunta "rio ou lago?". O rio nao para na cabeceira so porque a bacia ali e pequena.
 # Fora do canal o valor continua exatamente 0.
@@ -73,6 +75,17 @@ const RIVER_FLOW_MIN: float = 0.18
 # 249 celulas ficam no teto 1,0), entao quatro tiles indexados por `flow` seriam um tile e
 # tres decoracao — o histograma esta no §3.7 da pagina, com o log da sonda.
 const RIVER_BAND_STEPS: Array[int] = [RIVER_MIN_ACCUM, 4 * RIVER_MIN_ACCUM, 16 * RIVER_MIN_ACCUM]
+# Anéis de banco que cada célula do tronco arrasta para os lados. O tronco é uma linha de
+# células — 249 na semente do produto — e **uma linha de 1 m num mundo de 128 m não é um rio**:
+# medido pela sonda de janela desta perna (`docs/evidence/agua-viva-26/sonda26_e_rio.log`,
+# `canal_pouco: 249` de 249)
+# que nenhuma célula do traçado tem 45 % de canal na vizinhança 7×7, e o máximo possível numa
+# linha reta é 7/49 = 0,14. A largura não é enfeite: é a condição do "parece rio" que o dono
+# pediu, e é o que faz a caixa projetada do canal conter água em vez de barranca.
+# O anel 2 só entra onde a bacia passa do segundo degrau de tile (`4 × RIVER_MIN_ACCUM`), porque
+# cabeçal de rio é vala e foz é largo — a mesma razão que deu os quatro tiles do §3.7.
+const RIVER_BANK_RINGS: int = 2
+const RIVER_BANK_WIDE_ACCUM: int = 4 * RIVER_MIN_ACCUM
 # Raio de influencia de `_spawn_flatten`: dentro dele a altura e constante e "vizinho
 # mais baixo" nao existe, entao o traco exclui o disco — o furo #69, decidido antes da
 # descida e nao depois.
@@ -131,6 +144,9 @@ var _thal := PackedInt32Array()
 var _wtop := PackedInt32Array()
 # Os indices lineares do tronco, do mais montante ao mais jusante.
 var _river := PackedInt32Array()
+## Quantas células de `_river` são o **leito** (o traçado antes da largura): `thalweg_columns()`
+## lê o prefixo, o resto são os bancos que `_widen_channel` reclamou.
+var _thalweg_len: int = 0
 # Disco do spawn (`_spawn_flatten` tem influencia ate d = 16): excluido do traco.
 var _disc := PackedByteArray()
 
@@ -233,6 +249,7 @@ func _build_river() -> void:
 	_wtop.fill(-1)
 	_disc.resize(n)
 	_river.resize(0)
+	_thalweg_len = 0
 	var cx: float = float(_w) * 0.5
 	var cz: float = float(_h) * 0.5
 	for z in _h:
@@ -337,7 +354,9 @@ func _cut_of(i: int) -> int:
 ## celula cujo `down` e a atual), desempate pela ordem fixa de `RIVER_NBR`. Subindo, a bacia e
 ## sempre estritamente menor -- a subarvore do filho cabe na do pai e o pai conta mais um --
 ## entao o caminho e finito e sem laco, e e por isso que a checagem 1 do gate pode exigir
-## `alcancadas == celulas` de um conjunto que e uma linha.
+## `alcancadas == celulas` **do leito** (`thalweg_columns()`), que e uma linha; do canal inteiro,
+## que e uma faixa depois do `_widen_channel`, ela exige que cada celula chegue ao mar pelo
+## canal. As duas grandezas tem nomes diferentes justamente para a assercao nao afrouxar sozinha.
 func _upstream_trunk(m: int) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var cur: int = m
@@ -401,13 +420,83 @@ func _carve_trunk(n: int) -> void:
 	if best.is_empty():
 		return
 	_river = best
+	_thalweg_len = best.size()
 	for k in best.size():
 		_thal[best[k]] = best_beds[k]
 		_wtop[best[k]] = maxi(best_tops[k], VoxelConfig.SEA_LEVEL)
+	_widen_channel(best)
 
 
-## As celulas do canal, da nascente ate a boca. Vazio quando a semente nao deu descida que
-## chegasse ao mar — ou quando ninguem chamou `setup`.
+## O canal ganha largura: cada célula do tronco arrasta de um a dois anéis de banco para os
+## lados, com leito **uma célula mais alto por anel** e o **mesmo espelho** do tronco. Isso é o
+## que faz a água ter frente em vez de fio, e o `_wtop` igual dos dois lados é o que faz não
+## haver cachoeira na borda do canal.
+##
+## Quem entra é decidido por altura, não por raio: o banco tem de estar a no máximo um bloco
+## acima do espelho (`_base <= espelho + 1`) — terreno alto é encosta, e encosta alagada é
+## transbordamento, que é a cláusula que a página §3.3 escreve como o que **não** fazer — e o
+## leito novo tem de ficar pelo menos um bloco abaixo do chão natural (`cama + anel <= base - 1`),
+## porque corte nunca eleva terreno. Um canal de corte fundo perto da foz tem os dois lados
+## encaixados no talude e **não** alarga: largo onde o vale é largo.
+##
+## `_down` e `_accum` do banco passam a ser os do tronco que o reclamou. Isso é decisão, não
+## vazamento: `_accumulate` já fechou e ninguém mais percorre a árvore de `_down` — `flow_at` e
+## `river_band` leem `_accum` para pôr cor e tile, e as duas precisam responder "rio" na largura
+## inteira, não só no fio d'água. A testemunha numérica é a checagem 1 do gate, que agora caminha
+## o canal inteiro e exige que cada célula dele chegue ao mar pelo canal.
+func _widen_channel(tronco: PackedInt32Array) -> void:
+	var no_canal := PackedInt32Array()
+	no_canal.resize(_base.size())
+	for t in tronco:
+		no_canal[t] = 1
+	for k in tronco.size():
+		var t: int = tronco[k]
+		var cama: int = _thal[t]
+		var espelho: int = _wtop[t]
+		if espelho - cama < 2:
+			continue
+		var frente: Array[int] = [t]
+		var ate := 1 if _accum[t] < RIVER_BANK_WIDE_ACCUM else RIVER_BANK_RINGS
+		for r in range(1, ate + 1):
+			var proxima: Array[int] = []
+			for c in frente:
+				for d: Vector2i in RIVER_NBR:
+					var px: int = (c % _w) + d.x
+					var pz: int = (c / _w) + d.y
+					if px < 0 or pz < 0 or px >= _w or pz >= _h:
+						continue
+					var j: int = pz * _w + px
+					if no_canal[j] > 0 or _disc[j] == 1 or _base[j] <= VoxelConfig.SEA_LEVEL:
+						continue
+					if cama + r > _base[j] - 1 or _base[j] > espelho + 1 or espelho - (cama + r) < 1:
+						continue
+					no_canal[j] = r + 1
+					_thal[j] = cama + r
+					_wtop[j] = espelho
+					_down[j] = c
+					_accum[j] = _accum[t]
+					_river.append(j)
+					proxima.append(j)
+			frente = proxima
+			if frente.is_empty():
+				break
+
+
+## As células do **leito**, na ordem do caminho da nascente à boca — o traçado antes da largura.
+## Existe porque a asserção "o canal é um caminho, não uma nuvem" é sobre o leito: depois do
+## `_widen_channel` o conjunto de `river_columns()` é uma faixa, e uma checagem que não sabe
+## nomear o fio d'água não pode mais exigir que ele seja contínuo. Leitura pura de `_river`.
+func thalweg_columns() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for i in _thalweg_len:
+		out.append(Vector2i(_river[i] % _w, _river[i] / _w))
+	return out
+
+
+## As celulas do canal, da nascente ate a boca: o leito (prefixo de `_river`) mais os bancos que
+## `_widen_channel` reclamou. Vazio quando a semente nao deu descida que chegasse ao mar — ou
+## quando ninguem chamou `setup`. A ordem e fixa, entao `slice(0, _thalweg_len)` e o caminho e o
+## resto e a largura, e nada aqui depende de `Dictionary`.
 func river_columns() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for i in _river:

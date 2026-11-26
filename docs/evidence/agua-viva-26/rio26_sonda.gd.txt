@@ -1,0 +1,822 @@
+extends Node
+## Sonda com janela do dossie 26 §5.2 — a unica que pode dizer "parece rio", porque headless
+## nao exercita o RenderingDevice e nao compila shader nenhum.
+##
+## A reclamaao do dono e de **aspeto** ("não parece um rio de verdade") e a resposta tem de
+## sair na unidade dela: a **cor** da agua do canal contra a da agua parada. Um numero de
+## pixels que mudam entre dois frames diria que a superficie se mexe — nao diria que o rio tem
+## cor de rio, e medido aqui que **nao diria nem isso**: o lago parado desta arvore ja da
+## `fracao_ge3=0,8646` entre dois instantes, porque a onda da perna 23 vive. A regua e donc a
+## distancia de cor entre as caixas projetadas, e o chao do instrumento e a **propria arvore**
+## medida em dois lagos afastados: dois sitios do mesmo tipo de agua tem de dar quase zero. Se
+## lago e lago2 diferem tanto quanto rio e lago, a arvore nao distingue nada.
+##
+## **A unidade medida nao e a que o §5.2 escrevia, e isso e resultado, nao troca de critério.**
+## A quarta corrida (`.tools/sonda26_d_rio.log`) deu `matiz rio_vs_lago=0,00907` contra chao
+## `0,00213` — razao 4,26, mas abaixo do limiar absoluto de 0,010 — **na mesma corrida** em que
+## as caixas dizem `rio s=0,5850 v=0,3469` e `lago s=0,3231 v=0,7537`. O portador da 26
+## (`COLOR.a` no vertice, `mix(lago, river_color, a*river_gain)` no fragmento) distingue rio de
+## lago **escurecendo e saturando**, quase sem girar matiz: o `river_color` escolhido e um petroleo
+## da mesma familia do azul-esverdeado do lago. A regua passa a ser a **distancia RGB** das
+## medias da caixa, que e a grandeza do que a reclamaao aponta, e o matiz continua impresso como
+## testemunha do motivo pelo qual a pagina pedia matiz. O §5.2 do dossie sai desta passada com a
+## frase corrigida pelo numero, nao com o limiar afrouxado.
+##
+## Verde exige tres asserioes e um chao medido, e nenhuma das tres se compra com geometria:
+## (a) o rio esta a mais de tres choes de cor do lago **e** acima de `PISO_RGB`; (b) o portador
+## vale por si -- zerar `river_gain`, `river_foam` e `current_gain` no material da agua, no
+## **mesmo mirante da mesma coluna**, mexe a caixa o suficiente para passar o mesmo piso e a mesma
+## banda; (c) pintar o portador de vermelho puro mexe a mesma caixa na mesma ordem. Sem (b) e (c),
+## um rio mais escuro porque o corte faz sombra ou porque a lamina e funda passaria verde por um
+## portador que nao esta sendo lido.
+##
+## (b) ja foi outra frase e a corrida `i` e o motivo dela ter caido. A régua era a fracao da
+## distancia rio-lago que **sobrevive** a ablagao (`rio_abl_vs_lago / rio_vs_lago`) e o numero
+## devolvido foi `1,168` -- maior que um. Isso nao e o portador morto nem a caixa contaminada: e a
+## asseriao pedindo o impossivel. Boa parte da distancia rio<->lago vem dos **tiles do atlas**
+## (`BlockDefs.tile_for(b, FACE_TILE[f], gen.river_band(gx, gz))` -- faixa do rio 23..26 contra o
+## tile 9 do lago, gravado no vertice pela malharia) e nenhum uniform de runtime alcanca o atlas.
+## A grandeza que o portador sozinho responde e a diferenca **pareada do mesmo sitio**,
+## `drgb(rio, rio_abl)`, e ela valeu `0,12522` na corrida `i`. O piso e o mesmo de (a): um numero
+## novo inventado aqui seria comprar verde com a régua, nao com a arvore.
+##
+## O chao tambem passou a ser pareado, pelo mesmo motivo e com um numero atras: ele era medido em
+## um **segundo lago**, e a exigencia nao e so de tipo de agua -- e de profundidade. Dois lagos de
+## lamina 12 e 9 deram `chao_espacial=0,0434`, um terco do trabalho inteiro do portador, porque
+## absorcao e cor e nao ruido (`LAMINA_FOLGA` existe para isso). Com a lamina conferida, a corrida
+## `j` mostrou que a lista de lagos compativeis tem 28 colunas e **nenhuma** enquadra dentro da
+## faixa de depressao: o veredito morria por falta de sitio. Entao o chao que decide virou
+## `drgb(lago, lago_abl)` -- o MESMO gesto do braco (b) aplicado a uma coluna onde o portador e
+## inerte por aritmetica, porque `COLOR.a` = 0 fora do canal. O que sobe dessa diferenca e ruido
+## da operacao, nada mais. O segundo lago continua medido e impresso como testemunha espacial;
+## falta dele nao derruba mais o veredito, e a linha `lago2=` diz se ele saiu.
+##
+## Seis caixas, tres sitios escolhidos por lista ordenada e desempate por indice de célula
+## (a ordem de um `Array.sort_custom` nao e estavel, e o par de arvores so e conferivel se as
+## duas percorrem a mesma lista): `rio` = celulas de canal, por largura de canal e depois
+## correnteza; `lago` = colunas de agua fora do canal por lamina descendente; `lago2` = as mesmas
+## colunas, a mais de LAGO2_AFIM do `lago` escolhido e com lamina dentro de LAMINA_FOLGA; e tres
+## re-medidas do mesmo sitio com o portador mexido -- `rio_abl`, `lago_abl`, `rio_verm`. Cada
+## sitio so entra se a vizinhança 7x7 for do que ele afirma ser (FRACAO_MIN); enquadrar e o que
+## decide, e quantos caíram antes de cada um vao impressos com motivo.
+##
+## Os sitios podem ser fixados por `--rio=x,z` / `--lago=x,z` / `--lago2=x,z`, que e como a
+## arvore de controle (sem rio) recebe as MESMAS colunas: sem o par de coordenadas a corrida
+## compara dois mundos diferentes e nao duas arvores.
+##
+## **Nenhum veredito sai de sitio nao medido.** A primeira corrida desta sonda deu
+## `rio_tem_cor=1` com o rio **sem enquadramento** — o `0,50000` do placeholder de distancia
+## virou o numero mais alto da mesa e o verde era do instrumento, nao da arvore. Agora falta
+## sitio = `insuficiente=1` e o veredito nao e impresso como verde.
+##
+## Nada de captura de desktop: o frame vem do RenderingServer da propria janela. A sonda so
+## chama o que existe nas duas arvores — `river_columns`/`flow_at` sao perguntados por
+## `has_method`, porque a base nao os tem e um SCRIPT ERROR aqui mataria o par.
+
+## Meio-lado da caixa amostrada em torno do ponto projetado, em pixels. 48 e nao 96: o canal
+## tem 3 a 5 celulas de largura e uma caixa de 192 px, de qualquer mirante que a sonda
+## alcanca, conteria a barranca — e a barranca tem matiz de terra, nao de agua.
+const HALF := 48
+## Passo da varredura dentro da caixa: 2 numa caixa de 96x96 da 48x48 = 2 304 amostras, impressas
+## na linha MATIZ como `pixels=`.
+const STEP := 2
+## Frames ate a camera assentar depois do teletransporte.
+const APOS_COLOCAR := 6
+## Quantos quadros a caixa e amostrada no mesmo mirante, e de quanto em quanto tempo. Nao e
+## refinamento: e o conserto de uma irrereprodutibilidade medida. A espuma do rio
+## (`corredeira = rio * smoothstep(0,62, 0,95, cac_field) * river_foam`) e um limiar em cima de um
+## campo que anda com o `TIME`, entao uma unica foto tira a media da caixa de uma fase qualquer do
+## relogio. Duas corridas da MESMA arvore, na MESMA coluna, do MESMO mirante (olho
+## (2,50 44,62 60,50) nas duas, `depressao=41` nas duas) deram `v=0,5027` na corrida `i` e
+## `v=0,7858` na corrida `j`: 0,285 de azul entre duas arvores identicas, contra um trabalho total
+## do portador de 0,125. Sem a media temporal o chao da sonda seria a fase do `TIME` no instante do
+## clique, e nenhum veredito dela seria reproduzivel.
+const AMOSTRAS := 10
+const PASSO_COR := 0.25
+## Distancia minima entre o `lago` e o `lago2`, em colunas: o chao do instrumento tem de
+## medir dois sitios diferentes, nao a mesma superficie duas vezes.
+const LAGO2_AFIM := 12.0
+## Folga de lamina entre os dois lagos, em blocos. O chao e o ruido do instrumento, e na
+## corrida `i` ele media outra coisa: `lago` com lamina 12 e `lago2` com 9, dois corpos com
+## absorcao diferente, dava `chao=0,0434` — mais que um terco do trabalho proprio do portador
+## (0,125) e o suficiente para fazer o `3 x chao` recusar um verde verdadeiro. Dois lagos da
+## mesma profundidade respondem pela sonda; profundidade diferente responde pelo mundo.
+const LAMINA_FOLGA := 2
+## Quantos candidatos cada lista oferece antes de desistir. O numero e grande de proposito: a
+## correnteza maxima mora na foz, onde nao ha pe seco a 16 blocos, e uma lista curta so dava
+## recusa — a primeira corrida desta sonda ofereceu 60 celulas e todas eram de borda.
+const CANDIDATOS := 240
+## Piso absoluto da distancia RGB (0..1 por componente, euclidiana nas tres): `0,05` sao
+## ~7/255 em cada canal de media, ou seja, visivel a olho nu num espelho d'agua. Existe porque
+## a razao contra o chao sozinha e uma fracao sem grandeza: dois lagos identicos dariam chao
+## `0,00000` e qualquer ruido de render contaria como "o rio tem cor". Vale para as tres
+## asserioes -- (a) rio contra lago, (b) o portador contra si mesmo no mesmo sitio, (c) a
+## testemunha vermelha -- porque as tres medem a mesma grandeza na mesma unidade de caixa.
+const PISO_RGB := 0.05
+
+## Faixa de depressao do olhar, em graus, exigida de TODO sitio. Nao e cosmética e e o motivo
+## pelo qual a corrida `h` deu `fracao_que_sobrou=1,858`: o rio foi enquadrado de cima (olho a
+## 44,6 sobre a agua a ~31, depressao ~73°) e o lago de raspao (olho 29,6 sobre agua a ~27,
+## ~11°). Com o olhar raso, `fres` vai a ~1 e a caixa e o ceu refletido; com o olhar alto, `fres`
+## e 0,02 e a caixa e o corpo da agua. Medir os dois e chamar aquilo de "cor do rio contra a cor
+## do lago" e medir o angulo de cada sitio, nao a cor. Na faixa 40-60° o peso da reflexao fica
+## abaixo de 0,012 nos dois lados e a distancia que sobra e de paleta.
+const DEPRESSAO_MIN := 40.0
+const DEPRESSAO_MAX := 60.0
+
+## Quanto da vizinhança 7×7 tem de ser do que o sitio afirma ser. `0,45` e o que sobra de um
+## canal reto de 4 celulas numa janela de 49 (4/7 = 0,57) menos a curva de um meandro: abaixo
+## disso a caixa de 96 px esta medindo a barranca ou, no caso da foz, o mar encostado no canal.
+const FRACAO_MIN := 0.45
+
+## Os tres compradores do §3.4 desligados, num dicionario so. Nao e preguica: o braco do rio e o
+## braco do lago tem de aplicar **exatamente** o mesmo gesto, senao o chao medido no lago nao e o
+## ruido da operacao que aconteceu no rio e a comparacao inteira perde o sentido.
+const PORTADOR_OFF := {"river_gain": 0.0, "river_foam": 0.0, "current_gain": 0.0}
+
+var root := ""
+var out_dir := ""
+var main: Node3D = null
+var p: Player = null
+var w: VoxelWorld = null
+var hud = null
+## Os sitios fixados por linha de comando, vazios quando a sonda escolhe.
+var _forcado := {}
+## O mirante escolhido, impresso na linha MATIZ: sem o sitio escrito o par de arvores nao e
+## conferivel, porque a caixa depende do enquadramento.
+var _cadrado := {}
+## Histograma de tentativas de mirante da ultima chamada a `_enquadrar`, somado por
+## `_mede_lista`: com um contador por motivo, "219 de 240 recusados" deixa de ser um numero
+## sem causa e vira "fora do mundo", "sem pe" ou "sem visada".
+var _contagem := {}
+## Histograma de candidatos recusados **antes** de procurar mirante: coluna fora do mundo, sem
+## agua, sem canal, lamina ou canal pouco denso ao redor. Fica separado de `_contagem` porque
+## `_enquadrar` zera o outro a cada chamada, e "a lista nao tinha o que medir" nao e a mesma
+## frase que "nenhum mirante tinha visada".
+var _motivos_cand := {}
+
+
+func _ready() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), true)
+	root = ProjectSettings.globalize_path("res://")
+	out_dir = root.path_join(".tools/rio26_px")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	get_window().size = Vector2i(1920, 1080)
+	main = load("res://src/main.tscn").instantiate()
+	add_child(main)
+	p = main.player
+	w = main.world
+	hud = main.hud
+	_le_args()
+	await get_tree().create_timer(1.5).timeout
+	_limpar_hud()
+
+	var tem_rio: bool = w.gen.has_method("river_columns")
+	print(("SONDA  arvore=%s  moldura=%s  seed=%d  gen_version=%d  tem_river_columns=%d  "
+			+ "forcado=%s") % [root, str(get_viewport().get_texture().get_image().get_size()),
+			int(w.gen.world_seed), WorldGen.GEN_VERSION, int(tem_rio), str(_forcado)])
+
+	var medido := {}
+	var cand_rio := _candidatos_rio()
+	var r := await _mede_lista("rio", cand_rio)
+	if not r.is_empty():
+		medido["rio"] = r
+	var cand_lago := _candidatos_lago({})
+	var l := await _mede_lista("lago", cand_lago)
+	if not l.is_empty():
+		medido["lago"] = l
+	var cand2 := _candidatos_lago(medido.get("lago", {}))
+	var l2 := await _mede_lista("lago2", cand2)
+	if not l2.is_empty():
+		medido["lago2"] = l2
+
+	if medido.size() < 2:
+		print("VEREDITO  insuficiente=1  sitios_medidos=%d  (nenhum numero desta corrida e publicado)" % medido.size())
+		print("SONDA ok")
+		get_tree().quit()
+		return
+
+	# Os bracos causais depois de medidos os sitios: a mesma coluna, o mesmo mirante, so o
+	# portador mexido. Rodam depois do `lago2` para verem o mundo no mesmo instante das outras
+	# caixas, nao num tempo a parte.
+	var tem_par_rio: bool = medido.has("rio") and medido.has("lago")
+	if tem_par_rio:
+		# Os TRES compradores do §3.4, nao dois: `current_gain` e o brilho da caustica do canal
+		# e fica no fragment. Deixa-lo ligado na ablagao — como estava na corrida `g` — mede o
+		# rio com o tremeluzir de rio e a cor de lago, e chama isso de "portador desligado".
+		var abl := await _mede_portador(medido["rio"], "rio_abl", PORTADOR_OFF, true)
+		if not abl.is_empty():
+			medido["rio_abl"] = abl
+		# O chao do instrumento, medido do mesmo lado da balanca: o MESMO gesto em uma coluna onde
+		# o portador e inerte por aritmetica. `COLOR.a` = 0 fora do canal, entao
+		# `mix(lago, river_color, 0 * gain)` devolve `lago`, `0 * smoothstep(...)` devolve 0 e
+		# `(1 + current_gain * 0)` devolve 1 -- nenhum dos tres uniforms tem o que mudar ali. O
+		# que a diferenca medir e ruido da operacao (set de uniform, re-enquadramento, janela de
+		# amostras), nao da arvore, e por isso ela vale como chao das tres asserioes. O segundo
+		# lago continua impresso, mas deixou de ser obrigatorio: a corrida `j` mostrou que com a
+		# lamina conferida a lista oferece 28 colunas e nenhuma tem pe seco dentro da faixa de
+		# depressao -- o veredito morria por falta de sitio, nao por falta de cor.
+		var abl_lago := await _mede_portador(medido["lago"], "lago_abl", PORTADOR_OFF, false)
+		if not abl_lago.is_empty():
+			medido["lago_abl"] = abl_lago
+		var verm := await _mede_portador(medido["rio"], "rio_verm",
+				{"river_color": Color(1.0, 0.0, 0.0, 1.0), "river_gain": 1.0}, true)
+		if not verm.is_empty():
+			medido["rio_verm"] = verm
+
+	var tem_chao_s: bool = medido.has("lago") and medido.has("lago2")
+	# -1 quando nao houve segundo lago: um `0,00000` impresso aqui seria lido como "o chao
+	# espacial foi medido e deu zero", e o que aconteceu e que a lista nao enquadrou nenhuma
+	# coluna de lamina compativel.
+	var chao := -1.0
+	var chao_s := -1.0
+	if tem_chao_s:
+		chao = _dh(float(medido["lago"]["h"]), float(medido["lago2"]["h"]))
+		chao_s = _drgb(medido["lago"]["rgb"], medido["lago2"]["rgb"])
+	# O chao que decide. -1 quando o braco nao rodou, e ai o veredito sai `insuficiente`: um
+	# `chao=0` inventado passa qualquer verde, que e exatamente a armadilha que a primeira corrida
+	# desta sonda caiu com o placeholder de distancia.
+	var chao_p := _drgb(medido["lago"]["rgb"], medido["lago_abl"]["rgb"]) \
+			if medido.has("lago") and medido.has("lago_abl") else -1.0
+	var d_rl := _dh(float(medido["rio"]["h"]), float(medido["lago"]["h"])) if tem_par_rio else -1.0
+	var d_rl2 := _dh(float(medido["rio"]["h"]), float(medido["lago2"]["h"])) \
+			if medido.has("rio") and medido.has("lago2") else -1.0
+	var rgb_rl := _drgb(medido["rio"]["rgb"], medido["lago"]["rgb"]) if tem_par_rio else -1.0
+	var rgb_rl2 := _drgb(medido["rio"]["rgb"], medido["lago2"]["rgb"]) \
+			if medido.has("rio") and medido.has("lago2") else -1.0
+	var rgb_off := _drgb(medido["rio_abl"]["rgb"], medido["lago"]["rgb"]) \
+			if medido.has("rio_abl") and medido.has("lago") else -1.0
+	# A grandeza do portador: a MESMA coluna, o MESMO mirante, os tres compradores do §3.4
+	# desligados. E pareada por construcao -- geometria, barranca, sol, tile do angulo e lamina
+	# sao os mesmos dos dois lados, entao o que sobra e so o que o `COLOR.a` faz no fragment.
+	var rgb_port := _drgb(medido["rio"]["rgb"], medido["rio_abl"]["rgb"]) \
+			if medido.has("rio") and medido.has("rio_abl") else -1.0
+	var rgb_verm := _drgb(medido["rio_verm"]["rgb"], medido["rio"]["rgb"]) \
+			if medido.has("rio_verm") else -1.0
+	print(("MATIZ  lago_vs_lago2=%.5f  rio_vs_lago=%.5f  rio_vs_lago2=%.5f") % [chao, d_rl, d_rl2])
+	print(("COR    rio_vs_lago=%.5f  rio_vs_lago2=%.5f  chao_pareado=%.5f  chao_espacial=%.5f  "
+			+ "razao_espacial=%.2f") % [
+		rgb_rl, rgb_rl2, chao_p, chao_s,
+		(rgb_rl / chao_s) if (tem_chao_s and chao_s > 0.000001 and rgb_rl >= 0.0) else -1.0])
+	if medido.has("rio_abl"):
+		# Os dois ficam impressos: o pareado e o criterio, o da fracao que sobrevive contra o lago
+		# e a testemunha do porque a asseriao foi reescrita -- ela passa de um nesta arvore porque
+		# metade da distancia rio<->lago mora no tile do atlas, que ablagao nenhuma de uniform
+		# alcanca. Registrar o numero velho na linha e o que permite conferi-lo no log anterior.
+		print(("ABLACAO cor_portador=%.5f  rio_abl_vs_lago=%.5f  contra rio_vs_lago=%.5f  "
+				+ "fracao_que_sobrou=%.3f") % [
+			rgb_port, rgb_off, rgb_rl,
+			(rgb_off / rgb_rl) if rgb_rl > 0.000001 else -1.0])
+	if medido.has("rio_verm"):
+		print(("TESTEMUNHA rio_verm_vs_rio=%.5f  contra_chao_pareado=%.5f  (portador pintado de "
+				+ "vermelho puro no mesmo sitio, mesmo mirante)") % [rgb_verm, chao_p])
+	# O chao tem de ser medido, nao assumido, e nenhum dos cinco sitios pode ser inventado: falta
+	# um deles e o veredito sai `insuficiente` em vez de verde. Sem `lago_abl` nao ha ruido do
+	# instrumento na mesa; sem `rio_abl` nao ha asseriao (b); sem `rio_verm` um `asserao_b=0` nao
+	# diz se a caixa mede o portador ou mede outra coisa.
+	var faltam: Array[String] = []
+	for k in ["rio", "lago", "rio_abl", "lago_abl", "rio_verm"]:
+		if not medido.has(k):
+			faltam.append(k)
+	if not faltam.is_empty():
+		print("VEREDITO  insuficiente=1  sitios_medidos=%d  faltam=%s  lago2=%d  (nenhum verde desta corrida e publicado)" % [
+			medido.size(), str(faltam), int(medido.has("lago2"))])
+	else:
+		# (a) o aspeto: a cor do canal esta a mais de tres choes do lago e acima do piso
+		# absoluto; (b) a causa: o portador vale por si no mesmo sitio, contra o mesmo chao;
+		# (c) a caixa realmente mede o portador. As tres usam o MESMO chao pareado e o MESMO
+		# piso -- nada aqui tem uma régua propria escolhida depois de ver o numero.
+		var tem_a: bool = rgb_rl >= PISO_RGB and rgb_rl > 3.0 * chao_p
+		var tem_b: bool = rgb_port >= PISO_RGB and rgb_port > 3.0 * chao_p
+		var tem_c: bool = rgb_verm >= PISO_RGB and rgb_verm > 3.0 * chao_p
+		print(("VEREDITO  rio_tem_cor=%d  cor_rio_lago=%.5f  cor_portador=%.5f  cor_verm=%.5f  "
+				+ "chao_pareado=%.5f  chao_espacial=%.5f  cor_abl=%.5f  matiz_rio_lago=%.5f  "
+				+ "asserao_a=%d  asserao_b=%d  asserao_c=%d  move_rio=%.4f  move_lago=%.4f  lago2=%d") % [
+			int(tem_a and tem_b and tem_c), rgb_rl, rgb_port, rgb_verm, chao_p, chao_s, rgb_off,
+			d_rl, int(tem_a), int(tem_b), int(tem_c),
+			float(medido["rio"]["ge3frac"]), float(medido["lago"]["ge3frac"]), int(medido.has("lago2"))])
+	print("SONDA ok")
+	get_tree().quit()
+
+
+func _le_args() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		for k in ["rio", "lago", "lago2"]:
+			if arg.begins_with("--" + k + "="):
+				var parts: PackedStringArray = arg.trim_prefix("--" + k + "=").split(",")
+				if parts.size() == 2:
+					_forcado[k] = {"x": int(parts[0]), "z": int(parts[1])}
+
+
+func _limpar_hud() -> void:
+	hud.show_binds(false)
+	hud.show_message("", 0.0)
+
+
+func _tem_rio() -> bool:
+	return w.gen.has_method("river_columns") and w.gen.has_method("flow_at")
+
+
+## Celulas de canal ordenadas por **largura de canal** e depois por correnteza, empate por
+## indice. A ordem importa e e resultado medido: por correnteza pura a lista comecava na foz, na
+## borda do mundo, e a caixa de 96 px enquadrava um espelho onde o rio ja e mar (`sonda26_f`:
+## `coluna=(0,7)  fracao=0,46  mirante=(2,4)`). Um trecho largo e interior e o que a frase
+## "parece um rio de verdade" aponta, e e o mesmo sitio que a ablagao precisa enxergar.
+func _candidatos_rio() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _forcado.has("rio"):
+		# `exige_canal` segue o que a arvore tem: na base de controle o mesmo `--rio=x,z` e uma
+		# coluna de agua **sem** corte, e e exatamente isso que o par quer medir. Exigir canal
+		# la seria a corrida nao ter sitio, o que nao e um vermelho da arvore.
+		var s := _site_de_coluna(int(_forcado["rio"]["x"]), int(_forcado["rio"]["z"]), _tem_rio())
+		if not s.is_empty():
+			out.append(s)
+		_fecha_cand("rio forcado", out.size())
+		return out
+	if not _tem_rio():
+		_soma_cand("arvore_sem_rio")
+		_fecha_cand("rio", 0)
+		return out
+	for c: Vector2i in w.gen.river_columns():
+		# `river_columns()` devolve Vector2i(x, z): a segunda componente e o z do mundo.
+		var sitio := _site_de_coluna(c.x, c.y, true)
+		if not sitio.is_empty():
+			out.append(sitio)
+	out.sort_custom(_por_canal_largo)
+	_fecha_cand("rio", out.size())
+	return out.slice(0, CANDIDATOS)
+
+
+func _por_canal_largo(a: Dictionary, b: Dictionary) -> bool:
+	if absf(float(a["fracao"]) - float(b["fracao"])) > 0.000001:
+		return float(a["fracao"]) > float(b["fracao"])
+	if absf(float(a["flow"]) - float(b["flow"])) > 0.000001:
+		return float(a["flow"]) > float(b["flow"])
+	return int(a["x"]) * 1024 + int(a["z"]) < int(b["x"]) * 1024 + int(b["z"])
+
+
+## Colunas de agua fora do canal, por lamina descendente, empatando por coluna; com `longe_de`
+## preenchido (`lago2`), ainda obrigadas a estar a mais de LAGO2_AFIM do sitio escolhido **e** a
+## ter lamina dentro de LAMINA_FOLGA blocos da dele.
+func _candidatos_lago(longe_de: Dictionary) -> Array[Dictionary]:
+	var chave := "lago" if longe_de.is_empty() else "lago2"
+	var out: Array[Dictionary] = []
+	if _forcado.has(chave):
+		var s := _site_de_coluna(int(_forcado[chave]["x"]), int(_forcado[chave]["z"]), false)
+		if not s.is_empty():
+			out.append(s)
+		_fecha_cand(chave + " forcado", out.size())
+		return out
+	var sx: int = VoxelConfig.world_size_x()
+	var sz: int = VoxelConfig.world_size_z()
+	for x in range(4, sx - 4, 2):
+		for z in range(4, sz - 4, 2):
+			if _tem_rio() and bool(w.gen.is_river(x, z)):
+				continue
+			if longe_de.has("x") and Vector2(float(x - int(longe_de["x"])),
+					float(z - int(longe_de["z"]))).length() <= LAGO2_AFIM:
+				continue
+			var sitio := _site_de_coluna(x, z, false)
+			if sitio.is_empty():
+				continue
+			# A lamina so e cobrada depois de `_site_de_coluna`, porque o numero dela sai de la:
+			# recusar antes seria um motivo sem coluna lida.
+			if longe_de.has("n") and absi(int(sitio["n"]) - int(longe_de["n"])) > LAMINA_FOLGA:
+				_soma_cand("lamina_diferente")
+				continue
+			out.append(sitio)
+	out.sort_custom(_por_lamina)
+	_fecha_cand(chave, out.size())
+	return out.slice(0, CANDIDATOS)
+
+
+func _por_lamina(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["n"]) != int(b["n"]):
+		return int(a["n"]) > int(b["n"])
+	return int(a["x"]) * 1024 + int(a["z"]) < int(b["x"]) * 1024 + int(b["z"])
+
+
+## Le a coluna de verdade: desce do teto ate a primeira agua e conta a corrida continua.
+## `exige_canal` recusa fora do canal no sitio do rio, para o sitio fixado pela base nao
+## virar lago disfarcado. Cada recusa entra em `_motivos_cand` com nome: uma lista que sai
+## vazia tem de dizer porque, senao o `candidatos=0` de baixo e so mais um zero sem causa.
+func _site_de_coluna(x: int, z: int, exige_canal: bool) -> Dictionary:
+	if x < 0 or z < 0 or x >= VoxelConfig.world_size_x() or z >= VoxelConfig.world_size_z():
+		_soma_cand("fora_do_mundo")
+		return {}
+	if exige_canal and (not _tem_rio() or not bool(w.gen.is_river(x, z))):
+		_soma_cand("sem_canal")
+		return {}
+	var y: int = VoxelConfig.CHUNK_SIZE_Y - 1
+	while y >= 0 and not _is_water(x, y, z):
+		y -= 1
+	if y < 0:
+		_soma_cand("sem_agua")
+		return {}
+	var topo := y
+	var n := 0
+	while y >= 0 and _is_water(x, y, z):
+		n += 1
+		y -= 1
+	var fracao := _densidade(x, z, topo, exige_canal)
+	if fracao < 0.0:
+		_soma_cand("janela_fora_do_mundo")
+		return {}
+	if fracao < FRACAO_MIN:
+		_soma_cand("canal_pouco" if exige_canal else "lamina_pouca")
+		return {}
+	return {"x": x, "z": z, "n": n, "top": topo, "fracao": fracao,
+			"flow": float(w.gen.flow_at(x, z)) if _tem_rio() else -1.0}
+
+
+## Quantas das 49 celulas de 7x7 em torno da coluna sao do que o sitio afirma ser: celula de
+## canal, para o rio; superficie de agua, para o lago. Sem isso a sonda escolhe o que a
+## correnteza manda — e a correnteza maxima e a foz, onde a caixa de 96 px ja e mar: a corrida
+## `sonda26_d` mediu (2,55) com flow 1,00 e olho a 42,6 de altura. A mesma exigencia vale para
+## os dois lados, senao o chao do instrumento mede duas encostas e se chama lago.
+##
+## Devolve `-1` quando a janela nem sequer e de 49 celulas: na borda do mundo o denominador
+## encolhe sozinho, e a `sonda26_f` mediu `fracao=0,46` numa janela de 28 — o numero parecia
+## passar o piso porque a janela estava cortada, nao porque o canal era largo.
+func _densidade(x: int, z: int, topo: int, exige_canal: bool) -> float:
+	var sim := 0
+	var total := 0
+	for dx in range(-3, 4):
+		for dz in range(-3, 4):
+			var cx := x + dx
+			var cz := z + dz
+			if cx < 0 or cz < 0 or cx >= VoxelConfig.world_size_x() or cz >= VoxelConfig.world_size_z():
+				continue
+			total += 1
+			var achou := bool(w.gen.is_river(cx, cz)) if exige_canal else _is_water(cx, topo, cz)
+			if achou:
+				sim += 1
+	if total < 49:
+		return -1.0
+	return float(sim) / float(total)
+
+
+func _soma_cand(k: String) -> void:
+	_motivos_cand[k] = int(_motivos_cand.get(k, 0)) + 1
+
+
+func _fecha_cand(chave: String, n: int) -> void:
+	print("CAND  lista=%s  aceitos=%d  recusados=%s" % [chave, n, str(_motivos_cand)])
+	_motivos_cand = {}
+
+
+func _is_water(x: int, y: int, z: int) -> bool:
+	return int(w.get_block_xyz(x, y, z)) == int(BlockDefs.Block.WATER)
+
+
+## Percorre a lista ate um candidato enquadrar. Imprime quantos caíram e os tres primeiros
+## motivos: sem a contagem na mesa, "o rio nao tem cor" e indistinguivel de "a sonda nao
+## achou onde se pôr".
+func _mede_lista(nome: String, cand: Array[Dictionary]) -> Dictionary:
+	if cand.is_empty():
+		print("MATIZ  sitio=%s  candidatos=0  (nenhuma coluna da lista e agua enquadravel)" % nome)
+		return {}
+	var caiu := 0
+	var motivos := {}
+	var primeiros: Array[String] = []
+	for s: Dictionary in cand:
+		var m := await _mede_sitio(nome, s, caiu)
+		if not m.is_empty():
+			print("MATIZ  sitio=%s  candidatos=%d  antes_de_enquadrar=%d  tentativas_recusadas=%d  recusas=%s  primeiros=%s" % [
+				nome, cand.size(), caiu, _total(motivos), str(motivos), str(primeiros)])
+			return m
+		caiu += 1
+		for k: String in _contagem.keys():
+			motivos[k] = int(motivos.get(k, 0)) + int(_contagem[k])
+		if primeiros.size() < 3:
+			primeiros.append("(%d,%d)flow=%.2f" % [int(s["x"]), int(s["z"]), float(s["flow"])])
+	print("MATIZ  sitio=%s  enquadramento=0  candidatos=%d  tentativas_recusadas=%d  recusas=%s  primeiros=%s" % [
+		nome, cand.size(), _total(motivos), str(motivos), str(primeiros)])
+	return {}
+
+
+func _total(d: Dictionary) -> int:
+	var n := 0
+	for k: String in d.keys():
+		n += int(d[k])
+	return n
+
+
+## Enquadra, dispara a janela de amostras e mede a caixa. Devolve a cor **media da janela** e a
+## fracao de pixels que mudaram entre o primeiro e o ultimo quadro dela; vazio quando nao houve
+## mirante. O `rgb` e a media das AMOSTRAS leituras, nao a do ultimo frame: ver `PASSO_COR`.
+func _mede_sitio(nome: String, s: Dictionary, idx: int) -> Dictionary:
+	var alvo := Vector3(float(int(s["x"])) + 0.5, float(int(s["top"])) + 1.0,
+			float(int(s["z"])) + 0.5)
+	if not _enquadrar(alvo):
+		return {}
+	await _frames(APOS_COLOCAR)
+	_limpar_hud()
+	var cam_a := p.camera.global_position
+	var img_a := get_viewport().get_texture().get_image()
+	var arquivo_t1 := out_dir.path_join("%s-%d-t1.png" % [nome, int(s["x"]) * 1024 + int(s["z"])])
+	img_a.save_png(arquivo_t1)
+	var t_a := Time.get_ticks_msec()
+	var sp := p.camera.unproject_position(alvo)
+	var wd := img_a.get_width()
+	var ht := img_a.get_height()
+	var dentro: bool = sp.x >= float(HALF) and sp.y >= float(HALF) \
+			and sp.x <= float(wd - HALF) and sp.y <= float(ht - HALF)
+	var cx := int(sp.x) - HALF
+	var cy := int(sp.y) - HALF
+	var acc := _nada()
+	_acumula(acc, _matiz(img_a, cx, cy))
+	var img_b := img_a
+	var cam_b := cam_a
+	var t_b := t_a
+	var arquivo_t2 := arquivo_t1
+	for i in range(1, AMOSTRAS):
+		await get_tree().create_timer(PASSO_COR).timeout
+		_limpar_hud()
+		img_b = get_viewport().get_texture().get_image()
+		cam_b = p.camera.global_position
+		t_b = Time.get_ticks_msec()
+		_acumula(acc, _matiz(img_b, cx, cy))
+		if i == AMOSTRAS - 1:
+			arquivo_t2 = out_dir.path_join("%s-%d-t2.png" % [nome, int(s["x"]) * 1024 + int(s["z"])])
+			img_b.save_png(arquivo_t2)
+
+	var cor := _media(acc)
+	var dif := _diff(img_a, img_b, cx, cy)
+	var ge3 := float(dif["ge3"]) / float(maxi(int(dif["n"]), 1))
+	print(("MATIZ  sitio=%s  idx=%d  coluna=(%d,%d)  lamina=%d  fracao=%.2f  flow=%.4f  dentro=%d  "
+			+ "mirante=(%d,%d) olho=(%.2f,%.2f,%.2f) depressao=%.0f  centro=(%.1f,%.1f)") % [
+		nome, idx, int(s["x"]), int(s["z"]), int(s["n"]), float(s["fracao"]), float(s["flow"]), int(dentro),
+		int(_cadrado["x"]), int(_cadrado["z"]),
+		float(_cadrado["olho"].x), float(_cadrado["olho"].y), float(_cadrado["olho"].z),
+		float(_cadrado["dep"]), sp.x, sp.y])
+	print(("MATIZ  sitio=%s  h=%.5f  s=%.4f  v=%.4f  rgb=(%.4f,%.4f,%.4f)  pixels=%d  "
+			+ "amostras=%d  png=%s") % [
+		nome, float(cor["h"]), float(cor["s"]), float(cor["v"]),
+		float(cor["r"]), float(cor["g"]), float(cor["b"]), int(cor["n"]), AMOSTRAS, arquivo_t2])
+	print(("MOV  sitio=%s  dt=%d ms  camera_deslocou=%.4f m  ge1=%d  ge3=%d  fracao_ge3=%.4f") % [
+		nome, t_b - t_a, cam_a.distance_to(cam_b), int(dif["ge1"]), int(dif["ge3"]), ge3])
+	if not bool(dentro):
+		# Enquadrado, mas a caixa de 96 px caiu fora do quadro: nao e medida, e contar
+		# como "sem pe" mentiria sobre o motivo da recusa.
+		_soma("fora")
+		return {}
+	return {"h": float(cor["h"]), "ge3frac": ge3, "x": int(s["x"]), "z": int(s["z"]),
+			# `n` sai com o sitio para o `lago2` ter com que conferir profundidade: o chao do
+			# instrumento e ruido da sonda, nao diferenca do mundo, e so fica assim se os dois
+			# lagos tem a mesma lamina (`LAMINA_FOLGA`).
+			"n": int(s["n"]),
+			"rgb": [float(cor["r"]), float(cor["g"]), float(cor["b"])],
+			"olho": [float(_cadrado["olho"].x), float(_cadrado["olho"].y),
+					float(_cadrado["olho"].z)]}
+
+
+## Matiz medio de UMA amostra da caixa: media **circular** de H ponderada pela saturacao, porque
+## o ceu e a barranca la dentro tem matiz indefinido e puxariam a media aritmetica para qualquer
+## lado. A mediana de H saiu desta passada junto com a foto unica: a linha impressa agora e a
+## media das AMOSTRAS leituras, e uma mediana de medianas nao e uma testemunha de nada.
+func _matiz(img: Image, x0: int, y0: int) -> Dictionary:
+	var sh := 0.0
+	var ch := 0.0
+	var ss := 0.0
+	var sv := 0.0
+	var sr := 0.0
+	var sg := 0.0
+	var sb := 0.0
+	var n := 0
+	for y in range(maxi(y0, 0), mini(y0 + 2 * HALF, img.get_height()), STEP):
+		for x in range(maxi(x0, 0), mini(x0 + 2 * HALF, img.get_width()), STEP):
+			var c := img.get_pixel(x, y)
+			var hsv: Array = _to_hsv(c)
+			var sat: float = float(hsv[1])
+			var peso: float = sat if sat > 0.05 else 0.0
+			sh += peso * cos(TAU * float(hsv[0]))
+			ch += peso * sin(TAU * float(hsv[0]))
+			ss += sat
+			sv += float(hsv[2])
+			sr += c.r
+			sg += c.g
+			sb += c.b
+			n += 1
+	if n == 0:
+		return {"h": 0.0, "s": 0.0, "v": 0.0, "r": 0.0, "g": 0.0, "b": 0.0, "n": 0}
+	var h := atan2(ch, sh) / TAU
+	if h < 0.0:
+		h += 1.0
+	return {"h": h, "s": ss / float(n), "v": sv / float(n),
+			"r": sr / float(n), "g": sg / float(n), "b": sb / float(n), "n": n}
+
+
+## A media da janela de amostras. Cada amostra entra com peso igual (a caixa e a mesma, o
+## mirante nao se mexe -- `camera_deslocou=0,0000` em todas as corridas) e o matiz e somado em
+## circulo pelo mesmo motivo da media dentro de um frame.
+func _nada() -> Dictionary:
+	return {"r": 0.0, "g": 0.0, "b": 0.0, "s": 0.0, "v": 0.0, "sh": 0.0, "ch": 0.0,
+			"n": 0, "k": 0}
+
+
+func _acumula(acc: Dictionary, c: Dictionary) -> void:
+	if int(c["n"]) == 0:
+		return
+	for k in ["r", "g", "b", "s", "v"]:
+		acc[k] = float(acc[k]) + float(c[k])
+	var sat := float(c["s"])
+	acc["sh"] = float(acc["sh"]) + sat * cos(TAU * float(c["h"]))
+	acc["ch"] = float(acc["ch"]) + sat * sin(TAU * float(c["h"]))
+	acc["n"] = int(acc["n"]) + int(c["n"])
+	acc["k"] = int(acc["k"]) + 1
+
+
+func _media(acc: Dictionary) -> Dictionary:
+	var k := maxi(int(acc["k"]), 1)
+	var h := atan2(float(acc["ch"]), float(acc["sh"])) / TAU
+	if h < 0.0:
+		h += 1.0
+	var out := {"h": h, "n": int(acc["n"]) / k}
+	for key in ["r", "g", "b", "s", "v"]:
+		out[key] = float(acc[key]) / float(k)
+	return out
+
+
+func _to_hsv(c: Color) -> Array:
+	var mx: float = maxf(c.r, maxf(c.g, c.b))
+	var mn: float = minf(c.r, minf(c.g, c.b))
+	var d: float = mx - mn
+	var h := 0.0
+	if d > 0.000001:
+		if mx == c.r:
+			h = fposmod((c.g - c.b) / d, 6.0) / 6.0
+		elif mx == c.g:
+			h = ((c.b - c.r) / d + 2.0) / 6.0
+		else:
+			h = ((c.r - c.g) / d + 4.0) / 6.0
+	return [h, 0.0 if mx <= 0.0 else d / mx, mx]
+
+
+## Distancia de matiz em [0, 0,5], circular: 0,49 e perto de 0,01, e uma subtracao simples
+## diria o contrario. -1 so sai de lista vazia, nunca de um sitio medido.
+func _dh(a: float, b: float) -> float:
+	var d: float = absf(a - b)
+	return minf(d, 1.0 - d)
+
+
+## Distancia de cor no espaco da caixa: euclidiana nas tres componentes do RGB medio. E a
+## unidade do que o olho registra quando a pagina diz "cor de rio" — matiz nao basta, e a
+## corrida `sonda26_d` mediu o porque (o header desta sonda conta o numero).
+func _drgb(a: Array, b: Array) -> float:
+	var dr: float = float(a[0]) - float(b[0])
+	var dg: float = float(a[1]) - float(b[1])
+	var db: float = float(a[2]) - float(b[2])
+	return sqrt(dr * dr + dg * dg + db * db)
+
+
+## Braco (b) e a testemunha do portador, pelo mesmo caminho: mexe em um punhado de uniforms do
+## material **compartilhado** por toda a agua e re-mede a mesma coluna, do mesmo mirante que a
+## busca deterministica acha de novo. Os valores voltam antes de qualquer saida.
+##
+## O braco vermelho nao e um terceiro criterio inventado — e a unica coisa que distingue os dois
+## vermelhos possiveis. Se desligar o portador nao muda a caixa, pode ser (i) a diferenca nao era
+## do portador, ou (ii) o portador nao chega ao `fragment()` naquele sitio e a caixa mede outra
+## coisa. Com `river_color` em vermelho puro e `river_gain` em 1, a caixa TEM de ficar vermelha:
+## so isso diz qual dos dois. A leitura de volta depois do `set` esta impressa porque um
+## `set_shader_parameter` que nao pega e a mesma classe de furo do #43/#44 — o instrumento virar
+## constante sem dizer.
+##
+## `exige_canal` e o que permite chamar o mesmo gesto sobre o lago: la o sitio e agua **fora** do
+## canal, e reusa-la com o corte do rio ligado seria o braco do chao recusando a propria coluna.
+func _mede_portador(sitio: Dictionary, tag: String, valores: Dictionary,
+		exige_canal: bool) -> Dictionary:
+	if not w.has_method("water_material"):
+		return {}
+	var mat: ShaderMaterial = w.water_material()
+	if mat == null:
+		print("ABLACAO  indisponivel=1  motivo=sem_material")
+		return {}
+	var antes := {}
+	for k: String in valores:
+		antes[k] = mat.get_shader_parameter(k)
+		if antes[k] == null:
+			print("ABLACAO  indisponivel=1  motivo=sem_uniform_%s" % k)
+			return {}
+	for k: String in valores:
+		mat.set_shader_parameter(k, valores[k])
+	var depois := {}
+	for k: String in valores:
+		depois[k] = mat.get_shader_parameter(k)
+	print("PORTADOR  sitio=%s  aplicado=%s  leitura=%s" % [tag, str(valores), str(depois)])
+	var s := _site_de_coluna(int(sitio["x"]), int(sitio["z"]), exige_canal)
+	var off := {}
+	if s.is_empty():
+		# A coluna que deu rio nao deu rio na re-leitura: a lamina se moveu entre as duas
+		# medicoes, e isso e numero, nao suspeita.
+		print("ABLACAO  indisponivel=1  motivo=coluna_rejeitada  recusas=%s" % str(_motivos_cand))
+	else:
+		off = await _mede_sitio(tag, s, 0)
+	_motivos_cand = {}
+	for k: String in antes:
+		mat.set_shader_parameter(k, antes[k])
+	return off
+
+
+func _diff(a: Image, b: Image, x0: int, y0: int) -> Dictionary:
+	var n := 0
+	var um := 0
+	var tres := 0
+	for y in range(maxi(y0, 0), mini(y0 + 2 * HALF, a.get_height()), STEP):
+		for x in range(maxi(x0, 0), mini(x0 + 2 * HALF, a.get_width()), STEP):
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			var mx: float = maxf(absf(ca.r - cb.r), maxf(absf(ca.g - cb.g), absf(ca.b - cb.b)))
+			n += 1
+			if mx >= 1.0 / 255.0:
+				um += 1
+			if mx >= 3.0 / 255.0:
+				tres += 1
+	return {"n": n, "ge1": um, "ge3": tres}
+
+
+## Pe em chao seco, 1a pessoa, olho um metro acima do plano da agua, cone de cinco raios
+## livre. Os anéis vao de 4 a 34 porque o canal e fundo: de nivelado com a margem a linha de
+## vista bate na barranca do lado de ca, entao o mirante que ve a agua do rio e ou o pe na
+## borda ou o alto de um morro do outro lado do vale. Mais perto que 4 m a caixa de 96 px ja
+## e a barranca inteira; mais longe que 34 a agua some da regua da caixa.
+func _enquadrar(alvo: Vector3) -> bool:
+	_contagem = {}
+	var sx: int = VoxelConfig.world_size_x()
+	var sz: int = VoxelConfig.world_size_z()
+	for dist in [4.0, 6.0, 8.0, 11.0, 14.0, 18.0, 24.0, 34.0]:
+		for k in 16:
+			var a := TAU * float(k) / 16.0
+			var cx := int(round(alvo.x + cos(a) * dist))
+			var cz := int(round(alvo.z + sin(a) * dist))
+			# Pe fora do mundo nao existe: `surface_height` de coluna fora do mapa devolve um
+			# chao que nenhum chunk tem, e a sonda ja se(po) em (0,-1) a 65 m de altura — o
+			# "rio" medido ali era a encosta do canto, nao a agua. A regra e do palco, nao do
+			# palpite: o mesmo limite que `main._spawn_point_ok` cobra do spawn.
+			if cx < 1 or cz < 1 or cx >= sx - 1 or cz >= sz - 1:
+				_soma("borda")
+				continue
+			var h: int = w.surface_height(cx, cz)
+			if h <= VoxelConfig.SEA_LEVEL or not _paravel(cx, h, cz):
+				_soma("pe")
+				continue
+			p.third_person = false
+			p.feet_to_spawn(Vector3(float(cx) + 0.5, float(h + 1), float(cz) + 0.5))
+			p.body.velocity = Vector3.ZERO
+			_apontar(alvo)
+			if p.eye_position().y - alvo.y < 1.0:
+				_soma("olho")
+				continue
+			var olho := p.eye_position()
+			var d := alvo - olho
+			var dep := rad_to_deg(atan2(-d.y, Vector2(d.x, d.z).length()))
+			if dep < DEPRESSAO_MIN or dep > DEPRESSAO_MAX:
+				_soma("angulo")
+				continue
+			if not _cone_livre(alvo):
+				_soma("cone")
+				continue
+			_cadrado = {"dist": dist, "x": cx, "z": cz, "chao": h, "olho": olho, "dep": dep}
+			return true
+	return false
+
+
+func _soma(k: String) -> void:
+	_contagem[k] = int(_contagem.get(k, 0)) + 1
+
+
+## Cinco raios: do olho real ate a superficie e aos quatro cantos de um quadrado de **um
+## metro** em torno dela. Um metro e nao dois, porque o canal tem 3 a 5 celulas: com canto a
+## 1,4 m na diagonal o raio bate na barranca de quase todo mirante e a lista inteira recusa
+## por `cone` — foi o que a segunda corrida desta sonda mediu (219 de 240).
+func _cone_livre(alvo: Vector3) -> bool:
+	var eye := p.eye_position()
+	for c in [alvo,
+			alvo + Vector3(0.5, 0.0, 0.5), alvo + Vector3(-0.5, 0.0, 0.5),
+			alvo + Vector3(0.5, 0.0, -0.5), alvo + Vector3(-0.5, 0.0, -0.5)]:
+		var d: Vector3 = c - eye
+		var hit := w.ray_voxel(eye, d.normalized(), d.length() - 0.2)
+		if hit.valid:
+			return false
+	return true
+
+
+func _paravel(x: int, h: int, z: int) -> bool:
+	if not w.is_solid_xyz(x, h, z):
+		return false
+	for dy in [1, 2, 3]:
+		if w.is_solid_xyz(x, h + dy, z):
+			return false
+	return true
+
+
+func _apontar(at: Vector3) -> void:
+	var eye := p.eye_position()
+	var d := at - eye
+	p.yaw = atan2(-d.x, -d.z)
+	p.pitch = asin(clampf(d.y / d.length(), -1.0, 1.0))
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
