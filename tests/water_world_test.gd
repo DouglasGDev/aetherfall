@@ -741,8 +741,9 @@ func _test_escoamento_paga_o_orcamento() -> bool:
 	var sc: Dictionary = _cava(h)
 	if sc.is_empty() or not _rodar_sim(h):
 		return _check(false, "escoamento_paga_o_orcamento", _signature(
-			"sem fila propria nao ha escritas por tick a contar, e o teto da perna 24 ainda "
-			+ "nao mora nesta arvore: o escoamento seria drenado dentro do orcamento de gravidade"))
+			"sem fila propria nao ha escritas por tick a contar: o teto da perna 24 ja mora "
+			+ "nesta arvore (o MESH_FRAME_BUDGET_US lido por nome vale aqui) e e ele que o "
+			+ "escoamento tera de pagar, dentro do orcamento de gravidade"))
 	var w: VoxelWorld = h["world"]
 	# Malha prévia ao redor da cava: sem isto `pending_meshes` fica zero e a checagem passaria
 	# sem que ninguém pagasse nada — a régua precisa de trabalho para existir.
