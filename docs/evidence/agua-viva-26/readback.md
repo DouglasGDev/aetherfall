@@ -319,3 +319,66 @@ para dizer "era assim na base"** ainda é lido pela régua como ponteiro se vier
 casos quando o número velho perde a forma de ponteiro (prosa corrida: "linha 152 naquela árvore") ou ganha
 o prefixo de revisão (`36e842c:src/world/world_gen.gd:195-196`), que a regex não resolve contra a árvore de
 trabalho. Registrar a leitura velha é obrigatório; escrevê-la no formato de ponteiro é contar ela duas vezes.
+
+## 9. O eixo do tile e a fase de vértice, medidos antes de escrever o `feat/`
+
+Sonda: `portador26_eixo.log`, corrida `--headless --script .tools/_s26_eixo.gd` com
+`MED_RUN fim=23:50:53 decorrido_s=0.6 exit=0 timeout_morto=False`. O script é gitignored (`#25`/`#45`:
+sonda descartável não entra no índice); o **log** entra, e é ele que sustenta as três decisões abaixo.
+Corrida feita com o editor do dono vivo na mesa — os `0,6 s` são o `decorrido_s` do invólucro e valem
+como grandeza do trabalho da sonda, não como comparação de timing entre árvores.
+
+**Decisão 1 — o eixo dos quatro tiles é a bacia, não a correnteza.** A página dizia "por correnteza".
+Medido sobre as **249** células do canal:
+
+| Eixo | Distribuição | Consequência |
+| --- | --- | --- |
+| `flow_at` | quartis `[23, 6, 2, 218]`; 20 caixas `[23, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 217]` | três tiles quase vazios, um com 87 % do rio |
+| lâmina | `{1: 34, 2: 7, 3: 26, 4: 7, 5: 175}` | 70 % numa banda só |
+| **`_accum`** | `min=15 max=6147`; 20 caixas `[2, 5, 5, 0, 5, 0, 5, 4, 5, 1, 5, 5, 25, 0, 3, 8, 16, 47, 64, 44]` | gradiente real de montante a jusante |
+
+A causa está na fórmula, não no relevo: `flow_at` satura em `_accum ≥ 120 · e^(1/1,2) ≈ 276` e **217 das
+249** já passaram. Degraus geométricos ×4 sobre `RIVER_MIN_ACCUM` — `[120, 480, 1920]` — dão
+**`[21, 18, 39, 171]`** células nas quatro bandas: nenhum tile vazio, nenhum com 87 %.
+
+**Decisão 2 — `COLOR.a` não entra no `vertex()`.** Um multiplicador de frequência por célula abre a
+superfície entre vizinhos: **442** pares de células de canal no **mesmo** plano (`1,78` por célula),
+Δcorrenteza máxima **0,1905**, **18** pares acima de 0,02 e **8** acima de 0,05, contra **0** pares
+canal↔fora-do-canal no mesmo plano. Com `k = 1` a diferença de fase cresce **0,219 rad/s** e a abertura
+máxima sai **10,4 mm** a 1 s e **62,6 mm** a 6 s. Amplitude por célula também não: o mesmo Δa sobre
+`wave_amp 0,11 × h_max 0,4333 = 47,7 mm` dá degrau permanente de **9,1 mm**. Os três compradores de `a`
+são, portanto, de `fragment()`.
+
+**Decisão 3 — `celulas_de_canal_sem_agua=0` e o eixo da borda.** A sonda confirma que nenhuma célula do
+traçado ficou seca depois do corte do §3.2 (o risco que a checagem 4 nomeia), e que a borda rio/lago não
+produz par de mesmo plano — ou seja, a junta que a correnteza poderia abrir é interna ao rio, e é ela que
+a decisão 2 fecha.
+
+## 10. As três réguas depois da unidade e das duas premissas corrigidas
+
+O §8 publicou as réguas na ponta de `docs/` anterior (`004b820`: **3 749** ponteiros · **4 457** links ·
+**3 660** citações conferidas · **142** arquivos citados ausentes · **0** fora do arquivo · página 26 com
+**166** identificadores e **20** ausentes). Depois disso esta passada escreveu código de teste (`8c2efa7`)
+e reescreveu §3.4, §3.7 e §5.1 da página 26 mais esta folha, então os números voltaram a ser hipótese até
+serem re-corridos na árvore de trabalho — é o item 6 do ciclo, não um acréscimo de contagem.
+
+| Régua | Esta árvore | Delta contra o §8 | O que o delta é |
+| --- | --- | --- | --- |
+| `tools/check_doc_anchors.py` | **42** arquivos · **3 751** ponteiros · **216** rótulos · **4 473** links · **79** casos objetivos (`regua26b_anchors.log`) | **+2 ponteiros**, **+16 links**, **0** casos novos | as ligações vivas que a prosa nova escreveu (`voxel_world.gd:196` no lugar de `:156`, `voxel_atlas.gd:36`, os dois ponteiros do `_emit_face` e os quatro logs que a linha 10 da mesa do §9 nomeia). Os **79** casos são o mesmo multiconjunto do §8, conferido agora: as 79 linhas de caso de
+`regua26_anchors.log` e as deste `regua26b_anchors.log`, ordenadas e comparadas por `diff`, devolvem
+**zero** linhas de diferença — nenhum caso novo, nenhum sumido, e a comparação por (arquivo-citador,
+alvo+motivo) contra a base já estava no §8 |
+| `tools/verify_plan_cites.py` (mesmo corpus de **55**) | **3 662** conferidas · **142** ausentes · **0** fora do arquivo (`regua26b_cites.log`) | **+2** conferidas, **0** ausências, **0** fora do arquivo | **atribuído por medida, não por inferência**: o corpus re-corrido com os dois arquivos desta troca substituídos pelas cópias de `git show 8c2efa7:` — escritas na **mesma pasta** com nome temporário, para as ligações relativas resolverem como resolvem — devolve **3 660 / 142 / 0**, isto é, exatamente os números do §8. As cópias temporárias saíram antes do commit e não estão no índice |
+| `tools/verify_plan_ids.py` | página 26: **170** identificadores · **21** ausentes; esta folha: **64** · **25** (`regua26b_ids.log`) | **+4** tokens e **+1** ausente na página (o §8 media **166 · 20**) | o ausente novo é `river_band`, a peça que o §3.7 declara comprar e que `grep -rn river_band src` devolve **0** nesta árvore. A régua só o viu porque o parágrafo novo o escreve como token puro — citá-lo como `WorldGen.river_band(x, z)` escapa do padrão, que é a face do **#28** no identificador |
+
+Duas coisas ficam registradas como limite do instrumento, não como verde:
+
+1. **+2 conferidas na régua de citações não significa "duas citações novas boas"** — significa que dois
+   números de linha entraram na forma que a regex resolve e caíram dentro do arquivo. A conferência alvo a
+   alvo continua sendo a que decide se o ponteiro aponta para o que a frase diz, e foi ela que mexeu em
+   `voxel_world.gd:156 → :196` (a linha 156 naquela árvore era outra coisa).
+2. **A régua de ids é um contador de forma.** Os **21** ausentes da página 26 continuam nas três classes do
+   §8 (peças que a página declara comprar, chaves do gitignored, ids de outra perna ou rejeitados, SHA de
+   commit), e a folha soma **25** porque carrega três hashes de arquivo além dos cinco de commit. Nenhum
+   deles é defeito de execução, e nenhum deixa de ser checado por estar fora da lista: `river_band` esteve
+   ausente da lista até esta passada, existindo igualmente como dívida.

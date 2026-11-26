@@ -363,10 +363,35 @@ COLOR.a de água = clamp(log(_accum / RIVER_MIN_ACCUM) * RIVER_FLOW_GAIN, 0, 1) 
 
 lido do mesher pela projeção (`gen` já mora na classe: [`voxel_world.gd:63`](../../src/world/voxel_world.gd#L63)
 segura `gen: WorldGen`, e `generate()` chama `gen.setup(p_seed)` em
-[`voxel_world.gd:156`](../../src/world/voxel_world.gd#L156)) — então o mesher sabe o tipo da coluna sem
+[`voxel_world.gd:196`](../../src/world/voxel_world.gd#L196)) — então o mesher sabe o tipo da coluna sem
 estado novo, sem save migrado e sem `block_changed`. No shader, `COLOR.a` passa a ter três compradores
-em [`water_surface.gd`](../../src/world/water_surface.gd): `mix` da paleta para um `river_color`, avanço de
-fase em `wave_speed` proporcional à correnteza, e espuma de barranca condicionada a `a > 0`.
+em [`water_surface.gd`](../../src/world/water_surface.gd), **todos dentro do `fragment()`**: `mix` da paleta
+para um `river_color`, ganho do detalhe de corrente (o tremeluzir) e espuma condicionada a `a > 0`.
+
+**Nenhum comprador de `a` pode morar no `vertex()`, e a cláusula é medida.** A página punha "avanço de fase
+em `wave_speed` proporcional à correnteza"; isso está **retirado**. A razão não é gosto — é a cláusula da
+perna 23 §3.2, de que o deslocamento é função **exclusiva** do XZ de mundo, lida contra a árvore nova em
+[`portador26_eixo.log`](../evidence/agua-viva-26/portador26_eixo.log):
+
+- **442** pares de células de canal vizinhas no **mesmo** plano de topo (`1,78` por célula), com diferença de
+  correnteza entre os dois lados chegando a **0,1905** — **18** pares acima de 0,02 e **8** acima de 0,05;
+- **0** pares canal↔fora-do-canal no mesmo plano (`dmax_borda=0,1905`, `celulas_de_canal_sem_agua=0`): a
+  junta em risco não é a borda do rio com o lago, é o rio **consigo mesmo** ao longo do traçado;
+- com um multiplicador `k = 1` em `wave_speed`, a diferença de fase entre os dois lados cresce **0,219 rad/s**
+  e a abertura máxima do corte sai **10,4 mm** depois de 1 s e **62,6 mm** depois de 6 s — buraco na
+  superfície, criado por cor. A sonda imprime a cota linear `amp × min(dphi, π)` com
+  `amp = 0,11 × 0,433 = 47,7 mm`, que satura em **149,6 mm**; o teto duro é menor e é o que vale — dois
+  vértices coincidentes não podem diferir mais do que a excursão pico-a-pico da própria onda,
+  **2 × 47,7 = 95,3 mm**.
+- **multiplicar a *amplitude* por célula também está fora**: o mesmo Δa = 0,1905 sobre
+  `wave_amp 0,11 × h_max 0,4333 = 47,7 mm` de deslocamento máximo devolve um degrau permanente de
+  **9,1 mm** entre dois vértices coincidentes — miúdo, mas é fenda onde hoje a costura é vedada por
+  construção, e "pequeno" não é a mesma coisa que "zero".
+
+O que sobra é o que não tem geometria para abrir: tudo que `a` compra é **por pixel**. Paleta, brilho e
+espuma podem saltar de uma célula para a vizinha sem que nenhum vértice se mova, e um degrau de cor na
+linha onde o rio muda de velocidade é o que o olho lê como correnteza — é por isso que a cláusula fica
+como regra, não como escolha de estilo: **`a` não entra em `vertex()`.**
 
 **Fork rejeitado — bloco `WATER_RIVER` novo.** Custaria um id novo (a reserva `9…18` do doc 10 está em
 [`block_defs.gd:5-8`](../../src/world/block_defs.gd#L5-L8), e um id **fora** dela é decisão de save format
@@ -435,11 +460,47 @@ a mesma promessa de `no_disco=6 fantasma_no_disco=0` da perna 17. A função pas
 ### 3.7 Textura de rio no atlas
 
 Quatro tiles novos (`23…26`) pintados **depois** de `_bench` ([`voxel_atlas.gd:29`](../../src/world/voxel_atlas.gd#L29)),
-para não tocar a sequência do RNG dos 14 pintores existentes (§2.5), escolhidos por **correnteza** e não
-por bloco: `tile_for` recebe o `flow` por parâmetro de chamada no mesher (a linha já existe em
-[`voxel_world.gd:442`](../../src/world/voxel_world.gd#L442)) e **nenhum id de bloco muda**. A borda do tile
-é pintada com a cor própria replicada, porque o `generate_mipmaps(false)` de `:36` não conhece a borda —
-é o conserto local do **#68** dentro do que esta perna paga.
+para não tocar a sequência do RNG dos 14 pintores existentes (§2.5). A borda do tile é pintada com a cor
+própria replicada, porque o `generate_mipmaps(false)` de
+[`voxel_atlas.gd:36`](../../src/world/voxel_atlas.gd#L36) não conhece a borda — é o conserto local do
+**#68** dentro do que esta perna paga. **Nenhum id de bloco muda**: `tile_for` recebe a **banda** por
+parâmetro de chamada no mesher (a linha do `tile_for` já existe em
+[`voxel_world.gd:442`](../../src/world/voxel_world.gd#L442), com default `-1` para todo chamador que não é
+rio) e a banda vem de leitura de tabela em `WorldGen.river_band(x, z) -> int`, `(-1)` fora do canal.
+
+**A `verify_plan_ids.py` só vê `river_band` escrito como token puro, e a página usou as duas formas.**
+Citada como `WorldGen.river_band(x, z) -> int` — a forma desta seção — os pontos, os parênteses e a seta
+tiram o nome do padrão da régua, que casa um identificador inteiro entre backticks, e a peça inexistente não
+entra na lista de ausentes. Escrita como token, entra: [`regua26b_ids.log`](../evidence/agua-viva-26/regua26b_ids.log)
+desta passada dá **170** identificadores com **21** ausentes contra os **166 · 20** arquivados na ponta de
+`docs/` (§8), e o ausente a mais é ele. A contagem de tokens é do parágrafo, não do código: esta frase escreve
+o nome entre backticks e por isso se conta, a mesma pena da linha que lista ausências e conta a si mesma. É o
+**#28** pelo lado do identificador, com a consequência de sempre: os números descrevem o que a regex vê, não
+o que a página cita. A peça é inexistente hoje (`grep -rn river_band src` devolve vazio nesta árvore) e ela é
+do item 4.
+
+**O eixo das quatro bandas é a bacia, não a correnteza — e a página estava errada.** Como escrita antes do
+código, esta seção dizia "escolhidos por **correnteza**". [`portador26_eixo.log`](../evidence/agua-viva-26/portador26_eixo.log)
+mede as três candidatas sobre as **249** células do traçado e duas delas não têm o que pintar:
+
+| Eixo | Distribuição medida | O que daria |
+| --- | --- | --- |
+| `flow_at` (correnteza) | quartis `[23, 6, 2, 218]`; histograma de 20 caixas fecha em `[23, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 217]` | **três tiles quase vazios** e um com 87 % do rio — o rio inteiro teria uma textura só |
+| lâmina (`wtop − thal`) | valores `{1: 34, 2: 7, 3: 26, 4: 7, 5: 175}` | o mesmo: 70 % das células numa única banda |
+| **bacia `_accum`** | `min=15 max=6147`, histograma de 20 caixas `[2, 5, 5, 0, 5, 0, 5, 4, 5, 1, 5, 5, 25, 0, 3, 8, 16, 47, 64, 44]` | gradientes reais de montante a jusante |
+
+A causa está na fórmula do §3.4, não no relevo: `flow_at` satura quando `_accum ≥ 120 · e^(1/1,2) ≈ 276`, e
+**217 das 249** células já estão acima disso — a rampa contínua cobre a cabeceira, e é exatamente por isso
+que ela serve ao **rio-vs-lago** (o que o dono pediu: "cor de rio quando for rio") e não serve ao gradiente
+ao longo do rio. O gradiente vai no tile, com degraus geométricos de ×4 sobre `RIVER_MIN_ACCUM` —
+`[120, 480, 1920]` → **`[21, 18, 39, 171]`** células nas quatro bandas, a mais vazia com 8 % do canal e a mais
+cheia com 69 %, nenhum tile vazio.
+
+**O que fica como limite honesto desta escolha:** `a` e tile são dois eixos com alcance diferente e a página
+não vai chamar os dois de "correnteza". O `COLOR.a` diz **rio ou lago** (e a cabeceira pálida); os quatro
+tiles dizem **onde dentro do rio** a célula está. Reabre com número: se a sonda de janela (§5.2) devolver
+matiz do canal dentro da banda de indiferença do lago enquanto `distintos>1` no headless, o eixo continuo é
+fraco e a alavanca é `RIVER_FLOW_GAIN`, não uma quinta textura.
 
 ## 4. Custo — as quatro perguntas
 
@@ -471,7 +532,9 @@ escrevendo agora — colisão de arquivo, item 6 de "Branches"). Oito checagens,
    de rio na saída, não no nome. Imprime `cubas=N canais_com_foz=M`.
 4. `cor_tem_portador` — malha um chunk com canal e lê o `COLOR.a` do grupo de água: `>0` na célula de
    rio, `==0` no lago, **igual nos quatro cantos** do quad de topo; imprime as amostras. Esta é a que
-   paga o **#67**.
+   paga o **#67**. A unidade da amostra é o **grupo de face** (4 vértices contíguos por face em
+   [`voxel_world.gd:963`](../../src/world/voxel_world.gd#L963)), não o filtro de posição no plano — ver
+   §5.1, onde a troca está medida com as duas linhas.
 5. `agua_entra_na_cava` — cava uma poça encostada no canal e corre passos finitos: as células viram
    `WATER`; imprime `passos=N fundo=T topo=B`.
 6. `agua_nao_sobe` — nenhuma célula acima do nível da fonte é molhada; imprime `acima_da_fonte=0`.
@@ -529,27 +592,55 @@ tocar em nenhuma regra nem em nenhum teto (§7.2). Isso é tarefa §5.1 item 7 /
 A checagem 4 **trocou de forma** de vermelho: sem `flow_at()` ela caía no ramo de ausência e imprimia a
 medida do lago (`valores_unicos_no_grupo=1  vertices_no_quad=10  sem_tinta=420  vertices_do_grupo=420`,
 com `gen.river_columns=NAO gen=0/5` na sentinela de contrato); com `flow_at()` na classe, ela entra no ramo
-que compara rio e lago — e é aí que aparecem três peças que esta página não pode esconder. A linha é
+que compara rio e lago. A linha que a checagem imprimia contra `470c37b` era
 
 ```
 FALHA cor_tem_portador a_rio=1.000 a_lago=-1.000 esp4=0.000 vertices_no_quad=6 flow_at=0.180 distintos_rio=1 distintos_lago=1 rio=34,99 wy=53 lago=71,50 wy=26 lago_n=10 lago_sem_tinta=420 lago_y=26.88..26.88 lago_vertices=420
 ```
 
-- `distintos_rio=1`, `distintos_lago=1` sobre `lago_vertices=420` com `lago_sem_tinta=420` e topo plano em
-  `26.88` (= `SEA_LEVEL 26 + 1 − WATER_TOP_DROP 0,12`, lido de
-  [`voxel_config.gd:13`](../../src/world/voxel_config.gd#L13) e
-  [`voxel_world.gd:34`](../../src/world/voxel_world.gd#L34)): **um** valor de alfa em todo o grupo de água
-  do chunk, rio e lago juntos — é o `COLOR.a` morto do **#67**, agora medido também na célula do canal, e
-  `a_rio=1.000` é a constante, não a correnteza (`flow_at=0.180` na mesma célula);
-- `a_lago=-1.000` **não** é medida: é a sentinela do caminho que não encontrou `n == 4` vértices no plano
-  de topo, então a comparação rio↔lago ainda não tem lado de lago. Dizer isso importa porque a asserção
-  exige `a_lago == 0.0`, e um `-1.0` aprovado por afrouxamento seria o tipo de verde pelo motivo errado que
-  o ciclo de trabalho item 4 proíbe;
-- `vertices_no_quad=6` e `lago_n=10`: o mesher emite a face de topo como **dois triângulos não indexados**
-  (6 vértices) e o lago apanha **10** no plano — ou seja, a premissa "quatro cantos do quad" que a checagem
-  4 escreveu contra `b0ed929` não é o que a malha devolve nesta árvore. O item 4 volta para o §3.4 com essa
-  leitura: contar os vértices do **par de triângulos da célula** e exigir que os 6 tenham o mesmo alfa, não
-  que sejam 4. Nada aqui afrouxa a asserção de cor — muda a unidade da amostra, com o número na mesa.
+e **a explicação que esta página deu dela estava errada**. O item de `vertices_no_quad=6` dizia "o mesher
+emite a face de topo como dois triângulos não indexados". Não emite: `_emit_face` acrescenta **4 vértices e
+6 índices por face** — o laço `for k in 4` em [`voxel_world.gd:963`](../../src/world/voxel_world.gd#L963) e
+os seis `idx.append` em
+[:1000-1005](../../src/world/voxel_world.gd#L1000) — e o surface de água é indexado como os outros dois. O
+`6` e o `10` vinham do **filtro de posição** que a checagem usava: ele apanhava todo vértice com
+`B ≤ 0,5` no plano de topo dentro do retângulo da célula, e os vizinhos que partilham o **mesmo plano**
+têm cantos coincidentes com os desta — os mesmos **442** pares medidos em
+[`portador26_eixo.log`](../evidence/agua-viva-26/portador26_eixo.log) (§3.4). No rio, `6 = 4` do quad
+próprio `+ 2` do vizinho de mesma lâmina; no lago, `10`. Ou seja: a amostra não era um quad, era a média de
+duas ou três células coladas — e como os vizinhos de canal vão carregar correnteza **diferente** por
+construção, a régua velha podia ler `esp > 0` num mundo com a cor certa e reprovar por ruído de amostra.
+Erro de premissa meu, escrito aqui com a correção em cima, não no commit histórico.
+
+**A unidade passou a ser o grupo de face**, e a asserção não se moveu um caractere: `_top_alphas` agora
+varre `verts` em blocos de 4 e só aceita o bloco cujos **quatro** cantos estão no plano de topo **e** dentro
+do retângulo da célula — o topo do vizinho tem três cantos fora, então a condição é exclusiva. A linha de
+hoje, em [`unidade26_cor_portador.log`](../evidence/agua-viva-26/unidade26_cor_portador.log):
+
+```
+FALHA cor_tem_portador a_rio=1.000 a_lago=1.000 esp_quad=0.000 vertices_no_quad=4 grupos=4 flow_at=0.180 distintos_rio=1 distintos_lago=1 rio=34,99 wy=53 lago=71,50 wy=26 lago_n=4 lago_grupos=105 lago_sem_tinta=420 lago_y=26.88..26.88 lago_vertices=420
+```
+
+O que a unidade nova devolve de diferente, e é o que a página não podia esconder antes:
+
+- `vertices_no_quad=4`, `grupos=4`: o quad de topo do rio **aparece** como grupo de 4 num surface que tem
+  4 grupos (= 16 vértices) no chunk amostrado, e um só deles é o topo desta célula; no lago,
+  `lago_n=4` com `lago_grupos=105` sobre `lago_vertices=420 = 105 × 4` — 105 faces malhadas na coluna de
+  água do chunk, uma delas o quad pedido. Os dois lados da comparação têm medida, que era o que faltava;
+- `a_lago=1.000` **é medida**, não é mais a sentinela `-1.000`: o `COLOR.a` morto do **#67** deixa de ser
+  alegação e passa a número nos dois lados — um alfa único em todo o grupo (`distintos_rio=1`,
+  `distintos_lago=1`), `a_rio=1.000` contra `flow_at=0.180` na mesma célula, que é exatamente a contradição
+  que a checagem compra. A asserção continua pedindo `a_lago == 0.0`, e o `1.000` medido é o vermelho certo;
+- `esp_quad=0.000` agora significa **zero dentro de um quad**, não "zero sobre uma média de células".
+
+A mudança de forma **não trocou o veredito**, e isso foi corrido duas vezes:
+[`unidade26_cor_portador.log`](../evidence/agua-viva-26/unidade26_cor_portador.log) fecha
+`16 checagens 6 falhas 4/9 testes concluidos 12,585 s` e
+[`unidade26_cor_portador_b.log`](../evidence/agua-viva-26/unidade26_cor_portador_b.log)
+`12,778 s`, as duas com `OK censo de checagens 16/16`, a mesma linha literal de `cor_tem_portador` e
+**0** `SCRIPT ERROR` nos dois arquivos (e nos dois `.err`). Os segundos têm janela: o editor do dono estava
+vivo nas duas corridas, então eles **não** se comparam ao `10,092 s` de `fa2ccb4` (§7.2) — o que se compara
+é o veredito `16 / 6 / 4-9`, idêntico aos três.
 
 #### 5.1.1 O contrato de nomes que o runner exige
 
@@ -788,8 +879,11 @@ como "conflito de inserção lado a lado" resolvido **mantendo os dois blocos**:
 | 6 | `dc98c62` | item 3 bis (`test/`): a premissa do apoio no runner de reações (§7.1) | `330 / 9 / 41,196 s` na árvore mergida com `apoio=lamina … em_agua=true bloco_de_baixo=8` |
 | 7 | `4168a99` | merge da `main` `7d44230` (o pouso da 24) | §7.2 — os 18 logs com `MED_RUN` dentro de cada arquivo |
 | 8 | `fa2ccb4` | o motivo do vermelho da checagem 7 lido contra a árvore nova | o mesmo veredito `16 / 6 / 4-9 / 10,092 s` com a causa trocada, nenhuma regra alterada |
+| 9 | `8c2efa7` | item 4 bis (`test/`): a unidade da amostra da checagem 4 trocada de "filtro de posição" para **grupo de face**, porque os 442 pares de vizinhos no mesmo plano não são um quad | [`unidade26_cor_portador.log`](../evidence/agua-viva-26/unidade26_cor_portador.log) `16 / 6 / 4-9 / 12,585 s` e a repetição [`_b.log`](../evidence/agua-viva-26/unidade26_cor_portador_b.log) `12,778 s`, mesma linha literal, `OK censo 16/16`, 0 `SCRIPT ERROR` nos quatro arquivos |
+| 10 | este `docs/` | a correção das **duas premissas** que a página tinha publicado erradas — §3.4 (compradores de `a` no `vertex()`) e §3.7 (o eixo dos quatro tiles por correnteza) — com a sonda que as desfaz, e as três réguas re-corridas na árvore | [`portador26_eixo.log`](../evidence/agua-viva-26/portador26_eixo.log): os **442** pares de mesmo plano, os três eixos corridos e `celulas_de_canal_sem_agua=0`; [`regua26b_anchors.log`](../evidence/agua-viva-26/regua26b_anchors.log) **42 · 3 751 · 79**, [`regua26b_cites.log`](../evidence/agua-viva-26/regua26b_cites.log) **3 662 · 142 · 0**, [`regua26b_ids.log`](../evidence/agua-viva-26/regua26b_ids.log) **170 · 21** — o delta contra o §8 atribuído por medida no [readback §10](../evidence/agua-viva-26/readback.md) |
 
-Faltam, nesta ordem: o item 4 (portador de cor), o item 5 (`water_sim.gd`) e o item 6 (sonda de janela +
+Faltam, nesta ordem: o **`feat/`** do item 4 (o portador de cor: `river_band()` + os 4 tiles + `COLOR.a` no
+mesher + os três compradores de `fragment()`), o item 5 (`water_sim.gd`) e o item 6 (sonda de janela +
 clone limpo + pin + as três réguas). O item 4 **não** antecipa o 5: o `cor_tem_portador` é vermelho por
 ausência do `COLOR.a` vivo, não por falta de simulador, e cada um paga o seu número.
 
