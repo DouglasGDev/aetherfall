@@ -390,7 +390,7 @@ func _colunas_alagadas(w: VoxelWorld, canal: Dictionary, fora_do_canal: bool) ->
 ## `top - (CAVA_DEPTH - 1)`, logo `top - wy == CAVA_DEPTH - 1` (= 1 com a cava de duas células).
 ## Com `top - wy == 2` o fundo fica uma célula acima da fonte, a água teria de subir para
 ## molhá-lo, e a asserção da 6 nega a da 5 — o par fica insatisível por geometria e não por
-## falta de escoamento, que é justamente a classe do **#75**.
+## falta de escoamento, que é justamente a classe do **#84**.
 ## `docs/evidence/agua-viva-26/sim26_probe_cava.gd`, corrida em `sim26_cava_probe.log`, mede os
 ## 291 candidatos do mundo-pinado: 184 com `delta == 1` e 125 desses com lâmina ≥ 3, e o primeiro
 ## da ordem de `river_columns()` é `delta=2, lamina=1` (`34,99 -> 35,99`). A seleção antiga
@@ -404,9 +404,8 @@ func _colunas_alagadas(w: VoxelWorld, canal: Dictionary, fora_do_canal: bool) ->
 ## drena `this h`, e a 6 lê o mesmo buraco. Reescolher depois do dreno devolve outro candidato —
 ## medido na primeira corrida com o `water_sim` na árvore, a 5 molhando `(6,49,85)/(6,48,85)` e a 6
 ## cavando `(4,49,83)/(4,48,83)` e achando `molhadas=0` porque ninguém abriu aquela célula. A
-## cavando `(4,49,83)/(4,48,83)` e achando `molhadas=0` porque ninguém abriu aquela célula. A
 ## asserção da 6 é sobre a coluna que a 5 encheu; uma cava re-escolhida entre as duas perguntas
-## assaria um buraco que nenhum passo molhou — isso é o **#77**, irmão de tempo do **#75**.
+## assaria um buraco que nenhum passo molhou — isso é o **#85**, irmão de tempo do **#84**.
 func _cava(h: Dictionary) -> Dictionary:
 	if h.has("cava_escolhida"):
 		return h["cava_escolhida"]

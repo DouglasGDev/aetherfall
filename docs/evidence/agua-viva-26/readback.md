@@ -585,7 +585,20 @@ teto de 24, que são **12** movências. A promessa do §3.5 é de volume no luga
 
 ### Dois furos de instrumento que o gate cobrou **antes** de ficar verde
 
-**#75 — a cava escolhida não era uma cava.** A escolha do palco era por *posição* (`top - wy == CAVA_DEPTH - 1`).
+**Renumerados nesta passada, e o motivo é colisão de índice.** Estes dois furos nasceram aqui escritos como
+**#75** e **#77**; a `main` já tinha esses dois números dados a outras peças quando a re-derivação do item 6
+abriu o status dela — **#75** lá é "`world.edits` não tem teto nem custo publicado por origem" e **#77** é
+"a boca da toca é o primeiro atributo de mundo da toca", ambos da perna 27 na lista de furos de
+[`docs/melhorias-status.md`](../../melhorias-status.md) **da primária** (número de linha não se publica aqui:
+o arquivo desta árvore é o da base, e um ponteiro `:NNNN` válido lá seria branco cá — a regra do furo **#28**).
+Dois significados para um número no mesmo corpus é o defeito que esta casa já teve na Fase 2 da 23 ("o
+**#46** desta perna virou **#50** e o **#47** escrito no `_steps` virou **#49**", AGENTS.md, registro de
+2026-11-25). Passam a **#84** e **#85**, livres conferidos por varredura literal de `#NN` em `docs/`,
+`README.md`, `AGENTS.md`, `src/`, `tests/` e `tools/` da primária e das 20 worktrees sob
+`.qoder/worktrees/` — inclusive as pernas 22 Fase 4/4b e 23 Fase 2, que estão vivas — e os dois comentários de
+`tests/water_world_test.gd` que citavam os índices velhos acompanham a mudança.
+
+**#84 — a cava escolhida não era uma cava.** A escolha do palco era por *posição* (`top - wy == CAVA_DEPTH - 1`).
 A sonda do palco ([`sim26_probe_cava.gd`](sim26_probe_cava.gd), `pid=23096`, exit 0, em
 `sim26_cava_probe.log`) mede o que aquele critério devolve:
 
@@ -603,17 +616,20 @@ era só a escolha errada. O `_cava()` passou a exigir `delta == CAVA_DEPTH - 1` 
 `_lamina(...) >= CAVA_LAMINA_MIN (3)`, e a coluna escolhida agora **sai impressa** nas checagens 5, 6 e 8
 (`cava=[(6, 49, 85), (6, 48, 85)]`) — uma premissa que não se imprime não pode ser contestada pela corrida.
 
-**#77 — a premissa que o próprio instrumento moveu.** Com o #75 pago, o gate voltou vermelho na checagem 6 com
+**#85 — a premissa que o próprio instrumento moveu.** Com o #84 pago, o gate voltou vermelho na checagem 6 com
 `cava=[(4, 49, 83), (4, 48, 83)]` contra o `(6, 49, 85)` da checagem 5 (`sim26_gate_reescolha_red.log`,
 `pid=26216`, `fim=01:06:45`, **exit 1**, `16 checagens 2 falhas 8/9 testes concluidos 21,003 s`). Causa: a
 checagem 5 **drena** a fila e escreve no mundo; a checagem 6 re-perguntava `_cava()` a um grid que a irmã
-acabou de escoar. É o irmão de **tempo** do #75 — a mesma classe de defeito, a escolha do palco re-derivada por
-quem consome o palco — e por isso ganhou número próprio em vez de virar nota do #75. Conserto: `_cava()`
+acabou de escoar. É o irmão de **tempo** do #84 — a mesma classe de defeito, a escolha do palco re-derivada por
+quem consome o palco — e por isso ganhou número próprio em vez de virar nota do #84. Conserto: `_cava()`
 memoiza por harness (`h["cava_escolhida"]`) e a checagem 5 publica a cava que usou. No log do verde as três
 linhas acima carregam o **mesmo** `cava=`, que é o que torna as três a mesma pergunta.
 
-Os dois números novos têm dono e régua escritos no §9 da página, e **nenhum dos dois consertos toca em teto**:
-o #75 muda o **palco**, o #77 muda **quando** o palco é lido. A alternativa — afrouxar a checagem 6 para
+Os dois têm **dono e régua nesta folha** — a régua é a própria linha `cava=` impressa nas checagens 5, 6 e 8 —
+e entram numerados na rodada do `docs/melhorias-status.md` (item 6); o §9 da página é a tabela de commits, não
+a lista de furos, e é o mesmo caminho que o **#67/#68/#69** tiveram no elo 4 dela. **Nenhum dos dois consertos
+toca em teto:**
+o #84 muda o **palco**, o #85 muda **quando** o palco é lido. A alternativa — afrouxar a checagem 6 para
 aceitar qualquer coluna — está registrada como o que o mandato 1 proíbe (verde pelo motivo errado).
 
 ### A mesa das três corridas, e o que isso limita
