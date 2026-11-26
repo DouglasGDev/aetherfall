@@ -41,7 +41,7 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
 - **Nada cresce hoje.** A única escrita de bloco de gameplay é do jogador
   ([player.gd:685](../../src/entities/player.gd#L685) quebra,
   [`:711`](../../src/entities/player.gd#L711) coloca). O mundo é estático depois da geração:
-  `world_gen.gd` escreve as colunas uma vez (em [`generate_chunk`](../../src/world/world_gen.gd#L174)
+  `world_gen.gd` escreve as colunas uma vez (em [`generate_chunk`](../../src/world/world_gen.gd#L505)
   e companhia) e o [`apply_edits`](../../src/world/voxel_world.gd#L262) só reaplica o que o
   jogador já tinha feito.
 - **Grama é só um bloco com drop de terra.** `GRASS` = id 1, tile 0/1, dureza 0,38, e o drop é
@@ -51,9 +51,9 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
   a lavra do jogador cria o `DIRT` exposto que a propagação consome. A mecânica é o fechamento
   de um ciclo que já existe, não um sistema paralelo.
 - **A superfície é decidida por bioma, e só por ruído.**
-  [`surface_block(x, z, h)`](../../src/world/world_gen.gd#L165-L171): `WETLAND`/`ARID` →
+  [`surface_block(x, z, h)`](../../src/world/world_gen.gd#L496-L502): `WETLAND`/`ARID` →
   `SAND`, `FROZEN` → `SNOW` (ou `STONE` acima de 57), o resto → `GRASS`
-  ([`:166-171`](../../src/world/world_gen.gd#L166-L171)). Logo a grama **não** existe em deserto
+  ([`:166-171`](../../src/world/world_gen.gd#L497-L502)). Logo a grama **não** existe em deserto
   nem em tundra: é lá que a regra A tem de ser recusada por bioma, e é por isso que o
   dossiê 09 (bioma como código) já entregue é pré-condição, não vizinhança.
 - **`DIRT` exposto é uma pergunta de duas leituras**: `get_block(p + Y) == AIR` e o vizinho.
@@ -132,7 +132,7 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
    não-sólido, [`block_defs.gd:99-104`](../../src/world/block_defs.gd#L99-L104)), e ≥ 1 das 4 vizinhas horizontais == `GRASS`. A
    recusa por bioma **não** entra aqui como segunda regra: ela já é verdade por construção,
    porque `surface_block` não põe grama em deserto nem tundra
-   ([world_gen.gd:166-171](../../src/world/world_gen.gd#L166-L171)) e sem grama vizinha não há
+   ([world_gen.gd:497-502](../../src/world/world_gen.gd#L497-L502)) e sem grama vizinha não há
    propagação. O que tem de existir é a checagem que diz isso (§5.4), não um `if biome` novo.
 4. **`PLANT` registrado, não só numerado**: id 17 (append-only, `[DECIDED]` 8 do doc 10,
    [`:1067-1070`](../design/10-world-layers-and-block-physics.md#L1067-L1070)), tile 18,
@@ -195,7 +195,7 @@ godot --headless --path . tests/smoke_test.tscn
    impresso ao lado como o que **não** aconteceu.
 3. **`crescimento_sobrevive_ao_save`** — grama crescida está no `edits` e volta no load;
    imprime `edits.size()` antes/depois e o `GEN_VERSION`
-   ([world_gen.gd:6](../../src/world/world_gen.gd#L6), que **não** sobe aqui: nenhuma regra de
+   [world_gen.gd:9](../../src/world/world_gen.gd#L9), que **não** sobe aqui: nenhuma regra de
    geração mudou, só o que o mundo faz depois de gerado).
 4. **`grama_nao_cresce_onde_nao_ha_grama`** — cenário em bioma `ARID`/`FROZEN` (mesmo seed do
    smoke, colunas lidas de `surface_block`): nenhum candidato nasce, porque não há `GRASS`

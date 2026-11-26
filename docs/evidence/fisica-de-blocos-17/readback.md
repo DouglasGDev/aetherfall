@@ -180,7 +180,7 @@ linha). A checagem `block_changed declarado e lido por este runner` imprime
 - Na sessão real do smoke, `diagnostics()["block_updates"]` deu
   `{"events":38,"reads":56,"conversions":0,"queued":0,"overflow":0,"resolutions":0}`: a fila ouve,
   conta, e **nenhum grão caiu** — nenhum caminho de teste da suíte tira apoio de areia gerada.
-  A areia existe no mundo gerado ([src/world/world_gen.gd:168](../../../src/world/world_gen.gd#L168)),
+  A areia existe no mundo gerado ([src/world/world_gen.gd:499](../../../src/world/world_gen.gd#L499)),
   então a mecânica tem comprador, mas a testemunha de "cavei embaixo da praia e desceu" ainda é
   o harness do gate (`conversions=6` na pilha de 6), não uma coluna gerada.
 - Nenhum `SLAB` (id 18) e nenhum `breaks_a_fall`: o destino `SHATTER` do doc 10 §10.5 continua

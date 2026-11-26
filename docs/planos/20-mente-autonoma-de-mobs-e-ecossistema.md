@@ -42,8 +42,8 @@ O sinal tem **dois** consumidores em `src/`, e nenhum deles é um item: `_on_wol
 ([wolf.gd:1247](../../src/entities/wolf.gd#L1247)), com `STEP_JUMP = 7.6` ([`:101`](../../src/entities/wolf.gd#L101))
 e o ápice de 1,203 m **escrito no comentário de [`:97-100`](../../src/entities/wolf.gd#L97-L100)**;
 e "variedade de vida pelo bioma" tem a metade de baixo pronta desde a **09** — `enum Biome`
-([world_gen.gd:32](../../src/world/world_gen.gd#L32)) e `surface_block`
-([`:165`](../../src/world/world_gen.gd#L165)) — que é exatamente onde a "preferência de habitat"
+([world_gen.gd:74](../../src/world/world_gen.gd#L74)) e `surface_block`
+([`:165`](../../src/world/world_gen.gd#L496)) — que é exatamente onde a "preferência de habitat"
 do §3.5 vai buscar o número em vez de inventar um campo.
 
 ## 1. Premissas nomeadas
@@ -281,7 +281,7 @@ lida:
 | `dims`, `speed`, `step_jump`, `apice` | `DIMS` [wolf.gd:96](../../src/entities/wolf.gd#L96), `STEP_JUMP` [`:101`](../../src/entities/wolf.gd#L101), gravidade [voxel_body.gd:17](../../src/entities/voxel_body.gd#L17) |
 | `reach`, altura da sonda | `reach` [voxel_body.gd:163](../../src/entities/voxel_body.gd#L163) |
 | `tries`, `cautela` | `personality` [mind.gd:19-23](../../src/ai/mind.gd#L19-L23) |
-| `habitat` | `biome_of` [world_gen.gd:129](../../src/world/world_gen.gd#L129), `surface_block` [`:165`](../../src/world/world_gen.gd#L165) |
+| `habitat` | `biome_of` [world_gen.gd:460](../../src/world/world_gen.gd#L460), `surface_block` [`:165`](../../src/world/world_gen.gd#L496) |
 | `drops` | nada — é o §3.8 |
 | flags `voa`/`nada`/`pousa`/`foge_de_humano` | nado do lobo existe ([wolf.gd:1216-1217](../../src/entities/wolf.gd#L1216-L1217), `SWIM_RISE` [`:147`](../../src/entities/wolf.gd#L147)); voo não existe em lugar nenhum |
 
@@ -445,7 +445,7 @@ godot --headless --path . tests/smoke_test.tscn
    do segundo é **zero**. Referencia o `Dictionary` por tick já registrado
    ([wolf.gd:911](../../src/entities/wolf.gd#L911)) como o que não se pode repetir.
 9. **`passaro_nao_anda_no_chao`** e **`passaro_pousa_em_copa`** — `y` médio acima do topo da
-   coluna (`surface_height` [world_gen.gd:94](../../src/world/world_gen.gd#L94) como régua de
+   coluna (`surface_height` [world_gen.gd:162](../../src/world/world_gen.gd#L162) como régua de
    chão) e o poleiro é célula de `LEAVES` id 7.
 10. **`passaro_foge_na_aproximacao`** — distância em que a fuga dispara, impressa ao lado dos
     30 m da visada ([wolf.gd:922](../../src/entities/wolf.gd#L922)); o número é da tabela, não do
@@ -485,7 +485,7 @@ godot --headless --path . tests/smoke_test.tscn
 - **Nenhum `Channel.COUNT`, `FORMAT_VERSION` ou `GEN_VERSION`**
   ([aether_field.gd:9](../../src/world/aether_field.gd#L9),
   [tick_journal.gd:4](../../src/persistence/tick_journal.gd#L4),
-  [world_gen.gd:6](../../src/world/world_gen.gd#L6)). Canal de morte é dossiê 03; árvore de
+  [world_gen.gd:9](../../src/world/world_gen.gd#L9)). Canal de morte é dossiê 03; árvore de
   parentesco é 13, que é última por causa disso.
 - **Nada de LLM ou oráculo em movimento, alcance, voo, dano ou drop** — mandato 2, inegociável
   aqui e em qualquer espécie nova.

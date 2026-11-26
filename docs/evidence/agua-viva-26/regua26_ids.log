@@ -1,0 +1,2 @@
+== docs/planos/26-agua-viva-rio-e-escoamento.md -- identificadores citados em backticks: 166
+   AUSENTES em src/, tests/ e native/: MED_RUN, PLANT, WATER_RIVER, WaterSim, a8429aa, d087a96, dc97073, dc98c62, decorrido_s, fa2ccb4, flow_per_tick, generate_ms, mtime, relief_sweep_ms, river_color, setup_ms, timeout_morto, worst_writes, writes_last_tick, writes_total

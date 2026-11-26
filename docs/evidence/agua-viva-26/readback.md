@@ -1,4 +1,9 @@
-# Evidência do gate vermelho da perna 26 — rio vivo e escoamento
+# Evidência da perna 26 — rio vivo e escoamento
+
+Duas mesas vivem nesta pasta. **§1–§5** são o gate nascendo vermelho na base `26c7f33` (HEAD `d087a96`,
+nenhuma linha de `src/` escrita); **§6–§7** são o re-rome depois de `53d55e1` escrever o rio e de `4168a99`
+trazer a perna 24 para dentro da árvore. As duas são testemunhas de revisões **diferentes** e os números
+delas não se substituem — onde um literal de §1–§5 deixou de valer, §7 diz qual passou a valer e por quê.
 
 Tudo aqui foi **lido dos logs desta pasta**, linha a linha. Nenhum número vem de memória nem de
 corrida de outra perna. Horários são os que o `MED_RUN` imprime, em **hora local** — o furo **#58**
@@ -113,11 +118,13 @@ o canal, e a leitura devolvia a sentinela `-1`. A checagem agora amostra só col
 ## 5. O que esta pasta **não** afirma
 
 - **Nada verde.** O verde das oito só existe depois dos commits de código (rio na geração, cor no
-  mesher, `water_sim.gd`) e é outra corrida, noutra árvore.
+  mesher, `water_sim.gd`) e é outra corrida, noutra árvore. *(é a frase de `d087a96`: `53d55e1` escreveu
+  o rio e as três do relevo passaram a verde — as **6** vermelhas restantes e o censo delas estão em §6.)*
 - **Nada de tempo publicado.** A checagem 7 está vermelha por **ausência nomeada** —
   `MESH_FRAME_BUDGET_US=-1`, `mesh_frame_worst=NAO`, `diagnostics[water_flow]=NAO` — porque o teto
   da perna 24 mora em `perf/malha-orcamento-de-tempo-24` e ainda não pousou na `main`. Nenhum
-  `worst_frame_ms` desta pasta é número de gate.
+  `worst_frame_ms` desta pasta é número de gate. *(leitura de `d087a96`; na árvore mergida o primeiro
+  literal mudou de letra — §7 item 1.)*
 - **Nada de shader.** Headless não compila shader; a prova de `SHADER ERROR 0` e do par de PNGs é a
   sonda com janela do §5.2 da página, ainda por correr.
 - **Nenhum censo alheio tocado.** O gate vive em runner próprio, no precedente de
@@ -127,9 +134,142 @@ o canal, e a leitura devolvia a sentinela `-1`. A checagem agora amostra só col
   `perf/malha-orcamento-de-tempo-24`, não da `main` desta base) e o smoke não tem constante de censo
   — ele imprime a própria contagem em
   [`tests/smoke_test.gd:350`](../../../tests/smoke_test.gd#L350), lida na corrida do verde.
+  *(leitura de `26c7f33`; com o merge `4168a99` a `main` trouxe o censo **367** dela e a prévia do
+  §7.1 do dossiê passou a imprimir as três colunas de apoio — §7 item 3.)*
 - A **stderr** destas quatro corridas não foi arquivada (`med_run.ps1` só grava o fluxo de erro
   quando `-Err` é passado), então as cinco falhas de extensão da 22 que todo clone sem `native/`
   mostra (**furo #38**) não aparecem aqui — nem podiam: este runner não instancia `AfMindOracle`.
 
 O commit deste gate é `test/` puro: runner + `.uid` + estes quatro logs + o §5.1.1 da página. O
 `artifacts.sha256` é gerado **por último**, depois de qualquer reescrita de log.
+
+## 6. A mesa re-romedida, depois de `53d55e1` e do merge `4168a99`
+
+Item 5 de "Branches": a `main` andou, a árvore resultante é outra revisão, número publicado é número
+medido **nesta**. As dezesseis corridas desta seção (`rerome26_*`) rodam na branch mergida e as sete
+(`base26_7d44230_*`) num **clone limpo de `7d44230`** feito para ser a base nova — o clone da base velha
+(`C:/tmp/aetherfall-base26`, em `24462e4`) deixou de ser comparador quando a 24 pousou, e foi refeito.
+
+| Fato | Lido com |
+| --- | --- |
+| branch `feat/agua-viva-rio-e-escoamento-26`, HEAD `fa2ccb4` | `git rev-parse HEAD` |
+| `main` local **e** remota = `7d44230` | `git rev-parse refs/heads/main` + `git ls-remote --heads origin refs/heads/main`, os dois iguais |
+| merge da `main` na branch: `4168a99`, pais `dc98c62` e `7d44230` | `git rev-parse 4168a99^1 4168a99^2` |
+| rio em `src/`: `src/world/world_gen.gd` **+333/−2** (309 → **640** linhas), `GEN_VERSION = 5` em `:9` | `git show 53d55e1 --numstat`, `wc -l`, `grep -n` |
+| árvores do HEAD: `src` = `fe3987a46b587b8fc4a7d2decefd6c4a1d77c1ec`, `tests` = `f3d101835b3b039fccf26e2df3158737f2d24684` | `git rev-parse HEAD:src HEAD:tests` |
+| runner do gate: 878 linhas, md5 `54072342934a4431cfc93b494e231708` | `grep -c "" ` + `md5sum` |
+| janela serial 22:17–22:26 local, nenhum outro processo do projeto vivo | `Get-CimInstance Win32_Process -Filter "Name like '%Godot%'"` → **vazio** antes do lote |
+| `SCRIPT ERROR` **0** em **todos** os 22 logs da pasta | `grep -c "SCRIPT ERROR" *.log` |
+
+### O gate da água na árvore mergida — 6 vermelhas com nome, 3 verdes com número
+
+`rerome26_gate_agua.log`: rodapé `16 checagens 6 falhas 4/9 testes concluidos 10.092 s`, exit **1**,
+`OK censo de checagens 16/16`. As três do relevo passaram a verde com o rio e imprimem a geometria:
+
+```
+OK rio_e_canal_continuo nascente=34,99 foz=71,44 celulas=249 saltos=0 alcancadas=249 componentes=1 thalweg_nascente=52 thalweg_foz=21 mar=true sem_fim=false
+OK leito_nunca_sobe violacoes=0 passos=248 celulas=249 jusante_fora=1
+OK rio_nao_e_cuba cubas=2044 canais_com_foz=1 cubas_com_agua=2044 celulas_de_canal=249
+```
+
+As cinco que faltam, cada uma com a peça ausente nomeada na própria linha: `cor_tem_portador`
+(`a_rio=1.000 a_lago=-1.000` sobre `lago_vertices=420`, `sem_tinta=420`), `agua_entra_na_cava`,
+`agua_nao_sobe`, `escoamento_paga_o_orcamento` e `quiesce_esgota_a_agua`. A assinatura impressa nelas é
+a mesma em cinco e mudou de letra com o merge:
+
+```
+gen.river_columns=sim gen=5/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=8000 mesh_frame_worst=sim diagnostics[water_flow]=NAO
+```
+
+### As sondas do rio
+
+```
+setup_ms=45.4  gen_version=5  celulas=249          (rerome26_probe_river.log)
+nascente=34,99 thal=52 flow=0.180 | boca=71,44 thal=21 flow=1.000  SEA=26
+leito=21..52 corte_maximo=10 lamina=1..5 superficie_sobe_rio_abaixo=0 SEA=26
+colunas_com_agua=2293  no_canal=249  fora_do_canal=2044  celulas_de_canal_sem_agua=0
+relief_sweep_ms=18.3 soma_altura=655952 colunas=16384
+leito: areia=139 capim=0 outro=110
+celulas=249 bacia_abaixo_do_min=21 flow_no_piso=23 flow_no_teto=217   (rerome26_probe_floor.log)
+centro=64,64 celulas_do_rio_no_disco_16m=0 celula_mais_perto=66,44 a 20.1 m   (rerome26_probe_spawn.log)
+```
+
+`soma_altura=655952` é o valor da base: fora da coluna de topo do canal o relevo não se moveu, e essa é a
+testemunha de que o corte é local. O disco do spawn não toca o rio — a perna não ganhou nadador de
+favor, e a cláusula da 14 continua falsificável.
+
+### Os cinco runners de contrato, base contra branch
+
+| Log | Base `7d44230` | Branch `fa2ccb4` | Literal que decide |
+| --- | --- | --- | --- |
+| `*_suite.log` | **278 / 2 / 66,7 s** | **278 / 2 / 63,6 s** | `agua nao muda a malha base=214448` → `base=219796`; `rel16=f1fca48dc6d1…` **idêntico** dos dois lados; `hist=1=491 3=6 4=145 5=313 7=69` → `1=478 3=6 4=159 5=313 7=68`; `divergentes=0/4` nos dois |
+| `*_bakeoff_A.log` | 12 / 0 / 10,492 s | 12 / 0 / 10,750 s | `gen_ms=986.693 mesh_ms=5155.061 tri=214448 composta=8349.93 corpo=619e891c` → `1027.460 / 5241.992 / 219796 / 8517.78 / c81486d5` |
+| `*_bakeoff_C.log` | 12 / 0 / 10,770 s | 12 / 0 / 10,350 s | `composta=8467.87` → `8283.36` (o braço que **desce** — o par A/C cerca a base) |
+| `*_reacoes.log` | **330 / 9 / 41,882 s** | **330 / 9 / 41,196 s** | `FALHA censo de checagens 330/367` dos dois lados; base `no_chao=true andou=true`, branch `apoio=lamina andou=true em_agua=true bloco_de_baixo=8` |
+| `*_block_physics.log` | 16 / 0 / 9-9 / 23,478 s | 16 / 0 / 9-9 / 23,396 s | `pousou_por_apoio=true stranded=0` idêntico — a fila da 17 não vê o rio |
+| `*_rng.log` | 27 / 0 / 2,707 s | 27 / 0 / 2,811 s | `27/27` dos dois lados com `GEN_VERSION 5` na branch |
+| `*_journal.log` | 128 / 0 / 7-7 / 6,485 s | 128 / 0 / 7-7 / 6,712 s | `128/128` — a projeção é a mesma peça; o mundo que entra nela mudou |
+
+Os **nove** vermelhos do runner de reações são os mesmos nomes nos dois lados (`extensao_carrega_classe` ×4,
+`extensao_pack_no_processo`, `contrato_igal_ao_http`, `af_cache_determina_replay`, `budget_do_oraculo`,
+`censo de checagens`) — **#38**, `native/` fora do clone, nada do rio.
+
+## 7. O que a mesa nova troca nas afirmações de §1 a §5
+
+1. **O teto da 24 passou a existir nesta árvore.** Em §5 ele era ausência (`MESH_FRAME_BUDGET_US=-1`,
+   `mesh_frame_worst=NAO`); na branch mergida é `MESH_FRAME_BUDGET_US=8000`, `mesh_frame_worst=sim`, lido
+   **por nome** ([`tests/water_world_test.gd:248-257`](../../../tests/water_world_test.gd#L248-L257)). O
+   vermelho continuou vermelho — `9 → 6` foi o rio entrando, não o teto — e a checagem 7 passou a dever o
+   pagamento ao orçamento da 24. O motivo impresso dela foi re-linha em `fa2ccb4`
+   ([:744](../../../tests/water_world_test.gd#L744)).
+2. **A régua composta mudou de definição no meio da régua — o #62 em corrida.** §4 da página publicou
+   base **10 643,4** → rio **10 310,3 / 10 457,0** somando `mean_us`; na árvore mergida os dois lados somam
+   `mean_build_us` e o par passa a **8 349,93 → 8 517,78 (A)** e **8 467,87 → 8 283,36 (C)**. A frase "os
+   dois braços abaixo da base" **não vale** nesta definição — o que vale é que os dois ficam a ≥ 24 % do
+   teto herdado `11 313,03`, com `esper_max_frames` 27/64 (A) e 22/64 (C) contra 24 e 26, `dropped_ticks=0`
+   nos quatro arquivos e `edit_mean_us` 121 552,8 / 136 485,4 → 125 221,2 / 113 683,5.
+3. **Nenhum censo desta perna cresceu, e o número de referência é outro.** Base e branch em **330 / 367**:
+   os **364** de §5 eram a base `26c7f33`; **367** veio com a 24 pelo merge. A suíte continua **278 / 2**
+   exatamente nos dois lados, com as **2** falhas sendo o #38.
+4. **O que não se troca: `worst_sim_ms` continua sem testemunha de janela.** Branch 13,832 (A) / 13,884 (C)
+   contra base 14,044 / 14,560 — todos sob os 25 ms — mas o amostrador do **#31** não correu nesta janela,
+   então os quatro valem como **grandeza contra o teto** e **não** como comparação entre árvores. O par
+   vermelha↔verde da *mesma* árvore com o CPU do Godot nos dois lados continua débito.
+5. **A afirmação de §1 "nenhuma linha de `src/` escrita por esta perna" é história da mesa 1.** Na mesa 2,
+   `git diff --numstat 7d44230..HEAD -- src tests` devolve **seis** caminhos: `src/world/world_gen.gd`
+   **+333/−2** (nenhum outro `src/`), `tests/aether_reactions_test.gd` +18/−4 (a premissa do apoio),
+   `tests/af_bakeoff.gd` +11/−3 e `tests/smoke_test.gd` +19/−7 (as assinaturas re-pinadas), o runner
+   +878/−0 e o `.uid` dele. A árvore `src` do HEAD é `fe3987a4…`, não `2e3e3622…`.
+
+O commit da mesa 2 é `docs/` + evidência: runner + `.uid` + estes dezoito logs + §6/§7 aqui, §7.2 da
+página 26, a Rodada (19) do status e as âncoras re-derivadas. O `artifacts.sha256` é regenerado **por
+último**, depois de qualquer reescrita de log.
+
+## 8. As três réguas na árvore do rio, com o par da base
+
+Item 7 do ciclo de trabalho: o bloco cresceu `src/world/world_gen.gd` (+333), `tests/smoke_test.gd`
+(+19), `tests/af_bakeoff.gd` (+11) e o próprio status (+40 linhas), então **toda** citação de `arquivo:linha`
+que aponta para dentro desses quatro arquivos envelheceu por translação. A régua de âncoras é o instrumento
+que conta isso, e ela roda nos dois lados:
+
+| Régua | Base `7d44230` (clone limpo) | Branch `fa2ccb4` | O que a diferença é |
+| --- | --- | --- | --- |
+| `tools/check_doc_anchors.py` | **41** arquivos · 3 548 ponteiros · 215 rótulos · 4 240 links · **79** casos objetivos | **42** arquivos · 3 749 ponteiros · 216 rótulos · 4 457 links · **79** casos objetivos | **+1 arquivo** (esta página), **+201 ponteiros**, **+217 links** — o dossiê 26, a Rodada (19) e o registro do `AGENTS.md`. Os **79** casos são o **mesmo multiconjunto** dos da base: conferido por diferença de contagem por (arquivo-citador, alvo+motivo), devolve **zero** entradas novas e **zero** sumidas (`regua26_anchors.log` contra `regua_base26b_anchors.log`) |
+| `tools/verify_plan_cites.py` (corpus de 53 → **55** arquivos) | 3 461 citações conferidas · **137** arquivos citados inexistentes · **0** números fora do arquivo | 3 660 · **141** · **0** | As **4** ausências novas são **todas** `src/world/water_sim.gd` — `AGENTS.md`, status, página 26 e índice — isto é, a peça que §3.5 nomeia e que esta perna ainda deve (tarefa 23 da mesa). Nenhum número saiu do arquivo |
+| `tools/verify_plan_ids.py` na página 26 | — (a página não existe na base) | **166** identificadores em backticks · **20** ausentes em `src/`, `tests/` e `native/` | Os 20 são três classes, cada uma conferida no corpo da página: peças que ela declara comprar (`WaterSim`, `flow_per_tick`, `river_color`, `worst_writes`, `writes_last_tick`, `writes_total`, `setup_ms`, `generate_ms`, `relief_sweep_ms`), chaves do instrumento gitignored (`MED_RUN`, `mtime`, `decorrido_s`, `timeout_morto` — o `MED_RUN` está **dentro** dos 22 logs desta pasta, lido por `grep`), ids de outra perna ou rejeitados (`PLANT` = id 17 da 18, `WATER_RIVER` = o fork rejeitado no §3.3), e os cinco SHA de commit (`a8429aa`, `d087a96`, `dc98c62`, `fa2ccb4`, `dc97073`) |
+
+O que a passada re-derivou para chegar nos 79 iguais, com o número velho escrito ao lado e não apagado:
+`world_gen.gd` em **23** ponteiros da página 26 + **2** do `AGENTS.md` + **2** da página 09 (a base de 309
+linhas passou a 640 com o rio, e 48 dos ponteiros já tinham sido movidos antes), `voxel_world.gd:775-779`
+→ **`:979-983`** em **7** folhas (`AGENTS.md`, quatro no status, duas na página 26) porque a 24 e a 23
+moveram o emissor do `COLOR` da água, e **12** ponteiros que os *runners* desta perna envelheceram:
+`tests/smoke_test.gd:345-346`→`:394-395` (simclock §, 04-budget, status duas vezes), `:358`→`:449`
+(página 16), `:153-154`→`:230` (página 15), `tests/af_bakeoff.gd:152`→`:167` (três vezes no status) e os
+três ponteiros internos do próprio status (`2659`→`2699`, `2226/2228`→`2266/2268`, `2541`→`2581`).
+
+Uma armadilha desta passada, e é a classe do **#28** vista de cima: um número velho escrito **entre parênteses
+para dizer "era assim na base"** ainda é lido pela régua como ponteiro se vier na forma `arquivo:NNN` ou
+`:NNN` — as quatro primeiras re-derivações ficaram vermelhas como BRANCO exatamente por isso, e só saem dos
+casos quando o número velho perde a forma de ponteiro (prosa corrida: "linha 152 naquela árvore") ou ganha
+o prefixo de revisão (`36e842c:src/world/world_gen.gd:195-196`), que a regex não resolve contra a árvore de
+trabalho. Registrar a leitura velha é obrigatório; escrevê-la no formato de ponteiro é contar ela duas vezes.

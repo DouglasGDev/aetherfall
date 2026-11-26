@@ -509,7 +509,8 @@ delas muda mandato: é deriva de linha e nome de API.
   `:522-523` apontam a degradação do oráculo para
   `tests/smoke_test.gd:2961-2967`, que é `_check_glide_fall` (planar e queda). Os fatos estão em
   [`smoke_test.gd:3039-3062`](../../tests/smoke_test.gd#L3039-L3062) (porta 1 armada em `:2674`),
-  com os passos registrados em [`:153-154`](../../tests/smoke_test.gd#L153-L154).
+  com o passo registrado na tabela `_steps` em [`:230`](../../tests/smoke_test.gd#L230)
+(`153-154` era o número de outra árvore).
 - As citações de `main.gd` no contrato estão defasadas **+9** a partir do bloco de diagnóstico —
   conferidas só onde este dossiê encosta: `diagnostics()` é
   `954-965` (o contrato diz `435-446`), o journal em

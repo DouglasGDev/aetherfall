@@ -114,7 +114,7 @@ Recorte que a premissa **não** cobre, e que a frase "colocar os lobos em tocas"
 `grep -i` por `toca`, `\bden\b`, `dens`, `DEN_`, `home_of`, `pack_id`, `_den` sobre `src/` e
 `tests/` (`.gd`): **zero** ocorrências do conceito. Os hits são a palavra "tocando/toca" em
 comentário (`llm_server_host.gd:4`, `audio_director.gd:179`, `player.gd:588`), `TREE_DENSITY` /
-`BOULDER_DENSITY` (`world_gen.gd:7-8`, `:236`, `:238`) e `fog_density` (`main.gd:1003`). Não há:
+`BOULDER_DENSITY` (`world_gen.gd:10-11`, `:236`, `:238`) e `fog_density` (`main.gd:1003`). Não há:
 lista de tocas, campo `den` no lobo, chave no save, contador de componentes em `diagnostics()`
 ([`main.gd:1230-1274`](../../src/main.gd#L1230-L1274) tem `wolves`, `wolves_alive`, `pack_pairs`,
 `pending_respawns`, `census_cap`, `load_created`, `load_retired`, `census_refusals`, `births` —
@@ -327,7 +327,7 @@ godot --headless --path . tests/smoke_test.tscn
   pertença por canal é a decisão de versão do dossiê 13, e ela está guardada atrás do segundo
   comprador.
 - **Não tocar em `player.gd`, `world_gen.gd` nem no formato de save que já existe.** `GEN_VERSION`
-  ([`world_gen.gd:6`](../../src/world/world_gen.gd#L6)) não sobe: o terreno não muda, o que muda é
+  ([`world_gen.gd:9`](../../src/world/world_gen.gd#L9)) não subiu: o terreno não mudou, o que muda é
   onde a sessão põe um bicho.
 - **Nada do Veloren** (código, asset, `.ron`, áudio) — mandato 8.
 
@@ -367,7 +367,8 @@ esta perna, pelo §5.8.
 
 Fica aberto, e é novo, lido aqui: **furo #21** — `pack_pairs` conta **pares testados**
 ([`main.gd:923`](../../src/main.gd#L923)) e não arestas aceitas, então a asserção
-`pack_pairs == n(n-1)/2` de [`smoke_test.gd:358`](../../tests/smoke_test.gd#L358) não decide nada
+`pack_pairs == n(n-1)/2` de [`smoke_test.gd:449`](../../tests/smoke_test.gd#L449) (358 na árvore da
+leitura) não decide nada
 sobre coesão; o que decide é o `biggest >= 2` da mesma linha. O §5 fecha isso com um número de
 componentes, mas a linha da suíte continua afirmando igualdade aritmética enquanto a perna não
 pousar, e nada aqui deve ser lido como se tivesse consertado.

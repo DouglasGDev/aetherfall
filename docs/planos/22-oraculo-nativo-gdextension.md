@@ -2087,7 +2087,7 @@ cache vira máquina do tempo de memória velha.
 
 - **`Channel.COUNT`** ([`src/world/aether_field.gd:9`](../../src/world/aether_field.gd#L9)),
   **`FORMAT_VERSION`** ([`src/persistence/tick_journal.gd:4`](../../src/persistence/tick_journal.gd#L4))
-  e **`GEN_VERSION`** ([`src/world/world_gen.gd:6`](../../src/world/world_gen.gd#L6)) não são
+  e **`GEN_VERSION`** ([`src/world/world_gen.gd:9`](../../src/world/world_gen.gd#L9)) não são
   tocados por nenhum commit da fase.
 - **A projeção do `TickJournal` não muda** — as chaves novas de belief entram nela por serem lidas
   do dicionário (§20.3); nenhuma linha do journal é editada.

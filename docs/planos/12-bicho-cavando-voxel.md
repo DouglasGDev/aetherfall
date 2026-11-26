@@ -72,9 +72,9 @@ mineracao == dureza", "lavra entrou no inventario como drop"). **Mexer nisso é 
   ensinou o lobo a **subir** o obstáculo, não a removê-lo. A leitura antiga contava a geração entre
   os chamadores de `world.set_block` e **não é** — ela escreve direto no chunk
   ([`c.set_block`](../../src/world/voxel_chunk.gd#L29) em
-  [world_gen.gd:194](../../src/world/world_gen.gd#L194), [:196](../../src/world/world_gen.gd#L196),
-  [:275](../../src/world/world_gen.gd#L275), [:293](../../src/world/world_gen.gd#L293),
-  [:309](../../src/world/world_gen.gd#L309)), e é exatamente por isso que o relevo não deixa rastro
+  [world_gen.gd:525](../../src/world/world_gen.gd#L525), [:527](../../src/world/world_gen.gd#L527),
+  [:606](../../src/world/world_gen.gd#L606), [:624](../../src/world/world_gen.gd#L624),
+  [:640](../../src/world/world_gen.gd#L640)), e é exatamente por isso que o relevo não deixa rastro
   em `edits`. Do lado do mundo, quem escreve no chunk é `_write_raw`
   ([voxel_world.gd:271](../../src/world/voxel_world.gd#L271)).
 - **A API já é a certa e já é pública**:
@@ -416,7 +416,7 @@ zero `[FAIL]` e zero `SCRIPT ERROR` nos quatro logs.
 Nenhuma linha deste lote encosta em `Channel.COUNT`
 ([aether_field.gd:9](../../src/world/aether_field.gd#L9)), em `FORMAT_VERSION`
 ([tick_journal.gd:4](../../src/persistence/tick_journal.gd#L4)) nem em `GEN_VERSION`
-([world_gen.gd:6](../../src/world/world_gen.gd#L6)), e nenhuma peça do journal é re-escrita. **Ainda
+([world_gen.gd:9](../../src/world/world_gen.gd#L9)), e nenhuma peça do journal é re-escrita. **Ainda
 assim uma corrida com lobos cavando não reproduz os hashes das rodadas publicadas**, por um motivo que
 não é mudança de projeção: as edições do mundo **estão** na projeção
 ([tick_journal.gd:17](../../src/persistence/tick_journal.gd#L17), [`:21`](../../src/persistence/tick_journal.gd#L21)),

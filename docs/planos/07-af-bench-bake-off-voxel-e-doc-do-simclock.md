@@ -131,8 +131,8 @@ Citações que não conferem (verificadas abrindo os arquivos):
 
 - `docs/melhorias-status.md:782-783` fixava a "altura certa" do boot em geração **942 ms** e malha
   **4.682 ms**. Nenhuma corrida publicada devolve esse par: a tabela do próprio status dá
-  936,0/944,5/952,3/961,9 ms com malha 4640,6/4847,6/4885,8/4724,2 ms (`docs/melhorias-status.md:2226`) e 929,7/967,7/
-  932,9 com 4684,0/4661,6/4675,9 (`docs/melhorias-status.md:2228`); o clone limpo re-medido dá 926,4 / 4.134,9 ms
+  936,0/944,5/952,3/961,9 ms com malha 4640,6/4847,6/4885,8/4724,2 ms (`docs/melhorias-status.md:2266`, linha 2226 na leitura) e 929,7/967,7/
+  932,9 com 4684,0/4661,6/4675,9 (`docs/melhorias-status.md:2268`); o clone limpo re-medido dá 926,4 / 4.134,9 ms
   (`docs/melhorias-status.md:1827`). O par de `:698` é arredondamento de uma corrida que não está nomeada ali — e contra o
   número de `docs/melhorias-status.md:1827` ele está velho em 1,7% na geração e 13% na malha.
   Os quatro ponteiros deste item estavam **fora de posição já em `f843fa6`** (o par de corrida em `:1429`/`:1431`,

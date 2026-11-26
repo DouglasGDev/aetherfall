@@ -15,8 +15,8 @@ de bioma em duas instâncias de `WorldGen`. Se a cor não muda entre biomas, a t
 identificador muda entre duas instâncias com a mesma semente, ele não é função do mundo.
 
 Segunda premissa, e ela trava o escopo: **derivar bioma não pode alterar o terreno.** A geração é
-determinística ([world_gen.gd:2](../../src/world/world_gen.gd#L2), `GEN_VERSION = 4` em
-[:6](../../src/world/world_gen.gd#L6)) e o hash por tick do journal recebe as dimensões do mundo
+determinística ([world_gen.gd:2](../../src/world/world_gen.gd#L2), `GEN_VERSION = 5` em
+[:9](../../src/world/world_gen.gd#L9)) e o hash por tick do journal recebe as dimensões do mundo
 ([tick_journal.gd:16-44](../../src/persistence/tick_journal.gd#L16-L44)). Uma projeção de bioma que
 mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
 
@@ -35,14 +35,15 @@ mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
   `surface_block(x, z, h)` escolhia o bloco de topo por
   três condições: `h <= SEA_LEVEL + 1` → `SAND`; `h >= 52` → `SNOW` abaixo de 57, `STONE` acima;
   depois `_temp < -0.35` → `SNOW`, `_moist < -0.30` → `SAND`, senão `GRASS`. Os dois ruídos vêm de
-  [`_moist`](../../src/world/world_gen.gd#L56), configurada em [:68](../../src/world/world_gen.gd#L68) (semente `p_seed + 3`, frequência 0,0045) e
-  [`_temp`](../../src/world/world_gen.gd#L57), configurada em [:69](../../src/world/world_gen.gd#L69) (semente `p_seed + 4`, frequência 0,0030). `SEA_LEVEL` é 26
+  [`_moist`](../../src/world/world_gen.gd#L98), configurada em [:68](../../src/world/world_gen.gd#L132) (semente `p_seed + 3`, frequência 0,0045) e
+  [`_temp`](../../src/world/world_gen.gd#L99), configurada em [:69](../../src/world/world_gen.gd#L133) (semente `p_seed + 4`, frequência 0,0030). `SEA_LEVEL` é 26
   ([voxel_config.gd:13](../../src/world/voxel_config.gd#L13)). O resultado **não é guardado**:
-  depois de `generate_chunk` ([world_gen.gd:174-197](../../src/world/world_gen.gd#L174-L197))
+  depois de `generate_chunk` (na leitura da perna, `:174-197`; hoje em
+  [world_gen.gd:505-530](../../src/world/world_gen.gd#L505-L530))
   escrever os blocos, ninguém sabe de que regra cada coluna veio — só de que bloco ela é feita.
   **Relida nesta ponta:** a cadeia das três condições saiu do bloco e virou
-  [`biome_of(x, z, h)`](../../src/world/world_gen.gd#L129-L138); o que restou em
-  [`surface_block`](../../src/world/world_gen.gd#L165-L171) é tradução de bioma em bloco, e a
+  [`biome_of(x, z, h)`](../../src/world/world_gen.gd#L460-L469); o que restou em
+  [`surface_block`](../../src/world/world_gen.gd#L496-L502) é tradução de bioma em bloco, e a
   checagem `bioma_nao_altera_terreno` é quem garante que nenhum byte de solo mudou na troca.
 - **O pelo era uma linha só, e compartilhada.** *(leitura anterior à perna 09; o que
   ela entregou está em [../melhorias-status.md](../melhorias-status.md))*
@@ -71,7 +72,7 @@ mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
   perna 14 trocou o anel único pelas [`SPAWN_BANDS`](../../src/main.gd#L550) medidas a partir do
   jogador, e a pergunta do bioma foi respondida — `home_biome` é lido uma vez por lobo em
   [:309](../../src/entities/wolf.gd#L309) e o viés saiu do `aether.imprint` por
-  [`imprint_bias`](../../src/world/world_gen.gd#L156-L158).)*
+  [`imprint_bias`](../../src/world/world_gen.gd#L487-L489).)*
 
 ## 3. O que a peça exige
 
@@ -82,7 +83,9 @@ mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
    `surface_block` passa a **consultar** `biome_of` em vez de repetir as comparações, então a regra
    fica uma vez só (mandato: generalizar no segundo chamador — aqui o chamador extra já existe).
    Propriedade exigida: **nenhum byte de bloco muda**; `surface_height`
-   ([world_gen.gd:71-85](../../src/world/world_gen.gd#L71-L85)) e `generate_chunk` ficam intactos.
+   (na leitura da perna, `:71-85`; hoje em [world_gen.gd:162-167](../../src/world/world_gen.gd#L162-L167),
+   que a perna 26 tornou leitora do corte do rio — o relevo natural migrou para `_relief_height`
+   [world_gen.gd:173-187](../../src/world/world_gen.gd#L173-L187)) e `generate_chunk` ficam intactos.
 2. **Cor do pelo derivada do bioma do `home`**, escolhida em `setup` e aplicada em `_build_visual`
    no lugar da linha [:1406](../../src/entities/wolf.gd#L1406). Tabela de quatro cores na própria
    classe do lobo (não em `.tres`: um consumidor só, e o padrão da casa é dado no código até haver
@@ -153,7 +156,7 @@ com o lote e são re-medidos no clone limpo antes de qualquer número ir para o 
 - Não guardar bioma por chunk nem por coluna como dado novo do mundo: é estado que ninguém pediu e
   o save ([save_manager.gd](../../src/persistence/save_manager.gd)) passa a ter de migrar.
   Projeção lida, não gravada.
-- Não mexer em `GEN_VERSION` ([:6](../../src/world/world_gen.gd#L6)) nem em `FORMAT_VERSION` do
+- Não mexer em `GEN_VERSION` ([:9](../../src/world/world_gen.gd#L9)) nem em `FORMAT_VERSION` do
   journal ([tick_journal.gd:16-44](../../src/persistence/tick_journal.gd#L16-L44)) — este lote não
   muda nem terreno nem a projeção do hash. Mudar é reabrir o dossiê 01.
 - Não dar cor aleatória por lobo: o pedido é **por bioma**, e aleatoriedade sem semente do mundo

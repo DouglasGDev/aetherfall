@@ -817,9 +817,9 @@ var _deep_mix := FastNoiseLite.new()     # 2D, jitter da zona de transicao
 var _deep_room := FastNoiseLite.new()    # 3D, salas largas do subterraneo profundo
 
 
-## Os dois ruidos sao semeados em `setup()` (world_gen.gd:41-60) na mesma regra dos
+## Os dois ruidos sao semeados em `setup()` (world_gen.gd:128-149) na mesma regra dos
 ## canais existentes — `p_seed + n`, um `n` por ruido, nunca dois canais no mesmo.
-## `+8` ja e do `_basin` (:47), entao os novos vem depois; chama-los de `+3` ou
+## `+8` ja e do `_basin` (:134), entao os novos vem depois; chama-los de `+3` ou
 ## reusar um seed existente muda o mundo para toda semente antiga e o censo de 10.8
 ## deixa de comparar com nada:
 ##
@@ -890,18 +890,18 @@ func _carved(x: int, y: int, z: int, h: int, deep: bool) -> bool:
 		return false                    # crosta: nada de buraco sob o chao imediato
 	if deep:
 		return _deep_room.get_noise_3d(float(x), float(y), float(z)) > DEEP_ROOM_THRESHOLD
-	# ... ramo atual, preservado: intersecao de duas folhas de tunel (world_gen.gd:146-157)
+	# ... ramo atual, preservado: intersecao de duas folhas de tunel (world_gen.gd:540-547)
 ```
 
 Determinismo: `_rand2`/`_rand3` são extensões de `_mix`/`_hash_mix`
-([world_gen.gd:193-204](../../src/world/world_gen.gd)), **semeadas por `world_seed`** e
+([world_gen.gd:584-597](../../src/world/world_gen.gd#L584-L597)), **semeadas por `world_seed`** e
 por coordenada. Nenhuma função nova pode usar um `RandomNumberGenerator` global —
 se não, a geração deixa de ser reproduzível e a checagem
 `geracao deterministica (16 colunas)` (smoke_test.gd:349-353) quebra, junto com o
 princípio declarado no cabeçalho de `WorldGen` (:2-4).
 
 A regra de feature por chunk continua valendo: `decorate_chunk` escreve só dentro do
-próprio chunk com `FEATURE_INSET = 3` (world_gen.gd:9, :160-180). As faixas novas não
+próprio chunk com `FEATURE_INSET = 3` (world_gen.gd:12, `decorate_chunk` :551-573). As faixas novas não
 a desafiam — bedrock, transição e lava são funções da **coluna**, e coluna é 1:1 com
 chunk local, então não há escrita entre vizinhos.
 
@@ -937,13 +937,13 @@ silencioso que se quer evitar. Lista completa dos sítios que mudam:
 | voxel_world.gd:580-582 `_write_raw` | `(p.y*_sz+p.z)*_sx+p.x` | `- Y_MIN` no índice |
 | voxel_world.gd:811-817 `surface_height` | desce de 63 | começa do `y_hi` do chunk, não de 383 |
 | voxel_world.gd:385 `build_chunk_mesh` | 98 304 voxels/chunk | span `y_lo..y_hi` (abaixo) |
-| world_gen.gd:83 `surface_height` | `27.0 + …` | `65.0 + …` (**+38**, ver migração de save) |
-| world_gen.gd:95 `_spawn_flatten` | base `30.0` | `68.0` (+38) |
-| world_gen.gd:103-106 `surface_block` | `SEA_LEVEL+1`, `h>=52`, `h<57` | o primeiro segue a constante; 52 → 90, 57 → 95 |
-| world_gen.gd:124-136 `generate_chunk` | `for y in h+1` | `range(Y_MIN, h+1)` (~4,2× escritas) |
-| world_gen.gd:132 | guard `y > 1` | `y > ceil` (o `1` era o fundo do mundo velho) |
-| world_gen.gd:184 `_column_top` | desce de 63 | span do chunk |
-| world_gen.gd:209-247 (`_plant_tree`, `_place_boulder`) | clampam em `SIZE_Y` | clampam em `Y_BUILD_LIMIT`; seguem válidos |
+| world_gen.gd:162 `surface_height` | `27.0 + …` | `65.0 + …` (**+38**, ver migração de save) |
+| world_gen.gd:191 `_spawn_flatten` | base `30.0` | `68.0` (+38) |
+| world_gen.gd:496-502 `surface_block` | `SEA_LEVEL+1`, `h>=52`, `h<57` | o primeiro segue a constante; 52 → 90, 57 → 95 |
+| world_gen.gd:505-530 `generate_chunk` | `for y in h+1` | `range(Y_MIN, h+1)` (~4,2× escritas) |
+| world_gen.gd:523 | guard `y > 1` | `y > ceil` (o `1` era o fundo do mundo velho) |
+| world_gen.gd:574 `_column_top` | desce de 63 | span do chunk |
+| world_gen.gd:598-640 (`_plant_tree`, `_place_boulder`) | clampam em `SIZE_Y` | clampam em `Y_BUILD_LIMIT`; seguem válidos |
 | [smoke_test.gd:442-445](../../tests/smoke_test.gd) | `for y in CHUNK_SIZE_Y` + `c.get_block(x, y, z)` | **Y global**: `range(Y_MIN, Y_BUILD_LIMIT)` |
 | smoke_test.gd:358, :606 | `CHUNK_SIZE_Y - 5`, `get_block_xyz(10, CHUNK_SIZE_Y, 10)` | continuam válidos (topo virou 383/320) |
 | smoke_test.gd:990-991 | "parede invisivel solida" == STONE | X/Z continua STONE; o **piso** vira BEDROCK e pede checagem nova |
@@ -991,7 +991,7 @@ Duas versões sobem:
 
 ```gdscript
 const SCHEMA: int = 2          # era 1 (save_manager.gd:8)
-const GEN_VERSION: int = 5     # era 4 (world_gen.gd:6)
+const GEN_VERSION: int = 5     # era 4 em 7d44230:world_gen.gd:6; hoje em :9
 ```
 
 `read_slot` hoje recusa apenas schema **mais novo** (:69) — um save v1 entraria num v2
@@ -1038,7 +1038,7 @@ atualizar essa versão junto das edições; não há migração implementada aqu
 
 O repo já tem o precedente: os limiares de caverna de `WorldGen` foram decididos por
 uma varredura do mundo inteiro, com os números do lado de dentro e do lado de fora no
-próprio comentário (world_gen.gd:12-27). A mesma rotina fecha esta especificação:
+próprio comentário (world_gen.gd:15-30). A mesma rotina fecha esta especificação:
 
 1. **Censo de camadas** (probe em `tests/`, não suíte): 128 × 128 colunas × 384
    níveis, contar por (faixa, bloco). Saída esperada: ~4 níveis de solo por coluna;

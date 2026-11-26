@@ -740,7 +740,7 @@ um chunk isolado. Aceite escrito com a base de `95d519a` no lugar dos números d
   `worst_sim_ms` sobe e a régua de 25 ms pega. Os dois números do §5 correm juntos, não separados.
 - **Não mexer em `Channel.COUNT`** ([`aether_field.gd:9`](../../src/world/aether_field.gd#L9)),
   `FORMAT_VERSION` ([`tick_journal.gd:4`](../../src/persistence/tick_journal.gd#L4)) nem `GEN_VERSION`
-  ([`world_gen.gd:6`](../../src/world/world_gen.gd#L6)). Dito de outra forma, com a consequência assumida
+  ([`world_gen.gd:9`](../../src/world/world_gen.gd#L9)). Dito de outra forma, com a consequência assumida
   hoje: **mudar o tempo do mesh muda quando a geometria aparece, não o que o mundo contém** — então a
   projeção do `TickJournal` (edições, lobos, crenças) **não** se move com este corte, e um hash que se
   mover com ele é defeito da perna, não consequência de versão.

@@ -115,7 +115,8 @@ SHA256, a escrita e o `flush` do tick [main.gd:378-384](../../src/main.gd#L378-L
 
 Consumidores dos dois números: `last_step_ms` só aparece no F3 [hud.gd:258](../../src/ui/hud.gd#L258);
 `worst_step_ms` sai no F3 e como `worst_sim_ms` no `diagnostics()` [main.gd:1289](../../src/main.gd#L1289),
-onde a suíte o confere [tests/smoke_test.gd:345-346](../../tests/smoke_test.gd#L345-L346). A dupla é
+onde a suíte o confere [tests/smoke_test.gd:394-395](../../tests/smoke_test.gd#L394-L395) — `345-346` na
+árvore onde a frase foi escrita. A dupla é
 exercitada direto no arquivo [tests/smoke_test.gd:2405-2408](../../tests/smoke_test.gd#L2405-L2408), que abre
 e fecha um passo e exige que o pico tenha sido preenchido. E o runner de reações já colhe os mesmos
 dois números pelo caminho real do frame, com `dt` fixo

@@ -34,7 +34,7 @@ checagens que a sustentam, está na rodada Acasalamento 11 do `docs/melhorias-st
    dimensões do Éter e os lobos ordenados por identidade
    ([tick_journal.gd:36](../../src/persistence/tick_journal.gd#L36), projeção mínima descrita em
    [:16-44](../../src/persistence/tick_journal.gd#L16-L44)); o save recusa gerador velho por
-   [`gen_version`](../../src/main.gd#L1095) contra [`GEN_VERSION = 4`](../../src/world/world_gen.gd#L6).
+   [`gen_version`](../../src/main.gd#L1095) contra [`GEN_VERSION = 5`](../../src/world/world_gen.gd#L9).
 
 ## 2. Estado real do código (lido, não medido)
 

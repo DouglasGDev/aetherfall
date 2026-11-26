@@ -123,7 +123,7 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
      [voxel_config.gd:5-16](../../src/world/voxel_config.gd#L5-L16)); pede quarta linha/coluna em
      `HALF_LIFE`, `DIFFUSE_RATE`, `CHANNEL_NAMES`
      ([:11-15](../../src/world/aether_field.gd#L11-L15)), em `IMPRINT_BIAS`
-     ([world_gen.gd:45-50](../../src/world/world_gen.gd#L45-L50)), na cópia literal pinada
+     ([world_gen.gd:87-92](../../src/world/world_gen.gd#L87-L92)), na cópia literal pinada
      `BIAS_MEDIDA` ([aether_reactions_test.gd:69-78](../../tests/aether_reactions_test.gd#L69-L78)) e
      na cor do viz ([aether_viz.gd:12-16](../../src/rendering/aether_viz.gd#L12-L16)); **e** como
      `Channel.COUNT` está no array hash-eado
@@ -292,11 +292,11 @@ vezes árvore variável (13) é espaço de estados maior, e nenhum número daqui
 
 ## 9. Citações que não conferem (invenções de briefing registradas)
 
-- `world_gen.gd:157` como "IMPRINT_BIAS": a tabela está em
-  [world_gen.gd:45-50](../../src/world/world_gen.gd#L45-L50); `:156-158` é a **leitura** dentro de
+- `world_gen.gd:488` como "IMPRINT_BIAS": a tabela está em
+  [world_gen.gd:87-92](../../src/world/world_gen.gd#L87-L92); `:156-158` é a **leitura** dentro de
   `imprint_bias()`. O status já cita `:45` certo.
-- `world_gen.gd:146` como `biome_at`: a função abre em
-  [world_gen.gd:145](../../src/world/world_gen.gd#L145) e `:146` é o `return`.
+- `world_gen.gd:477` como `biome_at`: a função abre em
+  [world_gen.gd:476](../../src/world/world_gen.gd#L476) e `:146` é o `return`.
 - `mind.gd:14-17` para `personality` (real: [13-17](../../src/ai/mind.gd#L19-L23)), `_init` em
   `:23-31` (real: [24-32](../../src/ai/mind.gd#L30-L38)) e `_drift` em linha 47 de lá (real:
   [50](../../src/ai/mind.gd#L56), doc comment em `:55`).

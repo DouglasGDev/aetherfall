@@ -93,7 +93,7 @@ Repositório: <https://github.com/DouglasGDev/aetherfall>.
    corrida que lhe responde.
 7. **Comentário explica o porquê, em português.** Nunca narrar o óbvio do código. Modelos
    reais: [smoke_test.gd:407-417](tests/smoke_test.gd#L407-L417) (por que o teste dá o `dt` e os
-   passos ele mesmo) e o `GEN_VERSION` [world_gen.gd:6](src/world/world_gen.gd#L6), que faz o
+   passos ele mesmo) e o `GEN_VERSION` [world_gen.gd:9](src/world/world_gen.gd#L9), que faz o
    save velho ser recusado com mensagem em vez de lido torto
    ([main.gd:1130-1131](src/main.gd#L1130-L1131)).
 8. **Zero derivação GPL do Veloren.** Inspiração de idéias e sistemas é permitida; código e
@@ -1256,9 +1256,16 @@ mato, arvore, plantas e assim vai, tudo relacioado ao ambiente pra ser vivo"*. E
 [`docs/planos/26-agua-viva-rio-e-escoamento.md`](docs/planos/26-agua-viva-rio-e-escoamento.md), branch
 `feat/agua-viva-rio-e-escoamento-26`, dono o agente `agua-viva-26`. A perna roda **em worktree separado**
 (`.qoder/worktrees/agua-viva-26`, da `main` local `36e842c`), e não na árvore primária, por um motivo lido
-antes de abrir: a primária está checkoutada em `perf/malha-orcamento-de-tempo-24` e o worktree da 22 Fase 4
+antes de abrir: a primária estava checkoutada em `perf/malha-orcamento-de-tempo-24` e o worktree da 22 Fase 4
 está em voo — item 6 de "Branches", um escritor por arquivo por branch. Nenhuma linha de `src/` foi escrita
-por esta leitura, e a exceção de ordem vem **antes** dela, como exige o mandato 4.
+por esta leitura, e a exceção de ordem vem **antes** dela, como exige o mandato 4. *Essa frase é a leitura de
+`a8429aa`, e deixou de descrever a ponta:* o traçado do rio entrou em `53d55e1` (`src/world/world_gen.gd`,
+com `GEN_VERSION` 4→5), e a metade que continua sem linha é a (b) — `src/world/water_sim.gd`. *Leitura de hoje, para a
+frase não virar ficção:* `git worktree list` dá a primária em `main` / `7d44230` (a 24 pousou e a primária
+voltou para ela) e **16** worktrees registrados fora dela, incluindo os dois da 22 Fase 4
+(`feat/oraculo-nativo-fase4-22`, `feat/oraculo-nativo-fase4b-22`) — esta folha continua em worktree próprio
+por outro motivo, que agora é mais forte: o `src/world/voxel_world.gd` desta perna é o da 24 mergido, não o
+da primária.
 
 As três metades do pedido têm casas diferentes, e isso foi decidido relendo o código, não dividindo a
 frase. **Rio com cor** e **água que entra onde deve** são esta perna. **"Textura, crescimento de mato,
@@ -1269,10 +1276,12 @@ a fila não se fragmentar em duas frentes sobre o mesmo `block_defs.gd`.
 
 Quatro leituras da base (`36e842c`) devolvem o estado real, e nenhuma é adjetivo. (1) **Não há rio: há
 cubas.** A água do mundo tem **um único writer** em toda a geração — `for y in range(h + 1, SEA_LEVEL + 1)`
-em [world_gen.gd:195-196](src/world/world_gen.gd#L195-L196) — e o que o dono chama de rio é a cuba que
-`_basin` afunda ([world_gen.gd:104-106](src/world/world_gen.gd#L104-L106), ruído de frequência `0,0055` e
+em `36e842c:src/world/world_gen.gd:195-196` — hoje em
+[world_gen.gd:526-527](src/world/world_gen.gd#L526-L527), com o teto vindo de `river_water_top` — e o que
+o dono chama de rio é a cuba que `_basin` afunda (`36e842c:src/world/world_gen.gd:104-106`, hoje em
+[world_gen.gd:183-185](src/world/world_gen.gd#L183-L185), ruído de frequência `0,0055` e
 **1 oitava**) até abaixo do mar, com a margem virando `WETLAND → SAND`
-([:129-130](src/world/world_gen.gd#L129-L130), [:165-168](src/world/world_gen.gd#L165-L168)). Uma cuba não
+([:130-131](src/world/world_gen.gd#L461-L462), [:165-168](src/world/world_gen.gd#L496-L499)). Uma cuba não
 tem jusante: cheia, nada a move. E como o preenchimento é um nível, abrir um buraco abaixo dele não
 enche nada. (2) **A fila que existe recusa água por
 construção:** [`block_update_queue.gd:89`](src/world/block_update_queue.gd#L89) filtra por `has_gravity`,
@@ -1282,7 +1291,8 @@ construção:** [`block_update_queue.gd:89`](src/world/block_update_queue.gd#L89
 ([:103-117](src/world/block_update_queue.gd#L103-L117)) — gravidade de sólido, não fluido. Por isso a água
 "não entra onde deveria": ela nunca foi escrita em célula nenhuma fora do nível do `SEA_LEVEL` no boot.
 (3) **A cor do rio não tem portador, e o portador existe escrito à mão:** o `COLOR` do grupo de água fecha
-com alfa **constante** `1.0` ([voxel_world.gd:775-779](src/world/voxel_world.gd#L775-L779)) enquanto a cor
+com alfa **constante** `1.0` (`36e842c:src/world/voxel_world.gd:775-779`, hoje em
+[voxel_world.gd:979-983](src/world/voxel_world.gd#L979-L983)) enquanto a cor
 do shader vem de dois `uniform` **globais** ([water_surface.gd:58-59](src/world/water_surface.gd#L58-L59))
 misturados por profundidade (`:175`, `:186-187`). É o espelho do **#43** do lado da água — canal escrito,
 lido por ninguém — e é o **furo #67**, que esta perna fecha dando comprador ao `COLOR.a`. (4) **O atlas tem
@@ -1292,7 +1302,8 @@ ordem, não índice livre:** os 14 pintores consomem **um único** `RandomNumber
 os blocos depois dele**, e `generate_mipmaps(false)` (`:36`) sem tratamento de borda faz o tile vizinho
 sangrar no mip da água. Tiles livres `23…63`; os `10…18` estão reservados pelo documento 10
 ([block_defs.gd:39](src/world/block_defs.gd#L39)). Furos **#68** (ordem do RNG e mip sem borda) e **#69**
-(a plataforma de spawn é um disco de altura constante — [world_gen.gd:111-119](src/world/world_gen.gd#L111-L119)
+(a plataforma de spawn é um disco de altura constante — `36e842c:src/world/world_gen.gd:112-120`, hoje em
+[world_gen.gd:191-199](src/world/world_gen.gd#L191-L199)
 —, onde "vizinho mais baixo" não existe e um traçado ingênuo morre ali ou atravessa o spawn por dentro).
 
 O desenho que a página escolhe, com a alternativa rejeitada nomeada: o **corte do leito entra dentro de
@@ -1315,14 +1326,15 @@ perna (`36e842c`) e na primária (`99bbbde`), porque a 24 não escreve `main.gd`
 
 A fila passa a **24 → 26 → 22 → 18 → 20 → 13** (com a 23 Fase 5 atrás da 18), exceção registrada **antes**
 do código. A 26 vem **depois da 24** porque as duas escrevem `voxel_world.gd` e o §3.4/§3.6 desta perna
-**consomem** o orçamento que a 24 está criando agora — co-escrita sem ordem decidida é o incidente do
+**consomem** o orçamento que a 24 criou — e que pousou depois (`7b8924f`, o teto lido por nome no re-rome de
+`4168a99`) — co-escrita sem ordem decidida é o incidente do
 dossiê 03. Vem **antes da 22** porque o choque entre as duas é de **merge**, não de arquivo: esta perna usa
 runner próprio (`tests/water_world_test.gd`) exatamente porque a 24 e a 22 Fase 4 estão ambas escrevendo
 `tests/aether_reactions_test.gd`. E vem **antes da 18** porque o teto de malha do escoamento é a régua
 contra a qual o crescimento da 18 drena — a 18 **re-rome o gate** na árvore resultante (item 5).
 
 Consequência de versão declarada **agora**, não no commit: `GEN_VERSION: 4 → 5`
-([world_gen.gd:6](src/world/world_gen.gd#L6)), então save velho é recusado com mensagem
+([world_gen.gd:9](src/world/world_gen.gd#L9)), então save velho é recusado com mensagem
 ([main.gd:1136](src/main.gd#L1136)) — o precedente que esta casa já usa. Com isso, cinco números publicados
 deixam de valer e só voltam por **corrida real nesta revisão**: as quatro assinaturas de terreno
 ([smoke_test.gd:24-31](tests/smoke_test.gd#L24-L31), comparadas em `bioma_nao_altera_terreno`
@@ -1353,8 +1365,31 @@ de conduta, não como número: a **terceira** das quatro corridas imprimiu a pr�
 imprime `%d` não mediu nada; e a checagem 4 saiu vermelha com a **medida** do #67
 (`valores_unicos_no_grupo=1` sobre **420** vértices de água) depois de as duas primeiras imprimirem a
 sentinela `a_lago=-1.000`, porque coluna de água coberta não tem quad de topo emitido e não há vértice
-de onde ler canal. `MESH_FRAME_BUDGET_US=-1` na mesma linha é a ausência da perna 24 nesta base, lida
-**por nome** de propósito: o verde dela vem no re-rome do pouso da 24, sem reescrever o gate.
+de onde ler canal. `MESH_FRAME_BUDGET_US=-1` na mesma linha era a ausência da perna 24 naquela base, lida
+**por nome** de propósito: o verde dela viria no re-rome do pouso da 24, sem reescrever o gate.
+
+**O re-rome do pouso da 24 rodou, e a predição acima cumpriu-se por leitura, não por edição.** O merge
+`4168a99` trouxe a `main` `7d44230` para dentro da branch e a mesma linha do gate passou a imprimir
+`MESH_FRAME_BUDGET_US=8000 mesh_frame_worst=sim` — o contrato de nomes leu a peça nova sem nenhuma linha de
+regra alterada, que é o que "lido **por nome**" comprava. O que teve de mudar foi a **frase do motivo** da
+checagem 7 (dizia "o teto da perna 24 ainda não mora nesta árvore", e a partir do merge isso é falso), e
+isso é `fa2ccb4`, um commit de `tests/` com o veredito de peças ausentes intacto: `16 checagens 6 falhas
+4/9 testes concluidos 10,092 s`, exit 1, `SCRIPT ERROR` **0** — os mesmos **6** de antes do merge, o que
+mudou foi só a letra do motivo. As oito corridas da mesa completa
+(gate, suíte, bake-off A e C, reações, física de blocos, RNG, journal) rodam **serialmente** na janela
+22:17–22:26 com o piso conferido antes — `Get-CimInstance Win32_Process -Filter "Name like '%Godot%'"`
+devolveu vazio — e cada log carrega o próprio `MED_RUN` dentro, que é a regra que o **#58** deixou. A
+mesma mesa rodou num **clone limpo novo da `main`** (`7d44230`, `--import` frio 15,8 s): o clone que a
+página usava como controle estava em `24462e4` e deixou de ser o comparador no momento em que a 24 pousou.
+O censo de controle é **330 / 9** nos dois lados, com os mesmos nove nomes do **#38**, e os pinos de
+geometria não se moveram com o merge — a base dá `tri=214 448` / `corpo=619e891c…` **igual** à base anterior
+à 24, e a branch dá `219 796` / `c81486d5…` antes e depois dele, que é a segunda leitura medida da promessa
+da própria perna 24 ("mudar **quando** a geometria aparece não muda **o que** o mundo contém") vinda de
+outra perna. A composta do dossiê 07, porém, **trocou de definição no meio** (#62): o par publicado em
+`mean_us` (base 10 643,4 → rio 10 310,3 / 10 457,0) já não é o da árvore mergida, onde os dois lados somam
+`52·mean_build_us` e o par é **8 349,93 → 8 517,78 (A)** e **8 467,87 → 8 283,36 (C)** — um braço acima da
+base, o outro abaixo, ambos a ≥ 24 % do teto herdado `11 313,03` e com `dropped_ticks=0` nos quatro
+arquivos. A mesa inteira está em §7.2 da página 26.
 
 O rótulo **(4)** não é escolha estética: esta folha foi registrada como `Extensão de 2026-11-25 (3)`
 às 20:08, e o `Registro de 2026-11-25 (3)` do pouso da 24 (`7b8924f`, 20:43) tomou o mesmo sufixo na

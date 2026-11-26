@@ -1,0 +1,14 @@
+﻿MED_RUN inicio=22:22:48 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=200
+MED_RUN args=--headless --path . --script .tools/_probe_spawn26.gd
+MED_RUN pid=24884
+MED_RUN fim=22:22:50 decorrido_s=1.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+coluna=58,62 rio=false surface=30 thal=-1 topo_id=1 flow=0.000
+coluna=64,64 rio=false surface=30 thal=-1 topo_id=1 flow=0.000
+coluna=20,20 rio=false surface=43 thal=-1 topo_id=1 flow=0.000
+coluna=71,50 rio=false surface=25 thal=-1 topo_id=4 flow=0.000
+coluna=34,99 rio=true surface=52 thal=52 topo_id=5 flow=0.180
+centro=64,64 celulas_do_rio_no_disco_16m=0 celula_mais_perto=66,44 a 20.1 m
+
