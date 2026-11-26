@@ -45,7 +45,7 @@ const ARM_C := "C"
 ## ambos `triangles_boot=219796`). O que a checagem
 ## continua pagando nao e o valor absoluto e sim que A e C batem no mesmo numero: o corte
 ## troca o MUNDO, nao o caminho de leitura.
-## Re-pino do alargamento (dossie 26 §3.1): o banco que a largura reclamou abre face de
+## Re-pino do alargamento (dossie 26 §3.2): o banco que a largura reclamou abre face de
 ## agua e de borda onde o traco estreito tinha capim continuo — **+1.114** triangulos
 ## (219.796 -> 220.910), medidos nos dois bracos na mesma arvore
 ## (`docs/evidence/agua-viva-26/largo26_bakeoff_ref_velho_A.log` 03:19:46 e
