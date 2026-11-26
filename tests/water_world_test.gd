@@ -479,32 +479,51 @@ func _water_surface(mesh: Mesh, mat: Material) -> int:
 	return -1
 
 
-## Census do `COLOR.a` do grupo de água num quad de topo: quantos vértices, o mínimo e o máximo.
-## `B == 0` separa o topo/fundo das quatro faces laterais (é o que a malharia escreve em
-## `_emit_face`), e o plano `topo` é o MESMO que o quad de topo divide com as laterais do bloco.
+## Census do `COLOR.a` do quad de topo de UMA célula. A unidade é o **grupo de face**: a
+## malharia acrescenta 4 vértices e 6 índices por face (`_emit_face`, `voxel_world.gd:963` e
+## `:1000`), então os quatro cantos do quad de topo de `c` são um bloco contíguo de `verts` e
+## só ele. Filtrar por posição e plano — como esta checagem fazia contra `b0ed929` — apanha
+## também os cantos coincidentes dos vizinhos que partilham o MESMO plano de topo: medido 6 no
+## rio e 10 no lago, e no rio os vizinhos vão carregar correnteza diferente por construção
+## (§3.4), então a régua velha comparava a média de duas células e chamava aquilo de quad.
 func _top_alphas(mesh: Mesh, wi: int, c: Vector2i, wy: int) -> Dictionary:
-	var out := {"n": 0, "min": 2.0, "max": -1.0, "todos": 0, "b0": 0, "ymin": 1e9, "ymax": -1e9}
+	var out := {"n": 0, "min": 2.0, "max": -1.0, "todos": 0, "b0": 0, "grupos": 0,
+		"ymin": 1e9, "ymax": -1e9}
 	var arr: Array = mesh.surface_get_arrays(wi)
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 	var topo := float(wy) + 1.0 - VoxelWorld.WATER_TOP_DROP
+	out["todos"] = verts.size()
 	for i in verts.size():
-		out["todos"] = int(out["todos"]) + 1
 		out["ymin"] = minf(float(out["ymin"]), verts[i].y)
 		out["ymax"] = maxf(float(out["ymax"]), verts[i].y)
-		if cols[i].b > 0.5:
+		if cols[i].b <= 0.5:
+			out["b0"] = int(out["b0"]) + 1
+	var ng: int = int(verts.size()) / 4
+	for g in ng:
+		out["grupos"] = int(out["grupos"]) + 1
+		var i0: int = g * 4
+		# Um grupo é o topo desta célula quando os QUATRO cantos estão no plano de topo (a
+		# lateral tem dois, e o fundo da célula está em `wy`, não em `topo`) e os quatro caem
+		# no retângulo de `c`. Nenhum outro grupo satisfaz os dois: o topo do vizinho tem três
+		# cantos fora.
+		var dentro := true
+		for k in 4:
+			var v: Vector3 = verts[i0 + k]
+			if absf(v.y - topo) > 0.001:
+				dentro = false
+				break
+			var vx := int(round(v.x))
+			var vz := int(round(v.z))
+			if not (vx == c.x or vx == c.x + 1) or not (vz == c.y or vz == c.y + 1):
+				dentro = false
+				break
+		if not dentro:
 			continue
-		out["b0"] = int(out["b0"]) + 1
-		var v: Vector3 = verts[i]
-		if absf(v.y - topo) > 0.001:
-			continue
-		var vx := int(round(v.x))
-		var vz := int(round(v.z))
-		if not (vx == c.x or vx == c.x + 1) or not (vz == c.y or vz == c.y + 1):
-			continue
-		out["n"] = int(out["n"]) + 1
-		out["min"] = minf(float(out["min"]), cols[i].a)
-		out["max"] = maxf(float(out["max"]), cols[i].a)
+		for k in 4:
+			out["n"] = int(out["n"]) + 1
+			out["min"] = minf(float(out["min"]), cols[i0 + k].a)
+			out["max"] = maxf(float(out["max"]), cols[i0 + k].a)
 	return out
 
 
@@ -522,8 +541,9 @@ func _alfa_distintos(mesh: Mesh, wi: int) -> int:
 ## A testemunha do lado do lago, impressa também no caminho do rio: se o quad de topo não aparece
 ## na amostra, a linha diria `a_lago=-1,000` sem dizer em qual dos três filtros o vértice caiu.
 func _amostra_lago(t: Dictionary) -> String:
-	return ("lago_n=%d lago_sem_tinta=%d lago_y=%.2f..%.2f lago_vertices=%d") % [
-		int(t["n"]), int(t["b0"]), float(t["ymin"]), float(t["ymax"]), int(t["todos"])]
+	return ("lago_n=%d lago_grupos=%d lago_sem_tinta=%d lago_y=%.2f..%.2f lago_vertices=%d") % [
+		int(t["n"]), int(t["grupos"]), int(t["b0"]), float(t["ymin"]), float(t["ymax"]),
+		int(t["todos"])]
 
 
 func _rodar_sim(h: Dictionary) -> bool:
@@ -631,7 +651,7 @@ func _test_cor_tem_portador() -> bool:
 			break
 	var a_lago := -1.0
 	var distintos := -1
-	var tl: Dictionary = {"n": -1, "b0": -1, "todos": -1, "ymin": 0.0, "ymax": 0.0}
+	var tl: Dictionary = {"n": -1, "b0": -1, "todos": -1, "grupos": -1, "ymin": 0.0, "ymax": 0.0}
 	if amostra_lago.x >= 0:
 		w.build_chunk_mesh(w.chunk_at(Vector3i(amostra_lago.x, 1, amostra_lago.y)))
 		var mesh: Mesh = w.chunk_at(Vector3i(amostra_lago.x, 1, amostra_lago.y)).mesh_instance.mesh
@@ -674,9 +694,9 @@ func _test_cor_tem_portador() -> bool:
 	var d_rio := _alfa_distintos(m_r, wi_r)
 	var ok: bool = wi_r >= 0 and int(tr["n"]) == 4 and a_rio > 0.0 and a_lago == 0.0 \
 			and esp <= 0.001 and absf(a_rio - a_lago) > 0.0
-	return _check(ok, "cor_tem_portador", (("a_rio=%.3f a_lago=%.3f esp4=%.3f vertices_no_quad=%d "
-		+ "flow_at=%.3f distintos_rio=%d distintos_lago=%d rio=%d,%d wy=%d lago=%d,%d wy=%d") % [
-		a_rio, a_lago, esp, int(tr["n"]), float(g.call("flow_at", rio.x, rio.y)),
+	return _check(ok, "cor_tem_portador", (("a_rio=%.3f a_lago=%.3f esp_quad=%.3f vertices_no_quad=%d "
+		+ "grupos=%d flow_at=%.3f distintos_rio=%d distintos_lago=%d rio=%d,%d wy=%d lago=%d,%d wy=%d") % [
+		a_rio, a_lago, esp, int(tr["n"]), int(tr["grupos"]), float(g.call("flow_at", rio.x, rio.y)),
 		d_rio, distintos, rio.x, rio.y, wy_rio, amostra_lago.x, amostra_lago.y, wy_lago])
 		+ " " + _amostra_lago(tl))
 
