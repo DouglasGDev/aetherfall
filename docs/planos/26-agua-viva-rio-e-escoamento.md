@@ -149,7 +149,8 @@ cols.append(Color(
 
 `R`, `G` e `B` têm comprador no shader (`:153`, `:173`, `:175`). **`A` não tem**: é constante `1.0`, e o
 mesmo comentário do furo #43 se aplica do outro lado do canal — um atributo gravado e não lido é um
-canal aberto, não um defeito fechado. É o **furo #64** desta página.
+canal aberto, não um defeito fechado. É o **furo #67** desta página (escrito primeiro como #64; o índice
+já tinha dono na `main` — ver o §10).
 
 ### 2.5 O atlas tem ordem de RNG, 41 slots sem dono e mip sem borda
 
@@ -162,7 +163,7 @@ sem tratamento de borda faz um tile **vizinho de índice** sangrar no mip do til
 superfície amostra longe do centro da célula. Tiles livres: `23…63` (a grade é 8×8 = 64,
 [`voxel_atlas.gd:5-6`](../../src/world/voxel_atlas.gd#L5-L6)); os `10…18` estão reservados pelo doc 10
 ([`block_defs.gd:39`](../../src/world/block_defs.gd#L39)) e os ids de bloco `9…18` pelo mesmo documento
-([`block_defs.gd:5-8`](../../src/world/block_defs.gd#L5-L8)). É o **furo #65**.
+([`block_defs.gd:5-8`](../../src/world/block_defs.gd#L5-L8)). É o **furo #68**.
 
 ### 2.6 A plataforma de spawn é um disco plano no meio do relevo
 
@@ -170,7 +171,7 @@ superfície amostra longe do centro da célula. Tiles livres: `23…63` (a grade
 um `base` fixo dentro de `d ≤ 6` do centro e o mistura ao ruído até `d = 16`. Dentro do disco,
 `surface_height` é **constante**: não existe "vizinho mais baixo", e qualquer descida que entre ali tem
 de decidir por ordem fixa de vizinhos, não por altura. Um traçado ingênuo ou **morre no disco** ou
-**atravessa o spawn por dentro**, e o spawn é onde o jogador nasce. É o **furo #66**, e ele tem de ser
+**atravessa o spawn por dentro**, e o spawn é onde o jogador nasce. É o **furo #69**, e ele tem de ser
 decidido antes do traçado, não depois.
 
 ## 3. O que a peça exige
@@ -288,8 +289,9 @@ vai ver: abrir um canal para o lado faz a água entrar, e o nível final assenta
 1 048 576 células, 0…15). Compra superfície real, pressão e balde, e custa: um `block_changed` por
 célula por tick contra o orçamento da perna 24, migração de save (o campo é estado, entra no disco), um
 quarto grupo de mesher para a superfície inclinada, e a projeção de cor do §3.4 substituída por leitura
-de nível. **Reabre quando** o A não fechar a checagem `nivel_assenta_na_fonte` com `acima_da_fonte=0`
-em três posições de cava diferentes, ou quando o dono pedir balde/represa como mecânica.
+de nível. **Reabre quando** o A não fechar a checagem `agua_nao_sobe` (§5.1 item 6, que imprime
+`acima_da_fonte=0`) em três posições de cava diferentes, ou quando o dono pedir balde/represa como
+mecânica.
 
 **Fork de reuso rejeitado**: estender o `BlockUpdateQueue` para líquido. Custaria a régua da perna 17 —
 o `ticks=1000 leituras=0` que prova que "a fila não varre" e o teto de 256 resoluções/tick passam a
@@ -328,7 +330,7 @@ para não tocar a sequência do RNG dos 14 pintores existentes (§2.5), escolhid
 por bloco: `tile_for` recebe o `flow` por parâmetro de chamada no mesher (a linha já existe em
 [`voxel_world.gd:605`](../../src/world/voxel_world.gd#L605)) e **nenhum id de bloco muda**. A borda do tile
 é pintada com a cor própria replicada, porque o `generate_mipmaps(false)` de `:36` não conhece a borda —
-é o conserto local do **#65** dentro do que esta perna paga.
+é o conserto local do **#68** dentro do que esta perna paga.
 
 ## 4. Custo — as quatro perguntas
 
@@ -355,7 +357,7 @@ escrevendo agora — colisão de arquivo, item 6 de "Branches"). Oito checagens,
    de rio na saída, não no nome. Imprime `cubas=N canais_com_foz=M`.
 4. `cor_tem_portador` — malha um chunk com canal e lê o `COLOR.a` do grupo de água: `>0` na célula de
    rio, `==0` no lago, **igual nos quatro cantos** do quad de topo; imprime as amostras. Esta é a que
-   paga o **#64**.
+   paga o **#67**.
 5. `agua_entra_na_cava` — cava uma poça encostada no canal e corre passos finitos: as células viram
    `WATER`; imprime `passos=N fundo=T topo=B`.
 6. `agua_nao_sobe` — nenhuma célula acima do nível da fonte é molhada; imprime `acima_da_fonte=0`.
@@ -367,6 +369,39 @@ escrevendo agora — colisão de arquivo, item 6 de "Branches"). Oito checagens,
 
 A saída do mesher fora do canal **não** ganha checagem nova de geometria: as quatro assinaturas do §7 já
 são a testemunha, e checagem que não pode falhar é remoção de código adiada (ciclo, item 7).
+
+**O vermelho correu, e está arquivado no commit `7693eb1`.** Quatro corridas em `d087a96` (base `main`
+= `26c7f33`, `src` intocado: `git diff --name-only main...HEAD -- src` devolve **0**) dão o mesmo rodapé
+`16 checagens 9 falhas 1/9 testes concluidos` — **10,458 / 11,147 / 11,099 / 11,218 s**, exit 1,
+`OK censo de checagens 16/16`, `SCRIPT ERROR` **0** nas quatro. A linha arquivada é a da quarta
+([`gate_vermelho_run4.log`](../evidence/agua-viva-26/gate_vermelho_run4.log)); a terceira imprimiu a
+própria string de formato (11 especificadores contra 10 argumentos) e por isso **não** mediu nada —
+o motivo, a correção e o que cada uma das quatro vale estão em
+[`readback.md`](../evidence/agua-viva-26/readback.md). A checagem 4 já sai vermelha com a medida do
+defeito, não com a sentinela: `valores_unicos_no_grupo=1` sobre **420** vértices do grupo de água,
+`sem_tinta=420` e topo plano em `26.88` (= `SEA_LEVEL 26 + 1 − WATER_TOP_DROP 0,12`, lido de
+[`voxel_config.gd:13`](../../src/world/voxel_config.gd#L13) e
+[`voxel_world.gd:34`](../../src/world/voxel_world.gd#L34)) — o `COLOR.a` morto que o **#67** descreve.
+
+#### 5.1.1 O contrato de nomes que o runner exige
+
+O vermelho é **por nome**, não por `call`: a perna 17 mediu que chamar um método ausente imprime
+`SCRIPT ERROR` e **aborta o passo**, e passo abortado perde checagem em silêncio (mandato 1). Então o
+runner procura cada peça por `has_method`, `get_script_constant_map()` e `ResourceLoader.exists()`, e quem
+implementar com outro nome recebe a linha `FALHA` com a ausência escrita, não um stack. A lista é a
+assinatura do contrato — os mesmos nomes que as tabelas do §3 usam:
+
+| Peça | Nome exigido | Onde o runner olha |
+| --- | --- | --- |
+| Projeção do rio | `river_columns() -> Array[Vector2i]`, `is_river(x, z)`, `thalweg_at(x, z) -> int`, `downstream_of(x, z) -> Vector2i` (`(-1,-1)` = sem jusante), `flow_at(x, z) -> float` | `WorldGen` (`GEN_METHODS`, checagens 1–3 e 4) |
+| O simulador | o arquivo `res://src/world/water_sim.gd` existe, `extends RefCounted`, com `setup(world)`, `step(dt) -> int`, `stats() -> Dictionary` | `SIM_PATH` + `SIM_METHODS` (checagens 5–8) |
+| Os tetos | `FLOW_PER_TICK`, `FLOW_QUEUED`, `WATER_MIN_DEPTH` como constantes do script | `SIM_CONSTS` via `get_script_constant_map()` (checagens 5 e 7) |
+| A testemunha no F3 | a chave `water_flow` dentro de `diagnostics()`, com `queued`, `writes_last_tick`, `writes_total`, `flow_per_tick`, `worst_writes` | `DIAG_KEY` (checagens 7 e 8) |
+| O orçamento herdado | `MESH_FRAME_BUDGET_US` e `mesh_frame_worst()` com `budget_us/level_us/scan_us/commit_us/frame_us` | lidos **por nome** da classe do loop, porque a base desta branch ainda não tem a 24 (checagem 7) |
+
+`EXPECTED_CHECKS = 16`: **5** de abertura (argumento limpo, `main.tscn` instanciada, os três andaimes
+vivos) + **8** do gate + **3** de fechamento (limpeza dos nós do runner, todos os testes devolvendo
+`true`, o censo). Checagem nova move este número na mesma linha.
 
 ### 5.2 Sonda em janela — o único instrumento que pode dizer "parece rio"
 
@@ -462,22 +497,25 @@ não toca em `src/ai/`, `native/`, nem em `block_defs.gd` além da tabela de til
 
 Três furos novos, cada um com dono escrito antes da linha:
 
-- **#64** — o `COLOR.a` do grupo de água é escrito `1.0` em
+- **#67** — o `COLOR.a` do grupo de água é escrito `1.0` em
   [`voxel_world.gd:775-779`](../../src/world/voxel_world.gd#L775-L779) e não tem comprador no shader: o
   espelho do **#43** do lado da água, aberto pela própria perna 23 ao fechar o outro lado. Dono: perna 26
   §3.4, pago pela checagem `cor_tem_portador`.
-- **#65** — `generate_mipmaps(false)` ([`voxel_atlas.gd:36`](../../src/world/voxel_atlas.gd#L36)) sem
+- **#68** — `generate_mipmaps(false)` ([`voxel_atlas.gd:36`](../../src/world/voxel_atlas.gd#L36)) sem
   tratamento de borda, num atlas onde **inserir um pintor desloca os tiles de todos os blocos seguintes**
   (RNG único, [`:13-29`](../../src/world/voxel_atlas.gd#L13-L29)). Dono: perna 26 §3.7 para os tiles do rio;
   o mip *bleed* geral dos tiles existentes continua débito do dono do repositório.
-- **#66** — `_spawn_flatten` ([`world_gen.gd:111-119`](../../src/world/world_gen.gd#L111-L119)) cria um
+- **#69** — `_spawn_flatten` ([`world_gen.gd:111-119`](../../src/world/world_gen.gd#L111-L119)) cria um
   disco de **12 m de raio onde a altura é constante**: o "vizinho mais baixo" não existe ali e qualquer
   traçado de descida precisa de regra explícita (excluída a área, com o motivo), senão o rio morre no
   disco ou corta o ponto de nascença do jogador. Dono: perna 26 §3.2.
 
-Ficam abertos, e esta página não os toca: **#28, #31, #38, #41, #44, #45, #46, #48, #50–#63**. E uma
-coisa que a leitura desta passada encontrou e não é furo desta perna: a `main` **local** está **17
-commits** à frente da `origin/main` publicado (base desta branch `36e842c` contra `114bcd2`, conferido por
-`git rev-list --count` nos dois sentidos), que é trabalho não publicado de outra mão. Esta perna baseia
-na `main` local — é a única árvore onde `block_update_queue.gd` existe, e o §3.5 depende dele — e o
-`push` continua sendo palavra do dono, provada com `git ls-remote --heads origin`.
+Ficam abertos, e esta página não os toca: **#28, #31, #38, #41, #44, #45, #46, #48, #50–#64** (o **#64** é
+o do launcher, publicado em `dc97073`, não desta perna). E uma frase que esta ponta **desmente**: a pauta
+foi escrita contra a base `36e842c` dizendo que a `main` local estava **17 commits** à frente da
+`origin/main` publicada. Depois do merge da `main` nesta branch (`d087a96`) a conferência é outra:
+`git rev-parse main` e `git ls-remote --heads origin main` devolvem **o mesmo** `26c7f33`, ou seja,
+**zero** commits de diferença, e o trabalho de outra mão está publicado. Esta perna continua dependendo da
+árvore da `main` por um motivo lido: [`block_update_queue.gd`](../../src/world/block_update_queue.gd) só
+existe depois do pouso da 17, e o §3.5 compara o `WaterSim` com ele. O pin desta perna continua sendo
+o clone limpo da ponta dela, e o `push` continua palavra do dono.

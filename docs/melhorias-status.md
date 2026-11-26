@@ -696,9 +696,19 @@ branch `feat/agua-viva-rio-e-escoamento-26` em worktree próprio (`.qoder/worktr
 escrito em **uma** linha ([world_gen.gd:196](../src/world/world_gen.gd#L196)), a fila filtrando por
 `has_gravity` ([block_update_queue.gd:89](../src/world/block_update_queue.gd#L89)) e o `COLOR.a` da água
 escrito `1.0` sem comprador ([voxel_world.gd:775-779](../src/world/voxel_world.gd#L775-L779)) — e a página
-abre os furos **#64**, **#65** e **#66**, cada um com dono. A exceção de ordem é **24 → 26 → 22 → 18 → 20 →
+abre os furos **#67**, **#68** e **#69**, cada um com dono. A exceção de ordem é **24 → 26 → 22 → 18 → 20 →
 13** e a consequência de versão está declarada antes do código: `GEN_VERSION 4 → 5`, com as cinco assinaturas
 re-pinadas por corrida real, não por edição. **Nenhuma linha de `src/` existe por esta pauta.**
+
+O gate, porém, já existe como código de teste: **`16 checagens 9 falhas 1/9 testes concluidos`** em
+`d087a96` (base `main` = `26c7f33`, `src` intocado), com os furos re-numerados — o **#64** que a página
+dava à água é do launcher (`dc97073`, publicado), e a colisão está registrada na Rodada (14) com o
+precedente do #46→#50 e #47→#49. A linha arquivada é a da quarta corrida
+([`docs/evidence/agua-viva-26/gate_vermelho_run4.log`](evidence/agua-viva-26/gate_vermelho_run4.log)), e
+a checagem 4 já sai vermelha com a medida do defeito e não com a sentinela:
+`valores_unicos_no_grupo=1` sobre **420** vértices do grupo de água. As três primeiras corridas ficam na
+pasta porque uma delas (a terceira) imprimiu a própria string de formato e é a testemunha de que o
+instrumento também erra.
 
 ## Falta
 
@@ -10078,23 +10088,34 @@ decisão de versão explícita, registrada aqui, e não por vazamento de código
 
 ### Furos que esta leitura abre, com dono
 
-- **#64** — o `COLOR.a` do grupo de água é escrito `1.0` em
+Renumerados nesta mesma ponta: a página escrevia **#64/#65/#66** contra a base `36e842c`, e o **#64** já
+tinha dono na `main` — é o do `Rodar.bat` que transformava o `ERROR:` do motor em suicídio do launcher
+(`dc97073`, Rodada (16) abaixo, o parágrafo **"Um vermelho que não era de frescor, e tem número: o
+furo #64"** no corpo daquela rodada). Colisão de índice é
+o precedente da 23 Fase 2 (**#46 → #50**, **#47 → #49**): dois donos para um número apagam a testemunha dos
+dois, e nenhuma das réguas da casa vê — `check_doc_anchors.py` confere ponteiro e número-alvo, não o
+referente de um rótulo.
+
+- **#67** — o `COLOR.a` do grupo de água é escrito `1.0` em
   [`voxel_world.gd:775-779`](../src/world/voxel_world.gd#L775-L779) e não tem comprador no shader. Dono:
   perna 26 §3.4, com a checagem `cor_tem_portador` pagando o número.
-- **#65** — os 14 pintores do atlas dividem **um** RNG em sequência e o mip não tem tratamento de borda:
+- **#68** — os 14 pintores do atlas dividem **um** RNG em sequência e o mip não tem tratamento de borda:
   tile novo no meio re-deriva os vizinhos, e o mip da água sangra no do bloco ao lado. Dono: perna 26 §3.7
   para os quatro tiles novos (pintados **depois** de `_bench`); o sangramento de mip em geral fica aberto.
-- **#66** — a plataforma de spawn é um disco de altura constante, onde "vizinho mais baixo" não existe.
+- **#69** — a plataforma de spawn é um disco de altura constante, onde "vizinho mais baixo" não existe.
   Dono: perna 26 §3.2, que exclui o disco do canal e ordena o traçado por altura, não por índice.
 
 ### O que nada disso fecha
 
 Nenhum gate de fase. A fila P0/P1 continua aberta nos mesmos elos — budget HOT dos cinco lobos sem
 colheita, censo multi-semente sem corrida, bake-off de AF sem número — e as cinco assinaturas que a 26
-re-pinha só valem depois da corrida do commit de código, não desta pauta. Fica aberto também o fato lido
-nesta passada e não resolvido por ela: a `main` **local** está **17 commits** à frente da `origin/main`
-publicada (`36e842c` contra `114bcd2`) — trabalho de outra mão ainda não publicado —, então o pin desta
-perna é contra a `main` local e o `push` continua palavra do dono.
+re-pinha só valem depois da corrida do commit de código, não desta pauta. A frase que esta rodada escrevia
+sobre publicação — "a `main` local está **17 commits** à frente da `origin/main`" — **envelheceu na mesma
+tarde** e é corrigida aqui, não no texto histórico: lido agora, `git rev-parse main` e
+`git ls-remote --heads origin main` devolvem o mesmo `26c7f33`, diferença **zero** — o trabalho de outra mão
+foi publicado, inclusive o do launcher logo abaixo. O merge da `main` nesta branch (`d087a96`) é o que traz
+a Rodada (16) para dentro dela, e o pin da 26 continua sendo o clone limpo da ponta da própria perna, com
+`push` sendo palavra do dono.
 
 ## Rodada 2026-11-25 (16) — o `Rodar.bat` deixa de perguntar "falta o cache?" e passa a perguntar "a árvore é mais nova que o último import?" (branch `fix/rodar-arquivos-frescos`, base `36e842c`, pontas de código `cadb98a` e `dc97073`, evidência nesta ponta de documentos)
 
@@ -10241,3 +10262,124 @@ credencial na ponta (`git grep -F "$K" HEAD`, 32 caracteres do `mind_key.txt` do
 foi corrido** — a régua da casa é número de clone, e aqui o que existe é identidade de árvore, que cobre
 a suíte mas não substitui o `--import` frio de quem for citar `28daa0e` — e o **passo 4 com janela**
 segue sem re-corrida, por regra da mesa.
+
+## Rodada 2026-11-25 (17) — o gate da água viva nasce vermelho com o medidor consertado no caminho (branch `feat/agua-viva-rio-e-escoamento-26`, base `26c7f33`, vermelho `7693eb1`, worktree `.qoder/worktrees/agua-viva-26`)
+
+O número **(15) não existe** nesta árvore: a sequência impressa pula de (14) a (16) e volta a (17)
+aqui. Registrado em vez de corrigido, porque renumerar rodada publicada é mexer em ponteiro de prosa
+alheia por gosto.
+
+A rodada passada (14) deixou a pauta escrita e nenhuma linha de código. Esta deixa **um runner e
+nenhum `src/`**: `git diff --name-only main...HEAD -- src` devolve **0** arquivos e
+`git rev-parse HEAD:src` dá **`2e3e3622fa89736d394f79ed89a4e00cace66e9e`** — a árvore `src` da `main`,
+byte a byte. O que mudou é o `tests/` do worktree, ainda **fora do índice** na hora das quatro
+corridas (o runner entra no commit `7693eb1` junto com a evidência), e é por isso que o vínculo de
+revisão desta pasta é **HEAD + md5 do runner** (`e10d34aeef7aba5cf6913a874657016a`), não SHA do
+arquivo: a casa já mediu que vínculo por horário mente (**#58**, hora local contra UTC), e aqui o que
+amarra corrida a árvore é o `MED_RUN args=`/`pid=` impresso em cada log mais a identidade da árvore
+`src`.
+
+### O que as quatro corridas dizem
+
+| Corrida | Rodapé literal | Valor como testemunha |
+| --- | --- | --- |
+| [run1](evidence/agua-viva-26/gate_vermelho_run1.log) | `16 checagens 9 falhas 1/9 testes concluidos 10.458 s` | vermelho válido; checagem 4 com sentinela `a_lago=-1.000` |
+| [run2](evidence/agua-viva-26/gate_vermelho_run2.log) | `16 checagens 9 falhas 1/9 testes concluidos 11.147 s` | o par da mesma árvore: dispersão do instrumento de **0,689 s** |
+| [run3](evidence/agua-viva-26/gate_vermelho_run3.log) | `16 checagens 9 falhas 1/9 testes concluidos 11.099 s` | **não mede a checagem 4**: a string saiu literal (`valores_unicos_no_grupo=%d …`) |
+| [run4](evidence/agua-viva-26/gate_vermelho_run4.log) | `16 checagens 9 falhas 1/9 testes concluidos 11.218 s` | **a linha arquivada** |
+
+`SCRIPT ERROR` **0** nas quatro, `OK censo de checagens 16/16` nas quatro, exit **1** nas quatro,
+`timeout_morto=false`. O rodapé não se move entre as quatro porque as mudanças foram no medidor: uma
+amostra a mais de quad exposto (`_water_top_exposto`), um rótulo sobrando na linha de ausência e um
+argumento faltando na do rio. A paridade de especificadores virou script da passada
+(`.tools/_audit_fmt26.py`, gitignored): **20** sítios de `% [`, **0** desvios.
+
+O que a terceira corrida prova sobre o instrumento é a regra 4 do ciclo aplicada a mim mesmo: um
+vermelho que imprime o próprio `%d` não mede nada, e arquivá-lo como testemunha deixaria o gate
+verde de mentira quando o código existir — a string passa a devolver números na hora em que os
+números existirem, e ninguém ia olhar.
+
+### A checagem 4, que é o **#67** na unidade da reclamação
+
+```
+valores_unicos_no_grupo=1  amostra_lago=71,50 wy=26 topo=26.88 vertices_no_quad=10
+sem_tinta=420 y_do_grupo=26.88..26.88 vertices_do_grupo=420
+```
+
+Não é comparação de duas células: é a varredura do **grupo inteiro** de água do chunk, e dá **um**
+valor de alfa em **420** vértices, com `sem_tinta` batendo `vertices_do_grupo` — o
+`Color(..., 1.0)` de [src/world/voxel_world.gd:775-779](../src/world/voxel_world.gd#L775-L779) lido no
+array que a malharia produziu. O `26.88` confere o chão do instrumento (`SEA_LEVEL 26 + 1 −
+WATER_TOP_DROP 0,12`, de [voxel_config.gd:13](../src/world/voxel_config.gd#L13) e
+[voxel_world.gd:34](../src/world/voxel_world.gd#L34)), e a faixa `26.88..26.88` é o mar plano: o
+relevo de hoje não tem vale, tem cuba.
+
+As duas primeiras corridas imprimiam `a_lago=-1.000`, e isto é a classe de erro que a regra 4 nomeia
+— a checagem **poderia** ficar verde comparando sentinela com sentinela. A causa é estrutural e vem
+desde a perna 23: o mesher só emite face LIQUID quando o vizinho é `AIR`, então coluna de água
+**coberta** não tem quad de topo e não há vértice de onde ler canal nenhum. O predicado agora é
+`_water_top_exposto()`; sem amostra, a checagem **confessa** em vez de comparar sentinela.
+
+### O contrato de nomes, e por que o vermelho dele é por ausência
+
+`EXPECTED_CHECKS = 16` = **5** de abertura (argumento limpo, `main.tscn` instanciada, boot real com
+`lobos=5 fila=0 tick=0`, os três mundos da mesma semente, o sinal ouvido) + **8** do gate + **3** de
+fechamento. As cinco de abertura existem para que o vermelho das oito signifique "peça ausente" e não
+"o runner não subiu". Duas linhas valem registro:
+
+- `OK block_changed ouvido por este runner conexoes=2 consumidores_na_arvore=1` — o consumidor único
+  em `src/` continua sendo a fila da perna 17
+  ([block_update_queue.gd:35](../src/world/block_update_queue.gd#L35)), e este gate é o **segundo**
+  comprador do sinal. É a prova lida de que a perna 26 entra como assinante do `block_changed`, não
+  como mais um `set_block` sem testemunha.
+- `MESH_FRAME_BUDGET_US=-1 mesh_frame_worst=NAO diagnostics[water_flow]=NAO` nas oito — a checagem 7
+  está vermelha pela **ausência da perna 24 nesta base**, não por estouro. O teto mora em
+  `perf/malha-orcamento-de-tempo-24` (`99bbbde`) e ainda não pousou na `main`. Lido **por nome** de
+  propósito: quando a 24 pousar, a mesma linha vira verde sem reescrever o gate, e o re-rome do
+  item 5 de "Branches" é quem paga a corrida.
+
+Nenhum `worst_frame_ms` desta rodada é número de gate: sem a peça da 24 na árvore e sem amostrador
+ligado, a régua de timing não tem o par vermelha↔verde, e o **#31** continua aberto exatamente por
+isso. A **stderr** das quatro corridas não foi arquivada (`med_run.ps1` só grava erro quando `-Err` é
+passado), então as cinco falhas de extensão que todo clone sem `native/` mostra (**#38**) não
+aparecem aqui — nem podiam: este runner não instancia `AfMindOracle`.
+
+### Os furos re-numerados: **#64** já era do launcher
+
+A página 26 abriu três furos como #64/#65/#66, e índice não se repete. A base desta branch — `main` =
+`26c7f33`, já com o pouso da rodada (16) — dá o **#64** ao `Rodar.bat` (commit `dc97073`, "a árvore é
+mais nova que o último import"). Os três desta perna passaram a **#67** (o `COLOR.a` da água escrito
+`1.0` e lido por ninguém — pago pela checagem 4), **#68** (a ordem do RNG do atlas e o mip sem borda)
+e **#69** (a plataforma de spawn como disco de altura constante, onde "vizinho mais baixo" não
+existe). Re-escrito nos quatro lugares onde vivia: [`AGENTS.md`](../AGENTS.md), os §2/§3.7/§5.1 da
+[página 26](planos/26-agua-viva-rio-e-escoamento.md), a Rodada (14) e o bloco "Em andamento" deste
+status. O precedente é do mesmo dia: o #46 da chuva virou **#50** e o #47 virou **#49** pela mesma
+razão.
+
+A régua não vê essa colisão, e isso precisa ficar escrito assim: `verify_plan_ids.py` confere
+**identificadores de código** contra a árvore e `check_doc_anchors.py` confere **ponteiro
+`arquivo:linha`** — nenhum dos dois sabe que dois documentos chamam `#64` a coisas diferentes. Quem
+descobre é leitura humana de `grep -rn "#6[0-9]" docs AGENTS.md` antes do commit. Fica como débito de
+instrumento ao lado dos outros de numeração, o **#28**.
+
+### A leitura de publicação, corrigida contra o remoto
+
+A Rodada (14) escreveu que a `main` **local** estava **17 commits** à frente da `origin/main`
+publicada (`36e842c` contra `114bcd2`). Isso deixou de ser verdade com o pouso do launcher. Medido
+nesta ponta: `git ls-remote --heads origin main` devolve **`26c7f3395d6d78a7e5431b153fda6ed9c89060f0`**
+e `git rev-parse refs/heads/main` devolve o **mesmo** SHA — gap **zero**. A frase foi re-escrita no
+status (Rodada 14 e "O que nada disso fecha") e no §10 da página 26, com os comandos que a decidem.
+Continua palavra do dono: nada desta rodada foi empurrado, e a prova de publicação é o `ls-remote`,
+nunca o código 0 do `push` — este repositório já teve um `origin` apontando para ele mesmo.
+
+### O que nada disso fecha
+
+Nenhum gate de fase (mandato 4), nenhum `src/` escrito, nenhuma das oito checagens verde. Faltam os
+três commits de código que o §4 da página ordena — rio na geração (com `GEN_VERSION 4 → 5` e as cinco
+assinaturas re-pinadas por corrida real), cor no mesher (que paga o #67) e `src/world/water_sim.gd` —
+e depois deles a sonda com janela do §5.2, que é o único instrumento que pode dizer "parece rio", o
+clone limpo com `--import` frio e as três réguas. A fila serializada continua **24 → 26 → 22 → 18 →
+20 → 13**, com a 18 e a 23 Fase 5 reposicionadas depois da 26 pelo §8 da página. Os furos **#28, #31,
+#38, #41, #44, #45, #46, #48, #50–#64** seguem abertos com seus donos, mais os três novos desta
+perna — **#67, #68, #69** — e não existe **#65** nem **#66**: os números que a página 26 usou antes
+da colisão foram renumerados, não deixaram vazios.

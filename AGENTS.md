@@ -1081,13 +1081,13 @@ construção:** [`block_update_queue.gd:89`](src/world/block_update_queue.gd#L89
 com alfa **constante** `1.0` ([voxel_world.gd:775-779](src/world/voxel_world.gd#L775-L779)) enquanto a cor
 do shader vem de dois `uniform` **globais** ([water_surface.gd:58-59](src/world/water_surface.gd#L58-L59))
 misturados por profundidade (`:175`, `:186-187`). É o espelho do **#43** do lado da água — canal escrito,
-lido por ninguém — e é o **furo #64**, que esta perna fecha dando comprador ao `COLOR.a`. (4) **O atlas tem
+lido por ninguém — e é o **furo #67**, que esta perna fecha dando comprador ao `COLOR.a`. (4) **O atlas tem
 ordem, não índice livre:** os 14 pintores consomem **um único** `RandomNumberGenerator` em sequência
 ([voxel_atlas.gd:13-14](src/world/voxel_atlas.gd#L13-L14), chamadas
 [:16-29](src/world/voxel_atlas.gd#L16-L29)), então inserir um pintor no meio **re-deriva os tiles de todos
 os blocos depois dele**, e `generate_mipmaps(false)` (`:36`) sem tratamento de borda faz o tile vizinho
 sangrar no mip da água. Tiles livres `23…63`; os `10…18` estão reservados pelo documento 10
-([block_defs.gd:39](src/world/block_defs.gd#L39)). Furos **#65** (ordem do RNG e mip sem borda) e **#66**
+([block_defs.gd:39](src/world/block_defs.gd#L39)). Furos **#68** (ordem do RNG e mip sem borda) e **#69**
 (a plataforma de spawn é um disco de altura constante — [world_gen.gd:111-119](src/world/world_gen.gd#L111-L119)
 —, onde "vizinho mais baixo" não existe e um traçado ingênuo morre ali ou atravessa o spawn por dentro).
 
@@ -1131,10 +1131,26 @@ deixam de valer e só voltam por **corrida real nesta revisão**: as quatro assi
 por decisão de versão explícita, escrita aqui, e não por vazamento de código de render. O que esta perna **não**
 autoriza, escrito antes do código: bloco novo em `9…18`, subir `MESH_BUDGET`
 ([main.gd:28](src/main.gd#L28)), tocar `native/`, `src/ai/`, `src/entities/wolf.gd` ou as Fases 2→5 da 23,
-e P2/`HotSet`. Nada aqui fecha gate de fase (mandato 4). Uma testemunha que a leitura acrescenta e não se
-desfaz sozinha: a `main` **local** está **17 commits** à frente da `origin/main` publicada (`36e842c` contra
-`114bcd2`) — trabalho de outra mão ainda não publicado —, então o pin desta perna é contra a `main` local e
-o `push` continua palavra do dono.
+e P2/`HotSet`. Nada aqui fecha gate de fase (mandato 4). A testemunha de publicação que a leitura
+acrescentou **envelheceu na mesma ponta em que foi escrita**, e é re-derivada com os comandos que a
+decidem: `git ls-remote --heads origin main` devolve `26c7f3395d6d78a7e5431b153fda6ed9c89060f0` e
+`git rev-parse refs/heads/main` devolve o **mesmo** SHA — gap **zero**, o que a abertura desta perna
+media como "a `main` local está 17 commits à frente (`36e842c` contra `114bcd2`)" foi publicado pelo
+pouso do launcher (`28daa0e`, rodada 16 do status). O pin desta perna continua contra a `main` local,
+e o `push` continua palavra do dono.
+
+**O gate desta perna nasceu vermelho e está commitado** — `7693eb1` em `d087a96` (base `26c7f33`,
+`git diff --name-only main...HEAD -- src` = **0** arquivos): `tests/water_world_test.gd` com
+`EXPECTED_CHECKS = 16` (5 de abertura + **8** do §5.1 + 3 de fechamento), rodapé
+`16 checagens 9 falhas 1/9 testes concluidos 11,218 s`, exit 1, `SCRIPT ERROR` **0**, evidência em
+[`docs/evidence/agua-viva-26/`](docs/evidence/agua-viva-26/readback.md). Duas coisas valem como regra
+de conduta, não como número: a **terceira** das quatro corridas imprimiu a própria string de formato
+(11 especificadores contra 10 argumentos) e ficou arquivada como testemunha do instrumento — linha que
+imprime `%d` não mediu nada; e a checagem 4 saiu vermelha com a **medida** do #67
+(`valores_unicos_no_grupo=1` sobre **420** vértices de água) depois de as duas primeiras imprimirem a
+sentinela `a_lago=-1.000`, porque coluna de água coberta não tem quad de topo emitido e não há vértice
+de onde ler canal. `MESH_FRAME_BUDGET_US=-1` na mesma linha é a ausência da perna 24 nesta base, lida
+**por nome** de propósito: o verde dela vem no re-rome do pouso da 24, sem reescrever o gate.
 
 ## Ciclo de trabalho
 
