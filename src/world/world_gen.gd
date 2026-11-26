@@ -63,6 +63,16 @@ const RIVER_FLOW_GAIN: float = 1.2
 # gate, que pergunta "rio ou lago?". O rio nao para na cabeceira so porque a bacia ali e pequena.
 # Fora do canal o valor continua exatamente 0.
 const RIVER_FLOW_MIN: float = 0.18
+# Degraus de bacia dos quatro tiles do rio (§3.7): 1x, 4x, 16x `RIVER_MIN_ACCUM`. Escolhidos
+# contra a distribuicao real, nao contra gosto — `portador26_eixo.log` da semente do produto,
+# 249 celulas de canal, da `x[1,2,4] -> [21,10,8,210]`, `x[1,3,9] -> [21,14,32,182]` e
+# `x[1,4,16] -> [21,18,39,171]`. Os dois primeiros empurram 84 % e 73 % das celulas para o
+# ultimo tile, o que e um tile com tres decoracoes; o x[1,4,16] e o menos desigual dos tres e
+# nenhum dos quatro degraus sai vazio.
+# Por que o eixo e a bacia e nao a correnteza: `flow_at` satura em `_accum >= 276` (217 das
+# 249 celulas ficam no teto 1,0), entao quatro tiles indexados por `flow` seriam um tile e
+# tres decoracao — o histograma esta no §3.7 da pagina, com o log da sonda.
+const RIVER_BAND_STEPS: Array[int] = [RIVER_MIN_ACCUM, 4 * RIVER_MIN_ACCUM, 16 * RIVER_MIN_ACCUM]
 # Raio de influencia de `_spawn_flatten`: dentro dele a altura e constante e "vizinho
 # mais baixo" nao existe, entao o traco exclui o disco — o furo #69, decidido antes da
 # descida e nao depois.
@@ -439,6 +449,20 @@ func flow_at(x: int, z: int) -> float:
 		return 0.0
 	var f: float = log(float(_accum[i]) / float(RIVER_MIN_ACCUM)) * RIVER_FLOW_GAIN
 	return clampf(f, RIVER_FLOW_MIN, 1.0)
+
+
+## Degrau de bacia da celula: o indice dos quatro tiles do rio (§3.7). -1 fora do canal — o
+## mesmo predicado de `flow_at`, porque "sem tile" tem de ser a mesma resposta de "sem
+## correnteza" e a malharia nao precisa conhecer `_accum` nem a tabela. Leitura pura.
+func river_band(x: int, z: int) -> int:
+	var i: int = _index(x, z)
+	if i < 0 or _thal[i] < 0:
+		return -1
+	var b: int = 0
+	for s: int in RIVER_BAND_STEPS:
+		if _accum[i] >= s:
+			b += 1
+	return b
 
 
 ## O topo da lamina do rio (§3.3): a superficie monotona que `_carve_trunk` fechou, nunca abaixo

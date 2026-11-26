@@ -476,8 +476,10 @@ desta passada dá **170** identificadores com **21** ausentes contra os **166 ·
 `docs/` (§8), e o ausente a mais é ele. A contagem de tokens é do parágrafo, não do código: esta frase escreve
 o nome entre backticks e por isso se conta, a mesma pena da linha que lista ausências e conta a si mesma. É o
 **#28** pelo lado do identificador, com a consequência de sempre: os números descrevem o que a regex vê, não
-o que a página cita. A peça é inexistente hoje (`grep -rn river_band src` devolve vazio nesta árvore) e ela é
-do item 4.
+o que a página cita. A peça era inexistente na árvore daquela régua (`grep -rn river_band src` devolvia vazio
+nesta árvore) e ela era do item 4 — que a escreve: [`world_gen.gd:457`](../../src/world/world_gen.gd#L457).
+Consequência contada, não medida aqui: quando a régua de ids for re-corrida no item 6, o **21** de ausentes
+desta página tem de cair, e cair para menos de **20** seria outra coisa sumida do índice.
 
 **O eixo das quatro bandas é a bacia, não a correnteza — e a página estava errada.** Como escrita antes do
 código, esta seção dizia "escolhidos por **correnteza**". [`portador26_eixo.log`](../evidence/agua-viva-26/portador26_eixo.log)
@@ -881,11 +883,13 @@ como "conflito de inserção lado a lado" resolvido **mantendo os dois blocos**:
 | 8 | `fa2ccb4` | o motivo do vermelho da checagem 7 lido contra a árvore nova | o mesmo veredito `16 / 6 / 4-9 / 10,092 s` com a causa trocada, nenhuma regra alterada |
 | 9 | `8c2efa7` | item 4 bis (`test/`): a unidade da amostra da checagem 4 trocada de "filtro de posição" para **grupo de face**, porque os 442 pares de vizinhos no mesmo plano não são um quad | [`unidade26_cor_portador.log`](../evidence/agua-viva-26/unidade26_cor_portador.log) `16 / 6 / 4-9 / 12,585 s` e a repetição [`_b.log`](../evidence/agua-viva-26/unidade26_cor_portador_b.log) `12,778 s`, mesma linha literal, `OK censo 16/16`, 0 `SCRIPT ERROR` nos quatro arquivos |
 | 10 | este `docs/` | a correção das **duas premissas** que a página tinha publicado erradas — §3.4 (compradores de `a` no `vertex()`) e §3.7 (o eixo dos quatro tiles por correnteza) — com a sonda que as desfaz, e as três réguas re-corridas na árvore | [`portador26_eixo.log`](../evidence/agua-viva-26/portador26_eixo.log): os **442** pares de mesmo plano, os três eixos corridos e `celulas_de_canal_sem_agua=0`; [`regua26b_anchors.log`](../evidence/agua-viva-26/regua26b_anchors.log) **42 · 3 751 · 79**, [`regua26b_cites.log`](../evidence/agua-viva-26/regua26b_cites.log) **3 662 · 142 · 0**, [`regua26b_ids.log`](../evidence/agua-viva-26/regua26b_ids.log) **170 · 21** — o delta contra o §8 atribuído por medida no [readback §10](../evidence/agua-viva-26/readback.md) |
+| 11 | este `feat/` | item 4: o portador de cor inteiro — `river_band()` + `RIVER_BAND_STEPS` na geração, os quatro tiles 23–26 no atlas com o selo de borda, `COLOR.a` = correnteza no mesher e os três compradores de `fragment()` | [`feat26_gate_agua.log`](../evidence/agua-viva-26/feat26_gate_agua.log) `16 / 5 / 5-9 / 13,544 s` com `OK cor_tem_portador a_rio=0.176 a_lago=0.000 esp_quad=0.000`; [`feat26_tile_probe.log`](../evidence/agua-viva-26/feat26_tile_probe.log) `tiles 0..22: pixels=5888 diferentes=0` e `borda_solta=0` nos quatro; [`feat26_suite.log`](../evidence/agua-viva-26/feat26_suite.log) **278 · 2 · 75,3 s** com `declarados=21 gravados=19 sem_fonte=0`; as **oito** corridas pareadas `feat26_pareo_*` com Δ de `composta` ≤ 2,6 % entre braços da mesma janela, mais a nona **sem par** (`…_feat_sempar.log`, 11 368) como face medida do **#60**; [`feat26_faces.log`](../evidence/agua-viva-26/feat26_faces.log) `faces_emitidas=2320` e 2 411 µs projetados contra um boot de 4 600 ms — [readback §11](../evidence/agua-viva-26/readback.md) |
 
-Faltam, nesta ordem: o **`feat/`** do item 4 (o portador de cor: `river_band()` + os 4 tiles + `COLOR.a` no
-mesher + os três compradores de `fragment()`), o item 5 (`water_sim.gd`) e o item 6 (sonda de janela +
-clone limpo + pin + as três réguas). O item 4 **não** antecipa o 5: o `cor_tem_portador` é vermelho por
-ausência do `COLOR.a` vivo, não por falta de simulador, e cada um paga o seu número.
+Faltam, nesta ordem: o item 5 (`water_sim.gd`) e o item 6 (sonda de janela +
+clone limpo + pin + as três réguas). O item 4 fechou com a checagem que ele pagava — `cor_tem_portador`
+verde, `esp_quad=0.000`, censo de 16 intacto — e com o par pareado da malharia em Δ ≤ 2,6 %, e ele **não**
+antecipou o 5: as cinco vermelhas que restam no runner são `sim.gd=NAO`, e o `cor_tem_portador` nunca esteve
+esperando o simulador, esteve esperando o alfa vivo do **#67**.
 
 ## 10. O que este dossiê não fecha
 

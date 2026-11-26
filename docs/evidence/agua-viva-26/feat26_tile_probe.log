@@ -1,0 +1,31 @@
+﻿MED_RUN inicio=00:23:21 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=180
+MED_RUN args=--headless --path . --script .tools/_s26_tile.gd
+MED_RUN pid=8760
+MED_RUN fim=00:23:22 decorrido_s=0.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+canal=249 pop_bandas=[21, 18, 39, 171] fora_de_0..3=0
+fora_do_canal=1807/1849 com_band=-1_e_flow=0: 1807
+banda 0 -> tile 23 (topo) / 23 (base) / 23 (lateral)
+banda 1 -> tile 24 (topo) / 24 (base) / 24 (lateral)
+banda 2 -> tile 25 (topo) / 25 (base) / 25 (lateral)
+banda 3 -> tile 26 (topo) / 26 (base) / 26 (lateral)
+sem banda -> tile 9  banda -1 explicito -> 9
+grama com banda -> tile 0 (o parametro nao toca bloco nenhum de terra)
+tiles 0..22: pixels=5888 diferentes=0
+tile 23: borda_solta=0 media=(0.0341,0.1498,0.2345,0.7196) distintos=55
+tile 24: borda_solta=0 media=(0.0225,0.1345,0.2155,0.7196) distintos=57
+tile 25: borda_solta=0 media=(0.0141,0.1059,0.1871,0.7205) distintos=60
+tile 26: borda_solta=0 media=(0.0078,0.0727,0.1573,0.7199) distintos=45
+dist(9,23)=0.1211 dalpha=0.0019
+dist(9,24)=0.1369 dalpha=0.0019
+dist(9,25)=0.1659 dalpha=0.0029
+dist(9,26)=0.2016 dalpha=0.0023
+dist(23,24)=0.0271 dalpha=0.0000
+dist(23,25)=0.0677 dalpha=0.0010
+dist(23,26)=0.1122 dalpha=0.0003
+dist(24,25)=0.0412 dalpha=0.0010
+dist(24,26)=0.0861 dalpha=0.0003
+dist(25,26)=0.0450 dalpha=0.0006
+

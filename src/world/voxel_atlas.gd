@@ -27,6 +27,13 @@ static func build_texture() -> Texture2D:
 	_plank(img, BlockDefs.TILE_PLANK, rng)
 	_glass(img, BlockDefs.TILE_GLASS, rng)
 	_bench(img, BlockDefs.TILE_BENCH, rng)
+	# Os quatro tiles do rio vao por ultimo, e nao no meio da sequencia: cada pintor consome
+	# o RNG na sua ordem, entao inserir antes dos existentes mudaria a textura de todos os
+	# blocos seguintes — o #68 pelo lado do aleatorio (dossie 26 §3.7, §2.5).
+	_river(img, BlockDefs.TILE_RIVER_BROOK, rng, Color(0.20, 0.42, 0.52), 8, 0.05, 0.015)
+	_river(img, BlockDefs.TILE_RIVER_CREEK, rng, Color(0.16, 0.40, 0.50), 6, 0.07, 0.030)
+	_river(img, BlockDefs.TILE_RIVER_RUN, rng, Color(0.12, 0.36, 0.47), 4, 0.09, 0.050)
+	_river(img, BlockDefs.TILE_RIVER_MAIN, rng, Color(0.09, 0.31, 0.44), 3, 0.11, 0.035)
 
 	# O engine nao tem formato sRGB em runtime (4.7): a textura e amostrada como
 	# linear, entao os colores escritos acima (valores sRGB de tela) precisam virar
@@ -248,3 +255,57 @@ static func _bench(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
 			_px(img, tile, 10 + dx, 9 + dy, Color(0.42, 0.30, 0.16, 1.0))
 	for dx in 3:
 		_px(img, tile, 10 + dx, 8, Color(0.20, 0.13, 0.07, 1.0))
+
+
+## Tile de rio (dossie 26 §3.7): a mesma agua do tile 9 em alfa — o que muda de cabeceira a
+## tronco e a leitura de correnteza, nao a opacidade. Os quatro graus vao no eixo medido la
+## (banda de bacia), com a base afundando para o azul-verde e a listra apertando conforme a
+## bacia cresce; a crista clara e o pico na terceira banda porque o que espuma e o corredeira
+## rasa, e o tronco maduro corre fundo e liso.
+##
+## A listra nao e horizontal: o deslocamento de uma linha a cada 4 colunas e o que faz o
+## padrao ler como agua correndo em X. Horizontal puro, a 16 px por celula e um metro, seria
+## ripa de deck — e e o mesmo motivo pelo qual a K3 existe no shader (water_surface §3.2).
+static func _river(img: Image, tile: int, rng: RandomNumberGenerator,
+		base: Color, period: int, contrast: float, crest: float) -> void:
+	for y in TILE:
+		for x in TILE:
+			var ph: int = (y + int(x / 4)) % period
+			var band: float = float(ph) / float(period) - 0.5
+			var d: float = (rng.randf() - 0.5) * 0.045
+			var c := Color(
+				clampf(base.r + d + band * contrast, 0.0, 1.0),
+				clampf(base.g + d * 0.9 + band * contrast * 1.15, 0.0, 1.0),
+				clampf(base.b + d * 0.8 + band * contrast * 0.75, 0.0, 1.0), 0.72)
+			if rng.randf() < crest:
+				c = Color(clampf(c.r + 0.30, 0.0, 1.0), clampf(c.g + 0.30, 0.0, 1.0),
+					clampf(c.b + 0.26, 0.0, 1.0), 0.80)
+			_px(img, tile, x, y, c)
+	_seal_border(img, tile)
+
+
+## O anel externo recebe a cor do anel de dentro, replicada. O `generate_mipmaps(false)` de
+## `build_texture` media blocos de 2x2 sem saber onde o tile termina, entao a
+## emenda entre dois tiles do atlas devolve uma cor que nenhum dos dois tem — e o #68. O que
+## esta perna pode consertar de dentro e o tile dela: com a borda igual ao vizinho de dentro,
+## toda media que cruza a borda sai na paleta do proprio tile. O vizinho de atlas e de outra
+## perna, e continuar vazando nele e registrado como limite, nao como conserto.
+static func _seal_border(img: Image, tile: int) -> void:
+	var ox: int = (tile % GRID) * TILE
+	var oy: int = int(tile / GRID) * TILE
+	# A leitura vem antes da escrita: sem a copia, o canto leria um pixel que o proprio laco
+	# ja havia sobrescrito e a borda deixaria de ser funcao do tile pintado.
+	var top: Array = []
+	var bot: Array = []
+	var left: Array = []
+	var right: Array = []
+	for k in TILE:
+		top.append(img.get_pixel(ox + k, oy + 1))
+		bot.append(img.get_pixel(ox + k, oy + TILE - 2))
+		left.append(img.get_pixel(ox + 1, oy + k))
+		right.append(img.get_pixel(ox + TILE - 2, oy + k))
+	for k in TILE:
+		img.set_pixel(ox + k, oy, top[k])
+		img.set_pixel(ox + k, oy + TILE - 1, bot[k])
+		img.set_pixel(ox, oy + k, left[k])
+		img.set_pixel(ox + TILE - 1, oy + k, right[k])

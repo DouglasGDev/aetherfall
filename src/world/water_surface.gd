@@ -3,9 +3,10 @@ class_name WaterSurface
 ## e `ShaderMaterial` montado em runtime — nenhum recurso importado, porque a familia
 ## de artefatos de import que este repositorio nao controla e o furo #25.
 ##
-## O que o shader sabe de fora vem de tres lugares: os tres canais por vertice escritos
+## O que o shader sabe de fora vem de tres lugares: os quatro canais por vertice escritos
 ## pela malharia no `COLOR` (§3.3 — `R` mascara de onda, `G` profundidade da coluna em
-## quartos, `B` face vertical), a direcao do sol, que e do `main.gd`, nao daqui (§2:
+## quartos, `B` face vertical, `A` correnteza do rio desde a perna 26 §3.4), a direcao do sol, que e do
+## `main.gd`, nao daqui (§2:
 ## hoje o sol e uma constante, entao "caustica quando o sol esta alto" e constante por
 ## enquanto — quando a Fase 4 mover o sol, a agua acompanha sem linha nova), e o `chuva`
 ## do `Weather`, que entra pelo mesmo sink que escreve o `molhado` no opaco (§3.10a e
@@ -39,6 +40,22 @@ const TUNING: Dictionary = {
 	"absorb_per_block": 0.30,
 	"caustic_gain": 0.35,
 	"caustic_freq": 0.55,
+	# §3.4: os tres compradores de `COLOR.a`, todos dentro do `fragment()`. O numero ao lado
+	# de cada um diz qual deles ele paga — nenhum deles pode morar no `vertex()`, porque a
+	# sonda mediu 442 pares de celulas de canal no MESMO plano de topo e a correnteza differe
+	# ate 0,1905 entre os dois lados: onda por celula abriria costura, que e o que a perna 23
+	# §3.2 veda por construcao.
+	# 1) a paleta. `river_color` e o tom do canal, `river_gain` e quanto ele puxa com `a` = 1.
+	# Teal de agua correndo com sedime, nao o azul-parado de `deep_color`: o rio e mais verde
+	# e mais morto que o lago, e e isso que o dono pediu ver ("cor de rio quando for rio").
+	"river_color": Color(0.10, 0.33, 0.38),
+	"river_gain": 0.70,
+	# 2) o tremeluzir. Ganho sobre a caustica, que e o unico termometro de movimento que o
+	# fragment tem; o `a` amplia o brilho e aperta e acelera o passo do padrao.
+	"current_gain": 0.90,
+	# 3) a espuma. Porte das cristas que so existem onde ha correnteza; com `a` = 0 o termo
+	# morre multiplicado por zero e a agua parada nao espuma.
+	"river_foam": 0.45,
 	# §3.10e: o porte da chuva na superficie. Zero no boot e escrito pelo `Weather` atraves
 	# do sink do §3.10a — o mesmo caminho que leva o `molhado` ao opaco, porque o clima que
 	# faz a poça picotar e o clima que escurece a pedra, nao um segundo termometro.
@@ -68,6 +85,12 @@ uniform float foam_width = 0.60;
 uniform float absorb_per_block = 0.30;
 uniform float caustic_gain = 0.35;
 uniform float caustic_freq = 0.55;
+// Os tres compradores do §3.4 moram todos no fragment: a cor, o tremeluzir e a espuma do rio.
+// `COLOR.a` e a correnteza que a malharia escreve (0 no lago, RIVER_FLOW_MIN..1 no canal).
+uniform vec4 river_color : source_color = vec4(0.10, 0.33, 0.38, 1.0);
+uniform float river_gain = 0.70;
+uniform float current_gain = 0.90;
+uniform float river_foam = 0.45;
 // §3.10e: o alvo do `Weather`, 0…1, escrito pelo sink do §3.10a. Com zero o `vertex()`
 // devolve exatamente o que devolvia na Fase 1 — a reação é soma, não substituição, e é isso
 // que faz um vale seco não gastar nada novo no passe.
@@ -173,6 +196,11 @@ void fragment() {
 	float wall = COLOR.b;
 	// G veio em quartos de bloco: 4 blocos ou mais e o teto da coluna (§3.3).
 	float col_blocks = COLOR.g * 4.0;
+	// A correnteza do §3.4 vem no alfa: 0 no lago e no mar, RIVER_FLOW_MIN..1 no canal. Os
+	// tres compradores que a consomem estao todos abaixo, no fragment — a clausula medida do
+	// dossie 26 e que nenhum deles pode morar no vertex(), onde o degrau entre celulas
+	// vizinhas do mesmo plano abriria costura na superficie.
+	float rio = clamp(COLOR.a, 0.0, 1.0);
 
 	// Schlick com f0 = fresnel_bias.
 	float ndv = max(dot(N, V), 0.0);
@@ -184,7 +212,11 @@ void fragment() {
 	float esp = max(atras + VERTEX.z, 0.0);
 	float blocos = max(esp, col_blocks);
 	float body = clamp(1.0 - exp(-absorb_per_block * blocos), 0.0, 1.0);
-	vec3 corpo = mix(shallow_color.rgb, deep_color.rgb, body) * grana;
+	// Comprador 1: a paleta. O corpo do lago e a mesma rampa shallow->deep de sempre, puxada
+	// para o tom do canal conforme a correnteza; o granulado vem depois da mistura, entao a
+	// listra dos tiles 23..26 continua desenhando por cima da cor, como o tile 9 faz no lago.
+	vec3 lago = mix(shallow_color.rgb, deep_color.rgb, body);
+	vec3 corpo = mix(lago, river_color.rgb, rio * river_gain) * grana;
 
 	// Refracao: uma amostra da tela deslocada pela normal em perspectiva.
 	vec2 refr_uv = clamp(SCREEN_UV + N.xy * refract_strength * (1.0 - fres),
@@ -208,18 +240,31 @@ void fragment() {
 	}
 	vec3 base = mix(refratado, refletido, clamp(fres * reflect_strength, 0.0, 1.0));
 
+	// O campo de caustica vem antes da espuma de proposito: o mesmo padrao de interferencia
+	// que ilumina o corpo e o que marca a crista onde o rio quebra, e ler a duas vezes seria
+	// dois tremeluzires desencontrados no mesmo pixel.
+	vec3 wpos = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float sol_alto = smoothstep(0.20, 0.55, sun_dir.y);
+	// Comprador 2: o tremeluzir. Com `rio` = 0 os tres fatores sao exatamente os da Fase 1
+	// (frequencia, cadencia e ganho originais); a correnteza aperta o passo em XZ, acelera o
+	// tempo e amplia o brilho — tudo por pixel, nenhum vertice se move por causa dele.
+	float cac_field = caustic(wpos.xz * caustic_freq * (1.0 + 0.25 * rio), TIME * (0.9 + 1.1 * rio));
+	// Agua correndo pega luz do ceu inteiro, nao so do disco: por isso o rio tremeluz com o
+	// sol baixo, onde o lago parado nao tremeluz.
+	float cac = cac_field * max(sol_alto, 0.8 * rio) * caustic_gain * (1.0 + current_gain * rio);
+
 	// Espuma de margem: lenol fino atras deste pixel. Na lateral, a espuma e a
 	// linha d'agua -- o mask interpolado do topo para a base do quad marca
 	// justamente a altura em que o corpo entrou. Sem o canal B ela subiria pela
 	// cachoeira inteira (§3.3).
 	float margem = 1.0 - smoothstep(0.0, max(foam_width, 0.05), esp);
 	float linha = wall * smoothstep(0.55, 0.98, COLOR.r);
-	float foam = clamp(max(margem * (1.0 - wall * 0.85), linha * 0.7), 0.0, 1.0);
+	// Comprador 3: a espuma do rio, condicionada a `a` > 0 — as cristas do proprio campo de
+	// caustica, limadas no alto. Onde a agua esta parada o termo e zero por multiplicacao, nao
+	// por um caminho de codigo novo, e e isso que impoe "agua parada nao espuma".
+	float corredeira = rio * smoothstep(0.62, 0.95, cac_field) * river_foam * (1.0 - wall);
+	float foam = clamp(max(max(margem * (1.0 - wall * 0.85), linha * 0.7), corredeira), 0.0, 1.0);
 	base = mix(base, vec3(0.92, 0.96, 0.98) * grana, foam);
-
-	vec3 wpos = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float sol_alto = smoothstep(0.20, 0.55, sun_dir.y);
-	float cac = caustic(wpos.xz * caustic_freq, TIME * 0.9) * sol_alto * caustic_gain;
 
 	ALBEDO = base;
 	ROUGHNESS = mix(0.06, 0.55, foam);

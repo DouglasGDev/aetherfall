@@ -382,3 +382,140 @@ Duas coisas ficam registradas como limite do instrumento, não como verde:
    commit), e a folha soma **25** porque carrega três hashes de arquivo além dos cinco de commit. Nenhum
    deles é defeito de execução, e nenhum deixa de ser checado por estar fora da lista: `river_band` esteve
    ausente da lista até esta passada, existindo igualmente como dívida.
+
+## 11. O `feat/` do item 4 — o portador de cor escrito, e as cinco medidas que ele pagou
+
+A árvore é a de `12bbb5d` com os cinco arquivos de `src/world/` tocados e **nenhum** de `tests/`:
+`block_defs.gd` +21/−2, `voxel_atlas.gd` +61/0, `voxel_world.gd` +27/15, `water_surface.gd` +53/8,
+`world_gen.gd` +24/0 — **+186/−25** por `git diff --numstat`. O contrato de 16 checagens não se moveu
+porque o elo não compra checagem nova: ele compra a que o `test/` já tinha escrito vermelha,
+`cor_tem_portador`, cujo motivo era o alfa morto do **#67**.
+
+### A checagem que este elo paga
+
+```
+OK cor_tem_portador a_rio=0.176 a_lago=0.000 esp_quad=0.000 vertices_no_quad=4 grupos=4 flow_at=0.180 …
+```
+(`feat26_gate_agua.log`, rodapé `16 checagens 5 falhas 5/9 testes concluidos 13,544 s`.)
+
+O que é asserção está no corpo do runner: os quatro cantos do mesmo quad (`vertices_no_quad=4`), `a_rio > 0`,
+`a_lago == 0`, a **dispersão dentro do quad** `esp_quad ≤ 0,001` e rio≠lago. O `flow_at=0.180` ao lado do
+`a_rio=0.176` é testemunha impressa, não asserção — e a diferença entre os dois é **um byte** do canal:
+`COLOR` é um `PackedColorArray`, um byte por componente, então a correnteza chega ao shader quantizada em
+1/255 (0,176 = 45/255). A cláusula do §3.4 é a regularidade dentro do quad, e é `esp_quad=0.000` que a decide.
+
+As cinco vermelhas que sobram são 5–8 mais o resumo `todos os testes devolveram true`, todas com
+`sim.gd=NAO  sim=0/3  FLOW_PER_TICK=-1  diagnostics[water_flow]=NAO` no mesmo rodapé — é o item 5, e este
+elo não as toca.
+
+### O atlas, provado byte a byte e não por argumento
+
+```
+tiles 0..22: pixels=5888 diferentes=0
+banda 0 -> tile 23 (topo) / 23 (base) / 23 (lateral)      …  banda 3 -> tile 26 (topo) / 26 (base) / 26 (lateral)
+sem banda -> tile 9  banda -1 explicito -> 9
+grama com banda -> tile 0 (o parametro nao toca bloco nenhum de terra)
+canal=249 pop_bandas=[21, 18, 39, 171] fora_de_0..3=0
+tile 23: borda_solta=0 media=(0.0341,0.1498,0.2345,0.7196) distintos=55    …    tile 26: borda_solta=0 media=(0.0078,0.0727,0.1573,0.7199) distintos=45
+dist(9,23)=0.1211 … dist(23,24)=0.0271 … dist(25,26)=0.0450
+```
+(`feat26_tile_probe.log`.) A linha que fecha a objeção de "mexer no atlas troca a textura de tudo": a sonda
+re-pinta o atlas **velho** na mesma `ATLAS_SEED`, chamando os 14 pintores na ordem que eles tinham, e compara
+pixel a pixel contra a textura nova nos 23 tiles que já existiam — 5 888 pixels, **zero** diferentes. É por
+isso que os quatro pintores entram por último (§3.7): cada pintor consome o conveyor do RNG, e inserir no
+meio da sequência seria o **#68** pela frente do aleatório.
+
+`pop_bandas=[21, 18, 39, 171]` são os mesmos quatro números da sonda de eixo do §9 — o mapa banda→tile não
+re-misturou as células — e `fora_de_0..3=0` diz que nenhuma célula de canal caiu fora dos quatro degraus. As
+médias aprofundam monotonicamente de 23 para 26 em R e G, o alfa fica em 0,720 ± 0,001 (a opacidade não
+mudou contra o tile 9: `dalpha ≤ 0,0029`) e a distância de cor mais curta entre tiles vizinhos é 0,0271, isto
+é, o degrau mais fino ainda é distinguível do degrau acima. O `borda_solta=0` nos quatro é o selo local do
+**#68**; o vazamento entre tiles do atlas continua aberto e é do dono do repositório.
+
+### A suíte: o que se moveu é o que devia mover
+
+```
+== 278 checagens  2 falhas  75.3 s de teste ==
+[PASS] material_da_agua_e_shader   shader=true  surface=1  declarados=21  gravados=19  sem_fonte=0
+[PASS] agua nao muda a malha       base=219796  espelho=219796  sessao=219796
+```
+(`feat26_suite.log`, contra `rerome26_suite.log` da mesma árvore: **278 · 2 · 65,3 s** com `declarados=17
+gravados=15`.) O censo não se move — nenhuma checagem nova foi escrita. As duas vermelhas são as mesmas do
+`rerome`, ambas `motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore` (**#38**), e zero
+`SCRIPT ERROR`. O que se moveu é a lista de uniformes: **+4 declarados, +4 gravados, `sem_fonte=0` nos dois
+lados**, que é exatamente a cláusula do §3.1 — nome gravado sem declaração correspondente na SOURCE é no-op
+silencioso, porque headless não compila shader nenhum para avisar. E `agua nao muda a malha` continua
+219 796 nos três braços, o número que a página 23 escreveu para o re-rome de 17 e 18 não acharem triângulo
+deslocado por causa alheia.
+
+### O gate de malharia da perna 24, pareado na mesma janela
+
+Oito corridas, braços alternados, uma janela só (`feat26_pareo_A_base1.log` … `_C_feat2.log`), com o
+amostrador ligado sobre a sequência inteira (`feat26_janela_pareo.log`):
+
+| # | braco | árvore | composta | Δ vs base do par | mesh_ms | Δ | mean_build_us | esper_max_frames |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | A | base `12bbb5d` | 7 385,66 | — | 4 623,34 | — | 53 121,6 | 20/64 |
+| 2 | A | feat | 7 395,85 | **+0,14 %** | 4 659,33 | +0,78 % | 52 625,4 | 20/64 |
+| 3 | A | base | 7 520,38 | — | 4 748,97 | — | 53 296,3 | 20/64 |
+| 4 | A | feat | 7 553,39 | **+0,44 %** | 4 617,99 | −2,76 % | 56 449,9 | 22/64 |
+| 5 | C | base | 7 392,64 | — | 4 609,41 | — | 53 523,6 | 20/64 |
+| 6 | C | feat | 7 583,53 | **+2,58 %** | 4 633,45 | +0,52 % | 56 732,3 | 21/64 |
+| 7 | C | base | 7 817,95 | — | 4 873,11 | — | 56 631,6 | 24/64 |
+| 8 | C | feat | 7 814,23 | **−0,05 %** | 4 800,84 | −1,48 % | 57 949,8 | 23/64 |
+
+As oito fecham `12 checagens 0 falhas`, com `triangles_boot=219796`, `triangles_lote=219832` e
+`corpo=c81486d5fdb6bf46` **idênticos** nos dois braços e nas duas árvores: o portador de cor não mudou
+geometria nem corpo do mundo. É este par que autoriza a frase, e não a nona corrida:
+
+```
+FALHA corte_nao_cobra_latencia_maior_que_o_pico  composta=11368.00 teto=11313.03 mesh_ms=6770.37 mean_build_us=88416.1
+```
+(`feat26_pareo_A_feat_sempar.log`, 00:27.) **A mesma árvore, quatro minutos depois, devolveu 7 395,85** — um
+fator de ×1,54 entre janelas, quando a folga do critério contra o teto herdado é de 1,00 ms. Isso é o
+**#60** com caso medido, e a face nova dele: a corrida vermelha **não tem braço base na mesma janela nem
+amostrador ligado** (o amostrador começou às 00:31:38), então ela não tem o que o #60 exige — o par
+(corrida, janela amostrada) dos dois lados — e por isso ela não decide nada. O **#58** aparece junto: as
+amostras do amostrador são UTC (`t=04:31:59`) e o `MED_RUN` é hora local (`inicio=00:31:55`), então o
+pareamento aqui foi feito por **sequência de `pid`**, não por relógio — 43 amostras viram o processo do
+projeto vivo (`t=04:31:38Z…04:36:03Z`, que cobre também a sonda de faces das 00:36 locais), `load=2…72 %`,
+um motor por corrida, e `QuantumEngine`/`Qoder`/`CrossDeviceService` presentes em todas as janelas sem que
+nenhum deles seja nosso para calar. O teto de 11 313,03 ms continua sendo o da
+definição antiga da régua (**#62**) e nada deste elo o moveu; o que se publica é o par, não a folga.
+
+### As quatro perguntas do AGENTS, cada uma com o número da sonda
+
+`feat26_faces.log` — a sonda que percorre o grid com o predicado do mesher, para a pergunta três não ser
+estima:
+
+```
+agua celulas=13447 faces_emitidas=2320 colunas_distintas=2293
+banda por_coluna=0.5 us (2293 chamadas)  flow por_coluna=0.5 us  soma_por_varredura=2397.1 us
+projectado_no_mesh faces×banda + colunas×flow = 2411 us = 2.411 ms de um boot de 4600 ms (0.0524 %)
+```
+
+- **Roda por frame, por tick ou às vezes?** Nenhuma das duas: `river_band` é chamada dentro de
+  `_mesh_level`, uma vez por **face de água emitida**, e `flow_at` uma vez por **coluna** cujo primeiro face
+  saiu — o boot malha 64 chunks, o lote do bake-off remalha 52.
+- **Quantas entidades são alcançadas?** 2 320 faces e 2 293 colunas, medidas, num mundo com 13 447 células
+  de água. Fora do canal, `river_band` devolve `-1` e o tile continua sendo o 9 de sempre.
+- **Aloco no caminho quente?** Não: `river_band` lê `_thal`/`_accum` por índice e devolve `int`, `flow_at`
+  devolve `float`; nenhuma `Packed*Array` nova por face, nenhum `Dictionary` novo — o `Vector3` de
+  `water_flags` substituiu o `Vector2` que já existia e continua lido uma vez por bloco.
+- **Como sei que ficou melhor?** Não publiquei "ficou melhor": publiquei "não ficou pior", que é o que o par
+  mede. A conta projetada (2,411 ms em 4 600 ms = **0,05 %**) e o Δ medido do par (**≤ 2,6 %**, oscilando
+  para os dois lados) são a mesma resposta vinda de dois instrumentos diferentes.
+
+### O que §11 **não** afirma
+
+1. **Nenhum pixel.** `SHADER ERROR 0`, o par de PNG do mesmo enquadramento e o "parece rio" são o §5.2 da
+   página e ainda não correram nesta árvore — é o item 6, e a sonda do tile confere o **índice** que
+   `tile_for` devolve, não a cor que a janela mostra. Headless não exercita o `RenderingDevice`.
+2. **Nenhuma das cinco vermelhas restantes é tocada aqui.** Elas pedem `src/world/water_sim.gd`
+   (`sim.gd=NAO`), que é o item 5.
+3. **As três réguas não foram re-corridas nesta árvore.** Consequência já escrita: `river_band` e
+   `RIVER_BAND_STEPS` deixaram de ser ausências na `verify_plan_ids.py` da página 26, e o §10 acima carrega
+   **21** ausentes contados na árvore do `test/`. Re-correr é item 6, e o número velho não vale para a
+   árvore nova — é o item 6 do ciclo de trabalho, não uma economia.
+4. **O teto de 11 313,03 ms não foi re-baseado** (**#62**) e a dispersão entre janelas medida aqui (×1,54 na
+   mesma árvore) é testemunha contra a régua, não a favor do corte.
