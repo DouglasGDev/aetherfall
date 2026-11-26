@@ -1,0 +1,12 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+coluna=34,99 rio=true base=54 thal=52 wtop=53 agua_topo=53 flow=0.180 corte=2
+coluna=71,44 rio=true base=27 thal=21 wtop=26 agua_topo=26 flow=1.000 corte=6
+coluna=8,91 rio=true base=49 thal=46 wtop=48 agua_topo=48 flow=1.000 corte=3
+coluna=71,50 rio=false base=25 thal=-1 wtop=-1 agua_topo=26 flow=0.000 corte=26

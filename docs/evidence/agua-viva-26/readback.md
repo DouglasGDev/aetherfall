@@ -181,6 +181,19 @@ a mesma em cinco e mudou de letra com o merge:
 gen.river_columns=sim gen=5/5 sim.gd=NAO sim=0/3 FLOW_PER_TICK=-1 FLOW_QUEUED=-1 WATER_MIN_DEPTH=-1 MESH_FRAME_BUDGET_US=8000 mesh_frame_worst=sim diagnostics[water_flow]=NAO
 ```
 
+A **gêmea** desta corrida, na árvore **antes** do merge `4168a99`, estava só em rascunho gitignored e foi
+arquivada agora em [`rerome26_gate_pre_merge.log`](rerome26_gate_pre_merge.log): `pid=7676`, 21:53:47 →
+21:53:58, exit **1**, `OK censo de checagens 16/16`, `SCRIPT ERROR` **0** e o rodapé
+
+```
+16 checagens 6 falhas 4/9 testes concluidos 10.074 s
+```
+
+As três verdes são byte a byte as mesmas (`celulas=249`, `passos=248`, `cubas=2044`) e os cinco vermelhos
+também; o que difere é a sentinela do orçamento herdado — `-1`/`NAO` antes, **8000**/`sim` depois, porque a
+ponta `99bbbde` da perna 24 entrou nesta árvore com o merge. É a testemunha de que **o vermelho era a fila
+de água, não o relógio**: o veredito não se moveu com o pouso da 24, só a letra.
+
 ### As sondas do rio
 
 ```
@@ -450,7 +463,7 @@ deslocado por causa alheia.
 
 ### O gate de malharia da perna 24, pareado na mesma janela
 
-Oito corridas, braços alternados, uma janela só (`feat26_pareo_A_base1.log` … `_C_feat2.log`), com o
+Oito corridas, braços alternados, uma janela só (`feat26_pareo_A_base_1.log` … `_C_feat_2.log`), com o
 amostrador ligado sobre a sequência inteira (`feat26_janela_pareo.log`):
 
 | # | braco | árvore | composta | Δ vs base do par | mesh_ms | Δ | mean_build_us | esper_max_frames |
@@ -925,3 +938,209 @@ janela livre, não a corrida.
    afirmação negativa que elas sustentam (não é da água, não é do exe); não tem stack nem reprodução.
 5. **Nada foi pushado.** A branch está em `3dc1d55` local; `git ls-remote --heads origin` continua sendo a
    única prova de publicação, e o `push` é palavra do dono.
+
+## 15. A era larga: o commit do banco, as quatro referências que ele derrubou e as dezessete corridas arquivadas
+
+`d8f9af9` são **34 arquivos**: quatro de código — `src/world/world_gen.gd` **+93/−4**,
+`tests/smoke_test.gd` **+80/−27**, `tests/water_world_test.gd` **+70/−15**, `tests/af_bakeoff.gd`
+**+27/−4** — mais **30** de evidência (**20** `.log`, **5** `.png`, **3** `.err`, o corpo da sonda
+arquivado em `rio26_sonda.gd.txt` **+822** e o `artifacts.sha256` regenerado **+61/−1**). A folha parava em
+`e7e48e6`: o traçado estreito (leito 249) e a fila de água. Este §15 é o lote que responde à outra metade
+da reclamação do dono — "não parece um rio de verdade" não se fecha com um sulco de uma célula de largura —
+e com `RIVER_BANK_RINGS = 2` o canal passa de 249 a **443** células, com o `leito=249 banco=194` impresso
+na checagem.
+
+### A árvore medida, e o que ela tem embaixo
+
+| | `d8f9af9` (esta) | `e7e48e6` (§12–§14) | `7d44230` = `main` = `origin/main` |
+| --- | --- | --- | --- |
+| `HEAD:src` | `c5c4dd7671fa92c378b3062bfa4e94ee3089da39` | `d91bb1cd4d60db06cf678e15b2492a9e37842db8` | `c0716d48bed2d82c498a21ec000a824ba4cc4bed` |
+| `HEAD:tests` | `017647e47e59f7fc123b39a8e882ae1ff4361796` | `07e9244ed3fda311688a38da9f030ab2c1e9af14` | `3c85830feaf3932e66c501588c5f66513134d356` |
+
+`git merge-base HEAD main` devolve `7d44230`, então a branch está em cima da `main` de hoje — o re-rome do
+item 5 de "Branches" foi cumprido no merge `4168a99` e não há dívida de árvore aberta. Contra
+`git ls-remote --heads origin refs/heads/feat/agua-viva-rio-e-escoamento-26` o remoto devolve **vazio**:
+nenhuma linha desta perna foi publicada.
+
+### O verde do gate largo, com as letras que mudaram de valor
+
+```
+16 checagens 0 falhas 9/9 testes concluidos 19.959 s
+OK rio_e_canal_continuo nascente=34,99 foz=71,44 celulas=443 leito=249 saltos=0 alcancadas=249 componentes=1 thalweg_nascente=52 thalweg_foz=21 mar=true sem_fim=false celulas_sem_mar=0 lacos=0 saltos_banco=0
+OK leito_nunca_sobe violacoes=0 passos=442 celulas=443 jusante_fora=1
+OK rio_nao_e_cuba cubas=2044 canais_com_foz=1 cubas_com_agua=2044 celulas_de_canal=443
+OK agua_entra_na_cava passos=2 fundo=true topo=false fonte=40 events_no_harness=4 fila_final=0 quiet=true cava=[(5, 41, 55), (5, 40, 55)]
+OK agua_nao_sobe acima_da_fonte=0 molhadas=1 fonte=40 cava=[(5, 41, 55), (5, 40, 55)]
+OK escoamento_paga_o_orcamento worst_frame_ms=9.83 teto_dreno_ms=14.14 budget=8.00 nivel=3.45 scan=1.97 commit=0.72 janela_hitch=33.30 | escritas_pico=2 teto_escritas=24 passos=2 frames_de_malha=12 chunks_malhados=5 quiet=true
+```
+
+([`largo26_gate.log`](largo26_gate.log), `pid=17024`, 02:59:27 → 02:59:48, exit **0**, `SCRIPT ERROR` **0**,
+`OK censo de checagens 16/16` — o **censo não se moveu**: o lote reescreveu as cláusulas das checagens 2 e
+3 e o `saltos_banco` novo, não o número de checagens.)
+
+| Grandeza | clone pineado de `e7e48e6` (§14) | esta árvore | o que a diferença é |
+| --- | --- | --- | --- |
+| `celulas` / `leito` / banco | `celulas=249` (campo `leito` não existia) | `celulas=443 leito=249` | o leito **não cresceu uma célula**: os 194 novos são os dois anéis de barranca |
+| `saltos` / `saltos_banco` | `saltos=0` | `saltos=0` / `saltos_banco=0` | nenhum salto no traçado **e** nenhum salto de banco — a clausula que a largura precisava para não virar escada |
+| `violacoes` / `passos` / `jusante_fora` | 0 / 248 / 1 | 0 / **442** / **1** | `jusante_fora = celulas − passos`: continua **uma** célula fora do canal, a foz (`thalweg_foz=21 ≤ SEA 26`). O par monotônico cresceu de 199 passos, e nenhum deles inverteu |
+| `cava` / `fonte` | `[(6,49,85),(6,48,85)]` / 48 | `[(5,41,55),(5,40,55)]` / **40** | **mudou o sítio, não a cláusula** — ver o parágrafo abaixo |
+| `worst_frame_ms` / `teto_dreno_ms` | 10,84 / 15,28 | 9,83 / 14,14 | **não comparável**: é o **#61** (o teto monta-se com o `level_us` lido antes do dreno) e a pena do 2026-11-25 (réguas de timing não atravessam janelas) |
+| rodapé | 21,283 s | 19,959 s | mesma razão da linha anterior |
+
+A cava moveu porque `_cava()` ([`tests/water_world_test.gd:427-452`](../../tests/water_world_test.gd#L427-L452))
+percorre o dicionário do canal e devolve o **primeiro** candidato com geometria satisfeita
+(`top − wy == CAVA_DEPTH − 1` **e** lâmina ≥ `WATER_MIN_DEPTH + 1`): com os 194 bancos dentro daquele
+dicionário, o primeiro aceita passou a ser a coluna `z=55`, não a `z=85`. O que a checagem afirma não é
+*qual* coluna — é que a 5 e a 6 cavam **a mesma**, e é isso que o **#85** memoriza: as duas linhas acima
+imprimem `cava=[(5, 41, 55), (5, 40, 55)]` byte a byte iguais, com `molhadas=1` e
+`acima_da_fonte=0`.
+
+### As quatro referências que o lote derrubou, cada uma com o vermelho antes do pino
+
+1. **`agua nao muda a malha`** ([`tests/smoke_test.gd:570`](../../tests/smoke_test.gd#L570)). Vermelho
+   arquivado (`largo26_suite_red.log`:47, 02:59:58): `[FAIL] agua nao muda a malha base=219796
+   espelho=220910 sessao=220910`. O número novo é **220 910** (+1 114 sobre o estreito) e a checagem continua
+   pagando a **igualdade** `espelho == sessao == referencia`, não o valor. Verde na mesma árvore:
+   `largo26_suite.log`:47 `base=220910 espelho=220910 sessao=220910`.
+2. **`bioma_nao_altera_terreno`** — três dos quatro pinos caíram, um não
+   (`largo26_suite_red.log`:48 `divergentes=3/4`). O que se moveu: `BIOME_BASE_TOP_SHA`
+   `f15ff667ca32…` → **`46e8dbd528cb…`**, `BIOME_BASE_TOP_HIST` `1=478 3=6 4=159 5=313 7=68` →
+   **`1=476 3=6 4=161 5=313 7=68`**, `BIOME_BASE_FULL_SHA` `dc13e4f6203d…` → **`21bc96792b73…`**. O que **não**
+   se moveu: `BIOME_BASE_REL16_SHA`, o literal `f1fca48dc6d1db6e0ce0484ca5b16a8202ccedaafd0a0efcd1fc98d3ee71c9af`
+   — **as 16 colunas de relevo amostradas não caem no traçado nem nos dois anéis**, na terceira árvore
+   seguida. E o histograma é a testemunha magra que a página recusa como prova da largura: mexe **2** células
+   de 1 024 (`−2 GRASS`, `+2 SAND`) porque o banco recua **altura, não tipo de bloco** —
+   [`largo26_probe_bed.log`](largo26_probe_bed.log) (`pid=29720`, 04:30:42 → 04:30:43, 1,6 s, exit 0) mede
+   `coluna=8,96 rio=true thal=47 wtop=48 biome=0` com `y=47 bloco=5(neve)` sobre `y=46 bloco=2(terra)` e
+   `y=48 bloco=8(agua)` — nenhum id novo entra, a chave do histograma continua `{1,3,4,5,7}`.
+3. **`REF_TRIANGLES`** do bake-off ([`tests/af_bakeoff.gd:59`](../../tests/af_bakeoff.gd#L59)). Vermelho com
+   o ref ainda velho, nos **dois** braços: `largo26_bakeoff_ref_velho_A.log` (03:19:46 → 03:19:59,
+   `pid=5740`, exit **1**) e `_C.log` (03:19:59 → 03:20:12, `pid=22412`, exit **1**), ambos
+   `FALHA triangles do boot == referencia 220910/219796`.
+4. **`REF_BODY_SHA`** do mesmo arquivo. As duas corridas de cima somam a segunda falha cada:
+   `FALHA corpo do mundo == SHA de referencia b26e09dd5434a919773dd94a8494a3a8` — o **novo** corpo batendo no
+   **pino velho** (`c81486d5…`), com `triangles_lote=220946` igual nos quatro logs. Depois do re-pino, os dois
+   braços reviram `OK triangles do boot == referencia 220910/220910` e
+   `OK corpo do mundo == SHA de referencia b26e09dd5434a919773dd94a8494a3a8`
+   (`largo26_bakeoff_A.log` 03:21:22, `_C.log` 03:21:35, **12 checagens 0 falhas**).
+
+Um quinto ponteiro fica pendente desta lista e **não** está no commit acima: uma palavra no comentário de
+`tests/af_bakeoff.gd:48` (`dossie 26 §3.1` → `§3.2`), que é a seção onde a largura foi decidida. Ele sai no
+`test/` desta passada, antes do `docs/`, para o `pin` pegar a árvore fechada.
+
+### A suíte em três corridas: 5 → 4 → 2, e o vermelho que era régua
+
+| Corrida | `MED_RUN` | Rodapé | Vermelhos |
+| --- | --- | --- | --- |
+| [`largo26_suite_red.log`](largo26_suite_red.log) | 02:59:58 → 03:01:08, `pid=25652`, exit 1 | **278 / 5** / 69,0 s | `agua nao muda a malha`, `bioma_nao_altera_terreno`, `chuva_nao_escreve_o_mundo`, `portao aberto volta a pedir`, `recusa da fila nomeia o motivo` |
+| [`largo26_suite_testemunha.log`](largo26_suite_testemunha.log) | 03:08:39 → 03:09:49, `pid=20440`, exit 1 | **278 / 4** / 69,3 s | `chuva_nao_escreve_o_mundo`, `espalhamento_nao_estoura_o_passo` (**29,05 ms**), os dois da extensão |
+| [`largo26_suite.log`](largo26_suite.log) | 03:13:44 → 03:14:55, `pid=25356`, exit 1 | **278 / 2** / 69,3 s | `portao aberto volta a pedir`, `recusa da fila nomeia o motivo` — os dois do **#38**, `motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore` |
+
+O censo **278** não se moveu em nenhuma das três, e o `SCRIPT ERROR` é **0** nas três (`.err` arquivado:
+`largo26_suite.err`, 702 B, só os blocos de `native/af_mind`). A queda 5 → 4 é o re-pino dos itens 1–2; a
+queda 4 → 2 é a régua de chuva reescrita, com os dois vermelhos arquivados e o verde com o número novo —
+a cadeia completa está no dossiê §7.3 (**#87**), e o que ela prova é que a cláusula da Fase 2 da 23 estava
+verde **por renúncia** desde que foi escrita.
+
+Sobre o quarto vermelho da corrida do meio: `espalhamento_nao_estoura_o_passo` voltou verde na corrida
+seguinte, **na mesma árvore e cinco minutos depois**, com `pior passo=29.05 ms` contra
+`pior passo=14.63 ms` (`largo26_suite.log`:373) e `perdidos=0` nas duas. Nenhuma linha de código separa as
+duas corridas, então a leitura é a pena registrada em 2026-11-25 — a régua de 25 ms desta máquina mede a
+janela, não a árvore — e o par vermelha↔verde com a mesa livre continua débito do **#31**. Nada aqui foi
+silenciado nem re-ajustado: o teto é o mesmo das duas linhas.
+
+### Os cinco runners, com as janelas
+
+| Runner | `MED_RUN` (início → fim, pid) | Rodapé | Censo |
+| --- | --- | --- | --- |
+| [`largo26_reacoes.log`](largo26_reacoes.log) | 03:17:26 → 03:18:13, `pid=30892`, exit 1 | `330 checagens 9 falhas 45.565 s` | `FALHA censo de checagens \| 330/367` |
+| [`largo26_block.log`](largo26_block.log) | 03:18:56 → 03:19:24, `pid=25168`, exit 0 | `16 checagens 0 falhas 9/9 testes concluidos 26.210 s` | `OK censo de checagens 16/16` |
+| [`largo26_rng.log`](largo26_rng.log) | 03:18:44 → 03:18:48, `pid=31464`, exit 0 | `27 checagens 0 falhas 3.010 s` | `OK censo de checagens \| 27/27` |
+| [`largo26_journal.log`](largo26_journal.log) | 03:18:48 → 03:18:56, `pid=11984`, exit 0 | `128 checagens 0 falhas 7/7 testes concluidos 7.299 s` | — |
+| bake-off A / C | 03:21:22 → 03:21:35 `pid=30884` / 03:21:35 → 03:21:49 `pid=25324`, exit 0 | `12 checagens 0 falhas 11.728 s` / `13.192 s` | composta **9 323,82** / **10 407,72** contra o teto herdado **11 313,03** |
+
+Os **nove** vermelhos do runner de reações são todos a mesma causa — oito `extensao ausente:
+AfMindOracle` (`extensao_carrega_classe` ×4, `extensao_pack_no_processo`, `contrato_igal_ao_http`,
+`af_cache_determina_replay`, `budget_do_oraculo`) mais o censo que os conta: é o **#38**, decisão do dono,
+e a base `26c7f33`/`7d44230` devolve os mesmos nomes. A checagem do colisor fecha verde com a segunda
+coluna molhada da perna (`largo26_reacoes.log`:334, `apoio=lamina … bloco_de_baixo=5`) e a de budget
+imprime `trips_solo=0 trips_matilha=0` (`:617`) — uma das oito leituras da mesma régua contadas no dossiê
+§7.1. A
+composta dos dois braços, com as dez leituras das três eras e o que ela **não** autoriza dizer, está no
+dossiê §7.4 (**#62**); a testemunha de que a queda não veio do relógio está no §6 desta folha.
+
+Duas corridas a mais deste lote não estão na tabela porque não são do banco largo, e o commit delas é
+este: [`rerome26_reacoes_pre24.log`](rerome26_reacoes_pre24.log) é a **terceira** corrida do runner de
+reações — a árvore da branch **antes** do merge `4168a99`, `327 checagens 9 falhas 41,504 s`, a linha nova
+`apoio=lamina … bloco_de_baixo=8` em `:335` e `trips_solo=0 trips_matilha=0` em `:626` — e
+[`base26_26c7f33_reacoes.log`](base26_26c7f33_reacoes.log) é o clone da base velha, `327 / 9 / 43,681 s`,
+com o **mesmo** rodapé e os **mesmos nove** nomes dos três logs de cima. Os dois saem de um
+`> arquivo 2>&1`, **sem** as linhas `MED_RUN`: o watchdog não os cobriu, então eles têm rodapé e **não**
+têm janela nem `pid`. É a forma do **#58** vista do outro lado — quando o instrumento não roda, a
+testemunha que sobra é só o número final, e ela não decide nada que dependa de *quando* a corrida foi.
+O [`largo26_probe_bed.err`](largo26_probe_bed.err) (452 B) vai com a sonda do leito pelo mesmo motivo das
+38 stderr já arquivadas: é ele que prova que as quatro linhas `GDExtension dynamic library not found` do
+**#38** estavam presentes também na corrida de 1,6 s, e não só nas cinco de runner.
+
+### A sonda com janela na árvore larga, e o chão que ela recusa medir
+
+As duas corridas de [`sonda26_k_rio.log`](sonda26_k_rio.log) (02:53:25 → 02:53:48, `pid=31276`) e
+[`sonda26_l_rio.log`](sonda26_l_rio.log) (02:56:37 → 02:57:02, `pid=31320`) rodam **com janela** —
+`args=--path … res://.tools/rio26_sonda.tscn`, sem `--headless` — e as duas imprime
+`Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT`. `SHADER ERROR`: **0** nos dois
+logs, `SONDA ok` nos dois, exit **0** nos dois, e cinco PNGs arquivados ao lado desta folha
+(`largo26_rio-…`, `largo26_rio_abl-…`, `largo26_rio_verm-…`, `largo26_lago-…`, `largo26_lago_abl-…`). A
+pasta leva um `.gdignore` **versionado**, então os cinco não repetem o sintoma do **#45** — que aliás já
+foi pago na `main` por `423423d`, os quatro `.png.import` da água.
+
+| Grandeza | `k` | `l` | o que vale |
+| --- | --- | --- | --- |
+| `cor_rio_lago` | **0,43359** | **0,43551** | a resposta ao dono, contra chão de instrumento `chao_pareado` **0,00157** / **0,00176** |
+| `cor_portador` | **0,11228** | **0,10922** | o `COLOR.a` tem valor próprio no **mesmo mirante**: 62× o chão |
+| `cor_verm` | **0,27877** | **0,27591** | pintar o portador de vermelho puro mexe a caixa na mesma ordem |
+| `move_rio` | 0,3194 | 0,3832 | **não reproduz** — é o mandato 3 (simulação ao vivo não determinística), não o instrumento |
+| `chao_espacial` | `0.00000` | `-1.00000` | **não medido**: `CAND lista=lago2 aceitos=28` e `MATIZ sitio=lago2 enquadramento=0 tentativas_recusadas=3584`, idênticos nas duas → o **#88** |
+
+A lista de candidatos do rio é a da era larga: `CAND lista=rio aceitos=140 recusados={"canal_pouco": 166,
+"janela_fora_do_mundo": 137}`, e `canal_pouco` é uma cláusula que só existe depois do banco
+([`rio26_sonda.gd.txt`](rio26_sonda.gd.txt):426) — é assim que se sabe, pelo próprio log, que a sonda correu
+na árvore larga. As quatro grandezas publicadas (as três de cor e o chão pareado) reproduzem dentro de
+±0,003; a fração de movimento não reproduz e **não é publicada como grandeza**.
+
+### O que §15 **não** afirma
+
+1. **Não há clone limpo de `d8f9af9`.** O pin pineado desta folha e de §12–§14 é `e7e48e6`
+   (`b934a6c` guarda as árvores). Os números largos acima são da **árvore de trabalho** da worktree e só
+   valem por pin depois da corrida no clone com `--import` — item 6 do ciclo, e é a passada seguinte.
+2. **Nenhuma das dezessete corridas deste § tem testemunha de amostrador.** O `MED_RUN` dá a janela de
+   parede (`inicio`/`fim`/`decorrido_s`/`exit`) em **quinze** delas; o que falta é o CPU do Godot na
+   janela — o amostrador do **#31** não foi ligado neste lote, então `9,83 ms`, `29,05 → 14,63 ms`,
+   `45,565 s` e as duas compostas valem **contra o teto
+   deles** e não **entre árvores**; é o **#56/#60/#61** na mesma forma que a 17 e a 24 publicaram.
+3. **Nove dos logs deste § rodam com `--path .`** (a suíte, os quatro runners e os **quatro** bake-offs),
+   **seis** trazem o caminho absoluto da worktree — o gate, as duas suítes vermelhas, a sonda do leito e
+   as duas janelas — e **duas** não têm linha de argumento nenhuma, que são as duas sem `MED_RUN` nomeadas
+   depois da tabela de runners. A identificação de árvore não
+   é o argumento: é o rodapé (278 checagens, `base=220910`, `celulas=443`) casando com `d8f9af9`.
+4. **A régua composta não fechou o #62**, e este § não diz que a árvore larga ficou "mais rápida": diz que
+   os dois braços ficam **abaixo do teto herdado** e que a dispersão entre janelas (226 / 742 ms) é da
+   mesma ordem da folga que sobra (1 647,46 / 905,31 ms).
+5. **O `lago2` continua não medido** (**#88**) e o `move_rio` continua sem pareamento (mandato 3).
+6. **As três réguas rodaram nesta árvore**, com os números na rodada do status (o commit delas é o último,
+   e a folha parava aqui antes desta passada). O que elas mudaram **aqui**: quatro ponteiros de
+   `src/main.gd` do §3.1 e do §3.6 do dossiê estavam **dentro do arquivo e fora do conteúdo** — `:343-344`
+   e `:344` caem hoje em linha branca, porque o pouso da 24 empurrou o corpo de `_sim_tick`, e `:1310` era
+   comentário de `setup_water_flow`, não a chave do `diagnostics()`. Re-derivados contra esta árvore:
+   flush `:352`, spawner `:362`, `water_flow` `:1391`, `_sim_tick` `:352-362`. O `:1298-1307` do quiesce
+   virou `:1335-1345` com a `_settled()` de `:1350-1355`, e a frase saiu do futuro: a condição já pergunta
+   as três filas. É o **#28** na forma que ele sempre teve — a varredura numérica não abre a frase, e
+   `casos objetivos` não vê um ponteiro que casa numa linha de comentário.
+7. **Nada foi pushado.** A branch está local, `git ls-remote --heads origin` continua sendo a única prova
+   de publicação, e o `push` é palavra do dono.
+8. **A régua de identificadores achou um nome inventado nesta folha e ele não era meu**: a célula de
+   testemunha da linha 15 do §9 do dossiê dizia `buraco_baixou` e `lamina_final` **verdes**, e nenhuma
+   das duas palavras existe em `tests/water_world_test.gd` nem no [`sim26_gate_agua_commit.log`](sim26_gate_agua_commit.log)
+   citado ao lado. Corrigida na mesma passada, com as letras que o log imprime (`agua_entra_na_cava`
+   `fundo=true topo=false fila_final=0 quiet=true`, `quiesce_esgota_a_agua` `agua_no_disco=1 quiet=true`,
+   as duas com `cava=[(6, 49, 85), (6, 48, 85)]`). É o **#89** do lado do nome: um log arquivado e uma
+   frase que o log não sustenta.
