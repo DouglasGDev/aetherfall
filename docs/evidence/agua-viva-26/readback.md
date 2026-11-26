@@ -243,10 +243,13 @@ Os **nove** vermelhos do runner de reações são os mesmos nomes nos dois lados
 
 A mesa 2 entra em commits separados pelo que cada um responde: o runner e o `.uid` nasceram em
 `7693eb1` (874/0) e cresceram em `53d55e1` (+6/−3) e `fa2ccb4` (+3/−2) até as 878 linhas do quadro
-acima; o rio em `src/` é `53d55e1`; a premissa do apoio é `dc98c62`; e `470c37b` carrega `docs/` +
+acima; o rio em `src/` é `53d55e1`; a premissa do apoio é `dc98c62`; `470c37b` carrega `docs/` +
 evidência — os dezoito logs, §6/§7 daqui, §7.2 da página 26, a Rodada (19) do status e as âncoras
-re-derivadas. O `artifacts.sha256` foi regenerado **por último**, depois de qualquer reescrita de log,
-e os cinco hashes velhos (.gdignore + os quatro do vermelho) saem reproduzidos byte a byte.
+re-derivadas — e `004b820` carrega a conferência das três réguas contra a árvore commitada. O
+`artifacts.sha256` é regenerado **por último** em cada um deles, depois de qualquer reescrita de log:
+o manifesto desta árvore contra o de `470c37b` tem **29** nomes dos dois lados e **27** hashes
+idênticos — os cinco velhos (.gdignore + os quatro do vermelho) entre eles — e os dois que se movem
+são exatamente os dois arquivos que esta conferência reescreve, `readback.md` e `regua26_cites.log`.
 
 ## 8. As três réguas na árvore do rio, com o par da base
 
@@ -255,28 +258,60 @@ Item 7 do ciclo de trabalho: o bloco cresceu `src/world/world_gen.gd` (+333), `t
 que aponta para dentro desses quatro arquivos envelheceu por translação. A régua de âncoras é o instrumento
 que conta isso, e ela roda nos dois lados:
 
-| Régua | Base `7d44230` (clone limpo) | Branch `470c37b` | O que a diferença é |
+| Régua | Base `7d44230` (clone limpo) | Branch, ponta de `docs/` | O que a diferença é |
 | --- | --- | --- | --- |
 | `tools/check_doc_anchors.py` | **41** arquivos · 3 548 ponteiros · 215 rótulos · 4 240 links · **79** casos objetivos | **42** arquivos · 3 749 ponteiros · 216 rótulos · 4 457 links · **79** casos objetivos | **+1 arquivo** (esta página), **+201 ponteiros**, **+217 links** — o dossiê 26, a Rodada (19) e o registro do `AGENTS.md`. Os **79** casos são o **mesmo multiconjunto** dos da base: conferido por diferença de contagem por (arquivo-citador, alvo+motivo), devolve **zero** entradas novas e **zero** sumidas (`regua26_anchors.log` contra `regua_base26b_anchors.log`) |
-| `tools/verify_plan_cites.py` (corpus de 53 → **55** arquivos) | 3 461 citações conferidas · **137** arquivos citados inexistentes · **0** números fora do arquivo | 3 662 · **142** · **0** | As **5** ausências novas são **todas** o mesmo caminho: `src/world/water_sim.gd`, citado por `AGENTS.md`, status, página 26, índice — e por esta página, que é o par de +2/−+1 que a régua conta contra si mesma (furo da casa: a frase que lista as ausências conta a si mesma). A peça que §3.5 nomeia e que esta perna ainda deve (tarefa 23 da mesa). Nenhum número saiu do arquivo |
+| `tools/verify_plan_cites.py` (corpus de 53 → **55** arquivos) | 3 461 citações conferidas · **137** arquivos citados inexistentes · **0** números fora do arquivo | 3 660 · **142** · **0** | As **5** ausências novas são **todas** o mesmo caminho: `src/world/water_sim.gd`, citado por `AGENTS.md`, status, página 26, índice — e por esta página, que é a ausência que a régua conta contra si mesma (furo da casa: a frase que lista as ausências conta a si mesma). A peça que §3.5 nomeia e que esta perna ainda deve (tarefa 23 da mesa). Nenhum número saiu do arquivo |
 | `tools/verify_plan_ids.py` na página 26 | — (a página não existe na base) | **166** identificadores em backticks · **20** ausentes em `src/`, `tests/` e `native/` | Os 20 são três classes, cada uma conferida no corpo da página: peças que ela declara comprar (`WaterSim`, `flow_per_tick`, `river_color`, `worst_writes`, `writes_last_tick`, `writes_total`, `setup_ms`, `generate_ms`, `relief_sweep_ms`), chaves do instrumento gitignored (`MED_RUN`, `mtime`, `decorrido_s`, `timeout_morto` — o `MED_RUN` está **dentro** de 23 dos 27 logs desta pasta, lido por `grep`), ids de outra perna ou rejeitados (`PLANT` = id 17 da 18, `WATER_RIVER` = o fork rejeitado no §3.3), e os cinco SHA de commit (`a8429aa`, `d087a96`, `dc98c62`, `fa2ccb4`, `dc97073`) |
 
-As duas réguas de log arquivado foram **re-corridas depois** do commit de documentos, e é isso que as
-torna testemunha desta árvore e não da anterior: `regua26_anchors.log` e `regua26_ids.log` saem **byte a
-byte iguais** aos da corrida em `fa2ccb4` (o `diff` dos dois arquivos contra a saída nova devolve vazio),
-porque as 143 linhas que o §8 acrescentou a esta página não escrevem nenhum ponteiro novo; já
-`regua26_cites.log` subiu de 3 660/141 para os **3 662/142** da tabela, e a diferença inteira é a própria
-frase que nomeia a peça que falta. Número publicado é número medido na revisão publicada (mandato 3,
-item 6 do ciclo), e aqui a revisão publicada é o commit de `docs/`, não a ponta de código.
+As duas réguas de log arquivado foram **re-corridas depois dos dois commits de `docs/`** — `470c37b`, que
+escreveu o §8, e `004b820`, que o conferiu contra a própria árvore — e é isso que as torna testemunha desta
+árvore e não da anterior: `regua26_anchors.log` e `regua26_ids.log` saem **byte a byte iguais** aos da
+corrida feita com a página ainda não commitada (o `diff` contra a saída nova devolve vazio), porque as
+**189** linhas que esta página ganhou desde `fa2ccb4` (`git diff --numstat fa2ccb4 --` desta folha, o
+número da árvore de trabalho) não escrevem nenhum ponteiro vivo. A de citações é a que mexe,
+e mexe duas vezes: com o §8 escrito ela deu 3 662 / 142 contra os 3 660 / 141 arquivados, porque a frase
+que nomeia a peça ausente se conta como ausência (+1) e os números velhos da atribuição, escritos na
+forma `arquivo:NNN`, eram lidos como vivos (+2); ao reescrever aquela atribuição — o parágrafo logo
+abaixo, que agora nomeia os números sem a forma de ponteiro — as duas citações caíram e a ausência ficou:
+**3 660 / 142**, que é o da tabela. O número é fixo nesse estado: re-corrido uma segunda vez com a frase
+já escrita, não se move. Número publicado é número medido na revisão publicada (mandato 3,
+item 6 do ciclo), e aqui a revisão publicada são os commits de `docs/`, não a ponta de código.
 
-O que a passada re-derivou para chegar nos 79 iguais, com o número velho escrito ao lado e não apagado:
-`world_gen.gd` em **23** ponteiros da página 26 + **2** do `AGENTS.md` + **2** da página 09 (a base de 309
-linhas passou a 640 com o rio, e 48 dos ponteiros já tinham sido movidos antes), `voxel_world.gd:775-779`
-→ **`:979-983`** em **7** folhas (`AGENTS.md`, quatro no status, duas na página 26) porque a 24 e a 23
-moveram o emissor do `COLOR` da água, e **12** ponteiros que os *runners* desta perna envelheceram:
-`tests/smoke_test.gd:345-346`→`:394-395` (simclock §, 04-budget, status duas vezes), `:358`→`:449`
-(página 16), `:153-154`→`:230` (página 15), `tests/af_bakeoff.gd:152`→`:167` (três vezes no status) e os
-três ponteiros internos do próprio status (`2659`→`2699`, `2226/2228`→`2266/2268`, `2541`→`2581`).
+### De quem é cada translação, medida nos três pontos
+
+A régua conta *casos*, não *causas*. A causa se mede no arquivo, nos três pontos que a mesa usa: a base da
+mesa 1 (`26c7f33`), a base nova (`7d44230`, com a 24 dentro) e a ponta.
+
+| Alvo | `26c7f33` | `7d44230` | ponta | Quem moveu |
+| --- | --- | --- | --- | --- |
+| `src/world/world_gen.gd` (tamanho) | 309 | 309 | **640** | esta perna — `git diff --numstat 7d44230..HEAD -- src` devolve **uma** linha (+333/−2) |
+| emissor do `COLOR` da água | linha 776 | **980** | 980 | o **pouso da 24** (`voxel_world.gd` foi 851 → 1 055 linhas); entre a base nova e a ponta o arquivo não perdeu **uma** linha |
+| `pior passo=` na suíte | 389 | 389 | **395** | esta perna (`smoke_test.gd` 3 736 → 3 748) |
+| `pack_pairs` na asserção | 443 | 443 | **449** | os mesmos +6 desta perna |
+| `["planar e queda", …]` na `_steps` | 224 | 224 | **230** | idem |
+| `diag["edit_mesh"]` no bake-off | 152 | **159** | **167** | a 24 primeiro (+39 no arquivo), esta perna depois (+8) |
+
+Duas atribuições que esta folha publicava sobre si mesma caem dessa tabela, e os instrumentos delas são
+diferentes — por isso vale escrever qual régua viu cada uma:
+
+1. **O emissor do `COLOR` não se moveu nesta perna.** O texto anterior daqui atribuía a movência a "a 24
+   e a 23"; medido entre `7d44230` e a ponta, `voxel_world.gd` é a **mesma árvore**, e quem levou o bloco
+   de 776 para 980 foi o pouso da 24, antes desta mesa começar. É o caso que a régua de âncoras **não
+   vê**: a linha 777 da ponta tem texto (`res.normal = normal`), então um ponteiro velho para 775-779
+   sai verde e simultaneamente morto — a face objetiva do **#28**, que só a conferência alvo a alvo pega.
+2. **Os números dos runners eram BRANCO, e a régua viu.** As linhas 153, 154, 345, 346 e 358 de
+   `tests/smoke_test.gd`, e a 152 de `tests/af_bakeoff.gd`, estão **vazias** na ponta: essas caíram na
+   classe BRANCO dos casos e por isso saem re-derivadas para 394-395, 449, 230 e 167 nesta passada. Mas
+   na base nova as mesmas linhas tinham *outro conteúdo* — 345-346 era o comentário do `_finish`, 358 era
+   o `_check("64 chunks gerados")`, 153-154 eram um laço de comparação —, ou seja: os números que as
+   folhas carregavam já estavam errados **antes** desta perna e nenhuma régua os veria, porque estavam
+   dentro do arquivo. A terceira classe re-derivada aqui é interna ao status (`2659`→`2699`,
+   `2226/2228`→`2266/2268`, `2541`→`2581`), e essa o crescimento do próprio status causou.
+
+O inventário vivo, para conferir sem re-derivar: **110** ponteiros de `world_gen.gd` em 15 arquivos do
+corpus, **231** de `voxel_world.gd` em 13, **114** de `smoke_test.gd` em 17 e **24** de `af_bakeoff.gd`
+em 5 — todos resolvidos contra a ponta, com os **79** casos objetivos da tabela de cima.
 
 Uma armadilha desta passada, e é a classe do **#28** vista de cima: um número velho escrito **entre parênteses
 para dizer "era assim na base"** ainda é lido pela régua como ponteiro se vier na forma `arquivo:NNN` ou
