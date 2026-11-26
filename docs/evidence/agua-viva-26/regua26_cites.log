@@ -1,5 +1,5 @@
-citacoes com numero de linha conferidas: 3660
-arquivos citados que nao existem: 141
+citacoes com numero de linha conferidas: 3662
+arquivos citados que nao existem: 142
    FALTA AGENTS.md -> .tools/med24_hp2_mine_base_fixattr.log
    FALTA AGENTS.md -> .tools/med24_hp3_mine_guard.log
    FALTA AGENTS.md -> .tools/med24_red.log
@@ -35,6 +35,7 @@ arquivos citados que nao existem: 141
    FALTA docs/evidence/af-bench-boot-walk/readback.md -> .tools/af-bench/run-1.json
    FALTA docs/evidence/af-bench-boot-walk/readback.md -> .tools/af-bench/run-2.json
    FALTA docs/evidence/af-bench-boot-walk/readback.md -> .tools/af-bench/run-3.json
+   FALTA docs/evidence/agua-viva-26/readback.md -> src/world/water_sim.gd
    FALTA docs/evidence/oracle-embutido-15/readback.md -> src/ai/llm_server_host.gd
    FALTA docs/melhorias-status.md -> .tools/_evid07c_main_suite.log
    FALTA docs/melhorias-status.md -> .tools/_head_agents.md

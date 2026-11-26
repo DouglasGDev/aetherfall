@@ -11405,7 +11405,7 @@ da colisão foram renumerados, não deixaram vazios.
 A Rodada (18) fechou com `git diff --name-only main...HEAD -- src` devolvendo **0** arquivos e a árvore
 `src` byte a byte a da `main`. Esta é a primeira em que a perna escreve `src/` **e** a primeira em que a
 `main` já tem o corte da perna 24 dentro. As duas coisas têm testemunhas separadas: o rio é um commit
-(`53d55e1`) com a corrida de custo dele, o re-rome é uma janela serial (`4168a99` + `fa2ccb4`) com dezesseis
+(`53d55e1`) com a corrida de custo dele, o re-rome é uma janela serial (`4168a99` + `fa2ccb4`) com onze
 logs na branch e sete no clone de controle. Nada aqui foi empurrado — `main` continua `7d44230`, o `push` é
 palavra do dono, e o gate de fase continua aberto (mandato 4).
 
