@@ -939,7 +939,7 @@ janela livre, não a corrida.
 5. **Nada foi pushado.** A branch está em `3dc1d55` local; `git ls-remote --heads origin` continua sendo a
    única prova de publicação, e o `push` é palavra do dono.
 
-## 15. A era larga: o commit do banco, as quatro referências que ele derrubou e as dezessete corridas arquivadas
+## 15. A era larga: o commit do banco, as quatro referências que ele derrubou e as vinte e seis corridas arquivadas
 
 `d8f9af9` são **34 arquivos**: quatro de código — `src/world/world_gen.gd` **+93/−4**,
 `tests/smoke_test.gd` **+80/−27**, `tests/water_world_test.gd` **+70/−15**, `tests/af_bakeoff.gd`
@@ -1107,20 +1107,100 @@ A lista de candidatos do rio é a da era larga: `CAND lista=rio aceitos=140 recu
 na árvore larga. As quatro grandezas publicadas (as três de cor e o chão pareado) reproduzem dentro de
 ±0,003; a fração de movimento não reproduz e **não é publicada como grandeza**.
 
+### O clone limpo do tip: `0d162fd`, e o que ele confirma por identidade de árvore
+
+O pin desta vez é do tip **depois** do `test/` e do `docs/`, não do commit de código:
+`git clone C:/Aetherfall` → `C:/tmp/aetherfall-pin-26b`, `git rev-parse HEAD` =
+**`0d162fd7260574cbbbb144c58e99b95c42f60a31`**, com `HEAD:src` = `c5c4dd7671fa92c378b3062bfa4e94ee3089da39`
+(**byte a byte o de `d8f9af9`**) e `HEAD:tests` = `47593024c87cf1f169045ba7f1890a96750a53d2` — diferente do
+de `d8f9af9` (`017647e4…`) pela única palavra do `71952fc` no comentário de `tests/af_bakeoff.gd:48`. É por
+isso que o clone é do tip: o `tests` pineado tem de ser o da árvore que se publica.
+
+| Corrida (`--path C:/tmp/aetherfall-pin-26b`) | `MED_RUN` | Rodapé | O que reproduz da árvore de trabalho |
+| --- | --- | --- | --- |
+| `--import` frio | 05:12:50 → 05:13:08, `pid=25224`, exit **0** | 17,3 s, `SCRIPT ERROR` **0** | `git status --porcelain` devolve **vazio** depois do import — o **#25** já foi pago na `main` por `a620352`, e este é o primeiro pin da perna que não imprime os dois `??` |
+| [`pin26b_suite.log`](pin26b_suite.log) | → 05:14:43, 70,7 s, exit 1 | **278 / 2 / 69,4 s** | o mesmo censo e os mesmos dois nomes do `largo26_suite.log` — os dois do **#38** |
+| [`pin26b_gate.log`](pin26b_gate.log) | 21,2 s, exit **0** | **16 / 0 / 9/9 / 20,175 s** | o verde do banco largo, fora da worktree |
+| [`pin26b_reacoes.log`](pin26b_reacoes.log) | 47,6 s, exit 1 | **330 / 9 / 46,384 s** | os mesmos **oito** `extensao ausente` + o censo `330/367`; `apoio=lamina … bloco_de_baixo=5` e `trips_solo=0 trips_matilha=0` |
+| [`pin26b_block.log`](pin26b_block.log) | 27,6 s, exit 0 | **16 / 0 / 9/9 / 26,605 s** | o gate da 17 na árvore da 26 |
+| [`pin26b_rng.log`](pin26b_rng.log) | 3,7 s, exit 0 | **27 / 0 / 2,923 s** | — |
+| [`pin26b_journal.log`](pin26b_journal.log) | 8,4 s, exit 0 | **128 / 0 / 7/7 / 7,625 s** | a projeção do journal intacta |
+| [`pin26b_bakeoff_A.log`](pin26b_bakeoff_A.log) / [`_C.log`](pin26b_bakeoff_C.log) | 12,6 s / 13,0 s, exit 0 | **12 / 0 / 11,548 s** · **12 / 0 / 12,091 s** | `220910/220910` e `b26e09dd…` nos dois braços; composta **9 143,16** / **9 608,11** contra o teto herdado **11 313,03** |
+
+Nove `SCRIPT ERROR` em nove logs? **Zero**, conferido log a log (`.err` dos nove arquivados ao lado:
+`pin26b_suite.err` 702 B, `pin26b_reacoes.err` 1 271 B, `pin26b_import_frio.err` 607 B, os outros seis
+452 B — os blocos de `native/af_mind` do **#38** e mais nada). E o `.err` do import expõe um furo do
+próprio watchdog, que esta folha passa a registrar como **#98**: em `.tools/med_run.ps1` o
+`Set-Content -LiteralPath $Out` é a linha **69** e o `[void]$log.Add("MED_RUN stderr_bytes=…")` é a **72** —
+a linha que ele imprime no stdout **nunca** entra no log arquivado, porque o arquivo já foi escrito. Nos
+nove `pin26b_*.log` a contagem de `stderr_bytes` é **0**, e o `602` que ele anunciou na janela do import não
+fecha com nenhum dos dois números do arquivo (607 B em disco, 598 B com o CR removido). A testemunha nasce
+e morre no stdout de quem chamou: quem redireciona para `/dev/null` fica sem ela, e fica sem saber que
+ficou.
+
+Dezoito arquivos entram com este parágrafo: os **nove** `.log` e os **nove** `.err` do clone, e o
+`artifacts.sha256` regenerado por último sobre os **190** itens da pasta (147 do `d8f9af9` + 25 deste
+`docs/` + 18 do pin, menos o manifesto). Os hashes dos **172** nomes já listados não se movem, exceto o
+desta folha.
+
+Duas coisas a tabela não compra. A composta do clone (**9 143,16** / **9 608,11**) **não** se compara às
+duas da worktree (**9 323,82** / **10 407,72**) como se fosse a mesma régua em dois códigos: são janelas
+diferentes na mesma árvore, e a dispersão de 1 084 ms entre os braços C é maior que a folga que sobra do
+teto — é o **#60** com o par na mão, e o **#62** porque a definição da composta mudou de grandeza sem
+mudar de teto. E o `apoio=lamina` com `bloco_de_baixo=5` no clone é a mesma cláusula com **outro bloco
+debaixo** que o do log pre-24 (`=8`, §7.1): a cava do rio re-escolhida pelo banco largo (`(5,41,55)`),
+não a do estreito.
+
+### Os índices do lote sobem para #95–#98, e a varredura de índice é foto, não estado
+
+**Colisão de índice, outra vez, e desta vez com uma branch viva e não mergida.** Os três furos que a era
+larga abriu como **#88/#89/#90** sobem para **#95/#96/#97** e o do watchdog, que ia ser **#91**, passa a
+**#98** — commit `c2c0663`, 10 linhas de prosa, zero de código. O motivo é lido com horário:
+`git grep -nE "#9[0-9]|#8[89]" feat/oraculo-nativo-fase4b-22 -- docs` devolve na página 22 o **#88**
+("o `user://saves/world_alpha.json` é um só para todas as árvores") e o **#90** ("a testemunha deste lote
+virou constante num dos lados"), **mais #92/#93/#94** — e esses dois primeiros **não** são os defeitos
+desta perna. A varredura que publicou **#84/#85** rodou às **01:50:23** (o `3dc1d55`); os índices alheios
+entraram na branch às **03:20:12**, e o meu `#88/#89/#90` entrou no `docs/` às **05:11:22** (`0d162fd`).
+A varredura não estava errada, estava **velha**: num corpus onde três pernas escrevem ao mesmo tempo,
+"livre conferido por varredura" vale até o próximo commit de outra folha, e a régua que precisa ser
+corrida é `git grep` em **todas as branches**, não só nas árvores de trabalho. Quem confere depois disso
+vê o outro lado também se movendo — às **05:25:52** a 4b tinha três commits a mais desde a minha leitura.
+
+**Na `main` o índice mais alto em prosa é #64**, e é isso que torna o `#91` livre mas não seguro: a
+varredura literal em `origin/main` achou `#87` e `#91` apenas dentro de linhas `AMOSTRA …
+[svchost#87:20584=23%]` de log de carga — serviço do Windows, não furo. Um índice se confere pelo verbo
+que o acompanha ("furo #NN", "**#NN**" em prosa de dossiê), não pelo `#NN` solto no corpus.
+
+O bloco inteiro da perna passa a ser **#84–#87** (cava-lâmina, memoização, crash do `--import`, divisor
+seco da cláusula de chuva) e **#95–#98**, com **#88–#94** de fora — a 4b e o passe de âncoras dela. A
+soma dos **38** identificadores que o `verify_plan_ids.py` devolve ausentes na página 26 fecha por balde,
+com a régua na mão: **10** hex (nove SHAs desta história mais `c81486d5…`), **3** tokens do watchdog
+(`MED_RUN`, `decorrido_s`, `timeout_morto`), **2** prefixos de log (`base26b`, `feat26`), **15** campos e
+asserções da sonda, **4** campos de gate/bake-off, **2** ids de bloco de outras pernas (`PLANT` da 18,
+`WATER_RIVER` que esta recusa criar), **1** nome de régua (`cites`) e **1** palavra de git (`mtime`) =
+**38**. O **31** que a linha 20 do §9 do dossiê publicava era do corpo antes de o §7.4 e o §9
+acrescentarem os nomes; está corrigido no commit do pin, e o **238** de identificadores não se moveu.
+
 ### O que §15 **não** afirma
 
-1. **Não há clone limpo de `d8f9af9`.** O pin pineado desta folha e de §12–§14 é `e7e48e6`
-   (`b934a6c` guarda as árvores). Os números largos acima são da **árvore de trabalho** da worktree e só
-   valem por pin depois da corrida no clone com `--import` — item 6 do ciclo, e é a passada seguinte.
-2. **Nenhuma das dezessete corridas deste § tem testemunha de amostrador.** O `MED_RUN` dá a janela de
-   parede (`inicio`/`fim`/`decorrido_s`/`exit`) em **quinze** delas; o que falta é o CPU do Godot na
-   janela — o amostrador do **#31** não foi ligado neste lote, então `9,83 ms`, `29,05 → 14,63 ms`,
-   `45,565 s` e as duas compostas valem **contra o teto
-   deles** e não **entre árvores**; é o **#56/#60/#61** na mesma forma que a 17 e a 24 publicaram.
-3. **Nove dos logs deste § rodam com `--path .`** (a suíte, os quatro runners e os **quatro** bake-offs),
-   **seis** trazem o caminho absoluto da worktree — o gate, as duas suítes vermelhas, a sonda do leito e
-   as duas janelas — e **duas** não têm linha de argumento nenhuma, que são as duas sem `MED_RUN` nomeadas
-   depois da tabela de runners. A identificação de árvore não
+1. **O pin é do tip `0d162fd`, não de `d8f9af9`.** A corrida acima rodou no clone de `0d162fd`, cuja
+   árvore `src` é a de `d8f9af9` e cuja `tests` difere pela palavra do `71952fc`; o pin anterior desta
+   folha (`e7e48e6`, guardado em `b934a6c`) continua sendo o do traçado estreito. Os números da **sonda
+   com janela** (§5.2, `cor_rio_lago`, `cor_portador`, `cor_verm`) seguem sendo da árvore de trabalho:
+   headless não compila shader, e o clone limpo não tem braço com janela nesta passada.
+2. **Nenhuma das vinte e seis corridas deste § tem testemunha de amostrador.** O `MED_RUN` dá a janela de
+   parede (`inicio`/`fim`/`decorrido_s`/`exit`) em **vinte e quatro** delas — as **quinze** da worktree e as
+   **nove** do clone, incluindo o `--import`; o que falta é o CPU do Godot na janela. O amostrador do
+   **#31** não foi ligado nem na era larga nem no pin, então `9,83 ms`, `29,05 → 14,63 ms`, `45,565 s` e as
+   **quatro** compostas (duas da worktree, duas do clone) valem **contra o teto deles** e não **entre
+   árvores**; é o **#56/#60/#61** na mesma forma que a 17 e a 24 publicaram. O `pid` existe em vinte e
+   quatro, o `cpu=` da janela não existe em nenhuma.
+3. **Nove dos dezessete logs da worktree rodam com `--path .`** (a suíte, os quatro runners e os **quatro**
+   bake-offs), **seis** trazem o caminho absoluto da worktree — o gate, as duas suítes vermelhas, a sonda do
+   leito e as duas janelas — e **duas** não têm linha de argumento nenhuma, que são `rerome26_reacoes_pre24`
+   e `base26_26c7f33_reacoes`, nomeadas depois da tabela de runners. As **nove** do clone trazem todas o
+   caminho absoluto `C:/tmp/aetherfall-pin-26b`, que é o instrumento do pin: um `--path .` num clone não
+   responderia "qual clone". A identificação de árvore não
    é o argumento: é o rodapé (278 checagens, `base=220910`, `celulas=443`) casando com `d8f9af9`.
 4. **A régua composta não fechou o #62**, e este § não diz que a árvore larga ficou "mais rápida": diz que
    os dois braços ficam **abaixo do teto herdado** e que a dispersão entre janelas (226 / 742 ms) é da
