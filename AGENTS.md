@@ -1248,6 +1248,134 @@ mundo contém, e as duas checagens do bake-off que conferem `corpo do mundo == S
 base do bake-off contra a árvore que tem `_record_edit_cost` separado é uma linha de `tests/`, e é o que
 quita o **#62**.
 
+**Extensão de 2026-11-26, autorizada pelo dono na própria conversa — três folhas de pauta, e nenhuma
+linha de código.** Ele pediu de uma vez: "**veja o plano dos lobos, cavar buraco pra toca, reajuste pra
+não ficar exagerado**"; "**preciso de um mundo mais vivo, pássaros, patos, galinhas, isso tudo com o
+habitat deles**", com a IA "**trabalhada como é feito com os lobos, conforme o tipo de animal, pois eles
+podem ser mais agressivos, mais fortes**"; "**no bioma mais gelado, criar um urso, onde eles fazem a
+própria caverna pra hibernar, mas se mexer com eles é um miniboss**"; "**todos os animais ... droppa um
+troféu da cabeça deles, que depois vou usar isso pra avançarmos no mundo**"; "**deixar mais vivo e
+ajustar o spawn de lobos e tocas também**"; e o recado de método: "**tem que ser cirúrgico com a fauna e
+flora**". A autorização é de **pauta**, como em 2026-11-21 e 2026-11-22: o registro vem antes de
+qualquer linha de `src/` (mandato 4), e três páginas respondem — a
+[`docs/planos/27-boca-da-toca.md`](docs/planos/27-boca-da-toca.md) (nova), a
+[`docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md`](docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md)
+(re-derivada contra a `main` de `7d44230`, com §4 a §9 reescritos) e a
+[`docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md`](docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md)
+(nova, o degrau 5 da escada que a 20 nomeou e não entregou).
+
+A fila serializada passa a **26 → 22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13**, exceção de ordem
+registrada **antes** do código, com o motivo de cada elo novo lido na árvore: a **26** está em voo na
+frente (código, dossiê e os furos **#67–#69** dentro dela, nada disso nesta árvore) e a **22 Fase 4b**
+também (`feat/oraculo-nativo-fase4b-22` toma a `main` para si e abre **#71–#72**); a **27** vem antes de
+18, 20 e 28 porque escreve `src/main.gd` e `src/entities/wolf.gd` — os dois arquivos de escritor único — e
+mexe nas bandas de spawn que as três herdam; a **20** vem antes da **28** porque o urso é o degrau 5 de
+uma escada que ela constrói (tabela de espécie, base comum que paga **#76**/**#83**, drop e cabeça), e
+escrever a 28 primeiro seria construir duas máquinas de espécie; a **13** continua última pelo motivo
+escrito desde 2026-11-20 — nenhuma mudança de `Channel.COUNT` cai no meio da fila. **Duas branches
+abertas em `src/entities/wolf.gd` é o incidente do dossiê 03**, e é por isso que a palavra "serializada"
+aqui é regra, não descrição.
+
+**O que a leitura devolveu diferente do pedido, com o número na mesa — e nada disso é adjetivo.**
+(1) "**cavar buraco pra toca**": entre a toca e o cavar **não existe nada** (`grep -n "boca\|cav\|escav"
+src/main.gd` devolve zero ocorrências), e as duas peças já pousaram separadamente — a 12 remove um voxel
+gerado ([`wolf.gd:1204`](src/entities/wolf.gd#L1204)) e a 16 funda tocas ([`main.gd:732`](src/main.gd#L732)).
+O pedido é **ligar** as duas. E "não ficar exagerado" virou aritmética contra o teto que pousou na véspera:
+um chunk remalhado deste mundo custa **45,04 – 152,74 ms** = **6 a 19 frames** da fila drenada sob
+`MESH_FRAME_BUDGET_US = 8000` ([`voxel_world.gd:55`](src/world/voxel_world.gd#L55), guardas
+[` :322`](src/world/voxel_world.gd#L322)/[`:336`](src/world/voxel_world.gd#L336)) — daí `DEN_MOUTH_CAP := 6`,
+≤ 1 voxel por comprometimento e a boca morrendo dentro de **um** chunk. (2) A **metade do que a página 20
+pedia a árvore já entregou**: a curva de desistência é UCB1 por tática ([`mind.gd:199`](src/ai/mind.gd#L199),
+[` :216`](src/ai/mind.gd#L216), [`:237`](src/ai/mind.gd#L237)), a personalidade tem base, banda sorteada e
+deriva ([`:67-69`](src/ai/mind.gd#L67-L69), [`:87-95`](src/ai/mind.gd#L87-L95)), espécie tem onde entrar
+(`ResponseCurve` com oito tipos, `Option.add(...)` com `lo/hi/type/a/b`), força tem multiplicador
+(`PHASE_SCALE` lido por `max_hp()`/`bite_damage()`), o nado existe, o mandato 2 ganhou verificador com
+código, e bioma é código desde a 09 (`enum Biome`, `biome_of`, `biome_at`, `surface_block`). A re-derivação
+trocou dezoito checagens por **23** e redirecionou a perna para as portas de reuso; o que genuinely novo
+são **três** peças: `clearance()` no corpo, a crença por célula e a base comum. (3) O **urso não cava a
+própria caverna, e a leitura mostra por quê**: neve no topo de **313 de 1 024** colunas amostradas
+(**30,6 %**) e pedra nua em **6** (**0,6 %**) — assinatura pinada em
+[`tests/smoke_test.gd:27`](tests/smoke_test.gd#L27), conferida coluna a coluna em
+[` :1538-1543`](tests/smoke_test.gd#L1538-L1543) e verde no contrato da 24; a casa já vetou escavar pedra
+com o motivo escrito dentro da lista ([`wolf.gd:102-115`](src/entities/wolf.gd#L102-L115): "o lobo abriria
+túnel em penhasco"); e a câmara **já existe por geração**, com diâmetro medido pelo próprio gerador
+(**11,0 %** das colunas com corredor ≥ 4 — [`world_gen.gd:12-17`](src/world/world_gen.gd#L12-L17)) e
+**nenhuma** no platô central ([`:200-203`](src/world/world_gen.gd#L200-L203)). Então o hibernáculo é
+**adotar** uma caverna gerada e limpar a boca com a pergunta da 12. O braço tentador — "o gerador cria a
+toca do urso" — foi recusado com a razão dura: `GEN_VERSION` é portão de load
+([`main.gd:1136-1138`](src/main.gd#L1136-L1138): "recrie o mundo"), então mexê-lo **recusa todos os saves
+existentes**. E o spawn de hoje não pergunta bioma nenhum: `_spawn_home_point` tem sete motivos de recusa
+([`:823-824`](src/main.gd#L823-L824)), nenhum é habitat, e o jogador nasce num platô achataido a h ≈ 30,
+que nunca é FROZEN ([`world_gen.gd:112-120`](src/world/world_gen.gd#L112-L120)). (4) "**Miniboss**" tem
+regra da casa escrita antes deste pedido: o doc 05 é `[DECIDED]` — "anti-HP-sponge: a dificuldade vem de
+restrições que ele impõe, não de um multiplicador de vida" e "um chefe pode ser resolvido *sem* vitória em
+combate" ([`docs/design/05:71-78`](docs/design/05-progression-and-bosses.md#L71-L78)), "nada de
+multiplicar HP por 4" ([`:104`](docs/design/05-progression-and-bosses.md#L104)). Os verbos de uma luta por
+restrição já estão no jogador: 14 de dano por acerto custando 6 de 100 de energia
+([`player.gd:42`](src/entities/player.gd#L42), [`:50`](src/entities/player.gd#L50)), rolamento com 0,45 s de
+invulnerabilidade ([`:56`](src/entities/player.gd#L56)), regeneração de 1,2/s só depois de 8 s sem apanhar
+([`:80-82`](src/entities/player.gd#L80-L82)) — e `take_damage` do jogador **não empurra ninguém**
+([`:319-L327`](src/entities/player.gd#L319-L327)), então knockback no jogador ficou de fora por decisão, não
+por esquecimento. (5) O **troféu que avança** tem ledger sem chave nova — `count_of()`
+([`inventory.gd:114`](src/items/inventory.gd#L114)) é o registro, porque `stats` é gravado
+([`main.gd:1111`](src/main.gd#L1111)) e **nunca lido** no load — e a leitura desta rodada achou a porta que
+a página 20 não listava: **todo id de bloco novo precisa de linha em `STEP_FAMILY` e em `MATERIAL_FAMILY`**,
+porque [`tests/audio_test.gd:126-135`](tests/audio_test.gd#L126-L135) confere as duas tabelas por exaustão
+sobre o enum; a cabeça é `soft` + `step_dirt`, **sem asset novo**, porque a checagem de família órfã
+([`:113-118`](tests/audio_test.gd#L113-L118)) morde o contrário. O "**avançarmos no mundo**" dele fica
+escrito como contrato com a perna futura de progressão, não como código: os cinco eixos do doc 05 não têm
+**uma** linha em `src/` — a palavra "ledger" hoje pertence ao oráculo e quer dizer *roster de vivos*
+([`belief_verifier.gd:71-88`](src/ai/belief_verifier.gd#L71-L88)).
+
+**Índice de furos, com a régua que a casa passou a rodar.** A 27 abriu **#75–#77**, acrescentou **#80**
+nesta mesma passada, a 20 abriu **#79**, a 28 abre **#81–#83**; **#78** fica de folga. O motivo de o índice
+começar em 75 é a varredura `git grep -E '#6[0-9]\b|#7[0-9]\b' $(git for-each-ref ...) -- '*.md'`, que a 27
+registrou como débito e que foi corrida antes de publicar: a `main` para em **#64**, a 26 em voo abre
+**#67–#69** (e diz no próprio status que **#65** e **#66** não existem) e a `feat/oraculo-nativo-fase4b-22`
+já tomou **#71** e **#72** — **#72** estava contada como folga quando a 27 fechou, e a folha foi corrigida.
+Aprendizado novo, e ele vira regra de escrita: **nenhuma régua desta casa confere ponteiro entre refs**
+(`check_doc_anchors.py` tem dois padrões — link e `arquivo:NNN` nu — e os dois leem só a árvore de
+trabalho), então um número de linha de *outra* árvore escrito na forma conferível aparece como caso falso.
+Os quatro números de branch da 27 §8 saem escritos como prosa por causa disso.
+
+**As três réguas, rodadas na árvore escrita desta rodada** (corpus explícito: `git ls-files '*.md'` menos
+`docs/evidence/` e `THIRD_PARTY`, mais as duas folhas novas ainda não rastreadas — **43** arquivos):
+`tools/check_doc_anchors.py` dá **43 arquivos · 4 440 ponteiros · 216 rótulos · 5 050 links** e **71** casos
+objetivos — contra **41 · 3 548 · 215 · 4 240 · 74** no pouso da 24, com os **−3** casos sendo exatamente os
+três ponteiros da página 20 que apontavam para a linha branca de `_on_wolf_died`, agora reescrita contra
+[`main.gd:1066-1071`](src/main.gd#L1066-L1071); `tools/verify_plan_cites.py` dá **4 170 / 50 / 0** (os cinco
+acima dos 45 são `src/entities/bear.gd` — citado pela 28, por esta folha ao contar os ausentes e pelo índice
+— e a página da 26, que mora na branch dela; todos da classe "peça que a página declara inexistente"); `tools/verify_plan_ids.py` fecha **230/60** na 20,
+**76/16** na 27 e **197/45** na 28, cada ausente conferido como checagem proposta, peça proposta, chave de
+saída proposta, SHA ou termo `[TARGET]` de outro documento. Uma emenda saiu da conferência de ids e é do
+tipo que a gateira não vê: a 20 escrevia que o dossiê 18 "**já escreveu**" o `PLANT` — o id não está em
+[`block_defs.gd:10-24`](src/world/block_defs.gd#L10-L24) porque a 18 não pousou; a frase agora diz qual
+dossiê escreveu e onde o id ainda não existe.
+
+**Consequência de versão declarada agora, não depois.** `Channel.COUNT`
+([`aether_field.gd:9`](src/world/aether_field.gd#L9)), `FORMAT_VERSION`
+([`tick_journal.gd:4`](src/persistence/tick_journal.gd#L4)), `GEN_VERSION`
+([`world_gen.gd:6`](src/world/world_gen.gd#L6)) e a projeção do `TickJournal`
+([`:16-44`](src/persistence/tick_journal.gd#L16-L44)) não são tocados por nenhuma das três folhas. O que se
+move é o **estado**: `mind.kind`, `intent` e as crenças ordenadas já entram no hash
+([`:35`](src/persistence/tick_journal.gd#L35)), então uma corrida com ave, urso ou cabeça **não reproduz** os
+hashes publicados — porque o mundo tem outras criaturas, não porque a projeção mudou. Duas escolhas dessa
+família estão escritas antes do código: o urso **entra no roster** passado a `state_hash` (mesmo contador
+`_next_identity`, mesma ordem por identidade — o `Array[Wolf]` de [`:22-26`](src/persistence/tick_journal.gd#L22-L26)
+é o **#76** que a 20 paga) e o repouso do urso precisa de um valor de `intent` próprio (`torpor`), aceito com
+a consequência de hash anexa em vez de reusar `"patrol"` por conveniência — mentir no `intent` seria o
+mandato 1 violado dentro do journal.
+
+**Fica escrito como débito, não como feito.** O censo de bioma do mundo nunca foi corrido — a checagem 1 do
+gate da 28 é exatamente essa passada, e sem ela a premissa "o urso mora em planície fria, não no pico" fica
+como aritmética da fórmula, não como medida; o **agregado** das mentes continua sem colheita (dossiê 04); o
+**#75** (`world.edits` sem custo por origem) tem de fechar antes das câmaras; o **#79** (fauna × clima) fica
+aberto com dono na 20 e a 28 declara que **não** o paga; e o **#80** não é hipótese — **69 de 1 024** colunas
+da grade amostrada têm copa como topo, e `_spawn_home_point` aceita aquele ponto hoje. Nada disto fecha gate
+de fase (mandato 4), nenhuma branch foi aberta, nenhuma linha de `src/` ou `tests/` foi escrita nesta
+rodada (`git diff --name-only 7d44230 -- src tests` devolve **vazio** na árvore de trabalho), e `push` é
+palavra do dono — publicada, ela se confere com `git ls-remote --heads origin`.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do

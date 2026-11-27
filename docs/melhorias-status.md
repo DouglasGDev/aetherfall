@@ -11108,3 +11108,115 @@ e do próprio runner (**60**), o que é o **#28** com nome: o mesher mudou **+31
 é o trabalho de re-derivação da próxima, não um veredito. `tools/verify_plan_ids.py` na página 24 fecha
 **107** identificadores com **19** ausentes, todos da classe "peça que a própria página declara inexistente"
 (`HotSet`, `mesh_cost_probe`, `sobra_laco`, `upload_arrays`, os SHAs dos commits, os rótulos de amostra).
+
+---
+
+## Rodada de pautas 2026-11-26 (a 27 e a 28 escritas, a 20 re-derivada) — nenhuma linha de código
+
+**Três folhas de pauta autorizadas em 2026-11-26 pelo dono, na própria conversa, e nenhuma linha de `src/`
+escrita por elas.** O pedido veio junto, em seis frases dele: "veja o plano dos lobos, cavar buraco pra toca,
+reajuste pra não ficar exagerado"; "preciso de um mundo mais vivo, pássaros, patos, galinhas, isso tudo com o
+habitat deles"; "no bioma mais gelado, criar um urso, onde eles fazem a própria caverna pra hibernar, mas se
+mexer com eles é um miniboss"; "todos os animais ... droppa um troféu da cabeça deles, que depois vou usar isso
+pra avançarmos no mundo"; "deixar mais vivo e ajustar o spawn de lobos e tocas também"; "tem que ser cirúrgico
+com a fauna e flora". As três folhas: [`docs/planos/27-boca-da-toca.md`](planos/27-boca-da-toca.md) (nova, o
+reajuste de toca e de spawn), [`docs/planos/20-…md`](planos/20-mente-autonoma-de-mobs-e-ecossistema.md)
+(re-derivada contra a `main` de `7d44230` — §4 a §9 reescritos, dezoito checagens viram **23**) e
+[`docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md`](planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md)
+(nova, o degrau 5 da escada de fauna que a 20 nomeou e não entregou). A fila serializada passa a
+**26 → 22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13** — exceção de ordem registrada antes do código, no
+contrato ("Extensão de 2026-11-26"), com o motivo de cada elo lido na árvore: a 27 escreve `src/main.gd` e
+`src/entities/wolf.gd` e mexe nas bandas que as outras herdam; a 20 chega antes da 28 porque o urso é degrau de
+uma escada que ela constrói (tabela de espécie, base comum, drop e cabeça); a 13 continua última porque nenhuma
+mudança de `Channel.COUNT` cai no meio da fila. O que as três leituras devolvem, em número: entre a toca e o
+cavar **não existe nada** (`grep -n "boca\|cav\|escav" src/main.gd` = **0**) — o pedido é ligar 12 e 16, não
+construir a terceira peça; a neve cobre **313 de 1 024** colunas da grade amostrada e a pedra nua **6**
+([tests/smoke_test.gd:27](../tests/smoke_test.gd#L27), e a mesma grade entrega **69** copas como topo — o
+**#80**); o gerador já faz caverna de andar em pé (**11,0 %** das colunas com corredor ≥ 4,
+[world_gen.gd:12-17](../src/world/world_gen.gd#L12-L17)) e nenhuma no platô central
+([`:200-203`](../src/world/world_gen.gd#L200-L203)); o sorteio de lar tem **sete** portões e nenhum é habitat
+([main.gd:823-824](../src/main.gd#L823-L824)); e o doc 05 já vetou chefe por vida
+([`:71-78`](design/05-progression-and-bosses.md#L71-L78)), o que define o urso como miniboss por restrição.
+Nada disto é código: `git diff --name-only 7d44230 -- src tests` devolve **vazio** nesta árvore, e as duas
+branches novas não abrem.
+
+### Furos abertos por esta leitura, com dono escrito antes da linha
+
+A varredura que sustenta o índice é `git grep -E '#6[0-9]\b|#7[0-9]\b' $(git for-each-ref --format='%(refname)') -- '*.md'`:
+a `main` para em **#64**, `feat/agua-viva-rio-e-escoamento-26` abre **#67–#69** (e o status daquela branch diz que
+**#65** e **#66** não existem) e `feat/oraculo-nativo-fase4b-22` já tomou **#71** e **#72** — **#72** estava contada
+como folga quando a 27 fechou, e a folha foi corrigida nesta passada; **#78** fica de folga por isso.
+
+- **#75 — `world.edits` não tem teto nem custo publicado por origem** (dono perna 27; a 28 é a segunda compradora):
+  a boca soma até 18 chaves e o `state_hash` serializa todas por tick
+  ([tick_journal.gd:17-20](../src/persistence/tick_journal.gd#L17-L20)) com o `journal.worst_us` lido hoje com o mundo
+  quase intacto ([main.gd:1341](../src/main.gd#L1341)).
+- **#76 — o dano do jogador é um `if target is Wolf` sem `else`** ([main.gd:1043-1045](../src/main.gd#L1043-L1045)) e a
+  mira itera `wolves` ([`:891-896`](../src/main.gd#L891-L896)) — dono perna 20, no commit da base comum mínima do §3.10
+  da página 20.
+- **#77 — a boca é o primeiro atributo de mundo da toca e a casa decide derivar, não guardar** (dono perna 27):
+  guardar `boca` em `_dens` mudaria a forma do `"dens"` do disco ([main.gd:1121](../src/main.gd#L1121),
+  [`:1191-1193`](../src/main.gd#L1191-L1193)) sem `FORMAT_VERSION`.
+- **#79 — nenhuma fauna reage ao clima, e o elo tem dono** (dono perna 20, §3.12): o `Weather` é visual
+  ([main.gd:64](../src/main.gd#L64)) e a 28 declara por escrito que **não** o paga — o torpor do urso não lê `--weather=`.
+- **#80 — o portão de lar aceita copa de árvore como chão** (dono perna 27, checagem 11 do gate):
+  `VoxelWorld.surface_height` ([voxel_world.gd:811-817](../src/world/voxel_world.gd#L811-L817)) para no primeiro sólido
+  e `LEAVES` é sólido ([block_defs.gd:94-111](../src/world/block_defs.gd#L94-L111)), então `_spawn_home_point`
+  ([main.gd:844](../src/main.gd#L844)) pode assentar um lobo no topo de uma árvore. Testemunha medida: a grade pinada
+  devolve **69 de 1 024** colunas com copa como topo ([tests/smoke_test.gd:27](../tests/smoke_test.gd#L27)) — **6,7 %**.
+- **#81 — o pouso de uma criatura é Wolf-shaped e nenhum portão pergunta habitat** (dono perna 28): `_spawn_point_ok`
+  lê `Wolf.DIMS.y` ([main.gd:791](../src/main.gd#L791)) e o chamador passa `Wolf.DIMS` ([`:849`](../src/main.gd#L849))
+  embora `_volume_clear` já receba `dims` ([`:886-888`](../src/main.gd#L886-L888)); os sete motivos
+  ([`:823-824`](../src/main.gd#L823-L824)) não incluem bioma. Mesmo tronco do **#76**, outro portão.
+- **#82 — a fila de reposição é uma fila de lobos** (dono perna 28): `_respawn_queue` guarda `[atraso, den]`
+  ([main.gd:98](../src/main.gd#L98), armada em [`:430`](../src/main.gd#L430) e [`:996`](../src/main.gd#L996)) e o dreno chama
+  `_spawn_wolves` ([`:369`](../src/main.gd#L369)) — matar o urso devolve um **lobo** 45 s depois. O load limpa a fila
+  ([`:1240`](../src/main.gd#L1240)), então o defeito é de sessão, não de disco.
+- **#83 — a mordida é tipada em `Wolf` dos dois lados** (dono perna 20, no mesmo commit da base comum):
+  `signal bit_player(wolf: Wolf, ...)` e `died(wolf: Wolf, ...)` ([wolf.gd:13-15](../src/entities/wolf.gd#L13-L15)), o
+  handler ([main.gd:1060-1063](../src/main.gd#L1060-L1063)), o `sort_custom` do load ([`:1236`](../src/main.gd#L1236)) e
+  `on_wolf_registered(w: Wolf)` ([audio_director.gd:158](../src/audio/audio_director.gd#L158)) — enquanto a mesma casa
+  já liga o roster do áudio por `Callable` ([main.gd:236](../src/main.gd#L236)), que é o molde do conserto.
+
+### Débitos que esta leitura acrescenta
+
+- **O censo de bioma do mundo nunca foi corrido.** A assinatura pinada dá blocos de **topo** de uma grade de
+  amostragem, não bioma: `surface_block` devolve STONE no FROZEN acima de 57
+  ([world_gen.gd:169-170](../src/world/world_gen.gd#L169-L170)) e o topo atual pode ser copa (**#80**) — então "quanto
+  de cada bioma existe" continua sem número. A checagem 1 do gate da 28 (`colheita_de_gelo`) é essa passada; sem
+  ela a premissa "o urso mora em planície fria, não no pico" fica aritmética da fórmula de `surface_height`
+  ([`:106`](../src/world/world_gen.gd#L106)), não medição.
+- **Todo bloco novo deve entrar nas duas tabelas de áudio — porta que a página 20 não listava.**
+  [`tests/audio_test.gd:126-135`](../tests/audio_test.gd#L126-L135) confere `STEP_FAMILY`
+  ([audio_director.gd:66-78](../src/audio/audio_director.gd#L66-L78)) e `MATERIAL_FAMILY`
+  ([`:83-93`](../src/audio/audio_director.gd#L83-L93)) por exaustão sobre o enum, e a checagem de família órfã
+  ([`:113-118`](../tests/audio_test.gd#L113-L118)) morde o caminho inverso: os ids `HEAD_*` só entram com linha nas
+  duas, apontando para família que já tem arquivo CC0.
+- **Nenhuma régua desta casa confere ponteiro entre refs** — os dois padrões do `check_doc_anchors.py` (link e
+  `arquivo:NNN` nu, [`tools/check_doc_anchors.py:61-62`](../tools/check_doc_anchors.py#L61-L62)) leem só a árvore de
+  trabalho. Um número de linha de outra branch escrito na forma conferível aparece como caso falso, e um número
+  histórico do próprio status que descreve uma rodada passada quebra quando alguém insere texto acima dele — foi o
+  que esta folha mediu: as duas primeiras versões deste bloco, escritas no meio do arquivo (em "Em andamento" e em
+  "Débitos"), moveram três ponteiros e a régua devolveu **74** casos contra os **71** de antes. O bloco foi
+  **reescrito no fim do arquivo**, onde não desloca nada, e os três casos voltaram.
+
+### As três réguas, rodadas na árvore desta folha
+
+Corpus explícito — `git ls-files '*.md'` menos `docs/evidence/` e `THIRD_PARTY`, mais as duas folhas novas
+ainda não rastreadas: **43** arquivos. `tools/check_doc_anchors.py` dá **4 440** ponteiros conferidos,
+**216** rótulos, **5 050** links relativos e **71** casos objetivos — os mesmos **71** da árvore sem esta
+rodada, e **zero** caso novo nas três folhas (a 27 e a 28 corridas sozinhas dão **513** ponteiros e **0**
+casos; a 20 dá **497** e **0**). Contra o pouso da 24 (**41 · 3 548 · 215 · 4 240 · 74**) são **+2**
+arquivos, **+892** ponteiros, **+1** rótulo e **−3** casos: os três a menos são os ponteiros da página 20
+que apontavam para a linha branca de `_on_wolf_died` e foram reescritos contra o corpo atual.
+`tools/verify_plan_cites.py` dá **4 170** citações com número conferidas, **50** referências a arquivos que
+não existem nesta árvore e **0** números fora do arquivo — os cinco acima dos **45** têm nome:
+`src/entities/bear.gd` (declarado inexistente pela 28, citado pelo índice e por esta folha ao contar os
+ausentes) e a página da perna 26, que mora na branch dela. `tools/verify_plan_ids.py` fecha **230**
+identificadores com **60** ausentes na 20, **76** com **16** na 27 e **197** com **45** na 28, cada ausente
+conferido como checagem proposta, peça proposta, chave de saída proposta, SHA ou termo `[TARGET]` de outro
+documento.
+
+O que esta rodada não fecha, dito pela folha: nenhum gate de fase (mandato 4), nenhuma linha de `src/` ou
+`tests/`, nenhuma branch aberta — `git diff --name-only 7d44230 -- src tests` devolve **vazio** nesta árvore
+— e `push` continua palavra do dono, conferida por `git ls-remote --heads origin`.
