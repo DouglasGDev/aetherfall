@@ -1,0 +1,39 @@
+MOVIDO-ERRADO AGENTS.md:347 BARE src/main.gd:761-766 -> 805-810 [## A mordaca em torno do centro da toca den ] != [func _spawn_point_ok(feet: Vector3) -> bool:] inteiro=[779] primeira_linha=[779]
+MOVIDO-ERRADO AGENTS.md:348 CONT src/main.gd:787-852 -> 831-896 [func _spawn_point_ok(feet: Vector3) -> bool:] != [func _spawn_home_point(taken: Dictionary, ne] inteiro=[805] primeira_linha=[805]
+MOVIDO-ERRADO docs/design/09-veloren-mechanics-adaptation.md:239 LINK src/main.gd:1289-1307 -> 1414-1424 [var sp: Dictionary = block_spawner.stats() f] != [var sun := DirectionalLight3D.new() sun.name] inteiro=[] primeira_linha=[1322]
+MOVIDO-ERRADO docs/design/10-world-layers-and-block-physics.md:220 CONT src/world/voxel_world.gd:446-450 -> 454-456 [1.0 if get_block_xyz(gx, y + 1, gz) == Block] != [_emit_face(st.wv, st.wn, st.wuv, st.wc, st.w] inteiro=[] primeira_linha=[445]
+MOVIDO-ERRADO docs/planos/12-bicho-cavando-voxel.md:161 LINK tests/smoke_test.gd:513-513 -> 588-588 [# ------------------------------------------] != [_scratch.set_block(Vector3i(cx + dx, base + ] inteiro=[532] primeira_linha=[532]
+MOVIDO-ERRADO docs/planos/12-bicho-cavando-voxel.md:162 LINK tests/smoke_test.gd:535-535 -> 610-610 [# deslocamento nao acrescenta triangulo nenh] != [_scratch.set_block(Vector3i(gx, base, cz), B] inteiro=[554] primeira_linha=[554]
+MOVIDO-ERRADO docs/planos/12-bicho-cavando-voxel.md:162 LINK tests/smoke_test.gd:538-538 -> 715-715 [_check("agua nao muda a malha", tri_a == 214] != [_scratch.set_block(cell, BlockDefs.Block.WAT] inteiro=[] primeira_linha=[]
+MOVIDO-ERRADO docs/planos/12-bicho-cavando-voxel.md:243 LINK src/main.gd:1087-1089 -> 1111-1113 [# Dossie 17 §3.7: o estado de queda NAO vai ] != [var edit_list := {} for k in world.edits: ed] inteiro=[1105] primeira_linha=[1105]
+MOVIDO-ERRADO docs/planos/12-bicho-cavando-voxel.md:243 LINK src/main.gd:1106-1106 -> 1130-1130 ["schema": SaveManager.SCHEMA,] != ["edits": edit_list,] inteiro=[1124] primeira_linha=[1124]
+MOVIDO-ERRADO docs/planos/12-bicho-cavando-voxel.md:244 LINK src/main.gd:1148-1151 -> 1172-1175 [if saved.size() > CENSUS_CAP: print("load RE] != [var edit_list := {} for k in d.get("edits", ] inteiro=[1166] primeira_linha=[1166]
+MOVIDO-ERRADO docs/planos/12-bicho-cavando-voxel.md:246 LINK src/main.gd:1256-1307 -> 1358-1408 [for k in world.edits: if int(world.edits[k])] != [func diagnostics() -> Dictionary: return { "] inteiro=[] primeira_linha=[1112, 1278]
+MOVIDO-ERRADO docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:522 LINK src/world/voxel_world.gd:451-453 -> 459-461 [elif dr == BlockDefs.Draw.ALPHA: _emit_face(] != [if dr == BlockDefs.Draw.ALPHA: _emit_face(st] inteiro=[] primeira_linha=[435]
+MOVIDO-ERRADO docs/planos/23-elevacao-visual-agua.md:92 LINK src/world/voxel_world.gd:979-983 -> 991-995 [cols.append(Color( water_flags.x if corner.y] != [cols.append(Color( water_flags.x if corner.y] inteiro=[] primeira_linha=[991]
+MOVIDO-ERRADO docs/planos/23-elevacao-visual-agua.md:127 LINK src/main.gd:1278-1314 -> 1413-1448 [block_spawner = FallingBlockSpawner.new() bl] != [func _build_environment() -> void: var sun :] inteiro=[] primeira_linha=[1300]
+MOVIDO-ERRADO docs/planos/23-elevacao-visual-agua.md:228 LINK src/world/world_gen.gd:195-196 -> 639-640 [for y in range(h + 1, VoxelConfig.SEA_LEVEL ] != [for y in range(h + 1, river_water_top(gx, gz] inteiro=[] primeira_linha=[]
+MOVIDO-ERRADO docs/planos/23-elevacao-visual-agua.md:446 LINK src/main.gd:1291-1309 -> 1426-1448 [s[k] = sp[k] return s ## Quiesce do save (do] != [var prog := ProceduralSkyMaterial.new() prog] inteiro=[] primeira_linha=[1324]
+--- re-pinos (ponteiro certo, valor mudado pela perna) ---
+RE-PINADO AGENTS.md:1518 BARE tests/smoke_test.gd:27-27 -> 39-39 [const BIOME_BASE_TOP_HIST := "1=491 3=6 4=14] -> [const BIOME_BASE_TOP_HIST := "1=476 3=6 4=16]
+RE-PINADO AGENTS.md:1578 BARE src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/12-bicho-cavando-voxel.md:419 LINK src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:503 LINK src/world/block_defs.gd:198-198 -> 209-209 [static func tile_for(b: int, face: int) -> i] -> [static func tile_for(b: int, face: int, rive]
+RE-PINADO docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:936 LINK src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/22-oraculo-nativo-gdextension.md:2090 LINK src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/24-malha-orcamento-de-tempo.md:104 LINK src/world/voxel_world.gd:408-465 -> 408-473 [func _mesh_level(st: _MeshSlice) -> void: va] -> [func _mesh_level(st: _MeshSlice) -> void: va]
+RE-PINADO docs/planos/24-malha-orcamento-de-tempo.md:750 LINK src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/27-boca-da-toca.md:339 LINK src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:26 LINK tests/smoke_test.gd:27-27 -> 39-39 [const BIOME_BASE_TOP_HIST := "1=491 3=6 4=14] -> [const BIOME_BASE_TOP_HIST := "1=476 3=6 4=16]
+RE-PINADO docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:268 LINK src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:350 LINK src/world/block_defs.gd:198-237 -> 209-256 [static func tile_for(b: int, face: int) -> i] -> [static func tile_for(b: int, face: int, rive]
+RE-PINADO docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:484 LINK src/world/world_gen.gd:6-6 -> 9-9 [const GEN_VERSION: int = 4] -> [const GEN_VERSION: int = 5]
+RE-PINADO docs/planos/README.md:84 LINK tests/smoke_test.gd:27-27 -> 39-39 [const BIOME_BASE_TOP_HIST := "1=491 3=6 4=14] -> [const BIOME_BASE_TOP_HIST := "1=476 3=6 4=16]
+--- por documento (caso / conferidos) ---
+    7 /   169  docs/planos/12-bicho-cavando-voxel.md
+    4 /    74  docs/planos/23-elevacao-visual-agua.md
+    2 /    93  AGENTS.md
+    1 /    27  docs/design/09-veloren-mechanics-adaptation.md
+    1 /    27  docs/design/10-world-layers-and-block-physics.md
+    1 /   440  docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md
+# ok-parado=2180  ok-movido=1058  ok-alargada=20  RESIDUO=0  MOVIDO-ERRADO=16  sem-base=261  re-pinado=14  ok-rotulo=4  novo-ok=408  NOVO-FORA=0  NOVO-BRANCO=0  ROTULO-LINK=0

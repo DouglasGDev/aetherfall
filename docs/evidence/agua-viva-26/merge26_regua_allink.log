@@ -1,0 +1,7 @@
+ESPECIME-DECLARADO docs/melhorias-status.md:9095 rotulo=331-331 link=385-385 -> src/main.gd
+--- ponto cego (links sem prefixo, fora da escada) ---
+ 280  AGENTS.md
+   8  README.md
+   1  docs/melhorias-status.md
+total sem prefixo: 289
+divergencias reais (excl. espécime): 0

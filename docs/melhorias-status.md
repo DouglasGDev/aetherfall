@@ -11900,3 +11900,154 @@ documento.
 O que esta rodada não fecha, dito pela folha: nenhum gate de fase (mandato 4), nenhuma linha de `src/` ou
 `tests/`, nenhuma branch aberta — `git diff --name-only 7d44230 -- src tests` devolve **vazio** nesta árvore
 — e `push` continua palavra do dono, conferida por `git ls-remote --heads origin`.
+
+## O pouso da perna 26 na `main` — o rio entra por merge, com oito gates na árvore mergida, o pin no clone limpo do próprio merge e o re-rome de áudio pago antes de qualquer número (2026-11-27, branch `feat/agua-viva-rio-e-escoamento-26`, abertura vermelha `4168a99`, fecho `e7e48e6`, banco largo `d8f9af9`, re-rome `bf50876`, merge **`6f63a18`**, evidência `d18f851`; **nada empurrado**)
+
+**Registro de 2026-11-27 — o código da perna 26 pousa na `main`, e o rio ganha número na árvore mergida
+e pin no próprio merge.** Nada aqui é exceção de ordem nem gate de fase: a autorização usada é a nomeada
+dos pousos anteriores — `merge --no-ff` na `main` e `push`, com o gate de fase continuando do dono
+(mandato 4). A perna era a da vez, foi aberta da `main` no ponto atual (`36e842c`), nasceu vermelha
+(`4168a99`: o gate fecha `16 checagens 6 falhas 4/9 testes concluidos 10,092 s`, com as três checagens do
+traçado verdes contra `celulas=249` daquela era), fechou as duas metades em `e7e48e6` — o **#84** (lâmina
+de água) e o **#85** (memoização), que naquela época se chamavam #75/#77 e foram renumerados em
+`3dc1d55` por colisão de índice com a perna 27 da `main`, que já dera 75 e 77 a duas peças da fila — e
+alargou o banco em `d8f9af9` (`RIVER_BANK_RINGS=2`, `RIVER_BANK_WIDE_ACCUM=4×`, canal **443** = **249**
+de leito + **194** de banco), devolvendo a cláusula de chuva sem a renúncia que a mantinha verde (**#87**).
+O **re-rome** `bf50876` — que traz o pouso do áudio `b565ec0` — entrou **antes** de qualquer número desta
+árvore mergida, e o pin antigo `0d162fd` **não cobre o merge**: a frase anterior que dizia o contrário
+estava mais forte que o instrumento e é corrigida aqui, não no commit histórico — `0d162fd` pineava a
+branch, e o delta `0d162fd → bf50876` em `src`/`tests` é exatamente
+[`src/audio/audio_director.gd`](../src/audio/audio_director.gd) + [`tests/audio_test.gd`](../tests/audio_test.gd).
+`git merge --no-ff feat/agua-viva-rio-e-escoamento-26` → **`6f63a18`**, pais `4d1d731` e `bf50876`, com
+árvores `git rev-parse 6f63a18:src` = `2adb0fe00982f0c84a5a3cf046bb83dbd4fff312` e `:tests` =
+`bfd5044bf77b90a7be4ce7af3931d599c9d252ce`; `git diff --name-only bf50876 6f63a18 -- src tests` devolve
+**vazio** — o merge não acrescenta nada sobre o que foi medido. A evidência pousou em `d18f851`
+(**35** arquivos, **+3 719**), com o [`artifacts.sha256`](evidence/agua-viva-26/artifacts.sha256) em
+**232** entradas e `sha256sum -c` dando **232** `OK`.
+
+**A bateria na árvore mergida** (tag `mergetree-6f63a18`, oito gates em série com o amostrador ligado,
+dll `8a45ca3a6f50561ad87f229c335e4458`, portador md5 `c3c6e3eed41e7fa0dda1f620797498e6`, e a linha de
+relógio impressa — `MED_RUN` local, amostrador UTC, o limite do **#58** — com `pids_testemunha=
+35792,33264,38276,31296`): suíte **278 / 0 / 73,8 s** exit 0
+([`merge26_suite_m26_runner.log`](evidence/agua-viva-26/merge26_suite_m26_runner.log), STAMP
+`amostras_com_pid=36 amostras_cegas=0 amostras_totais=36`); reações **367 / 0 / 70,449 s** com
+`OK censo de checagens | 367/367`, BT estreito `soma=161962 pico=327 trips=0` e matilha
+`passos=1341 sim_tick total=4585830 us pico=19689 us; BT last_us soma=78745 pico=136 trips=0`
+([`merge26_reacoes_m26_runner.log`](evidence/agua-viva-26/merge26_reacoes_m26_runner.log), STAMP
+37/0/37); bake-off A **12 / 0 / 12,577 s** com `composta=9862.51` e C **12 / 0 / 12,691 s** com
+`composta=10011.77` — ambos contra o teto **11 313,03** herdado, com `esper_max_frames` **30/64** e
+**26/64**; queda **16 / 0 / 9/9 / 27,686 s**; RNG **27 / 0 / 3,067 s**; journal **128 / 0 / 7/7 /
+7,588 s**; água **16 / 0 / 9/9 / 21,787 s**
+([`merge26_agua_m26_runner.log`](evidence/agua-viva-26/merge26_agua_m26_runner.log)) — todas exit 0,
+zero `SCRIPT ERROR`. As oito checagens do gate, linha a linha: `rio_e_canal_continuo nascente=34,99
+foz=71,44 celulas=443 leito=249 saltos=0 alcancadas=249 componentes=1 thalweg_nascente=52 thalweg_foz=21
+mar=true sem_fim=false celulas_sem_mar=0 lacos=0 saltos_banco=0`; `leito_nunca_sobe violacoes=0
+passos=442 celulas=443 jusante_fora=1`; `rio_nao_e_cuba cubas=2044 canais_com_foz=1 cubas_com_agua=2044
+celulas_de_canal=443`; `cor_tem_portador a_rio=0.176 a_lago=0.000 esp_quad=0.000 vertices_no_quad=4
+grupos=4 flow_at=0.180 distintos_rio=1 distintos_lago=1 rio=34,99 wy=53 lago=71,50 wy=26 lago_n=4
+lago_grupos=105 lago_sem_tinta=420 lago_y=26.88..26.88 lago_vertices=420`; `agua_entra_na_cava passos=2
+fundo=true topo=false fonte=40 events_no_harness=4 fila_final=0 quiet=true cava=[(5, 41, 55), (5, 40,
+55)]`; `agua_nao_sobe acima_da_fonte=0 molhadas=1 fonte=40 cava=[(5, 41, 55), (5, 40, 55)]`;
+`escoamento_paga_o_orcamento worst_frame_ms=10.39 teto_dreno_ms=13.84 budget=8.00 nivel=3.16 scan=1.97
+commit=0.71 janela_hitch=33.30 | escritas_pico=2 teto_escritas=24 passos=2 frames_de_malha=12
+chunks_malhados=5 quiet=true`; `quiesce_esgota_a_agua passos=2 fila=0 gatilho=1 ticks=0 agua_viva=1
+agua_no_disco=1 agua_pos_load=1 quiet=true slot_ok=true cava=[(5, 41, 55), (5, 40, 55)]` — mais
+`block_changed ouvido por este runner conexoes=3  consumidores_na_arvore=2`, `todos os testes devolveram
+true 9/9` e `censo de checagens 16/16`.
+
+**O pin no próprio merge** (clone limpo `C:/tmp/aetherfall-pin-26m`, `git rev-parse HEAD` =
+`6f63a18…`, `--import` frio, tag `pin26m-6f63a18`, timeout 420): água **16 / 0 / 9/9 / 21,809 s**
+([`pin26m_agua_runner.log`](evidence/agua-viva-26/pin26m_agua_runner.log)), blocos **16 / 0 /
+28,779 s**, journal **128 / 0 / 7,581 s**, RNG **27 / 0 / 2,986 s** — com a testemunha de janela
+honestamente vazia nesse braço (`amostras_com_pid=0 amostras_totais=0`; as linhas `AMOSTRA` do clone
+imprimem os pids `34292,38056,38404,32100`), bake-offs A **12 / 0 / 12,697 s** e C **12 / 0 / 13,219
+s**. A suíte no clone dá **278 / 2 / 72,8 s** e as duas falhas têm nome e linha
+([`pin26m_suite_runner.log`](evidence/agua-viva-26/pin26m_suite_runner.log) :316 e :319): ambas com
+`motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore` — o **furo #38** de sempre, a
+`.dll` mora em `native/af_mind/bin/`, coberta pelo `bin/` do `.gitignore:13`; o runner de reações dá
+**330 / 10 / 50,798 s** com censo `330/367` — oito falhas da família da extensão
+(`extensao_carrega_classe` ×4, `extensao_pack_no_processo`, `contrato_igal_ao_http`,
+`af_cache_determina_replay`, `budget_do_oraculo`), `trips_solo=1` e o censo. **O trips**:
+`BT last_us soma=159538 pico=438 trips=1` — um pico de **438 µs** contra o teto de 400 µs do
+`SubtreeGuard`, com a matilha em `pico=166 trips=0` e a mesma revisão na árvore mergida em
+`pico=136 trips=0` — cinco testemunhas arquivadas das pernas 10/11 mais o **furo #20** (o guard mede
+tempo de parede) já dizem que ele é intermitente, e as réguas de timing desta máquina não são
+comparáveis entre janelas (regra de 2026-11-25 (2)); nada foi silenciado. **A testemunha de CPU da
+janela do pin** (24 amostras, extração ancorada em `pid=33132:pid cpu=`): godot `pid=33132 cpu=71-104%`
+com `[Qoder#5:14584=154%]` no mesmo trecho, `[QuantumEngine:14228=85-111%]` e `[Qoder:15368=46-137%]`
+como concorrentes — STAMP por braço `39/24/11/0` e `amostras_cegas=0` nos quatro braços com
+`dll=ausente`.
+
+**O que a perna fecha, lido no que corre.** O **#67** — o portador por coluna da água era um atributo
+gravado e não lido, constante `1.0` (um canal aberto); a quarta componente do `COLOR` da água passa a
+ser `water_flags.z` — correnteza do rio — e o `fragment()` do surface a compra; a checagem que paga é
+`cor_tem_portador` com `a_rio=0.176 flow_at=0.180 distintos_rio=1 distintos_lago=1`. O **#69** — a
+plataforma de spawn era um disco plano decidido antes do traçado; o desvio do rio ganhou byte próprio
+na geração, e a assinatura da plataforma não se confunde com o rio. O **#84** (a lâmina que o gate
+cobrou no caminho) e o **#85** (memoização) foram pagos em `e7e48e6` sob os números que aquela árvore
+tinha livres (#75/#77) e renomeados em `3dc1d55` — os logs de `e7e48e6` imprimem as duas checagens
+com as duas letras, e a régua que confere a renumeração é o próprio gate re-corrido na árvore dos
+comentários (`sim26_gate_pos_renumero.log`, 16 / 0 / 9/9). O **#87** fecha no lote largo com o par
+vermelho↔verde na régua da chuva (`d8f9af9`: `12 / 2` → `12 / 0` nos dois braços) — a classe era "a
+suíte pode ficar verde sem que a régua rode" — e fica **aberto** o débito dele: nada nesta árvore
+conta corridas com renúncia, a linha impressa é testemunha, não métrica. O **#68** fechou **só o
+conserto local**: os quatro pintores do rio vão ao fim do atlas com o selo de borda, e **nenhum id de
+bloco muda**; o mip geral segue aberto. Os **#86** (crash `0xC0000005` no teardown do import frio, sem
+reprodução), **#95** (a sonda imprime sentinela `chao_espacial=-1.00000`), **#96** (a base tem duas
+eras porque a `main` andou no meio da perna), **#97** (o instrumento pisa a própria evidência quando o
+verde reusa o nome do vermelho — régua nomeada: `-Out` com sufixo de veredito ou cópia para
+`docs/evidence/` **antes** da corrida que o substitui) e **#98** (o `stderr_bytes` que o watchdog
+nunca escreve no `-Out`) ficam abertos com dono na perna. O **#65** e o **#66** não existem; o
+**#88** (o `world_alpha.json` único) e o **#90** (a testemunha que vira constante pelo parser) são da
+Fase 4b-22, de fora; **#75–#83** ficam intocados (27, 20, 28).
+
+**Consequência de versão, reafirmada com o diff na mão.** `GEN_VERSION` sobe **4 → 5**
+([`src/world/world_gen.gd:9`](../src/world/world_gen.gd#L9)) e o load recusa save de gerador antigo
+com mensagem em vez de ler torto ([`src/main.gd:1154-1157`](../src/main.gd#L1154-L1157)). As
+assinaturas de terreno se movem por decisão de versão, re-derivadas de corrida, nunca à mão:
+`BIOME_BASE_REL16_SHA` `f1fca48d…` **não se move** nas duas passadas (testemunha),
+`BIOME_BASE_TOP_SHA`/`HIST` → `46e8dbd528cb…` / [`1=476 3=6 4=161 5=313 7=68`
+](../tests/smoke_test.gd#L39), `BIOME_BASE_FULL_SHA` → `21bc96792b73…`; tri `== 214448` → **219 796**
+(+5 348) no traçado → **220 910** (+1 114) com o banco largo; `REF_BODY_SHA` →
+[`b26e09dd5434…`](../tests/af_bakeoff.gd#L76), que chegou por `619e891c… → c81486d5… → b26e09dd…`.
+[`Channel.COUNT`](../src/world/aether_field.gd#L9) continua **3**, `FORMAT_VERSION` e a projeção do
+`TickJournal` intocados — o **mundo** mudou, não a projeção, pelo motivo registrado desde
+2026-11-21. E o `world.block_changed` passa a ter **duas** leitoras em `src/`:
+[`src/world/water_sim.gd:66`](../src/world/water_sim.gd#L66) assina, e o gate imprime
+`conexoes=3 consumidores_na_arvore=2` (a fila da 17 é a outra).
+
+As três réguas rodaram **duas vezes cada** nesta árvore final do pouso — os quatro pares saíram byte a byte
+iguais, e uma primeira passada do cites que imprimiu `0/0/0` foi descartada por ter corrido sem o corpus na
+linha de comando, que é a lição já escrita na fecho: uma contagem sem corpus nomeado é afirmação, não número.
+O corpus desta rodada tem **44** arquivos — os 27 planos + `docs/engine` + 12 design + este status + AGENTS +
+README + a folha da 26 —, um a mais que a fecho (42) e que a rodada de pautas (43), e o novo é a própria folha
+entrando na árvore mergida. Os **10** arquivos arquivados como `merge26_regua_*` — os quatro pares, a escada e
+o ponto cego — fecham o `artifacts.sha256` em **242** entradas com `sha256sum -c` dando **242** `OK`. A régua de
+âncoras dá **44 arquivos · 4 861 ponteiros · 217 rótulos · 5 572 links** e **58** casos objetivos — **13**
+BRANCO + **45** ROTULO FORA DO CORPO, **zero** LINK QUEBRADO, NUMERO FORA, ARQUIVO INEXISTENTE e ROTULO NAO
+EXISTE — contra os **139** da fecho da própria perna (42 · 3 799 · 216 · 4 613, na ponta `a7a06d0`, antes do
+re-rome e do pouso) e os **71** da rodada de pautas (43 · 4 440 · 216 · 5 050, na `main` pré-merge); a queda é
+do pousar, não de régua: a árvore mergida carrega as páginas que a perna e a passada (a) re-ancoraram por
+conteúdo, e **nenhum caso** cai no registro novo nem na AGENTS (distribuição dos 58: 20 neste status, 10 na
+página 14, 7 na página 10, 5 na página 13, 4 na página 20, 4 em docs/engine/simclock, 3 nas páginas 12 e 09,
+1 na 18, 1 na 11). O corpus de citations dá **4 572** conferidas, **52** arquivos citados que não existem e
+**0** números fora do arquivo — contra **3 640/132/0** da fecho e **4 170/50/0** das pautas; os 52 fecham
+**14** design/07, **12** neste status, **6** planos/README, **3** AGENTS (`bear.gd` e as duas peças do oráculo
+aposentadas/em voo), **2** na página 26, **2** na página 15, **2** na página 06, **2** em docs/engine/simclock,
+**2** em design/06, **1** em cada de sete outros (28, 20, 07, 02, 01, folha, README), e **nenhum** sai do
+registro novo. O ids fecha a página 26 com **243** identificadores / **42** ausentes e a folha com **162** /
+**52** — os ausentes byte-idênticos aos arquivados na fecho, e o identificador a mais (242 → 243) é o fecho
+`7d96d2d` da própria perna entrando na árvore mergida. A escada fecha **NOVO-FORA=0 NOVO-BRANCO=0
+ROTULO-LINK=0 RESIDUO=0** com `ok-parado=2180 ok-movido=1058 ok-alargada=20 novo-ok=408`, **16** MOVIDO-ERRADO
+(7 página 12, 4 página 23, 2 AGENTS, 1 design/09, 1 design/10, 1 página 20 — o **#28** com dono por página) e
+**14** re-pinados legítimos (GEN_VERSION 4→5 em oito, HIST em três, tile_for em dois, _mesh_level em um); o
+ponto cego da escada — links sem prefixo, fora de todas as classes dela — fecha com **divergências reais 0**
+sobre **289** links sem prefixo (280 AGENTS, 8 README, 1 deste status), espécime declarado.
+
+**A fila serializada passa a 22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13**: a 26 sai da frente, o
+elo seguinte é a Fase 4b da 22. Fica escrito como débito, não como feito: a checagem do runner em
+[`src/main.gd:1179`](../src/main.gd#L1179) diz que a leitura de edições gravadas acontece "em
+apply_edits do mundo" sem apontar o corpo — que está em
+[`src/world/voxel_world.gd:262-272`](../src/world/voxel_world.gd#L262-L272) — e o comentário envelhece
+com o nome do dono errado; nada nesta árvore conta corridas com renúncia (o débito aberto do **#87**);
+e `push` continua palavra do dono, conferida por `git ls-remote --heads origin`.

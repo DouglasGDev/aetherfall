@@ -1596,6 +1596,58 @@ de fase (mandato 4), nenhuma branch foi aberta, nenhuma linha de `src/` ou `test
 rodada (`git diff --name-only 7d44230 -- src tests` devolve **vazio** na árvore de trabalho), e `push` é
 palavra do dono — publicada, ela se confere com `git ls-remote --heads origin`.
 
+**Registro de 2026-11-27 — o código da perna 26 pousa na `main`, e o rio ganha número na árvore mergida
+e pin no próprio merge.** Nada aqui é exceção de ordem nem gate de fase: a autorização usada é a
+nomeada dos pousos anteriores — `merge --no-ff` na `main` e `push`, com o gate de fase continuando do
+dono (mandato 4). A perna era a da vez: aberta da `main` no ponto atual (`36e842c`), vermelha
+(`4168a99`, `16 / 6 / 4/9 / 10,092 s`), fechada em `e7e48e6` (os furos **#84**/**#85**, escritos na
+época como #75/#77 e renumerados em `3dc1d55` por colisão com a perna 27), banco alargado em
+`d8f9af9` (`RIVER_BANK_RINGS=2`, canal **443** = 249 + 194), re-rome `bf50876` **antes** de qualquer
+número, e o pin antigo `0d162fd` **não cobre o merge** — a frase que dizia o contrário é corrigida
+aqui, não no commit histórico. `git merge --no-ff feat/agua-viva-rio-e-escoamento-26` → **`6f63a18`**,
+pais `4d1d731` e `bf50876`, árvores `src` = `2adb0fe0…` e `tests` = `bfd5044b…`,
+`git diff --name-only bf50876 6f63a18 -- src tests` devolve **vazio**; evidência em `d18f851`
+(**35** arquivos, **+3 719**; manifesto com **232** entradas e `sha256sum -c` **232** `OK`). A
+bateria na árvore mergida (tag `mergetree-6f63a18`, oito gates em série com amostrador, dll
+`8a45ca3a…`, portador md5 `c3c6e3eed41e7fa0dda1f620797498e6`): suíte **278 / 0 / 73,8 s**, reações
+**367 / 0 / 70,449 s** com `OK censo de checagens | 367/367` (BT estreito `soma=161962 pico=327
+trips=0`; matilha `soma=78745 pico=136 trips=0`), bake-off A **12 / 0 / 12,577 s** `composta=9862.51`
+e C **12 / 0 / 12,691 s** `composta=10011.77` (teto 11 313,03; `esper_max_frames` 30/64 e 26/64),
+queda **16 / 0 / 9/9 / 27,686 s**, RNG **27 / 0 / 3,067 s**, journal **128 / 0 / 7/7 / 7,588 s**, água
+**16 / 0 / 9/9 / 21,787 s** com as oito checagens linha a linha no
+[`docs/melhorias-status.md`](docs/melhorias-status.md) — `rio_e_canal_continuo` agora com
+`celulas=443 leito=249 … mar=true sem_fim=false celulas_sem_mar=0 lacos=0 saltos_banco=0`,
+`cor_tem_portador` com `a_rio=0.176 flow_at=0.180 distintos_rio=1` pagando o **#67**, e
+`escoamento_paga_o_orcamento` com `worst_frame_ms=10.39 teto_dreno_ms=13.84 budget=8.00`. O pin no
+clone limpo do merge (`C:/tmp/aetherfall-pin-26m`, `--import` frio, tag `pin26m-6f63a18`): água
+**16 / 0 / 21,809 s**, blocos **16 / 0 / 28,779 s**, journal **128 / 0**, RNG **27 / 0** (testemunha
+de janela honestamente vazia nesse braço, com os pids do clone impressos), bake-offs A/C **12 / 0**;
+suíte **278 / 2 / 72,8 s** e reações **330 / 10** com censo `330/367` — as doze falhas são o **#38**
+de sempre (`motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore`, a `.dll` coberta
+pelo `bin/` do `.gitignore`) mais o trips intermitente `trips_solo=1` (`pico=438` contra o guard de
+400 µs; matilha `pico=166 trips=0`; mesma revisão na mergida `pico=136 trips=0` — janelas não se
+comparam, regra de 2026-11-25 (2)); testemunha de CPU da janela: godot `pid=33132 cpu=71-104%` em 24
+amostras com `[Qoder#5:14584=154%]` no mesmo trecho; STAMP por braço `39/24/11/0`, `amostras_cegas=0`.
+O que fecha: o **#67** (o portador por coluna era constante `1.0` gravada e não lida — a quarta
+componente do `COLOR` da água passou a `water_flags.z` e o `fragment()` a compra), o **#69** (o
+desvio do spawn ganhou byte próprio na geração), **#84/#85** (pagos em `e7e48e6`) e o **#87** (par
+vermelho↔verde da régua de chuva no lote largo, com o débito da contagem de renúncias aberto); o
+**#68** fechou só o conserto local — **nenhum id de bloco muda**, mip geral aberto — e
+**#86/#95/#96/#97/#98** ficam abertos com dono na perna; **#65/#66 não existem**, **#88/#90** são da
+Fase 4b-22, **#75–#83** intocados. `GEN_VERSION` sobe **4 → 5**
+([`src/world/world_gen.gd:9`](src/world/world_gen.gd#L9)) com recusa de save antigo
+([`src/main.gd:1154-1157`](src/main.gd#L1154-L1157)); assinaturas re-derivadas de corrida
+(`BIOME_BASE_TOP_HIST` → `1=476 3=6 4=161 5=313 7=68`, `REF_BODY_SHA` → `b26e09dd…`, tri `== 214448`
+→ **219 796** → **220 910**; `BIOME_BASE_REL16_SHA` `f1fca48d…` **não se move**);
+[`Channel.COUNT`](src/world/aether_field.gd#L9) continua **3** e a projeção do `TickJournal` intocada
+— o mundo mudou, não a projeção; `world.block_changed` passa a ter **duas** leitoras
+([`src/world/water_sim.gd:66`](src/world/water_sim.gd#L66); gate imprime `conexoes=3
+consumidores_na_arvore=2`). A fila serializada passa a **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 →
+13**. Débito escrito, não feito: o comentário de [`src/main.gd:1179`](src/main.gd#L1179) aponta o
+corpo de `apply_edits` no lugar errado — ele está em
+[`src/world/voxel_world.gd:262-272`](src/world/voxel_world.gd#L262-L272) — e nada nesta árvore conta
+corridas com renúncia (débito aberto do **#87**). `push` continua palavra do dono.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do
