@@ -1,0 +1,7 @@
+AMOSTRA t=- proj=C:\Aetherfall pids=23780,33808,8656,38892
+AMOSTRA t=14:17:50 load=34% ram_livre=15332/32687 MB pid=8656:pid cpu=0% ram=7MB pid=38892:pid cpu=101% ram=117MB alheias= [RadeonSoftware:17608=95%] [QuantumEngine:14228=90%]
+AMOSTRA t=14:17:52 load=19% ram_livre=15303/32687 MB pid=8656:pid cpu=0% ram=7MB pid=38892:pid cpu=98% ram=121MB alheias= [QuantumEngine:14228=98%] [RadeonSoftware:17608=98%]
+AMOSTRA t=14:17:54 load=20% ram_livre=15309/32687 MB pid=8656:pid cpu=0% ram=7MB pid=38892:pid cpu=101% ram=133MB alheias= [QuantumEngine:14228=101%] [RadeonSoftware:17608=101%]
+AMOSTRA t=14:17:56 load=19% ram_livre=15336/32687 MB pid=8656:pid cpu=0% ram=7MB pid=38892:pid cpu=102% ram=133MB alheias= [QuantumEngine:14228=102%] [RadeonSoftware:17608=102%]
+AMOSTRA t=14:17:58 load=20% ram_livre=15360/32687 MB pid=8656:pid cpu=0% ram=7MB pid=38892:pid cpu=104% ram=133MB alheias= [QuantumEngine:14228=109%] [RadeonSoftware:17608=104%]
+AMOSTRA t=14:18:00 load=20% ram_livre=15340/32687 MB pid=8656:pid cpu=0% ram=7MB pid=38892:pid cpu=93% ram=100MB alheias= [RadeonSoftware:17608=99%] [QuantumEngine:14228=99%]

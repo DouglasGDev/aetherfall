@@ -1,0 +1,13 @@
+AMOSTRA t=- proj=C:\Aetherfall pids=36260,36932,36572,38584
+AMOSTRA t=14:18:22 load=51% ram_livre=15267/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=100% ram=115MB alheias= [QuantumEngine:14228=100%] [MsMpEng:5568=89%]
+AMOSTRA t=14:18:24 load=44% ram_livre=15255/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=99% ram=118MB alheias= [isogen#1:33124=99%] [isogen#3:38240=99%]
+AMOSTRA t=14:18:25 load=36% ram_livre=15266/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=99% ram=122MB alheias= [QuantumEngine:14228=99%] [cli_par-44281fa8955330a3:37096=55%]
+AMOSTRA t=14:18:27 load=24% ram_livre=15323/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=96% ram=134MB alheias= [QuantumEngine:14228=96%] [isogen:33416=96%]
+AMOSTRA t=14:18:29 load=19% ram_livre=15355/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=103% ram=137MB alheias= [QuantumEngine:14228=103%] [RadeonSoftware:17608=98%]
+AMOSTRA t=14:18:31 load=19% ram_livre=15361/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=103% ram=139MB alheias= [QuantumEngine:14228=103%] [RadeonSoftware:17608=103%]
+AMOSTRA t=14:18:33 load=24% ram_livre=15347/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=86% ram=142MB alheias= [QuantumEngine:14228=97%] [RadeonSoftware:17608=92%]
+AMOSTRA t=14:18:34 load=25% ram_livre=15384/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=103% ram=144MB alheias= [RadeonSoftware:17608=103%] [QuantumEngine:14228=103%]
+AMOSTRA t=14:18:36 load=21% ram_livre=15359/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=102% ram=148MB alheias= [RadeonSoftware:17608=102%] [QuantumEngine:14228=102%]
+AMOSTRA t=14:18:38 load=20% ram_livre=15275/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=101% ram=152MB alheias= [QuantumEngine:14228=101%] [RadeonSoftware:17608=90%]
+AMOSTRA t=14:18:40 load=17% ram_livre=15294/32687 MB pid=36572:pid cpu=0% ram=7MB pid=38584:pid cpu=99% ram=157MB alheias= [QuantumEngine:14228=104%] [RadeonSoftware:17608=44%]
+AMOSTRA t=14:18:42 load=12% ram_livre=15527/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=83%] [CrossDeviceService:10872=77%] [XboxService#1:9544=11%]
