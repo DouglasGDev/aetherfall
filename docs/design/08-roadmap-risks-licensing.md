@@ -47,7 +47,7 @@ inclui versões, seed real, tick, dimensões, edições ordenadas, identidades/i
 dos lobos vivos e todos os bytes Float32 do Éter; exclui jogador, corpos, RNG, episódios,
 relações, timers e comandos. O contrato completo está em [AGENTS.md](../../AGENTS.md).
 A CLI `-- --tick-journal=path` ativa a gravação após o incremento do tick, dentro do
-cronômetro ([main.gd:397-401](../../src/main.gd#L397-L401), cronometrado em [:294-297](../../src/main.gd#L356-359),
+cronômetro ([main.gd:415-419](../../src/main.gd#L415-L419), cronometrado em [:294-297](../../src/main.gd#L356-359),
 [:1248-1256](../../src/main.gd#L1311-1319)). Isso não é hash completo, replay nem prova de
 determinismo da simulação: **hash estável em 3 execuções continua sem gate fechado**.
 

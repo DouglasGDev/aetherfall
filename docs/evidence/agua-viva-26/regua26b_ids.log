@@ -1,0 +1,4 @@
+== docs/planos/26-agua-viva-rio-e-escoamento.md -- identificadores citados em backticks: 170
+   AUSENTES em src/, tests/ e native/: MED_RUN, PLANT, WATER_RIVER, WaterSim, a8429aa, d087a96, dc97073, dc98c62, decorrido_s, fa2ccb4, flow_per_tick, generate_ms, mtime, relief_sweep_ms, river_band, river_color, setup_ms, timeout_morto, worst_writes, writes_last_tick, writes_total
+== docs/evidence/agua-viva-26/readback.md -- identificadores citados em backticks: 64
+   AUSENTES em src/, tests/ e native/: MED_RUN, PLANT, WATER_RIVER, WaterSim, a8429aa, d087a96, dc97073, dc98c62, decorrido_s, e10d34aeef7aba5cf6913a874657016a, f3d101835b3b039fccf26e2df3158737f2d24684, fa2ccb4, fe3987a46b587b8fc4a7d2decefd6c4a1d77c1ec, flow_per_tick, generate_ms, md5sum, mtime, relief_sweep_ms, river_band, river_color, setup_ms, timeout_morto, worst_writes, writes_last_tick, writes_total

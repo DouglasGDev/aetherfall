@@ -1,0 +1,10 @@
+﻿MED_RUN inicio=03:53:49 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:/tmp/aetherfall-base26 --script .tools/_probe_boot26.gd
+MED_RUN pid=7072
+MED_RUN fim=03:53:51 decorrido_s=1.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+setup_ms=0.0 gen_version=4
+generate_ms=970.0
+

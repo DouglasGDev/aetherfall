@@ -1,0 +1,11 @@
+﻿MED_RUN inicio=00:36:24 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path . --script .tools/_s26_faces.gd
+MED_RUN pid=26336
+MED_RUN fim=00:36:26 decorrido_s=2.1 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+agua celulas=13447 faces_emitidas=2320 colunas_distintas=2293
+banda por_coluna=0.5 us (2293 chamadas)  flow por_coluna=0.5 us  soma_por_varredura=2397.1 us
+projectado_no_mesh faces×banda + colunas×flow = 2411 us = 2.411 ms de um boot de 4600 ms (0.0524 %)
+

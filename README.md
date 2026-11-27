@@ -468,7 +468,7 @@ de rastros e journal continuaram na árvore de trabalho. Falta a aprovação vis
 Tirar o apoio de um grão faz o grão descer — e só ele. A única porta para a gravidade
 de bloco é o sinal `block_changed` do mundo
 ([`voxel_world.gd:6`](src/world/voxel_world.gd#L6), emitido em
-[`voxel_world.gd:595`](src/world/voxel_world.gd#L595)), e a fila de gravidade
+[`voxel_world.gd:603`](src/world/voxel_world.gd#L603)), e a fila de gravidade
 ([`block_update_queue.gd`](src/world/block_update_queue.gd)) é hoje o **único** inscrito em
 `src/`. Por isso a regra "atualize a física só nos vizinhos, nunca varra o mundo" é um número
 e não uma promessa: cada evento custa **2 leituras** do grid (a célula de cima, que perdeu o
@@ -479,14 +479,14 @@ aceita até `MAX_QUEUED = 8192` células; o que passa disso é contado em `overf
 no F3 (`blocos  fila … em voo … eventos … leituras … overflow`).
 
 Quem cai é o que o registro marca com gravidade (`BlockDefs.has_gravity()`, hoje só areia —
-[`block_defs.gd:169`](src/world/block_defs.gd#L169), com a tabela em
-[`block_defs.gd:156`](src/world/block_defs.gd#L156)), e o grão desce como corpo
+[`block_defs.gd:178`](src/world/block_defs.gd#L178), com a tabela em
+[`block_defs.gd:165`](src/world/block_defs.gd#L165)), e o grão desce como corpo
 ([`falling_block.gd`](src/entities/falling_block.gd), 109 linhas) com `step_up = 0,0`: ele pousa
 **ao lado** de uma parede, não em cima dela, e a célula de pouso vem do **apoio** lido no mundo,
 não da altura do próprio corpo. Uma pilha de N grãos leva N ticks para assentar, em ordem Y
 decrescente. Salvar no meio de uma cascata é seguro: `settle_block_updates()`
-([`main.gd:1298`](src/main.gd#L1298)) drena a fila e os grãos em voo antes de escrever o disco,
-e o load limpa o estado transitório ([`main.gd:1162`](src/main.gd#L1162)) — o save nunca grava um
+([`main.gd:1335`](src/main.gd#L1335)) drena a fila e os grãos em voo antes de escrever o disco,
+e o load limpa o estado transitório ([`main.gd:1180`](src/main.gd#L1180)) — o save nunca grava um
 bloco fantasma.
 
 O gate é um runner próprio, do tamanho dos demais:
@@ -672,8 +672,8 @@ corpo animado (andar, agachar, pular, minerar, socar, planar, rolar, morrer) e
 degrau de um bloco que ele sobe sozinho quando está travado na horizontal — o
 auto-pulo escreve o mesmo buffer do `Espaço`, então os dois no mesmo quadro
 somam um salto, nunca dois; quebrar e colocar blocos com quantidade (o drop do
-bloco entra no inventário e colocar gasta um da pilha), areia que cai quando perde o apoio — a
-fila de gravidade é a única leitora do sinal do mundo e o grão pousa pelo apoio, não pelo degrau
+bloco entra no inventário e colocar gasta um da pilha), areia que cai quando perde o apoio — o
+sinal do mundo tem duas leitoras, a fila de gravidade e a água que escoa, e o grão pousa pelo apoio, não pelo degrau
 (2 leituras por evento, `leituras=0` em mil ticks sem edição), inventário de 36 slots
 com pilha por bloco e hotbar de 10 pinos, painel de inventário e receitas com
 estação de craft (bancada),

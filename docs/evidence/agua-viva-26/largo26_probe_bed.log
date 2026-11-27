@@ -1,0 +1,19 @@
+﻿MED_RUN inicio=04:30:42 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=120
+MED_RUN args=--headless --path C:/Aetherfall/.qoder/worktrees/agua-viva-26 --script .tools/_probe_bed26.gd
+MED_RUN pid=29720
+MED_RUN fim=04:30:43 decorrido_s=1.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+coluna=8,91 rio=true thal=46 wtop=48 biome=0
+   y=45 bloco=2(terra) solido=true agua=false
+   y=46 bloco=5(neve) solido=true agua=false
+   y=47 bloco=8(agua) solido=false agua=true
+   y=48 bloco=8(agua) solido=false agua=true
+   y=49 bloco=0(ar) solido=false agua=false
+coluna=8,96 rio=true thal=47 wtop=48 biome=0
+   y=46 bloco=2(terra) solido=true agua=false
+   y=47 bloco=5(neve) solido=true agua=false
+   y=48 bloco=8(agua) solido=false agua=true
+   y=49 bloco=0(ar) solido=false agua=false
+

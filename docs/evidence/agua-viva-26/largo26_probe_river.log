@@ -1,0 +1,18 @@
+﻿MED_RUN inicio=03:53:00 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:/Aetherfall/.qoder/worktrees/agua-viva-26 --script .tools/_probe_river26.gd
+MED_RUN pid=12408
+MED_RUN fim=03:53:02 decorrido_s=2.1 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+setup_ms=45.2  gen_version=5  celulas=443
+accum_max=6170 celulas_com_bacia_acima_do_minimo=876 colunas_ja_alagadas=2195
+nascente=34,99 thal=52 flow=0.180 | boca=72,43 thal=23 flow=1.000  SEA=26
+traco_fiel=false (celulas cujo jusante difere do proximo do tronco: 194)
+flow_max=1.000 celulas_com_flow_zero=0 de 443
+leito=21..52 corte_maximo=10 lamina=1..5 superficie_sobe_rio_abaixo=0 SEA=26
+relief_sweep_ms=17.9 soma_altura=655952 colunas=16384
+generate_ms=1018.0
+colunas_com_agua=2487  no_canal=443  fora_do_canal=2044  celulas_de_canal_sem_agua=0
+leito: areia=186 capim=22 outro=235
+

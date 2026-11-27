@@ -37,10 +37,10 @@ Repositório: <https://github.com/DouglasGDev/aetherfall>.
    age é o dicionário `_narrations` ([mind_oracle.gd:86](src/ai/mind_oracle.gd#L86), gravado em
    [:196](src/ai/mind_oracle.gd#L196)), lido por `narration_of()`
    ([:164-165](src/ai/mind_oracle.gd#L164-L165)) e entregue só ao HUD
-   ([main.gd:208](src/main.gd#L208) → [hud.gd:276-277](src/ui/hud.gd#L276-L277)). O dono do pack
+   ([main.gd:217](src/main.gd#L217) → [hud.gd:276-277](src/ui/hud.gd#L276-L277)). O dono do pack
    lê um campo do oráculo — `last_reason` na linha de status do F3
    ([af_mind_runtime.gd:85-86](src/ai/af_mind_runtime.gd#L85-L86), entregue por
-   `llm_status_provider` em [main.gd:291](src/main.gd#L291)) — leitura, nenhuma escrita. Não
+   `llm_status_provider` em [main.gd:300](src/main.gd#L300)) — leitura, nenhuma escrita. Não
    existe caminho do oráculo para `Mind`, `Wolf` ou `VoxelWorld`; a decisão
    vem de BT + utilidade
    ([wolf.gd:422-450](src/entities/wolf.gd#L422-L450), [:824-826](src/entities/wolf.gd#L824-L826),
@@ -63,7 +63,7 @@ Repositório: <https://github.com/DouglasGDev/aetherfall>.
    ([aether_field.gd:232-234](src/world/aether_field.gd#L232-L234)), sem o corte do save.
    **Não inclui** jogador, corpos, RNG, episódios, relações, timers ou comandos; não torna a
    simulação determinística. `main.state_hash()` expõe a consulta
-   ([main.gd:1316-1317](src/main.gd#L1316-L1317)); o acesso ao estado autoritativo permanece aberto.
+   ([main.gd:1364-1365](src/main.gd#L1364-L1365)); o acesso ao estado autoritativo permanece aberto.
    O contrato foi exercitado em headless antes do refinamento dos rastros; resultados
    históricos locais e fontes medidas estão nas [notas do status](docs/melhorias-status.md#notas-de-medição).
    O candidato final com o lobo refinado também foi importado sem cache e validado;
@@ -92,10 +92,10 @@ Repositório: <https://github.com/DouglasGDev/aetherfall>.
    de golpe e a publicação do número do clone limpo são dois commits porque cada um tem uma
    corrida que lhe responde.
 7. **Comentário explica o porquê, em português.** Nunca narrar o óbvio do código. Modelos
-   reais: [smoke_test.gd:407-417](tests/smoke_test.gd#L407-L417) (por que o teste dá o `dt` e os
-   passos ele mesmo) e o `GEN_VERSION` [world_gen.gd:6](src/world/world_gen.gd#L6), que faz o
+   reais: [smoke_test.gd:426-436](tests/smoke_test.gd#L426-L436) (por que o teste dá o `dt` e os
+   passos ele mesmo) e o `GEN_VERSION` [world_gen.gd:9](src/world/world_gen.gd#L9), que faz o
    save velho ser recusado com mensagem em vez de lido torto
-   ([main.gd:1130-1131](src/main.gd#L1130-L1131)).
+   ([main.gd:1154-1156](src/main.gd#L1154-L1156)).
 8. **Zero derivação GPL do Veloren.** Inspiração de idéias e sistemas é permitida; código e
    asset, não. *Verificado por ausência:* nenhum `.rs` e nenhum `.ron` no repositório;
    [docs/design/09](docs/design/09-veloren-mechanics-adaptation.md) separa o que veio de lá como
@@ -119,31 +119,31 @@ O terceiro mandato não pede otimização nova: pede que nenhuma mudança entre 
 o custo dela. Ele é aplicável porque o projeto **já** tem instrumento — e tem, com nomes:
 
 **As duas cadências.** O jogador local roda por *frame de física*
-([main.gd:333-339](src/main.gd#L333-L339) → `update_local`): lavra e colocação escrevem
+([main.gd:336-342](src/main.gd#L336-L342) → `update_local`): lavra e colocação escrevem
 voxels fora do tick ([player.gd:685](src/entities/player.gd#L685),
 [:711](src/entities/player.gd#L711)) e seus sinais também imprimem no Éter
-([main.gd:1010-1015](src/main.gd#L1010-L1015)). O lobo não é só 20 Hz:
+([main.gd:1028-1033](src/main.gd#L1028-L1033)). O lobo não é só 20 Hz:
 `wolf._physics_process` locomove o corpo e reduz timers de cadáver, atordoamento e desvio
 por frame ([wolf.gd:1203-1259](src/entities/wolf.gd#L1203-L1259)). Decisão de IA, difusão,
 recolha de cadáveres e respawns são agendados pelo tick de 20 Hz, com cadências próprias
-([main.gd:342-377](src/main.gd#L342-L377), [sim_clock.gd:5-7](src/core/sim_clock.gd#L5-L7)).
+([main.gd:345-402](src/main.gd#L345-L402), [sim_clock.gd:5-7](src/core/sim_clock.gd#L5-L7)).
 `begin_step`/`end_step` cronometra esse passo em microsegundos
-([main.gd:337-339](src/main.gd#L337-L339), [sim_clock.gd:32-39](src/core/sim_clock.gd#L32-L39)),
+([main.gd:340-342](src/main.gd#L340-L342), [sim_clock.gd:32-39](src/core/sim_clock.gd#L32-L39)),
 incluindo o journal ativo. Regra de bolso: o que você coloca em `_sim_tick` divide 50 ms
 com 5 lobos; o que coloca em `_physics_process` divide o frame com a renderização.
 
 **Journal sob demanda, não gravação automática.** A CLI lê, após `--`,
-`--tick-journal=path` ([main.gd:1320-1327](src/main.gd#L1320-L1327)). `start()` recusa caminho
+`--tick-journal=path` ([main.gd:1455-1461](src/main.gd#L1455-L1461)). `start()` recusa caminho
 existente: cada corrida exige arquivo novo explícito, sem reabrir histórico nem criar
 arquivos automaticamente entre sessões ([tick_journal.gd:47-62](src/persistence/tick_journal.gd#L47-L62)).
 `record()` acrescenta JSONL `[tick,hash]` com `flush` por linha; recusa tick negativo e,
 após o primeiro registro, duplicata, regressão ou salto (exige `last_tick + 1`)
 ([tick_journal.gd:69-87](src/persistence/tick_journal.gd#L69-L87)). A chamada ocorre após
 `clock.tick += 1`, **dentro** do cronômetro da simulação
-([main.gd:378-384](src/main.gd#L378-L384)); sem o modo, o tick só consulta `active()`.
+([main.gd:396-402](src/main.gd#L396-L402)); sem o modo, o tick só consulta `active()`.
 O load válido encerra o arquivo antes de restaurar o mundo
-([main.gd:1107-1109](src/main.gd#L1107-L1109)); sair da cena também o fecha
-([main.gd:1371](src/main.gd#L1371)). O arquivo cresce apenas enquanto a gravação
+([main.gd:1157-1159](src/main.gd#L1157-L1159)); sair da cena também o fecha
+([main.gd:1504-1505](src/main.gd#L1504-L1505)). O arquivo cresce apenas enquanto a gravação
 explícita estiver ativa; não é journal de comandos nem mecanismo de replay.
 
 **Orçamentos que já são código**, não intenção (regra 7):
@@ -152,8 +152,8 @@ explícita estiver ativa; não é journal de comandos nem mecanismo de replay.
 | --- | --- | --- |
 | Passo de simulação | 50 ms (20 Hz), teto de 5 passos por frame; o que estourar vira `dropped_ticks` à vista | [sim_clock.gd:5-7](src/core/sim_clock.gd#L5-L7), [:19-29](src/core/sim_clock.gd#L19-L29) |
 | Árvore de decisão, por lobo | 400 µs no `SubtreeGuard` (a default da classe é 250 µs); só BT, não percepção/utilidade | [bt_tree.gd:117-137](src/ai/behavior/bt_tree.gd#L117-L137), [wolf.gd:448-449](src/entities/wolf.gd#L448-L449) |
-| Malha | **contagem e tempo, desde o pouso da perna 24** (merge `7b8924f`): o teto de 2 chunks por frame continua em `main.gd:28`, e o de **8 000 µs** é perguntado em **duas unidades** do laço — antes de um chunk entrar **e** antes de cada nível — com o chunk fatiado e devolvido à fila. O `192,20 ms` de pior quadro e o `52–78 ms` por chunk eram `[MEASURED]` de `8a53b56`; re-medido em `95d519a`, um chunk único com fila vazia custa **45,04 – 152,74 ms** (128 de 128 acima da janela de 33,3 ms) contra o piso de instrumento de **6,06 ms**. Medido na árvore do pouso: `frame_ms` do lote **10,00** (clone limpo **8,05**) contra os **144,35 ms** do vermelho `c86f1a0`, `worst_frame_ms` do dreno **15,76 / 15,70** com a janela de travada de **33,30 ms** intacta, e o preço em fila — `esper_max_frames` **24–27/64** contra **2/64** na base, `mesh_ms` +8 %, span +28 %, com corpo do mundo e triângulos idênticos nos três braços. O **#41** fecha com o pouso; o **#62** (a composta mudou de grandeza, o teto herdado não) fica aberto | [main.gd:28](src/main.gd#L28), usado em [:388](src/main.gd#L388); o teto de tempo em [voxel_world.gd:55](src/world/voxel_world.gd#L55) e as duas guardas em [:322](src/world/voxel_world.gd#L322) e [:336](src/world/voxel_world.gd#L336), corpo do `process()` em [:309-359](src/world/voxel_world.gd#L309-L359) |
-| Difusão do Éter | 4 passadas por segundo, não 20 | [main.gd:27](src/main.gd#L27), [:322](src/main.gd#L322) |
+| Malha | **contagem e tempo, desde o pouso da perna 24** (merge `7b8924f`): o teto de 2 chunks por frame continua em `main.gd:28`, e o de **8 000 µs** é perguntado em **duas unidades** do laço — antes de um chunk entrar **e** antes de cada nível — com o chunk fatiado e devolvido à fila. O `192,20 ms` de pior quadro e o `52–78 ms` por chunk eram `[MEASURED]` de `8a53b56`; re-medido em `95d519a`, um chunk único com fila vazia custa **45,04 – 152,74 ms** (128 de 128 acima da janela de 33,3 ms) contra o piso de instrumento de **6,06 ms**. Medido na árvore do pouso: `frame_ms` do lote **10,00** (clone limpo **8,05**) contra os **144,35 ms** do vermelho `c86f1a0`, `worst_frame_ms` do dreno **15,76 / 15,70** com a janela de travada de **33,30 ms** intacta, e o preço em fila — `esper_max_frames` **24–27/64** contra **2/64** na base, `mesh_ms` +8 %, span +28 %, com corpo do mundo e triângulos idênticos nos três braços. O **#41** fecha com o pouso; o **#62** (a composta mudou de grandeza, o teto herdado não) fica aberto | [main.gd:28](src/main.gd#L28), usado em [:406](src/main.gd#L406); o teto de tempo em [voxel_world.gd:55](src/world/voxel_world.gd#L55) e as duas guardas em [:322](src/world/voxel_world.gd#L322) e [:336](src/world/voxel_world.gd#L336), corpo do `process()` em [:309-359](src/world/voxel_world.gd#L309-L359) |
+| Difusão do Éter | 4 passadas por segundo, não 20 | [main.gd:27](src/main.gd#L27), [:365](src/main.gd#L365) |
 | Recolha de cadáver, visão do Éter | 1 s e 0,25 s | [main.gd:31](src/main.gd#L31), [:29](src/main.gd#L29) |
 
 **O que doeu nas corridas históricas, antes do journal** (regra 2): o boot, não o tick.
@@ -182,7 +182,7 @@ Essas alocações ainda não têm medição própria: os monitores do engine lid
 `TIME_PROCESS` e `TIME_PHYSICS_PROCESS`, só no overlay F3
 ([hud.gd:248-251](src/ui/hud.gd#L248-L251)). Em headless, a suíte colhe o pior passo
 (`worst_sim_ms`, vindo de `clock.worst_step_ms`) e `dropped_ticks` pelo `diagnostics()`
-([main.gd:1256-1290](src/main.gd#L1256-L1290)). A colheita estreita de reações já separa
+([main.gd:1358-1408](src/main.gd#L1358-L1408)). A colheita estreita de reações já separa
 `sim_step` integral de BT, mas não mede alocações nem o HOT agregado dos cinco lobos.
 Então o primeiro passo de qualquer otimização é a colheita, não o corte.
 
@@ -227,7 +227,7 @@ serialização, SHA256 e escrita com `flush`. Não é custo total de alocação 
 O journal expõe `records`, `last_us`, `worst_us` e `total_us` (hash + escrita + flush
 concluídos) em `diagnostics()["journal"]`
 ([tick_journal.gd:74-98](src/persistence/tick_journal.gd#L74-L98),
-[main.gd:1259](src/main.gd#L1259)). No candidato histórico local recém-importado, anterior
+[main.gd:1393](src/main.gd#L1393)). No candidato histórico local recém-importado, anterior
 ao refinamento dos rastros, 205 registros custaram 160 000 µs ao todo, com pico de
 1 646 µs; o load encerrou a gravação. Os dois smokes, sem/com journal, terminaram sem
 ticks perdidos, mas não são replay pareado, prova de otimização ou medição do lobo
@@ -244,13 +244,13 @@ perto ou longe ([wolf.gd:906-911](src/entities/wolf.gd#L906-L911)). A peça do d
 
 **Anti-bloat, com o estado real:**
 
-- `main.gd` é o "objeto deus" conhecido — 1287 linhas nesta revisão (`wc -l`), 510 na `main` de `eb6ec8d`, donas de mundo, relógio, matilha, HUD,
-  oráculo, visualização, instância do journal, o nó de áudio e o hospedeiro do modelo ([main.gd:43-72](src/main.gd#L43-L72)), com as tocas da perna 16 dentro do bloco da matilha (`var _dens` em [:126](src/main.gd#L126)). Isso está registrado como
+- `main.gd` é o "objeto deus" conhecido — 1505 linhas nesta revisão (`wc -l`), 510 na `main` de `eb6ec8d`, donas de mundo, relógio, matilha, HUD,
+  oráculo, visualização, instância do journal, o nó de áudio e o hospedeiro do modelo — mais os donos de FX, queda e escoamento que as pernas 17, 23 e 26 penduraram no mesmo bloco ([main.gd:43-80](src/main.gd#L43-L80)), com as tocas da perna 16 dentro do bloco da matilha (`var _dens` em [:142](src/main.gd#L142)). Isso está registrado como
   débito, não como licença: mudança que precisa de estado novo pergunta primeiro **quem é o
   dono** daquele estado.
 - Generalize no segundo chamador, não no primeiro. O padrão da casa é dado no código até
   haver motivo para dado em arquivo: nomes e propriedades em
-  [block_defs.gd:123-137](src/world/block_defs.gd#L123-L137), receitas em
+  [block_defs.gd:132-146](src/world/block_defs.gd#L132-L146), receitas em
   [recipes.gd:31-43](src/items/recipes.gd#L31-L43), ambos construídos uma vez.
 - Caminho nunca exercitado se isola com nome, não se comenta: a sonda de oráculo vivo é
   cena própria ([tests/live_oracle_probe.tscn](tests/live_oracle_probe.tscn)) justamente para
@@ -290,7 +290,7 @@ Duas recortes que a autorização **não** cobre, porque o código já os entreg
 existe: a lavra contínua do jogador (`player.gd:654-665`, segura `break_block`, o progresso soma
 por frame e o bloco cai quando `hardness` estoura) e a coleta automática no inventário
 (`:677-690`, o drop do registro entra direto) — ambas checadas em
-[`tests/smoke_test.gd:2454-2462`](tests/smoke_test.gd#L2454-L2462) ("segurar break minerou", "tempo de
+[`tests/smoke_test.gd:2519-2527`](tests/smoke_test.gd#L2519-L2527) ("segurar break minerou", "tempo de
 mineracao == dureza", "lavra entrou no inventario como drop"). Melhorar o que já passou no gate
 continua vetado; o buraco real **à data daquela autorização** era nenhum bicho escrever no mundo — os
 dois únicos `world.set_block` de gameplay eram os do jogador (`src/entities/player.gd:685`, `:711`); a 12 escreveu o terceiro.
@@ -317,9 +317,9 @@ uma com um agente responsável.** Elas entram no "dentro"; a posição de cada u
    perna (`f2823a8`)**: os números deste parágrafo são os daquela árvore, não os dos
    arquivos de hoje. `f2823a8:src/main.gd:242` ("uma nova matilha entrou no vale") e
    `f2823a8:src/main.gd:483` ("o lobo caiu o sangue fica no eter") eram os **únicos** avisos de
-   criatura; os demais `hud.show_message` (`f2823a8:src/main.gd:135`, `:273`, `:450-451` recebendo
+   criatura; os demais `hud.show_message` (`f2823a8:src/main.gd:135`, `:282`, `:468-469` recebendo
    `player.notice` de `f2823a8:src/entities/player.gd:309`, `:664`, `:682`, conectado em
-   `f2823a8:src/main.gd:121` e em `f2823a8:src/main.gd:524`, `:526`, `:532`, `:536`, `:572`, mais
+   `f2823a8:src/main.gd:121` e em `f2823a8:src/main.gd:524`, `:544`, `:550`, `:554`, `:590`, mais
    `f2823a8:src/ui/hud.gd:603`/`:605`) eram
    feedback de ação do próprio jogador ou diagnóstico de save, e **ficam**. Na água, já havia
    teste de solo seco em `_leaf_wander`
@@ -333,9 +333,9 @@ uma com um agente responsável.** Elas entram no "dentro"; a posição de cada u
    centro depois de 24 tentativas, e **nenhum caminho de spawn consultava a posição atual do jogador
    nem `world.line_of_sight`** (`f2823a8:src/world/voxel_world.gd:393`).
    O que a perna entregou, com os números de hoje: **nenhum letreiro de criatura** — as duas
-   frases saíram, o contador de abate fica ([`src/main.gd:1066-1072`](src/main.gd#L1066-L1072)) e a
+   frases saíram, o contador de abate fica ([`src/main.gd:1084-1089`](src/main.gd#L1084-L1089)) e a
    vaga devolvida à fila de respawn não anuncia um ponto que pode ter sido recusado
-   ([`src/main.gd:356-369`](src/main.gd#L356-L369)); **ronda por chão seco sem copiar o teste
+   ([`src/main.gd:374-387`](src/main.gd#L374-L387)); **ronda por chão seco sem copiar o teste
    para dentro das folhas** — o alvo escrito pela árvore é filtrado depois do tick por
    `_resolve_dry_target()` ([`src/entities/wolf.gd:764-768`](src/entities/wolf.gd#L764-L768),
    chamado em [`:912`](src/entities/wolf.gd#L912), fora dos 400 µs do `SubtreeGuard`), e a água é
@@ -344,18 +344,28 @@ uma com um agente responsável.** Elas entram no "dentro"; a posição de cada u
    (`SHORE_AFTER` [`:149`](src/entities/wolf.gd#L149), aplicado em [`:901`](src/entities/wolf.gd#L901));
    **spawn a distância segura e fora da visada** — o predicado único `_spawn_point_ok()` exige
    ≥ `SAFE_SPAWN_DIST` (32 m) **e** que a linha do olho do jogador ao peito do lobo esteja bloqueada
-   ([`src/main.gd:761-766`](src/main.gd#L761-L766)), dentro das bandas em torno da posição **atual**
-   do jogador (`SPAWN_BANDS` [`:550`](src/main.gd#L550), busca em [`:787-852`](src/main.gd#L787-L852)),
+   ([`src/main.gd:805-810`](src/main.gd#L805-L810)), dentro das bandas em torno da posição **atual**
+   do jogador (`SPAWN_BANDS` [`:593`](src/main.gd#L593), busca em [`:831-896`](src/main.gd#L831-L896)),
    sem fallback mudo no centro e com a recusa impressa por motivo contado; colunas de lar distintas
-   por lobo (`_home_columns()` [`:539-543`](src/main.gd#L539-L543)) e mordaca de 18 m sobre o lar de
-   um irmao vivo (`PACK_LEASH` [`:559`](src/main.gd#L559), centro lido à época em `99d1167:src/main.gd:501-511`,
-   hoje o centro da própria toca — `_entrada()` [`:741-744`](src/main.gd#L741-L744)),
+   por lobo (`_home_columns()` [`:582-586`](src/main.gd#L582-L586)) e mordaca de 18 m sobre o lar de
+   um irmao vivo (`PACK_LEASH` [`:602`](src/main.gd#L602), centro lido à época em `99d1167:src/main.gd:501-511`,
+   hoje o centro da própria toca — `_entrada()` [`:784-788`](src/main.gd#L784-L788)),
    que é o conserto do furo #16 — sem ela a alcateia nunca se formou na sessao real da suíte.
    Sustenteam isso **33 checagens em oito cenários** nomeados no runner
    ([`tests/aether_reactions_test.gd:28-32`](tests/aether_reactions_test.gd#L28-L32); o censo
-   [`:60`](tests/aether_reactions_test.gd#L64) que a 14 subiu de 150 para 183 é **240** hoje,
-   depois da 16) e a checagem da sessão real
-   ([`tests/smoke_test.gd:399-404`](tests/smoke_test.gd#L399-L404)), agora com `biggest >= 2`.
+   [`:162`](tests/aether_reactions_test.gd#L162) — `const EXPECTED_CHECKS: int = 367` — que a 14
+   subiu de 150 para 183 é **367** hoje: a 16 deixou 240, a 12 283, a Fase 3 da 22 364 e o gate da
+   24 os 367 atuais, e a 26 não moveu a soma porque reescreveu uma checagem já contada
+   (`_test_filhote_cresce_por_tick`, bloco reescrito em
+   [`:3555-3574`](tests/aether_reactions_test.gd#L3555-L3574))
+   em vez de acrescentar. O ponteiro antigo (`:60` com link `#L64`) caía no comentário que soma o
+   censo ([`:60-84`](tests/aether_reactions_test.gd#L60-L84), parado em **320** desde a 22 Passo 4
+   — rótulo e alvo divergem, e o número da prosa estava velho em três pernas: a face do furo #28
+   que esta passada instrumenta); as checagens da água têm runner próprio, com censo
+   [`tests/water_world_test.gd:54`](tests/water_world_test.gd#L54) = **16**) e a checagem da sessão
+   real ([`tests/smoke_test.gd:461-462`](tests/smoke_test.gd#L461-L462) — `alcateia existe na sessao
+   real`, que é onde mora o `biggest >= 2`; o `:418-423` desta folha apontava para a checagem
+   vizinha `ao menos um lobo se moveu`, em faixa válida e bloco errado), agora com `biggest >= 2`.
 2. **Árvore genealógica de todo ser vivo, com o Éter trabalhando isso** (dossiê
    [`docs/planos/13-arvore-genealogica-e-ether.md`](docs/planos/13-arvore-genealogica-e-ether.md),
    branch `feat/arvore-genealogica-13`, dono o agente `genealogia-13`). Recorte lido antes de
@@ -453,11 +463,11 @@ que o dono fez em 2026-11-21.** Entra no "dentro" como
 fixa o nome), e na fila serializada fica exatamente onde ele escolheu: **depois da 19 e antes da 12** — a
 ordem **09 → 10 → 15 → 14 → 11 → 19 → 16 → 12 → 17 → 18 → 13** não muda. A premissa nomeada na página,
 lida do código e não de corrida: os cinco lares do boot cabem num círculo de **18 m**, porque
-`PACK_LEASH = 18.0` ([src/main.gd:559](src/main.gd#L559)) é a primeira tentativa
-([:794](src/main.gd#L794)) e `_pack_leash()` devolvia o lar do **primeiro** lobo vivo
+`PACK_LEASH = 18.0` ([src/main.gd:602](src/main.gd#L602)) é a primeira tentativa
+([:837](src/main.gd#L837)) e `_pack_leash()` devolvia o lar do **primeiro** lobo vivo
 (`99d1167:src/main.gd:501-505`; a perna 16 apagou a função e hoje o centro lido é a própria
-toca, `_entrada()` [`:741-744`](src/main.gd#L741-L744)), enquanto a caixa útil é 116 × 116 m — o clamp de `6 … W-6` em
-[:814-815](src/main.gd#L814-L815) sobre um mundo de 128 × 128. É por isso que ele percorreu o vale
+toca, `_entrada()` [`:784-788`](src/main.gd#L784-L788)), enquanto a caixa útil é 116 × 116 m — o clamp de `6 … W-6` em
+[:856-857](src/main.gd#L856-L857) sobre um mundo de 128 × 128. É por isso que ele percorreu o vale
 inteiro e viu um lobo só. A página decide o gate por **componentes conexos do grafo de coesão** lido em
 `pack_of()`, não por adjetivo, e abre o par de braços (§3.4) antes do código: **A** (só colocação) é a
 escolhida primeiro e só se aceita com a checagem de derivação verde; **B** (dar âncora ao centro de
@@ -466,7 +476,7 @@ mesa. Duas consequências de documentação, registradas **antes** de qualquer l
 recusas de spawn nunca tiveram testemunha numérica — `motivos` só era interpolado na string impressa,
 `99d1167:src/main.gd:545`) passa a ter dono fixo, a perna 16, e deixa de estar oferecido à 16
 **ou** à 11; e esta leitura abre o **furo #21** — `pack_pairs` incrementa em
-[:924](src/main.gd#L924) **antes** do teste de raio em [:925](src/main.gd#L925), então a asserção
+[:967](src/main.gd#L967) **antes** do teste de raio em [:968](src/main.gd#L968), então a asserção
 `pack_pairs == n(n-1)/2` da suíte é verdade aritmética e só `biggest >= 2` decide coesão. Nada desta
 página encosta em `Channel.COUNT`, `FORMAT_VERSION` nem `GEN_VERSION`, e nenhuma linha de código dela
 foi escrita: a branch abre da `main` no ponto atual, com o gate nascendo vermelho.
@@ -482,13 +492,19 @@ não permissão**: o jogador soma `_mining_accum += delta` contra `target_hardne
 ([:685](src/entities/player.gd#L685)), então `STONE 0,95` **cai** — o que limita a pata é lista de
 material, não a régua. (2) **`block_changed` não tem um único consumidor** no repositório: existem só a
 declaração ([src/world/voxel_world.gd:6](src/world/voxel_world.gd#L6)) e o emit
-(`voxel_world.gd:336` naquela árvore; no HEAD da branch é [:595](src/world/voxel_world.gd#L595)), então o
+(`voxel_world.gd:336` naquela árvore; no HEAD da branch é [:603](src/world/voxel_world.gd#L603)), então o
 gate desta perna observa estado de mundo lido
 (`get_block` + [`world.edits`](src/world/voxel_world.gd#L62)) e quem assina o sinal continua sendo a 17 —
 que é exatamente o motivo pelo qual a checagem `queda_move_a_celula` daquela página nasce vermelha.
-**Aquela frase é a leitura de 2026-11-22 e hoje está superada:** a 17 pousou (`95d519a`) e o sinal tem um
-consumidor — [`block_update_queue.gd:35`](src/world/block_update_queue.gd#L35), inscrito no bloco da
-fila de [`main.gd:70`](src/main.gd#L70), e o único de `src/`.
+**Aquela frase é a leitura de 2026-11-22 e hoje está superada duas vezes:** a 17 pousou (`95d519a`) e o
+sinal passou a ter **um** consumidor — [`block_update_queue.gd:35`](src/world/block_update_queue.gd#L35),
+inscrito no bloco da fila de [`main.gd:70`](src/main.gd#L70) — e a 26 pousou e passou a ter **dois**: a
+segunda leitora é [`water_sim.gd:66`](src/world/water_sim.gd#L66), nascida em `setup_water_flow()`
+([`main.gd:1312-1314`](src/main.gd#L1312-L1314), chamada no boot de [`:183`](src/main.gd#L183)) e
+escoando dentro do cronômetro do passo em [`:360-361`](src/main.gd#L360-L361). A testemunha de que a
+frase mudou de tempo está no próprio código: o comentário da fila diz agora "a fila **era** o UNICO
+leitor" ([`:70`](src/main.gd#L70)) e o da perna 26 chama a água de "a segunda leitora de
+`world.block_changed` em `src/`" ([`:75`](src/main.gd#L75)).
 (3) **O desemperto já tem dois ramos**, e o segundo é da 19 ([src/entities/wolf.gd:1239-1254](src/entities/wolf.gd#L1239-L1254)),
 então cavar entra como **terceiro** ramo do mesmo `if` (fork A), e a alternativa de folha nova na
 `Selector` (fork B) só se abre com o A vermelho porque `intent` é hashiado pelo journal. (4) **Quem cava
@@ -589,16 +605,16 @@ Quatro afirmações do prompt a leitura devolve diferente, e duas metades dele a
 ([src/entities/wolf.gd:1331-1332](src/entities/wolf.gd#L1331-L1332)), arma o timer de cadáver
 ([:1333](src/entities/wolf.gd#L1333)) e só então emite `died` ([:1334](src/entities/wolf.gd#L1334)).
 (2) O sinal **não** é órfão — tem **dois** consumidores em `src/`, e nenhum deles é um item:
-`_on_wolf_died` ([src/main.gd:441](src/main.gd#L441) conecta, corpo em [`:1041`](src/main.gd#L1041)) só
+`_on_wolf_died` ([src/main.gd:484](src/main.gd#L484) conecta, corpo em [`:1084-1089`](src/main.gd#L1084-L1089)) só
 soma `stats["wolves_felled"]`, e o diretor de áudio toca `wolf_died`
-([src/audio/audio_director.gd:161](src/audio/audio_director.gd#L161), corpo em [`:412`](src/audio/audio_director.gd#L412));
+([src/audio/audio_director.gd:219](src/audio/audio_director.gd#L219) conecta, corpo em [`:491-492`](src/audio/audio_director.gd#L491-L492));
 a conclusão do prompt fica de pé, o motivo dela não. (3) "Lobos presos diante de bloco" era a pauta da
 **19**, que pousou: hoje o impulso sai em [src/entities/wolf.gd:1247](src/entities/wolf.gd#L1247). (4) O
 leito `amb_birds` tocando sem nenhuma ave no mundo **não** é defeito do tipo da 19 — é cama de ambiência
 de campo aberto, correta como ambiência; o que ela prova é que o mundo já promete céu vivo. O que a
 re-derivação acrescentou e a pauta não citava quando foi escrita: **a 16 deu toca à matilha** — `var _dens`
-([src/main.gd:126](src/main.gd#L126)), `den_components()` ([:672](src/main.gd#L672)) publicado no
-`diagnostics()` ([:1243](src/main.gd#L1243)), `Wolf.den`
+([src/main.gd:131](src/main.gd#L131)), `den_components()` ([:690](src/main.gd#L690)) publicado no
+`diagnostics()` ([:1265](src/main.gd#L1265)), `Wolf.den`
 ([src/entities/wolf.gd:186](src/entities/wolf.gd#L186)) com a chave `den` já no disco
 ([`:1372`](src/entities/wolf.gd#L1372), lida em [`:1405`](src/entities/wolf.gd#L1405)) — território que
 mexe no §3.9 da página e em nenhuma das quatro afirmações acima.
@@ -735,7 +751,7 @@ não é preferência: o dono pediu esta perna agora e mandou aplicar. O preço �
 17 e 18 rebaseiam numa árvore onde o material da água e o `COLOR` dos vértices de água já mudaram, e cada
 uma **re-rome o gate** na árvore resultante (item 5 de "Branches"). O choque lido antes de abrir:
 `src/main.gd` é de escritor único e a 22 também o toca (o hospedeiro do modelo,
-[main.gd:287-322](src/main.gd#L287-L322)); esta perna escreve **três linhas** nele — instantiate do nó de
+[main.gd:296-331](src/main.gd#L296-L331)); esta perna escreve **três linhas** nele — instantiate do nó de
 FX e a linha de diagnóstico.
 
 Quatro afirmações do prompt a leitura da base (`b0ed929`) devolveu diferente, e nenhuma é cosmética. É
@@ -751,21 +767,21 @@ hoje, e onde cada uma caiu está no registro do pouso em [`docs/melhorias-status
 devolvia **vazio**. A página 23 é a primeira vez que o projeto tem um e outra, e o gate nasceu vermelho
 por isso, não por descrever peça inexistente. (3) "Refração" já tinha onde cair sem mexer no mesher: o
 `COLOR` dos vértices do surface de água era **escrito e nunca lido** — a malharia o preenchia com o
-`FACE_TINT` da face (`b0ed929:src/world/voxel_world.gd:528-530`, `:627-628`) e `_mat_water` não ligava
+`FACE_TINT` da face (`b0ed929:src/world/voxel_world.gd:528-530`, `:635-636`) e `_mat_water` não ligava
 `vertex_color_use_as_albedo` (ligavam o opaco `b0ed929:...:88` e o vidro `:104`); isso era o **furo #43** —
 a face lateral da água com o tint descartado — e a página escolheu esse canal como portador da máscara
-(§3.3). Hoje o shader lê esse canal — [`water_surface.gd:190`](src/world/water_surface.gd#L190) e
-[`:210-212`](src/world/water_surface.gd#L210-L212) — e o material que o carrega nasce em
+(§3.3). Hoje o shader lê esse canal — [`water_surface.gd:222`](src/world/water_surface.gd#L222) e
+[`:255-257`](src/world/water_surface.gd#L255-L257) — e o material que o carrega nasce em
 [`voxel_world.gd:154`](src/world/voxel_world.gd#L154) (o acessor público `water_material()` é
 [:177-178](src/world/voxel_world.gd#L177-L178); o ponteiro antigo dizia `:131`, linha que nunca foi
 nenhuma das duas na árvore do pouso da 23 — classe do #28), com a asserção
 de que ele é lido na própria
 suíte (§5.1). (4) "Caústicas quando o sol está alto" não tem variável: `_build_environment` escreve um sol
 **parado** em `rotation_degrees (-42, 55, 0)` com elevação fixa de ~48° e uma `fog_density` de `0,006`
-([main.gd:1278-1314](src/main.gd#L1278-L1314)); não existe clima no projeto, e isso é o que segura a
+([main.gd:1413-1448](src/main.gd#L1413-L1448)); não existe clima no projeto, e isso é o que segura a
 Fase 2 como pauta e não como código desta perna (§3.9). O que a perna fez com essa afirmação foi
-**expor** o sol à água — `_sun_dir` lido do `basis` da luz ([main.gd:1289](src/main.gd#L1289), entregue em
-[:151](src/main.gd#L151)) — sem tocar no `Environment`, que é da Fase 4.
+**expor** o sol à água — `_sun_dir` lido do `basis` da luz ([main.gd:1424](src/main.gd#L1424), entregue em
+[:167](src/main.gd#L167)) — sem tocar no `Environment`, que é da Fase 4.
 
 Uma consequência de instrumento, escrita antes do código porque é ela que divide o gate: **headless não
 exercita o `RenderingDevice`, então nenhuma corrida da suíte pode afirmar que o shader compila.** O
@@ -931,8 +947,10 @@ entretanto: `git merge --no-ff feat/fisica-de-blocos-que-caem-17` → **`95d519a
 [`tests/block_physics_test.gd`](tests/block_physics_test.gd) 936 e +8 no runner de reações.
 
 O que ela fecha, lido no que corre: o débito que a perna 12 abriu — `block_changed` **sem consumidor**
-em `src/` — passa a ter exatamente uma conexão ([`block_update_queue.gd:35`](src/world/block_update_queue.gd#L35),
-entre as **7** linhas do `grep -rn block_changed src`, das quais **4** são comentário), e a checagem imprime
+em `src/` — passou a ter exatamente uma conexão **na árvore daquele pouso** ([`block_update_queue.gd:35`](src/world/block_update_queue.gd#L35),
+entre as **7** linhas do `grep -rn block_changed src` em `95d519a`, das quais **4** são comentário — a
+`main` deste pouso devolve **12** com **8** comentários e **duas** conexões, porque a perna 26 assinou
+o sinal em [`water_sim.gd:66`](src/world/water_sim.gd#L66)), e a checagem imprime
 `consumidores_antes_da_perna=1` contra `=0` no vermelho `f338c91`; "a fila não varre" vira número
 (`ticks=1000 leituras=0` contra os **20 971 520**/s que a varredura das 1 048 576 células custaria); e
 o disco nunca vê bloco em voo é quiesce com `no_disco=6 fantasma_no_disco=0 at_rest=true`. O número
@@ -1029,20 +1047,20 @@ de piso), piso do quadro 6,06 ms com **0** travadas, composta da mesa **10 285,4
 comparar contra 10 285,48, não contra o número velho. (2) **Um teto de tempo compra quadro às custas de
 fila, e a casa já tem instrumento para cobrar isso.** `_mark()` carimba o chunk na primeira edição
 (`95d519a:src/world/voxel_world.gd:349-361`, hoje em
-[:632-650](src/world/voxel_world.gd#L632-L650), com o comentário "o atraso ate o jogador ver o bloco
+[:640-658](src/world/voxel_world.gd#L640-L658), com o comentário "o atraso ate o jogador ver o bloco
 trocado"), `_record_edit_cost()` fecha a conta no fim de `build_chunk_mesh`
-(`95d519a:...:367-374`, hoje em [:660-671](src/world/voxel_world.gd#L660-L671)) e `edit_mesh_cost()`
+(`95d519a:...:367-374`, hoje em [:668-679](src/world/voxel_world.gd#L668-L679)) e `edit_mesh_cost()`
 publica `count`/`worst_us`/`mean_us`/
-`pending` (`95d519a:...:381-390`, hoje em [`:681-695`](src/world/voxel_world.gd#L681-L695), e desde
+`pending` (`95d519a:...:381-390`, hoje em [`:689-703`](src/world/voxel_world.gd#L689-L703), e desde
 `99bbbde` também `mean_build_us`, o trabalho, além do span; no `diagnostics()` em
-[main.gd:1327](src/main.gd#L1327)). Somado à métrica composta do dossiê 07 — `mesh_ms + 52·mean_us`, com a
+[main.gd:1375](src/main.gd#L1375)). Somado à métrica composta do dossiê 07 — `mesh_ms + 52·mean_us`, com a
 referência A da mesa em **8 333,32 ms** — isso significa que o corte **não pode** ser aceito por um número
 só: baixar o pior quadro movendo a composta para cima é trocar de vítima, não otimizar. A página escreve o
 gate com três checagens (`malha_orca_tempo_e_nao_itens`, `corte_nao_cobra_latencia_maior_que_o_pico`,
 `orcamento_de_malha_tem_nome_e_origem`) e diz que a **saída idêntica do mesher não ganha checagem nova**
 porque o bake-off já confere `corpo do mundo == SHA de referencia` e os triângulos
 (`95d519a:tests/af_bakeoff.gd:169` na base; no HEAD da branch é
-[:208](tests/af_bakeoff.gd#L208)) — checagem que não pode falhar é remoção de código
+[:239](tests/af_bakeoff.gd#L239)) — checagem que não pode falhar é remoção de código
 adiada.
 
 O fork estava registrado com o número que reabre cada braço, não com adjetivo — e a medição de hoje
@@ -1149,9 +1167,9 @@ re-derivadas **contra `git show a537117:`** (dezesseis ponteiros: `process()` `:
 o §2.1 da página declara que estes números são os do commit, não os da árvore, que já é outra. Eles
 **voltaram a envelhecer** com o terceiro commit: contra o HEAD `99bbbde`, `process()` está em
 [:309-359](src/world/voxel_world.gd#L309-L359), o teto em [:55](src/world/voxel_world.gd#L55),
-`_mark` em [:632-650](src/world/voxel_world.gd#L632-L650), `_record_edit_cost` em
-[:660-671](src/world/voxel_world.gd#L660-L671) e `edit_mesh_cost` em
-[:681-695](src/world/voxel_world.gd#L681-L695), e o mapa dos dezesseis ponteiros re-derivados outra vez
+`_mark` em [:640-658](src/world/voxel_world.gd#L640-L658), `_record_edit_cost` em
+[:668-679](src/world/voxel_world.gd#L668-L679) e `edit_mesh_cost` em
+[:689-703](src/world/voxel_world.gd#L689-L703), e o mapa dos dezesseis ponteiros re-derivados outra vez
 está no §9 da página. Foi contra esse HEAD — não contra a árvore em escrita — que esta passada re-derivou
 os ponteiros vivos de `voxel_world.gd` em **todos** os documentos do corpus — as páginas 12, 14, 17, 18, 19,
 23 e 24, `docs/design/10` e `docs/design/11`, o `README.md`, o status, o índice de planos e esta folha:
@@ -1171,7 +1189,7 @@ acima do teto — com o amostrador dessas janelas imprimindo `sem-godot-no-proje
 `pid=5788 cpu=103%` nas três vinculadas. A dispersão entre janelas é maior que a folga do critério, então a
 checagem não decide sozinha: vale o par (corrida, janela amostrada) medido dos dois lados, e esta passada
 **não** moveu o teto por causa disso — a mesma pena do **#31**; e **#61** — a segunda checagem do gate monta
-o teto do dreno com o `level_us` lido **antes** do dreno (`tests/aether_reactions_test.gd:5596`) e compara
+o teto do dreno com o `level_us` lido **antes** do dreno (`tests/aether_reactions_test.gd:5610`) e compara
 contra o `worst_frame_ms` medido **depois** dele (`:5634-5637`): quando o nível amostrado sai barato o teto
 encolhe e um frame do próprio lote o passa. Medido: `worst_frame_ms=16.49 teto_dreno_ms=15.63 nivel=2.39`
 vermelho às 16:19:36, e as cinco corridas com `nivel` entre **8,87** e **13,38** verde com folga de 8 a 15 ms
@@ -1198,7 +1216,7 @@ qualquer número. `git merge --no-ff perf/malha-orcamento-de-tempo-24` → **`7b
 e [:336](src/world/voxel_world.gd#L336), corpo em [:309-359](src/world/voxel_world.gd#L309-L359)),
 `tests/aether_reactions_test.gd` **+186/−8** e `tests/af_bakeoff.gd` **+41/−2**. `src/main.gd` **não** é
 tocado pela perna — o `MESH_BUDGET := 2` de itens continua em [main.gd:28](src/main.gd#L28), usado em
-[:388](src/main.gd#L388) —, e é por isso que a linha "Malha" da tabela de orçamentos acima passou a
+[:406](src/main.gd#L406) —, e é por isso que a linha "Malha" da tabela de orçamentos acima passou a
 descrever as duas grandezas **na `main`**, não na branch.
 
 O que a perna entrega, lido no que corre, está na seção "O pouso da perna 24 na `main`" de
@@ -1248,6 +1266,208 @@ mundo contém, e as duas checagens do bake-off que conferem `corpo do mundo == S
 base do bake-off contra a árvore que tem `_record_edit_cost` separado é uma linha de `tests/`, e é o que
 quita o **#62**.
 
+**Extensão de 2026-11-25 (4), autorizada pelo dono na própria conversa — a água viva: leito de rio,
+escoamento e cor por tipo.** O pedido, nas palavras dele: *"certo, a agua tem que melhorar, ter cor de
+rio quando for rio, trabalahr fsica dos fluidos, pois ela nao tem comportamento de fluido, nao entra onde
+deveria entrar e aswsim vai, melhorar isso pro favor e outras cosias que faltavam, textura, cresciemnto de
+mato, arvore, plantas e assim vai, tudo relacioado ao ambiente pra ser vivo"*. Entra no "dentro" como
+[`docs/planos/26-agua-viva-rio-e-escoamento.md`](docs/planos/26-agua-viva-rio-e-escoamento.md), branch
+`feat/agua-viva-rio-e-escoamento-26`, dono o agente `agua-viva-26`. A perna roda **em worktree separado**
+(`.qoder/worktrees/agua-viva-26`, da `main` local `36e842c`), e não na árvore primária, por um motivo lido
+antes de abrir: a primária estava checkoutada em `perf/malha-orcamento-de-tempo-24` e o worktree da 22 Fase 4
+está em voo — item 6 de "Branches", um escritor por arquivo por branch. Nenhuma linha de `src/` foi escrita
+por esta leitura, e a exceção de ordem vem **antes** dela, como exige o mandato 4. *Essa frase é a leitura de
+`a8429aa`, e deixou de descrever a ponta:* o traçado do rio entrou em `53d55e1` (`src/world/world_gen.gd`,
+com `GEN_VERSION` 4→5), e a metade que continua sem linha é a (b) — `src/world/water_sim.gd`. *Leitura de hoje, para a
+frase não virar ficção:* `git worktree list` dá a primária em `main` / `7d44230` (a 24 pousou e a primária
+voltou para ela) e **16** worktrees registrados fora dela, incluindo os dois da 22 Fase 4
+(`feat/oraculo-nativo-fase4-22`, `feat/oraculo-nativo-fase4b-22`) — esta folha continua em worktree próprio
+por outro motivo, que agora é mais forte: o `src/world/voxel_world.gd` desta perna é o da 24 mergido, não o
+da primária.
+
+As três metades do pedido têm casas diferentes, e isso foi decidido relendo o código, não dividindo a
+frase. **Rio com cor** e **água que entra onde deve** são esta perna. **"Textura, crescimento de mato,
+árvore, plantas"** não é escopo novo: é a pauta **18** ([`docs/planos/18-mundo-vivo-grama-e-mato.md`](docs/planos/18-mundo-vivo-grama-e-mato.md),
+`PLANT` = id 17) e a **Fase 5 da 23** (materiais dos blocos), que já existem como página e já têm posição
+na fila — esta perna **não** escreve nelas, e o §8 do dossiê 26 fixa a posição de cada uma depois dela para
+a fila não se fragmentar em duas frentes sobre o mesmo `block_defs.gd`.
+
+Quatro leituras da base (`36e842c`) devolvem o estado real, e nenhuma é adjetivo. (1) **Não há rio: há
+cubas.** A água do mundo tem **um único writer** em toda a geração — `for y in range(h + 1, SEA_LEVEL + 1)`
+em `36e842c:src/world/world_gen.gd:195-196` — hoje em
+[world_gen.gd:639-640](src/world/world_gen.gd#L639-L640), com o teto vindo de `river_water_top` — e o que
+o dono chama de rio é a cuba que `_basin` afunda (`36e842c:src/world/world_gen.gd:104-106`, hoje em
+[world_gen.gd:209-211](src/world/world_gen.gd#L209-L211), ruído de frequência `0,0055` e
+**1 oitava** em [:160](src/world/world_gen.gd#L160)) até abaixo do mar, com a margem virando `WETLAND → SAND`
+([:574-575](src/world/world_gen.gd#L574-L575), [:611-614](src/world/world_gen.gd#L611-L614)). Uma cuba não
+tem jusante: cheia, nada a move. E como o preenchimento é um nível, abrir um buraco abaixo dele não
+enche nada. (2) **A fila que existe recusa água por
+construção:** [`block_update_queue.gd:89`](src/world/block_update_queue.gd#L89) filtra por `has_gravity`,
+`_gravity` é verdade **só** para `SAND` ([block_defs.gd:165](src/world/block_defs.gd#L165)), a célula guarda
+**um** valor ([block_update_queue.gd:20](src/world/block_update_queue.gd#L20),
+[:95](src/world/block_update_queue.gd#L95)) e `_due()` ordena por **Y descendo**
+([:103-117](src/world/block_update_queue.gd#L103-L117)) — gravidade de sólido, não fluido. Por isso a água
+"não entra onde deveria": ela nunca foi escrita em célula nenhuma fora do nível do `SEA_LEVEL` no boot.
+(3) **A cor do rio não tinha portador, e o portador existia escrito à mão:** na base desta perna o `COLOR` do
+grupo de água fechava com alfa **constante** `1.0` (`36e842c:src/world/voxel_world.gd:775-779`) enquanto a cor
+do shader vinha de dois `uniform` **globais** ([water_surface.gd:75-76](src/world/water_surface.gd#L75-L76))
+misturados por profundidade ([`:211-214`](src/world/water_surface.gd#L211-L214), [`:218`](src/world/water_surface.gd#L218)). Era o espelho do **#43** do lado da água — canal escrito,
+lido por ninguém — e é o **furo #67**, que este pouso fecha: o mesmo `Color(` de
+[voxel_world.gd:991-995](src/world/voxel_world.gd#L991-L995) leva agora `water_flags.z` na posição do alfa e
+[`water_surface.gd:203`](src/world/water_surface.gd#L203) o colhe em `rio`, com os três compradores dentro do
+`fragment()` — [`:219`](src/world/water_surface.gd#L219) (paleta), [`:251`](src/world/water_surface.gd#L251)/[`:254`](src/world/water_surface.gd#L254)
+(tremeluzir) e [`:265`](src/world/water_surface.gd#L265) (espuma). (4) **O atlas tem
+ordem, não índice livre:** os 14 pintores da base consomem **um único** `RandomNumberGenerator` em sequência
+([voxel_atlas.gd:13-14](src/world/voxel_atlas.gd#L13-L14), chamadas
+[:16-29](src/world/voxel_atlas.gd#L16-L29)), então inserir um pintor no meio **re-deriva os tiles de todos
+os blocos depois dele** — é por isso que os quatro do rio entram ao fim da fila
+([:33-36](src/world/voxel_atlas.gd#L33-L36)) e não no meio —, e `generate_mipmaps(false)`
+([:43](src/world/voxel_atlas.gd#L43)) sem tratamento de borda faz o tile vizinho
+sangrar no mip da água. Dos 64 tiles do atlas, os `10…18` estão reservados pelo documento 10
+([block_defs.gd:39](src/world/block_defs.gd#L39)) e esta perna gastou `23…26`
+([:59-62](src/world/block_defs.gd#L59-L62)) — livres, `27…63`. Furos **#68** (ordem do RNG e mip sem borda) e **#69**
+(a plataforma de spawn é um disco de altura constante — `36e842c:src/world/world_gen.gd:112-120`, hoje em
+[world_gen.gd:217-225](src/world/world_gen.gd#L217-L225)
+—, onde "vizinho mais baixo" não existe e um traçado ingênuo morre ali ou atravessa o spawn por dentro).
+
+O desenho que a página escolhe, com a alternativa rejeitada nomeada: o **corte do leito entra dentro de
+`surface_height`**, calculado por acumulação **D8** sobre o relevo com uma segunda passada que torna o
+thalweg **monótono** ("água nunca sobe" vira verdade **por construção**, não por checagem). Rejeitado o braço
+"rio como `edits`": `apply_edits` escreve por `_write_raw` e **não** emite `block_changed`
+([voxel_world.gd:271](src/world/voxel_world.gd#L271), dentro de [:262-272](src/world/voxel_world.gd#L262-L272);
+o emit só existe em `set_block` [:603](src/world/voxel_world.gd#L603)) e deixaria o relevo com **duas** fontes — enquanto
+locomoção do lobo, o `y` do rastro, o spawn seguro e a malharia leem todos `surface_height`, que é onde o
+corte entra. O braço rejeitado tem número que o reabre: se a passada custar mais de **+120 ms** dos
+`936–962 ms` de geração medidos, ele volta para a mesa. A correnteza entra como **`COLOR.a` da água** (não
+bloco novo: os ids `9…18` continuam reservados) e o escoamento como **`src/world/water_sim.gd`**, com fila,
+relógio e teto próprios — rejeitada a reutilização do `BlockUpdateQueue`, que é a peça da leitura (2). A
+ordem no tick é depois de `block_updates.flush(clock.tick)` ([main.gd:352](src/main.gd#L352)) e a
+malha que o escoamento provoca é paga **dentro** do orçamento que a perna 24 acabou de criar, com o trio de
+peças lido **depois** do dreno — o conserto do **#61** aplicado no gate desta perna, não adiado. O que esta
+perna escreve em `main.gd` são **quatro** pontos, e nenhum deles é um nó: `WaterSim` é `class_name` de
+[`water_sim.gd:1`](src/world/water_sim.gd#L1) sobre `RefCounted`, nasce em `setup_water_flow()`
+([`main.gd:1312-1314`](src/main.gd#L1312-L1314), chamada no `_ready` em [`:183`](src/main.gd#L183)), é pisado
+em [`:360-361`](src/main.gd#L360-L361) logo depois do `flush` de [`:352`](src/main.gd#L352), e sai no
+`diagnostics()` como a chave `"water_flow"` de [`:1391`](src/main.gd#L1391) — a docstring do próprio método
+([`:1306-1311`](src/main.gd#L1306-L1311)) diz que ele "nao poe node no ar", porque o escoamento escreve pelo
+`set_block` do mundo e não tem corpo visual pendurado. A pauta desta perna escrevia "três linhas no bloco dos
+nós de render, `main.gd:251-270`", e a leitura do pouso devolve **falso** nas duas pontas: o bloco de render
+existe ([`main.gd:249-270`](src/main.gd#L249-L270)) mas é `water_fx` [`:251`](src/main.gd#L251), `weather`
+[`:259`](src/main.gd#L259) e `rain_fx` [`:266`](src/main.gd#L266) — os `:242` e `:257` que a pauta citava são
+valores da base `36e842c`, não desta árvore —, e o `water_sim` não entra nele.
+
+A fila passa a **24 → 26 → 22 → 18 → 20 → 13** (com a 23 Fase 5 atrás da 18), exceção registrada **antes**
+do código. A 26 vem **depois da 24** porque as duas escrevem `voxel_world.gd` e o §3.4/§3.6 desta perna
+**consomem** o orçamento que a 24 criou — e que pousou depois (`7b8924f`, o teto lido por nome no re-rome de
+`4168a99`) — co-escrita sem ordem decidida é o incidente do
+dossiê 03. Vem **antes da 22** porque o choque entre as duas é de **merge**, não de arquivo: esta perna usa
+runner próprio (`tests/water_world_test.gd`) exatamente porque a 24 e a 22 Fase 4 estão ambas escrevendo
+`tests/aether_reactions_test.gd`. E vem **antes da 18** porque o teto de malha do escoamento é a régua
+contra a qual o crescimento da 18 drena — a 18 **re-rome o gate** na árvore resultante (item 5).
+
+Consequência de versão declarada **agora**, não no commit: `GEN_VERSION: 4 → 5`
+([world_gen.gd:9](src/world/world_gen.gd#L9)), então save velho é recusado com mensagem
+([main.gd:1154](src/main.gd#L1154)) — o precedente que esta casa já usa. Com isso, seis números
+publicados deixam de valer — e nenhum foi reescrito de cabeça: cada um voltou por **corrida real na
+árvore do rio**, com o log na pasta
+[`docs/evidence/agua-viva-26/`](docs/evidence/agua-viva-26/readback.md). As quatro assinaturas de
+terreno ([smoke_test.gd:37-44](tests/smoke_test.gd#L37-L44), comparadas em `bioma_nao_altera_terreno`
+[:1627-1635](tests/smoke_test.gd#L1627-L1635)) saem de `75fb058ed409…` / `2b630c0085cc…` /
+`1=491 3=6 4=145 5=313 7=69` da base `7d44230` (`base26_7d44230_suite.log`: `divergentes=0/4`) para
+`21bc96792b73…` / `46e8dbd528cb…` / `1=476 3=6 4=161 5=313 7=68` do banco largo, e o meio do caminho
+tem testemunha: o leito estreito deu `dc13e4f6203d…` / `f15ff667ca32…` / `1=478 3=6 4=159 5=313 7=68`
+(`pin26_suite.log`) e o alargamento abriu vermelho antes do re-pino (`largo26_suite_red.log`:
+`divergentes=3/4`, `base=219796 espelho=220910`). `rel16` é a testemunha de **localidade** —
+`f1fca48dc6d1…` é o MESMO hash nas três árvores, porque nenhuma das 16 colunas fora do traçado do rio
+viu nada. Os triângulos vão de `214.448` para `219.796` (+5.348 do leito) e `220.910` (+1.114 da
+faixa de banco, `RIVER_BANK_RINGS = 2` em [world_gen.gd:87](src/world/world_gen.gd#L87)), publicados
+em `agua nao muda a malha` ([smoke_test.gd:570-571](tests/smoke_test.gd#L570-L571)) e no
+`REF_TRIANGLES` ([af_bakeoff.gd:59](tests/af_bakeoff.gd#L59)) da mesa; o `REF_BODY_SHA`
+([af_bakeoff.gd:76](tests/af_bakeoff.gd#L76)) passa de `619e891c95dc…` a `b26e09dd5434…`, **idêntico
+nos dois braços** (`largo26_bakeoff_A.log` e `largo26_bakeoff_C.log`, mesma linha `corpo_sha256=`),
+que é o sentido de a asserção A==C sobreviver ao corte; e os hashes do journal se movem porque a
+versão entra neles ([tick_journal.gd:36](src/persistence/tick_journal.gd#L36)). **`Channel.COUNT`
+([aether_field.gd:9](src/world/aether_field.gd#L9) continua 3) e `FORMAT_VERSION`
+([tick_journal.gd:4](src/persistence/tick_journal.gd#L4) continuam 1) não são tocados**: a projeção se move
+por decisão de versão explícita, escrita aqui, e não por vazamento de código de render. O que esta perna **não**
+autoriza, escrito antes do código: bloco novo em `9…18`, subir `MESH_BUDGET`
+([main.gd:28](src/main.gd#L28)), tocar `native/`, `src/ai/`, `src/entities/wolf.gd` ou as Fases 2→5 da 23,
+e P2/`HotSet`. Nada aqui fecha gate de fase (mandato 4). A testemunha de publicação que a leitura
+acrescentou **envelheceu na mesma ponta em que foi escrita**, e é re-derivada com os comandos que a
+decidem: `git ls-remote --heads origin main` devolve `26c7f3395d6d78a7e5431b153fda6ed9c89060f0` e
+`git rev-parse refs/heads/main` devolve o **mesmo** SHA — gap **zero**, o que a abertura desta perna
+media como "a `main` local está 17 commits à frente (`36e842c` contra `114bcd2`)" foi publicado pelo
+pouso do launcher (`28daa0e`, rodada 16 do status). O pin desta perna continua contra a `main` local,
+e o `push` continua palavra do dono.
+
+**O gate desta perna nasceu vermelho e está commitado** — `7693eb1` em `d087a96` (base `26c7f33`,
+`git diff --name-only main...HEAD -- src` = **0** arquivos): `tests/water_world_test.gd` com
+`EXPECTED_CHECKS = 16` (5 de abertura + **8** do §5.1 + 3 de fechamento), rodapé
+`16 checagens 9 falhas 1/9 testes concluidos 11,218 s`, exit 1, `SCRIPT ERROR` **0**, evidência em
+[`docs/evidence/agua-viva-26/`](docs/evidence/agua-viva-26/readback.md). Duas coisas valem como regra
+de conduta, não como número: a **terceira** das quatro corridas imprimiu a própria string de formato
+(11 especificadores contra 10 argumentos) e ficou arquivada como testemunha do instrumento — linha que
+imprime `%d` não mediu nada; e a checagem 4 saiu vermelha com a **medida** do #67
+(`valores_unicos_no_grupo=1` sobre **420** vértices de água) depois de as duas primeiras imprimirem a
+sentinela `a_lago=-1.000`, porque coluna de água coberta não tem quad de topo emitido e não há vértice
+de onde ler canal. `MESH_FRAME_BUDGET_US=-1` na mesma linha era a ausência da perna 24 naquela base, lida
+**por nome** de propósito: o verde dela viria no re-rome do pouso da 24, sem reescrever o gate.
+
+**O re-rome do pouso da 24 rodou, e a predição acima cumpriu-se por leitura, não por edição.** O merge
+`4168a99` trouxe a `main` `7d44230` para dentro da branch e a mesma linha do gate passou a imprimir
+`MESH_FRAME_BUDGET_US=8000 mesh_frame_worst=sim` — o contrato de nomes leu a peça nova sem nenhuma linha de
+regra alterada, que é o que "lido **por nome**" comprava. O que teve de mudar foi a **frase do motivo** da
+checagem 7 (dizia "o teto da perna 24 ainda não mora nesta árvore", e a partir do merge isso é falso), e
+isso é `fa2ccb4`, um commit de `tests/` com o veredito de peças ausentes intacto: `16 checagens 6 falhas
+4/9 testes concluidos 10,092 s`, exit 1, `SCRIPT ERROR` **0** — os mesmos **6** de antes do merge, o que
+mudou foi só a letra do motivo. As oito corridas da mesa completa
+(gate, suíte, bake-off A e C, reações, física de blocos, RNG, journal) rodam **serialmente** na janela
+22:17–22:26 com o piso conferido antes — `Get-CimInstance Win32_Process -Filter "Name like '%Godot%'"`
+devolveu vazio — e cada log carrega o próprio `MED_RUN` dentro, que é a regra que o **#58** deixou. A
+mesma mesa rodou num **clone limpo novo da `main`** (`7d44230`, `--import` frio 15,8 s): o clone que a
+página usava como controle estava em `24462e4` e deixou de ser o comparador no momento em que a 24 pousou.
+O censo de controle é **330 / 9** nos dois lados, com os mesmos nove nomes do **#38**, e os pinos de
+geometria não se moveram com o merge — a base dá `tri=214 448` / `corpo=619e891c…` **igual** à base anterior
+à 24, e a branch dá `219 796` / `c81486d5…` antes e depois dele, que é a segunda leitura medida da promessa
+da própria perna 24 ("mudar **quando** a geometria aparece não muda **o que** o mundo contém") vinda de
+outra perna. A composta do dossiê 07, porém, **trocou de definição no meio** (#62): o par publicado em
+`mean_us` (base 10 643,4 → rio 10 310,3 / 10 457,0) já não é o da árvore mergida, onde os dois lados somam
+`52·mean_build_us` e o par é **8 349,93 → 8 517,78 (A)** e **8 467,87 → 8 283,36 (C)** — um braço acima da
+base, o outro abaixo, ambos a ≥ 24 % do teto herdado `11 313,03` e com `dropped_ticks=0` nos quatro
+arquivos. A mesa inteira está em §7.2 da página 26.
+
+O rótulo **(4)** não é escolha estética: esta folha foi registrada como `Extensão de 2026-11-25 (3)`
+às 20:08, e o `Registro de 2026-11-25 (3)` do pouso da 24 (`7b8924f`, 20:43) tomou o mesmo sufixo na
+`main` enquanto ela estava em voo. É a mesma classe de colisão do #46/#47 (índice duplicado entre
+pernas em paralelo), e aqui **quem cede o número é a folha que não tem pouso publicado** — o
+registro da 24 já está citado com (3) em `docs/melhorias-status.md` e nos logs da perna. A
+colisão se fecha por referência, não por reescrita da outra perna.
+
+**Registro de 2026-11-26 — a 26 está em voo com código pousado na branch, e dois costumes de folha
+entram no contrato.** O estado, com as letras: rio `53d55e1`, cor `56b8015`, escoamento `e7e48e6`, banco
+largo `d8f9af9`, ponta `a7a06d0`, com o gate da água em **16/16** e o pin medido no clone limpo de
+`0d162fd`; **nada empurrado** — o `push` e o `merge --no-ff` na `main` continuam palavra do dono, e a prova
+de publicação é `git ls-remote --heads origin`. A fila serializada é a registrada na abertura, **26 → 22 →
+18 → 20 → 13**, e nada nela se moveu por esta rodada: a 24 cumpriu a posição dela (`7b8924f`, registro em
+`7d44230`), a 26 cumpre a
+dela quando pousar, e a 18 **re-rome o gate** na árvore resultante porque o teto de malha do escoamento é a
+régua contra a qual o crescimento drena. Duas regras de conduta saem desta passada, ambas de folha e ambas
+já pagas com número na rodada (20) do status:
+
+1. **Índice de furo é namespace móvel, e a varredura que o declara livre é foto.** Os furos desta perna
+   nasceram **#88/#89/#90/#91**, colidiram com `feat/oraculo-nativo-fase4b-22` e subiram para
+   **#95–#98** (`c2c0663`). *Motivo medido:* a varredura que publicou **#84/#85** rodou três horas e meia
+   antes de os índices alheios entrarem na outra branch. *Como se cumpre:* conferir o índice com `git grep`
+   em **todas as branches**, não só nas árvores de trabalho, e pelo **verbo** que acompanha o número
+   (`furo #NN` em prosa) — `#87` e `#91` aparecem em `origin/main` dentro de linhas `AMOSTRA …
+   [svchost#87:…]`, que é serviço do Windows, não furo.
+2. **A testemunha de uma corrida é arquivo, e o instrumento pisa a dela quando o nome é fixo.** O
+   vermelho do bake-off da era estreita foi **substituído** pela corrida verde no mesmo caminho
+   (**#97**), e o `MED_RUN stderr_bytes=…` que o watchdog anuncia no stdout **nunca** chega ao `-Out`
+   (**#98**), porque o arquivo é escrito duas linhas antes. *Como se cumpre:* `-Out` com sufixo de veredito,
+   ou cópia para `docs/evidence/` **antes** de correr o que substitui a testemunha — foi o que este lote
+   passou a fazer, e é por isso que os `_red` e `_testemunha` do banco largo existem.
+
 **Extensão de 2026-11-26, autorizada pelo dono na própria conversa — três folhas de pauta, e nenhuma
 linha de código.** Ele pediu de uma vez: "**veja o plano dos lobos, cavar buraco pra toca, reajuste pra
 não ficar exagerado**"; "**preciso de um mundo mais vivo, pássaros, patos, galinhas, isso tudo com o
@@ -1279,7 +1499,7 @@ aqui é regra, não descrição.
 **O que a leitura devolveu diferente do pedido, com o número na mesa — e nada disso é adjetivo.**
 (1) "**cavar buraco pra toca**": entre a toca e o cavar **não existe nada** (`grep -n "boca\|cav\|escav"
 src/main.gd` devolve zero ocorrências), e as duas peças já pousaram separadamente — a 12 remove um voxel
-gerado ([`wolf.gd:1204`](src/entities/wolf.gd#L1204)) e a 16 funda tocas ([`main.gd:732`](src/main.gd#L732)).
+gerado ([`wolf.gd:1204`](src/entities/wolf.gd#L1204)) e a 16 funda tocas ([`main.gd:750`](src/main.gd#L750)).
 O pedido é **ligar** as duas. E "não ficar exagerado" virou aritmética contra o teto que pousou na véspera:
 um chunk remalhado deste mundo custa **45,04 – 152,74 ms** = **6 a 19 frames** da fila drenada sob
 `MESH_FRAME_BUDGET_US = 8000` ([`voxel_world.gd:55`](src/world/voxel_world.gd#L55), guardas
@@ -1295,18 +1515,18 @@ trocou dezoito checagens por **23** e redirecionou a perna para as portas de reu
 são **três** peças: `clearance()` no corpo, a crença por célula e a base comum. (3) O **urso não cava a
 própria caverna, e a leitura mostra por quê**: neve no topo de **313 de 1 024** colunas amostradas
 (**30,6 %**) e pedra nua em **6** (**0,6 %**) — assinatura pinada em
-[`tests/smoke_test.gd:27`](tests/smoke_test.gd#L27), conferida coluna a coluna em
-[` :1538-1543`](tests/smoke_test.gd#L1538-L1543) e verde no contrato da 24; a casa já vetou escavar pedra
+[`tests/smoke_test.gd:39`](tests/smoke_test.gd#L39), conferida coluna a coluna em
+[` :1603-1608`](tests/smoke_test.gd#L1603-L1608) e verde no contrato da 24; a casa já vetou escavar pedra
 com o motivo escrito dentro da lista ([`wolf.gd:102-115`](src/entities/wolf.gd#L102-L115): "o lobo abriria
 túnel em penhasco"); e a câmara **já existe por geração**, com diâmetro medido pelo próprio gerador
-(**11,0 %** das colunas com corredor ≥ 4 — [`world_gen.gd:12-17`](src/world/world_gen.gd#L12-L17)) e
-**nenhuma** no platô central ([`:200-203`](src/world/world_gen.gd#L200-L203)). Então o hibernáculo é
+(**11,0 %** das colunas com corredor ≥ 4 — [`world_gen.gd:15-20`](src/world/world_gen.gd#L15-L20)) e
+**nenhuma** no platô central ([`:644-647`](src/world/world_gen.gd#L644-L647)). Então o hibernáculo é
 **adotar** uma caverna gerada e limpar a boca com a pergunta da 12. O braço tentador — "o gerador cria a
 toca do urso" — foi recusado com a razão dura: `GEN_VERSION` é portão de load
-([`main.gd:1136-1138`](src/main.gd#L1136-L1138): "recrie o mundo"), então mexê-lo **recusa todos os saves
+([`main.gd:1154-1156`](src/main.gd#L1154-L1156): "recrie o mundo"), então mexê-lo **recusa todos os saves
 existentes**. E o spawn de hoje não pergunta bioma nenhum: `_spawn_home_point` tem sete motivos de recusa
-([`:823-824`](src/main.gd#L823-L824)), nenhum é habitat, e o jogador nasce num platô achataido a h ≈ 30,
-que nunca é FROZEN ([`world_gen.gd:112-120`](src/world/world_gen.gd#L112-L120)). (4) "**Miniboss**" tem
+([`:841-842`](src/main.gd#L841-L842)), nenhum é habitat, e o jogador nasce num platô achataido a h ≈ 30,
+que nunca é FROZEN ([`world_gen.gd:217-225`](src/world/world_gen.gd#L217-L225)). (4) "**Miniboss**" tem
 regra da casa escrita antes deste pedido: o doc 05 é `[DECIDED]` — "anti-HP-sponge: a dificuldade vem de
 restrições que ele impõe, não de um multiplicador de vida" e "um chefe pode ser resolvido *sem* vitória em
 combate" ([`docs/design/05:71-78`](docs/design/05-progression-and-bosses.md#L71-L78)), "nada de
@@ -1318,7 +1538,7 @@ invulnerabilidade ([`:56`](src/entities/player.gd#L56)), regeneração de 1,2/s 
 ([`:319-L327`](src/entities/player.gd#L319-L327)), então knockback no jogador ficou de fora por decisão, não
 por esquecimento. (5) O **troféu que avança** tem ledger sem chave nova — `count_of()`
 ([`inventory.gd:114`](src/items/inventory.gd#L114)) é o registro, porque `stats` é gravado
-([`main.gd:1111`](src/main.gd#L1111)) e **nunca lido** no load — e a leitura desta rodada achou a porta que
+([`main.gd:1129`](src/main.gd#L1129)) e **nunca lido** no load — e a leitura desta rodada achou a porta que
 a página 20 não listava: **todo id de bloco novo precisa de linha em `STEP_FAMILY` e em `MATERIAL_FAMILY`**,
 porque [`tests/audio_test.gd:126-135`](tests/audio_test.gd#L126-L135) confere as duas tabelas por exaustão
 sobre o enum; a cabeça é `soft` + `step_dirt`, **sem asset novo**, porque a checagem de família órfã
@@ -1343,7 +1563,7 @@ Os quatro números de branch da 27 §8 saem escritos como prosa por causa disso.
 `tools/check_doc_anchors.py` dá **43 arquivos · 4 440 ponteiros · 216 rótulos · 5 050 links** e **71** casos
 objetivos — contra **41 · 3 548 · 215 · 4 240 · 74** no pouso da 24, com os **−3** casos sendo exatamente os
 três ponteiros da página 20 que apontavam para a linha branca de `_on_wolf_died`, agora reescrita contra
-[`main.gd:1066-1071`](src/main.gd#L1066-L1071); `tools/verify_plan_cites.py` dá **4 170 / 50 / 0** (os cinco
+[`main.gd:1084-1089`](src/main.gd#L1084-L1089); `tools/verify_plan_cites.py` dá **4 170 / 50 / 0** (os cinco
 acima dos 45 são `src/entities/bear.gd` — citado pela 28, por esta folha ao contar os ausentes e pelo índice
 — e a página da 26, que mora na branch dela; todos da classe "peça que a página declara inexistente"); `tools/verify_plan_ids.py` fecha **230/60** na 20,
 **76/16** na 27 e **197/45** na 28, cada ausente conferido como checagem proposta, peça proposta, chave de
@@ -1355,7 +1575,7 @@ dossiê escreveu e onde o id ainda não existe.
 **Consequência de versão declarada agora, não depois.** `Channel.COUNT`
 ([`aether_field.gd:9`](src/world/aether_field.gd#L9)), `FORMAT_VERSION`
 ([`tick_journal.gd:4`](src/persistence/tick_journal.gd#L4)), `GEN_VERSION`
-([`world_gen.gd:6`](src/world/world_gen.gd#L6)) e a projeção do `TickJournal`
+([`world_gen.gd:9`](src/world/world_gen.gd#L9)) e a projeção do `TickJournal`
 ([`:16-44`](src/persistence/tick_journal.gd#L16-L44)) não são tocados por nenhuma das três folhas. O que se
 move é o **estado**: `mind.kind`, `intent` e as crenças ordenadas já entram no hash
 ([`:35`](src/persistence/tick_journal.gd#L35)), então uma corrida com ave, urso ou cabeça **não reproduz** os

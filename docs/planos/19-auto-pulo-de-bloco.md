@@ -30,7 +30,7 @@ Os dois sentidos que o ciclo de trabalho (item 3) exige:
 
 **O grid tem célula de 1 unidade de mundo**, e nada no mundo tem altura intermediária: o teste de
 colisão percorre as células cobertas pela caixa com `floori` em cada eixo
-([voxel_world.gd:710-720](../../src/world/voxel_world.gd#L710-L720)), e a conversão contínua→bloco é
+([voxel_world.gd:718-728](../../src/world/voxel_world.gd#L718-L728)), e a conversão contínua→bloco é
 o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então "subir um bloco" é
 **subir 1,00 m**, e essa é a régua contra a qual os três números abaixo falham.
 
@@ -53,7 +53,7 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
   [wolf.gd:970](../../src/entities/wolf.gd#L970)). O ápice de um lançamento vertical é
   `v² / (2g)`: **5,2² / 48 = 0,563 m** — 44 % de um bloco. O corpo sobe, torna a descer, e com
   `blocked_horizontal` persistindo re-arma a cada 0,35–0,8 s
-  ([`:987`](../../src/entities/wolf.gd#L999)): o "ficam bugados" que o dono vê é este loop, e ele é
+  ([`:999`](../../src/entities/wolf.gd#L999)): o "ficam bugados" que o dono vê é este loop, e ele é
   visível de fora como um lobo pulsando encostado num talude de um bloco.
 - **O jogador só sobe se apertar espaço.** O impulso manual existe e é suficiente —
   `JUMP_SPEED 8,2` ([player.gd:38](../../src/entities/player.gd#L38)), ápice **8,2²/48 = 1,401 m**,
@@ -77,7 +77,7 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
   verde com o conserto, porque sem bloqueio horizontal nenhum dos dois caminhos é pego. Na parede de
   6 blocos o contrato era **tem lançamento**: `rearms > 0 and lancamentos > 0`, na linha `:1035` da
   leitura desta página. Essa asserção **muda de lado** com este dossiê — hoje é `rearms > 0 and
-  lancamentos == 0` ([`:1109`](../../tests/aether_reactions_test.gd#L1169)) —: contra um muro de seis
+  lancamentos == 0` ([`:1169`](../../tests/aether_reactions_test.gd#L1169)) —: contra um muro de seis
   blocos, saltar é desperdício, e é ela que o braço de indiferença do §1 vira de cabeça para baixo.
   Registrar isso antes do código é o ponto: o verde antigo não era errado, era a melhor afirmação
   possível antes de existir o predicado que distingue os dois casos.
@@ -115,7 +115,7 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
    linha, não de propriedade — e a propriedade perde.
 5. **Altura de célula é 1 unidade, e isso é premissa, não constante nomeada.** O predicado usa
    `+1,0` porque o grid é de 1 — `aabb_hits_solid` percorre células por `floori`
-   ([`voxel_world.gd:710-720`](../../src/world/voxel_world.gd#L710-L720)). Se um dia
+   ([`voxel_world.gd:718-728`](../../src/world/voxel_world.gd#L718-L728)). Se um dia
    existir `SLAB` de meia altura — o id 18 já está reservado no registro de blocos — o número vira
    pergunta do `BlockDefs`, e é aí, no segundo comprador, que ele sobe de degrau.
 
@@ -181,7 +181,7 @@ medido nesta perna, um `timeout 300` matou um boot de jogo que não estava testa
   melhor e com intenção, e o auto-pulo tem de ser indiferente ao input manual, nunca somar os dois
   impulsos no mesmo frame.
 - **Não** mexer no riacho de `_rng` do lobo nem no `_population_rng` da sessão
-  ([`main.gd:91`](../../src/main.gd#L91)): o conserto é regra geométrica, não sorteio novo, e um
+  ([`main.gd:96`](../../src/main.gd#L96)): o conserto é regra geométrica, não sorteio novo, e um
   riacho novo derrubaria `tests/simulation_rng_test.gd` sem consertar nada.
 - **Não** tocar em `FORMAT_VERSION`, `Channel.COUNT` nem na projeção do `TickJournal`: nenhum bloco
   se move por esta perna, e o `state_hash` continua função do que já era.

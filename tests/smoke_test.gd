@@ -22,14 +22,26 @@ const ARM_REMEMBER := 2
 # o histograma dessa grade por id de bloco. Derivar bioma e leitura, nao escrita: se
 # qualquer um dos tres se mover, o lote mudou o terreno e a premissa do dossie 09.2
 # esta quebrada — nao e caso de "melhorar a assercao".
+#
+# Re-pino do dossie 26: `GEN_VERSION` foi de 4 a 5 porque o relevo ganhou o corte do
+# leito, entao o mundo recem-gerado NAO e mais o mundo de `e7e30e6`. Os tres numeros que
+# mudam sao os do clone limpo do pin daquela arvore (log
+# `docs/evidence/agua-viva-26/pin26_suite.log`, 2026-11-25) e o que nao muda e a
+# testemunha de que o corte e local: `rel16` seguem os
+# 4x4 = 16 colunas amostradas porque nenhuma delas cai no traco do rio.
+# Re-pino da largura (`RIVER_BANK_RINGS = 2`, `largo26_suite_red.log` — o vermelho antes
+# do re-pino, `largo26_suite.log` — o mesmo par revisto verde): `top`, `hist` e
+# `full` se movem com a faixa de banco — na grade 4x4 duas celulas deixam de ser capim e
+# passam a areia (`1=478->476`, `4=159->161`); `rel16` continua o MESMO hash, e e ela a
+# testemunha de que a largura e local: as 16 colunas fora do traco nao viram nada.
 const BIOME_BASE_REL16_SHA := "f1fca48dc6d1db6e0ce0484ca5b16a8202ccedaafd0a0efcd1fc98d3ee71c9af"
-const BIOME_BASE_TOP_SHA := "2b630c0085cc2e58ee280ba9edf82d91d53dd7efd6fe6faa609c8ca2436a436a"
-const BIOME_BASE_TOP_HIST := "1=491 3=6 4=145 5=313 7=69"
+const BIOME_BASE_TOP_SHA := "46e8dbd528cb2d7c31aa9916be99c7dda365f0cf7eafece07185d9c9045b6fe4"
+const BIOME_BASE_TOP_HIST := "1=476 3=6 4=161 5=313 7=68"
 # A grade de cima e uma amostra: com 4 em 4 blocos ela nao viu nenhuma coluna mudar
 # quando o limiar de umidade foi de -0,30 para -0,50 de proposito, e passou verde
 # sobre um terreno trocado. Esta e a premissa inteira, byte por byte, e e ela que
 # morde.
-const BIOME_BASE_FULL_SHA := "75fb058ed409b617afc03ac67444eb5f02f26dfd6c51ca81c30b22e640c147a1"
+const BIOME_BASE_FULL_SHA := "21bc96792b73b75ae774b936222267c4d8ea659b612465c4534d021bdc23d142"
 
 var main: Node3D = null
 var _steps: Array = []
@@ -89,6 +101,8 @@ var _fx_salpicos0 := 0
 var _fx_seco0 := 0
 var _fx_seco_e0 := 0.0
 var _fx_seco_e1 := 0.0
+var _fx_seco_t0 := -1
+var _fx_seco_t1 := -1
 var _fx_seco_p0 := Vector3.ZERO
 var _fx_track := false
 var _fx_seco_molhado := false
@@ -116,7 +130,12 @@ var _ch_up_frame := -1
 var _ch_down_frame := -1
 var _ch_e0 := 0.0
 var _ch_e1 := 0.0
+var _ch_t0 := -1
+var _ch_t1 := -1
+var _ch_tot0: Array = []
+var _ch_tot1: Array = []
 var _ch_edits0 := 0
+var _ch_felled0 := -1
 var _ch_sig := ""
 var _ch_col := Vector2i(-1, -1)
 var _ch_rings0 := -1
@@ -535,8 +554,21 @@ func _check_meshing() -> void:
 	# deslocamento nao acrescenta triangulo nenhum: se este numero se mover, a perna
 	# mexeu na malharia — que e justamente o terreno que o re-rome das pernas 17 e 18
 	# espera encontrar no mesmo lugar (dossie 23 §5.1, `agua_nao_muda_a_malha`).
-	_check("agua nao muda a malha", tri_a == 214448 and tri_b == 214448,
-		"base=214448  espelho=%d  sessao=%d" % [tri_a, tri_b])
+	# Re-pino do dossie 26: aqui o numero SE MOVE por decisao de versao, nao por malharia.
+	# `GEN_VERSION` foi de 4 a 5 e o traco do rio poe agua exposta onde havia capim:
+	# 214.448 -> 219.796 (+5.348), os dois lados arquivados — `base26_7d44230_suite.log`
+	# (`espelho=214448`, a base) e `pin26_suite.log` (`espelho=219796 sessao=219796`, o
+	# clone limpo do pin) — e conferido nos dois bracos do bake-off, que dao o MESMO 219796.
+	# Segundo re-pino, da largura (`RIVER_BANK_RINGS = 2`): o canal passou de 249 para 443
+	# celulas (gate: `celulas=443 leito=249` em
+	# `docs/evidence/agua-viva-26/largo26_gate.log`) e cada banco
+	# recuado abre mais uma face de agua no espelho — 219.796 -> 220.910 (+1.114), medido no
+	# vermelho antes do re-pino (`largo26_suite_red.log`: `base=219796 espelho=220910`) e
+	# revisto verde na suíte do lote (`largo26_suite.log`). De novo: o rio troca o que o
+	# mundo contem, nao quem malha, e o que a checagem paga e a igualdade
+	# espelho==sessao==referencia.
+	_check("agua nao muda a malha", tri_a == 220910 and tri_b == 220910,
+		"base=220910  espelho=%d  sessao=%d" % [tri_a, tri_b])
 	_check_biome_nao_altera_terreno(_scratch)
 
 	var cx := 20
@@ -785,6 +817,7 @@ func _check_fx_dry_setup() -> void:
 	var d: Dictionary = main.water_fx.diagnostics()
 	_fx_seco0 = int(d["salpicos_jogador"])
 	_fx_seco_e0 = main.aether.total_energy()
+	_fx_seco_t0 = int(main.clock.tick)
 	_fx_seco_p0 = p.body.feet_pos
 	_fx_seco_molhado = false
 	_fx_track = true
@@ -800,6 +833,7 @@ func _check_fx_dry_assert() -> void:
 	_tick_player = false
 	var p: Player = main.player
 	_fx_seco_e1 = main.aether.total_energy()
+	_fx_seco_t1 = int(main.clock.tick)
 	var d: Dictionary = main.water_fx.diagnostics()
 	var andou := Vector3(p.body.feet_pos.x - _fx_seco_p0.x, 0.0,
 		p.body.feet_pos.z - _fx_seco_p0.z).length()
@@ -1382,12 +1416,19 @@ func _check_rain_window_arm() -> void:
 	_ch_col = _fx_col
 	_ch_sig = _fx_assinatura_coluna(_fx_col.x, _fx_col.y)
 	_ch_edits0 = main.world.edits.size()
+	# A segunda testemunha de injetor com nome: `stats["wolves_felled"]` so cresce em
+	# `_on_wolf_died` ([src/main.gd:1089]), que e justamente o caminho que escreve BLOOD e
+	# FEAR no campo. Sem ela, uma morte na janela molhada apareceria como ganho de canal sem
+	# dono — e o que a clausula recusa e injecao **da chuva**, nao atividade do mundo.
+	_ch_felled0 = int(main.stats.get("wolves_felled", 0))
 	_ch_e0 = main.aether.total_energy()
+	_ch_tot0 = main.aether.channel_totals()
+	_ch_t0 = int(main.clock.tick)
 	var d: Dictionary = main.water_fx.diagnostics()
 	_ch_rings0 = int(d.get("anis_chuva", -1))
 	_ch_refus0 = int(d.get("anis_recusados", -1))
-	print("  janela molhada: chuva=1.0 no=%s  anis_chuva_0=%d  recusados_0=%d  edits=%d  sig=%d chars" % [
-		no != null, _ch_rings0, _ch_refus0, _ch_edits0, _ch_sig.length()])
+	print("  janela molhada: chuva=1.0 no=%s  anis_chuva_0=%d  recusados_0=%d  edits=%d  abatidos=%d  sig=%d chars" % [
+		no != null, _ch_rings0, _ch_refus0, _ch_edits0, _ch_felled0, _ch_sig.length()])
 
 
 func _check_rain_window_assert() -> void:
@@ -1479,30 +1520,54 @@ func _check_rain_window_assert() -> void:
 			emissores, soma, teto, near_rate, near_life, near_viva, near_amount,
 			far_rate, far_life, far_viva, far_amount, fiel_near, fiel_far])
 
-	# A clausula do §5.1 estendida a janela inteira, com os tres nos sob a mesma
-	# varredura. A banda do Eter **nao** e um ratio solto como o da Fase 1: medido nesta
-	# arvore, a janela molhada de 90 quadros apanha lobo cavando (perna 12), e o cavar
-	# escreve WORK no campo — entao `eter_chuva=0,37` com `eter_seco=0,00` nao e a chuva
-	# escrevendo no Eter, e o lobo. O cavo tem testemunha propria: `world.edits` cresce
-	# com ele, porque o `set_block` da perna 12 grava. Logo a banda so vale na janela em
-	# que nada foi editado — fora dai ela nao tem dono, e o que morde passa a ser a
-	# varredura estrutural: um no sem nenhuma referencia a `AetherField` nao tem por onde
-	# escrever no campo. A renuncia e impressa com nome, nunca em silencio.
+	# A clausula do §5.1 estendida a janela inteira, com os tres nos sob a mesma varredura.
+	# Reescrita nesta arvore com a corrida na mesa
+	# (`docs/evidence/agua-viva-26/largo26_suite_testemunha.log` — o vermelho da regua
+	# velha, `largo26_suite.log` — o verde da nova), porque
+	# a regua antiga nao comparava nada: `|delta|_molhado <= 4 * |delta|_seco`, medido com uma
+	# janela seca de 23 ticks com o campo VAZIO (0,0000 -> 0,0000) e uma molhada de 30 ticks
+	# com 7,6002 -> 6,4377. O `1,162527` que ficou vermelho era o campo PERDENDO massa — o
+	# `keep = pow(0.5, elapsed/HALF_LIFE)` de `diffuse_and_decay` — e os tres canais cairam
+	# juntos (BLOOD 0,3307->0,2673, WORK 2,6468->2,1554, FEAR 4,6228->4,0150). Nenhum cresceu,
+	# entao nao houve injecao nenhuma: o `absf()` e que transformava perda em ganho, e um
+	# controle de campo vazio e que tornava a razao sem sentido. A regua passa a ser a que a
+	# clausula sempre quis dizer: **nenhum canal sobe** na janela molhada. Onde ha um injetor
+	# com nome fora da chuva — o cavar do lobo, que cresce `world.edits`, ou uma morte, que
+	# cresce `stats["wolves_felled`] — a assercao numerica e suspensa por motivo impresso e o
+	# que decide fica sendo a varredura estrutural: um no sem nenhuma referencia a
+	# `AetherField` nao tem por onde escrever no campo.
 	_ch_e1 = main.aether.total_energy()
+	_ch_tot1 = main.aether.channel_totals()
+	_ch_t1 = int(main.clock.tick)
 	var world: VoxelWorld = main.world
 	var seca := absf(_fx_seco_e1 - _fx_seco_e0)
 	var molhada := absf(_ch_e1 - _ch_e0)
+	print("  ETER  janela_seca=%d ticks nivel %.4f->%.4f delta %+.6f | janela_chuva=%d ticks nivel %.4f->%.4f delta %+.6f  canais %s->%s" % [
+		_fx_seco_t1 - _fx_seco_t0, _fx_seco_e0, _fx_seco_e1, _fx_seco_e1 - _fx_seco_e0,
+		_ch_t1 - _ch_t0, _ch_e0, _ch_e1, _ch_e1 - _ch_e0, str(_ch_tot0), str(_ch_tot1)])
 	var edits_na_janela := world.edits.size() - _ch_edits0
-	var banda_val := edits_na_janela == 0
+	var abates_na_janela := int(main.stats.get("wolves_felled", -1)) - _ch_felled0
+	var injetor_com_nome := edits_na_janela > 0 or abates_na_janela != 0
+	var canais_lidos: bool = _ch_tot0.size() == AetherField.Channel.COUNT \
+			and _ch_tot1.size() == AetherField.Channel.COUNT
+	var cresceram := 0
+	var deltas := ""
+	for k in mini(_ch_tot0.size(), _ch_tot1.size()):
+		var ganho: float = float(_ch_tot1[k]) - float(_ch_tot0[k])
+		deltas += "%+.4f " % ganho
+		if ganho > 0.000001:
+			cresceram += 1
 	var fx_sem := _ch_sem_eter(main.water_fx)
 	var rain_sem := _ch_sem_eter(rfx)
 	var wth_sem := _ch_sem_eter(_ch_weather())
 	var sig_ok := _ch_sig == _fx_assinatura_coluna(_ch_col.x, _ch_col.y)
 	_check("chuva_nao_escreve_o_mundo",
-			sig_ok and AetherField.Channel.COUNT == 3 and fx_sem and rain_sem and wth_sem
-					and (not banda_val or molhada <= 4.0 * seca),
-			"assinatura_ok=%s  edits_na_janela=%d  banda_val=%s  edits_globais=%d->%d  eter_seco=%.6f  eter_chuva=%.6f  canais=%d  fx_sem_eter=%s  rain_sem_eter=%s  weather_sem_eter=%s" % [
-			sig_ok, edits_na_janela, banda_val, _ch_edits0, world.edits.size(), seca, molhada,
+			sig_ok and AetherField.Channel.COUNT == 3 and canais_lidos and fx_sem and rain_sem
+					and wth_sem and (injetor_com_nome or cresceram == 0),
+			"assinatura_ok=%s  edits_na_janela=%d  abates_na_janela=%d  injetor_com_nome=%s  canais_ganharam=%d/%d  deltas=%s  janela_ticks=%d  nivel=%.4f->%.4f  banda_abandonada_seco=%.6f_molhado=%.6f  canais=%d  fx_sem_eter=%s  rain_sem_eter=%s  weather_sem_eter=%s" % [
+			sig_ok, edits_na_janela, abates_na_janela, injetor_com_nome, cresceram,
+			AetherField.Channel.COUNT, deltas.strip_edges(), _ch_t1 - _ch_t0, _ch_e0, _ch_e1,
+			seca, molhada,
 			AetherField.Channel.COUNT, fx_sem, rain_sem, wth_sem])
 
 
@@ -1568,8 +1633,8 @@ func _check_biome_nao_altera_terreno(w: VoxelWorld) -> void:
 	if full_sha != BIOME_BASE_FULL_SHA:
 		divergentes += 1
 	_check("bioma_nao_altera_terreno", divergentes == 0,
-		"divergentes=%d/%d  voxels=%d  full=%s  rel16=%s  hist=%s" % [
-			divergentes, 4, full.size(), full_sha.substr(0, 12), rel_sha.substr(0, 12), line])
+		"divergentes=%d/%d  voxels=%d  full=%s  rel16=%s  top=%s  hist=%s" % [
+			divergentes, 4, full.size(), full_sha, rel_sha, top_sha, line])
 
 
 ## Corpo com o volume dentro de solido nao anda por eixo nenhum: o primeiro

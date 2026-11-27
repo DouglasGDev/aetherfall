@@ -268,7 +268,7 @@ essa mesma porta. O braço escolhido está no §6.3; o rejeitado está no §8.4.
 
 A saída do oráculo tem exatamente **três consumidores** em `src/`, todos de leitura:
 
-- [`src/main.gd:208`](../../src/main.gd#L208) — injeta o `narration_provider` no HUD chamando
+- [`src/main.gd:217`](../../src/main.gd#L217) — injeta o `narration_provider` no HUD chamando
   `oracle.narration_of(id)`;
 - [`src/ui/hud.gd:276-277`](../../src/ui/hud.gd#L276-L277) — imprime `ia:` no F3;
 - o `narration_ready` ([`src/ai/mind_oracle.gd:9`](../../src/ai/mind_oracle.gd#L9)) que o lobo não
@@ -276,17 +276,17 @@ A saída do oráculo tem exatamente **três consumidores** em `src/`, todos de l
   futuro MindsInspector, e a Fase 5 da tabela do §5.6 é o comprador que faltava.
 
 E a única porta de **entrada** é o roster (`roster_provider`, [`:40`](../../src/ai/mind_oracle.gd#L40),
-ligado em [`src/main.gd:216`](../../src/main.gd#L216) com `Callable(self, "wolves_roster")`) mais os
+ligado em [`src/main.gd:225`](../../src/main.gd#L225) com `Callable(self, "wolves_roster")`) mais os
 campos injetáveis de `server_url`/`request_timeout`/`api_key`/`ready_provider`
 ([`:32-40`](../../src/ai/mind_oracle.gd#L32-L40)); o `ready_provider` é ligado pelo hospedeiro em
-[`src/main.gd:288`](../../src/main.gd#L288). Nada de `Wolf`, `VoxelWorld` ou `Player` chama o oráculo.
+[`src/main.gd:297`](../../src/main.gd#L297). Nada de `Wolf`, `VoxelWorld` ou `Player` chama o oráculo.
 A regra do dono — "a mente propõe, as regras dispõem" — hoje é verdadeira **por topologia**: não existe
 caminho do oráculo para a intenção. A Fase 1 tem de manter a topologia, e o §7.1 registra que topologia
 não é prova.
 
 ### 2.4 O que o F3 já diz sobre a IA, e o que ele não diz
 
-`diagnostics()` de [`src/main.gd:1272`](../../src/main.gd#L1272) expõe `"llm": llm_host.diagnostics()`,
+`diagnostics()` de [`src/main.gd:1294`](../../src/main.gd#L1294) expõe `"llm": llm_host.diagnostics()`,
 que por sua vez (`llm_server_host.gd:159` — aposentado no Passo 4 do dossiê 22, commit 5138549)
 devolve
 `state`, `pid`, `boot_ms`, `loading_503`, `retries`, `requests`, `kills`, `spawned`, `detail` e `url` —
@@ -552,7 +552,7 @@ põe `mind.kind`, `intent` e as crenças ordenadas é [`:35`](../../src/persiste
 Um modelo amostrado não é determinístico. A resposta é a §6.5: **CI lê cache**, e a checagem que
 garante que rodar sem modelo não move hash **já existe e está verde** —
 `journal_hash_inalterado_sem_escolha`
-([`tests/aether_reactions_test.gd:3811`](../../tests/aether_reactions_test.gd#L3811), registrada no
+([`tests/aether_reactions_test.gd:3825`](../../tests/aether_reactions_test.gd#L3825), registrada no
 runner em [`:36`](../../tests/aether_reactions_test.gd#L36)): ela prova os dois lados, o de que o
 que **não** está na projeção não move o hash e o de que uma confiança mexida na mesma chave move.
 O que a Fase 1 acrescenta a esse contrato é o terceiro lado: **com cache, o texto tem de ser o mesmo**
@@ -585,15 +585,15 @@ Registrado antes do código porque é isto que o §0 de uma próxima re-derivaç
    [`:862`](../../src/entities/wolf.gd#L862) `intent = _scorer.choose(...)`, com a histerese de
    `min_lead` 0,06 (`src/ai/utility_scorer.gd:41`) e o intervalo mínimo de 0,45 s (`:42`). O que já
    **registra consequência** é a mente: `Mind.remember` ([`src/ai/mind.gd:45`](../../src/ai/mind.gd#L45))
-   grava o átomo e chama `_drift` ([`:50-58`](../../src/ai/mind.gd#L56-L64)), que **muda a
+   grava o átomo e chama `_drift` ([`:56-64`](../../src/ai/mind.gd#L56-L64)), que **muda a
    personalidade a partir do histórico** — `caution` sobe com `hurt`, `aggression` sobe com `win` e
    cai com `hurt`, `curiosity` cai com `fed` — e `_consolidate`
-   ([`:61-68`](../../src/ai/mind.gd#L67-L74)) converte o que transbordou do `EPISODIC_CAP` de 24
+   ([`:67-74`](../../src/ai/mind.gd#L67-L74)) converte o que transbordou do `EPISODIC_CAP` de 24
    ([`:7`](../../src/ai/mind.gd#L7)) em crença com `confidence` e `source`. Então a Fase 3 **não**
    começa do zero: o estado de "quem esta criatura virou" existe e é lido
-   (`temperament()` [`:35`](../../src/ai/mind.gd#L41)), com decaimento por minuto
-   (`decay` [`:108`](../../src/ai/mind.gd#L133)) e soleira de uso (`believes`
-   [`:104`](../../src/ai/mind.gd#L119)). Falta exatamente uma coisa para virar UCB1: **a curva de
+   (`temperament()` [`:41`](../../src/ai/mind.gd#L41)), com decaimento por minuto
+   (`decay` [`:133`](../../src/ai/mind.gd#L133)) e soleira de uso (`believes`
+   [`:119`](../../src/ai/mind.gd#L119)). Falta exatamente uma coisa para virar UCB1: **a curva de
    resultado por opção**. Hoje o `scored()` do scorer
    ([`src/ai/utility_scorer.gd:54`](../../src/ai/utility_scorer.gd#L54)) pondera o presente e o
    temperamento, e nada nele guarda `(vitórias, tentativas, variância)` por tática — o termo de
@@ -852,7 +852,7 @@ o hash tem de registrar é a do **checkout**, não a do editor.
 
 O §5.1 prometia uma checagem que **nasce vermelha**. Ela existe, roda, e o vermelho é número, não
 adjetivo. `_test_extensao_carrega_classe`
-([`tests/aether_reactions_test.gd:5571`](../../tests/aether_reactions_test.gd#L5571)) entrou no fim da
+([`tests/aether_reactions_test.gd:5585`](../../tests/aether_reactions_test.gd#L5585)) entrou no fim da
 lista de testes (`:49`) e imprime, nesta ordem, as cinco premissas de que o Passo 1 é dono:
 
 1. **descritor no disco** — `FileAccess.file_exists("res://native/af_mind/af_mind.gdextension")`;
@@ -874,7 +874,7 @@ roubada por um `SCRIPT ERROR` no meio, e os três `stderr` da rodada estão em *
 ([`passo1b_stderr_conta.log`](../evidence/oraculo-nativo-22/passo1b_stderr_conta.log)).
 
 O censo foi re-derivado na hora, não depois: `EXPECTED_CHECKS` passa de **283** a **288**
-([`:65`](../../tests/aether_reactions_test.gd#L74)), porque a linha `_checks + 1 == EXPECTED_CHECKS` de
+([`:74`](../../tests/aether_reactions_test.gd#L74)), porque a linha `_checks + 1 == EXPECTED_CHECKS` de
 `_finish` é justamente o instrumento que converte passo abortado em vermelho. As outras duas corridas não
 se moveram: suíte **255 checagens / 0 falhas / 48,7 s**
 ([`passo1b_suite.log`](../evidence/oraculo-nativo-22/passo1b_suite.log)) e journal **128 / 0 / 5,770 s**
@@ -1783,7 +1783,7 @@ launcher.
 
 `mind_oracle.gd` perde o nó HTTP e fala com a ponte nativa: `_ext.enqueue`
 ([mind_oracle.gd:135](../../src/ai/mind_oracle.gd#L135)) e o `wait(id, 0)` por frame
-([:139](../../src/ai/mind_oracle.gd#L153)) — timeout zero, consulta não bloqueante, status 1
+([:153](../../src/ai/mind_oracle.gd#L153)) — timeout zero, consulta não bloqueante, status 1
 preserva o slot (contrato do `mind_prompt.h`), e nenhum `await` pendura os 50 ms do tick. O que
 fica do §2.1: agendamento por frame, round-robin pela matilha, prompt dobrado numa mensagem só,
 recusas nomeadas, recuo cheio de 30 s ([`RETRY_COOLDOWN` :36](../../src/ai/mind_oracle.gd#L36)) e a
@@ -1791,11 +1791,11 @@ chave externa `KEY_ENV`/`KEY_FILE` (`5138549:src/ai/mind_oracle.gd:31`) — quem
 `llama-server` na mão lê as mesmas duas fontes. O que morre: o `LOADING_COOLDOWN` do `503`, porque a
 espera pelo modelo deixa de ser transporte e passa a ser o portão `ready_provider`, ligado ao
 `AfMindRuntime.ready()` ([af_mind_runtime.gd:68](../../src/ai/af_mind_runtime.gd#L68)) em
-[main.gd:288](../../src/main.gd#L288). Num clone sem o dll gitignored, `_ext` nasce null e cada
+[main.gd:297](../../src/main.gd#L297). Num clone sem o dll gitignored, `_ext` nasce null e cada
 pedido nomeia a ausência — o degradado continua checado pela suíte, agora com o motivo da fila:
 "runtime sem pack nao emite chamada na ponte"
-([smoke_test.gd:3118](../../tests/smoke_test.gd#L3118)) e as duas checagens da recusa que nomeia o
-motivo e arma o recuo cheio ([:3137-3141](../../tests/smoke_test.gd#L3137-L3141)).
+([smoke_test.gd:3183](../../tests/smoke_test.gd#L3183)) e as duas checagens da recusa que nomeia o
+motivo e arma o recuo cheio ([:3202-3206](../../tests/smoke_test.gd#L3202-L3206)).
 
 ### 18.3 O `AfMindRuntime`: ciclo do pack sobre disco e ClassDB, sem processo filho, sem porta
 
@@ -1811,8 +1811,8 @@ o processo filho, a sonda de porta, o vigia e os dois kills; a sonda da perna 15
 vira **cliente de referência dentro do runner** — as 17 ocorrências de `HTTPRequest` que sobram
 vivem em `tests/aether_reactions_test.gd`, e o grep do gate mira só `src/`. A fiação em `main.gd`:
 `llm_host` agora é `AfMindRuntime` ([main.gd:55](../../src/main.gd#L55)), o `diagnostics()` mantém
-a chave `"llm"` ([main.gd:1272](../../src/main.gd#L1272)) e o F3 lê a linha de status por
-`llm_status_provider` ([main.gd:290](../../src/main.gd#L290)), que junta estado, contexto,
+a chave `"llm"` ([main.gd:1294](../../src/main.gd#L1294)) e o F3 lê a linha de status por
+`llm_status_provider` ([main.gd:299](../../src/main.gd#L299)), que junta estado, contexto,
 `load_ms`, VRAM e o `last_reason` do oráculo
 ([af_mind_runtime.gd:85-87](../../src/ai/af_mind_runtime.gd#L85-L87)) — leitura, nenhuma escrita,
 mandato 2 intacto.
@@ -2066,7 +2066,7 @@ cache vira máquina do tempo de memória velha.
 - **Premissa:** expandir o portão ([`src/ai/mind_oracle.gd:176-200`](../../src/ai/mind_oracle.gd#L176-L200))
   para ids do ledger exige que a rota que ele guarda **exista** — e hoje não existe nenhum
   escritor de belief com origem no oráculo: a narração sai só para o HUD
-  ([`src/main.gd:208`](../../src/main.gd#L208) →
+  ([`src/main.gd:217`](../../src/main.gd#L217) →
   [`src/ui/hud.gd:276-279`](../../src/ui/hud.gd#L276-L279)). O gate nasce **vermelho** porque o
   portão de ids de ledger e o escritor de quarentena não existem ainda.
 - **Cenário:** saída do oráculo afirmando fato que o ledger contradiz. O id forjado já é recusado
@@ -2087,7 +2087,7 @@ cache vira máquina do tempo de memória velha.
 
 - **`Channel.COUNT`** ([`src/world/aether_field.gd:9`](../../src/world/aether_field.gd#L9)),
   **`FORMAT_VERSION`** ([`src/persistence/tick_journal.gd:4`](../../src/persistence/tick_journal.gd#L4))
-  e **`GEN_VERSION`** ([`src/world/world_gen.gd:6`](../../src/world/world_gen.gd#L6)) não são
+  e **`GEN_VERSION`** ([`src/world/world_gen.gd:9`](../../src/world/world_gen.gd#L9)) não são
   tocados por nenhum commit da fase.
 - **A projeção do `TickJournal` não muda** — as chaves novas de belief entram nela por serem lidas
   do dicionário (§20.3); nenhuma linha do journal é editada.
@@ -2112,9 +2112,9 @@ O commit **`094dbe9`** só acrescenta checagens: as dezenove do censo novo
 ([`tests/aether_reactions_test.gd:126`](../../tests/aether_reactions_test.gd#L126), `EXPECTED_CHECKS`
 de 336 para 355; os três cenários na lista em
 [:54-56](../../tests/aether_reactions_test.gd#L54-L56), corpos em
-[:6586](../../tests/aether_reactions_test.gd#L6586),
-[:6691](../../tests/aether_reactions_test.gd#L6691) e
-[:6829](../../tests/aether_reactions_test.gd#L6829)). A corrida de abertura imprime as três
+[:6600](../../tests/aether_reactions_test.gd#L6600),
+[:6705](../../tests/aether_reactions_test.gd#L6705) e
+[:6843](../../tests/aether_reactions_test.gd#L6843)). A corrida de abertura imprime as três
 premissas vermelhas e o censo converge o aborto
 ([`fase2_abertura_runner.log`](../evidence/oraculo-nativo-fase2-22/fase2_abertura_runner.log)):
 `janela=false` em
@@ -2195,8 +2195,8 @@ no `Mind` de quem narrou, por `Mind.quarentena`
 ([`src/ai/mind.gd:128-130`](../../src/ai/mind.gd#L128-L130)) — confiança `QUARENTENA_CONFIDENCE =
 0.10` e fonte `"oracle"` ([`src/ai/mind.gd:14-15`](../../src/ai/mind.gd#L14-L15)), abaixo da
 soleira de `believes`; a leitura do `mind` é por `w.get("mind")` porque o roster pode ter corpo de
-prova sem mente. O main liga o ledger no boot ([`src/main.gd:206`](../../src/main.gd#L206) →
-[`src/main.gd:886-902`](../../src/main.gd#L886-L902)): lobos e jogador no mesmo espaço de ids, com
+prova sem mente. O main liga o ledger no boot ([`src/main.gd:215`](../../src/main.gd#L215) →
+[`src/main.gd:904-920`](../../src/main.gd#L904-L920)): lobos e jogador no mesmo espaço de ids, com
 o id 1 **compartilhado** (`ACTOR_PLAYER = 1`,
 [`src/entities/wolf.gd:18`](../../src/entities/wolf.gd#L18)) e a escolha conservadora nomeada no
 comentário — falso positivo custa narrativa recusada com motivo impresso; falso negativo é o que a

@@ -425,7 +425,7 @@ func _mesh_level(st: _MeshSlice) -> void:
 			# interior do oceano todo vizinho e agua, nenhuma face e emitida, e
 			# ler a coluna la seria pagar cinco consultas por voxel para alimentar
 			# triangulo nenhum. O -1 e o "ainda nao lido", nao um valor de canal.
-			var water_flags := Vector2(-1.0, -1.0)
+			var water_flags := Vector3(-1.0, -1.0, -1.0)
 			for f in 6:
 				var n: Vector3i = FACE_NORMALS[f]
 				var nb: int = get_block_xyz(gx + n.x, y + n.y, gz + n.z)
@@ -439,25 +439,33 @@ func _mesh_level(st: _MeshSlice) -> void:
 						continue
 				elif BlockDefs.is_opaque(nb):
 					continue
-				var tile: int = BlockDefs.tile_for(b, FACE_TILE[f])
 				if dr == BlockDefs.Draw.LIQUID:
 					if water_flags.x < 0.0:
-						water_flags = Vector2(
+						water_flags = Vector3(
 							1.0 if get_block_xyz(gx, y + 1, gz) == BlockDefs.Block.AIR else 0.0,
-							float(_water_blocks_below(gx, y, gz)) / 4.0)
+							float(_water_blocks_below(gx, y, gz)) / 4.0,
+							gen.flow_at(gx, gz))
+					# A banda de bacia entra aqui, nao no `tile_for(b, face)`, porque o tile
+					# do rio e a unica parte visual desta perna que distingue o tronco da
+					# cabeceira: o `COLOR.a` diz rio-ou-lago e os quatro tiles dizem onde
+					# dentro do rio (dossie 26 §3.7). Leitura de tabela, como o `flow_at`
+					# logo acima, e fora do canal devolve -1 -> tile 9 de sempre.
+					var tile: int = BlockDefs.tile_for(b, FACE_TILE[f], gen.river_band(gx, gz))
 					_emit_face(st.wv, st.wn, st.wuv, st.wc, st.wi, gx, y, gz, f, tile,
 						PackedFloat32Array([1.0, 1.0, 1.0, 1.0]), FACE_TINT[f],
 						WATER_TOP_DROP, water_flags)
-				elif dr == BlockDefs.Draw.ALPHA:
-					_emit_face(st.gv, st.gn, st.guv, st.gc, st.gi, gx, y, gz, f, tile,
-						_corner_ao_array(gx, y, gz, f), FACE_TINT[f], 0.0)
 				else:
-					var ao := _corner_ao_array(gx, y, gz, f)
-					var jitter: float = float(_hash3(gx, y, gz) % 5) * 0.012
-					_exposure_faces += 1
-					_emit_face(st.v, st.nr, st.uv, st.cl, st.ix, gx, y, gz, f, tile, ao,
-						FACE_TINT[f] + jitter, 0.0, Vector2.ZERO,
-						_ct_top[z * CHUNK_SIZE_X + x])
+					var tile: int = BlockDefs.tile_for(b, FACE_TILE[f])
+					if dr == BlockDefs.Draw.ALPHA:
+						_emit_face(st.gv, st.gn, st.guv, st.gc, st.gi, gx, y, gz, f, tile,
+							_corner_ao_array(gx, y, gz, f), FACE_TINT[f], 0.0)
+					else:
+						var ao := _corner_ao_array(gx, y, gz, f)
+						var jitter: float = float(_hash3(gx, y, gz) % 5) * 0.012
+						_exposure_faces += 1
+						_emit_face(st.v, st.nr, st.uv, st.cl, st.ix, gx, y, gz, f, tile, ao,
+							FACE_TINT[f] + jitter, 0.0, Vector3.ZERO,
+							_ct_top[z * CHUNK_SIZE_X + x])
 
 
 ## O ponto de comitimento: so aqui o chunk ganha malha, `dirty` vira falso, o contador
@@ -951,7 +959,7 @@ func _emit_face(
 	cols: PackedColorArray, idx: PackedInt32Array,
 	gx: int, gy: int, gz: int, f: int, tile: int,
 	ao: PackedFloat32Array, tint: float, top_drop: float,
-	water_flags: Vector2 = Vector2.ZERO, topo: int = -1) -> void:
+	water_flags: Vector3 = Vector3.ZERO, topo: int = -1) -> void:
 	var base: int = verts.size()
 	var corners: Array = FACE_CORNERS[f]
 	var face_uvs: Array = FACE_UVS[f]
@@ -976,11 +984,15 @@ func _emit_face(
 			# o furo #43 fecha (o canal era escrito com o tint da face e lido por
 			# ninguem). R vale so no canto de topo de quem nao tem agua em cima, para
 			# o quad de topo e as laterais do mesmo bloco se moverem pelo mesmo numero.
+			# O alfa era o 1,0 do #67 — escrito em todo vertice e lido por ninguem.
+			# Passa a ser a correnteza do §3.4: 0 no lago e no mar, `RIVER_FLOW_MIN`..1
+			# no canal, e o comprador e o `fragment()` (a clausula do §3.4, medida com
+			# os 442 pares de celulas no mesmo plano).
 			cols.append(Color(
 				water_flags.x if corner.y == 1 else 0.0,
 				water_flags.y,
 				0.0 if f == 4 or f == 5 else 1.0,
-				1.0))
+				water_flags.z))
 		else:
 			# O alfa do grupo opaco era o canal escrito e lido por ninguem (o espelho do
 			# furo #43, do outro lado da mesa): o `StandardMaterial3D` multiplica o RGB no

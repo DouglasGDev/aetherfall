@@ -77,7 +77,7 @@ primeira é a que faz o `--api-key` entrar no desenho (§4.2): se `/health` é p
    documentado. Hoje o passo manual é instrução oficial ([`README.md:572-577`](../../README.md#L572-L577)).
 2. **O boot não espera o modelo.** Nada em `_ready` nem em `_physics_process` bloqueia sobre um
    processo filho: `_ready` já bloqueia a janela com geração e malharia
-   ([`main.gd:152`](../../src/main.gd#L152), [`:153`](../../src/main.gd#L155); ~0,9 s + ~4,3 s
+   ([`main.gd:157`](../../src/main.gd#L157), [`:160`](../../src/main.gd#L160); ~0,9 s + ~4,3 s
    publicados em [`README.md:642`](../../README.md#L642)) e é exatamente por isso que o modelo
    **não** entra por essa porta. Vermelho por construção: um `await` síncrono no boot é a
    assinatura do congelamento que a casa já contou no boot do mesher.
@@ -91,9 +91,9 @@ primeira é a que faz o `--api-key` entrar no desenho (§4.2): se `/health` é p
    **autoridade**: a única saída do oráculo continua sendo `_narrations`
    ([`mind_oracle.gd:47`](../../src/ai/mind_oracle.gd#L47)) lida por `narration_of()`
    ([`:110-111`](../../src/ai/mind_oracle.gd#L110-L111)) e entregue só ao HUD
-   ([`main.gd:208`](../../src/main.gd#L208) → [`hud.gd:276-279`](../../src/ui/hud.gd#L276-L279)).
+   ([`main.gd:217`](../../src/main.gd#L217) → [`hud.gd:276-279`](../../src/ui/hud.gd#L276-L279)).
 5. **A suíte não levanta 2,7 GB.** `tests/smoke_test.gd` instancia a sessão real
-   ([`:2`](../../tests/smoke_test.gd#L2), [`:120`](../../tests/smoke_test.gd#L120)), então qualquer
+   ([`:2`](../../tests/smoke_test.gd#L2), [`:139`](../../tests/smoke_test.gd#L139)), então qualquer
    host que `main.gd` subir sem condição de modo põe um modelo de
    [2.740.937.888 B](../../tools/fetch_models.ps1#L111) dentro do rodapé pinado da suíte
    (35,5 s, [`README.md:192`](../../README.md#L192)). A checagem 8 do
@@ -153,16 +153,18 @@ primeira é a que faz o `--api-key` entrar no desenho (§4.2): se `/health` é p
   ([`docs/design/08:32`](../../docs/design/08-roadmap-risks-licensing.md#L32)) ao lado de
   `native/af_mind` **embutido** — ver §3, onde a palavra é desambiguada.
 - **A degradação já tem checagem, e ela é a que não pode quebrar.** A suíte aponta uma sonda para
-  a porta 1 de propósito ([`smoke_test.gd:3077-3081`](../../tests/smoke_test.gd#L3077-L3081)),
+  a porta 1 de propósito ([`smoke_test.gd:3142-3146`](../../tests/smoke_test.gd#L3142-L3146)),
   com passo armado em `:108` e verificação em `:109`
-  ([`:2506-2519`](../../tests/smoke_test.gd#L3084-L3097)): narrativa vazia, recuo global > 0 e a
+  ([`:3149-3162`](../../tests/smoke_test.gd#L3149-L3162)): narrativa vazia, recuo global > 0 e a
   mente decidindo sem narrador. O caminho feliz, ele, depende de servidor de fora
   ([`docs/design/04:209-213`](../../docs/design/04-local-ai-architecture.md#L209-L213)) e é o único
   que este dossiê tenta tirar da mão do humano.
-- **Onde o estado novo mora hoje.** `main.gd` é o objeto deus conhecido: 662 linhas donas de
-  mundo, relógio, matilha, HUD, oráculo, visualização, journal, áudio e o hospedeiro do
-  modelo ([`:9-96`](../../src/main.gd#L9-L96)), com `_exit_tree` já existente fechando só o
-  journal ([`:1267-1268`](../../src/main.gd#L1356-L1357)). É o único ponto do boot que hoje tem ciclo de vida
+- **Onde o estado novo mora hoje.** `main.gd` é o objeto deus conhecido: **662 linhas na árvore
+  em que esta linha foi escrita** donas de mundo, relógio, matilha, HUD, oráculo, visualização,
+  journal, áudio e o hospedeiro do modelo ([`:9-101`](../../src/main.gd#L9-L101) cobre o bloco de
+  `const` dessas donas na `main` de hoje) — **1 505 linhas** na `main` deste pouso, com
+  `_exit_tree` já existente fechando só o journal
+  ([`:1504-1505`](../../src/main.gd#L1504-L1505)). É o único ponto do boot que hoje tem ciclo de vida
   de recurso externo — e é o encaixe da decisão 1.
 
 ## 3. O que "embutido" exige — e o que a palavra não é aqui
@@ -204,7 +206,7 @@ Exigências mínimas, cada uma com o motivo:
 segura o pid, a máquina de estados e o `HTTPRequest` da sonda. `main.gd` não recebe estado novo
 por gosto: ele é o objeto deus documentado como débito
 ([`AGENTS.md:243-246`](../../AGENTS.md#L243-L246)), e a posse de processo filho é um estado com
-nome próprio. O host entra na árvore ao lado do `MindOracle` ([`main.gd:199-211`](../../src/main.gd#L199-L211))
+nome próprio. O host entra na árvore ao lado do `MindOracle` ([`main.gd:208-220`](../../src/main.gd#L208-L220))
 e é o único que conhece `pid`.
 
 **4.2 — Sonda de boot: `GET /v1/models`, três respostas, três destinos.** Antes de criar
@@ -234,7 +236,7 @@ host lê o valor do oracle em vez de repetir `8741`, que aparece em dois lugares
 ([`mind_oracle.gd:11`](../../src/ai/mind_oracle.gd#L11) e [`ps1:19`](../../tools/run_mind_server.ps1#L19)).
 
 **4.3 — Ciclo de vida nos três pontos de saída, com os nomes certos da API.** No fecho da janela
-e em [`main.gd:_exit_tree`](../../src/main.gd#L1356-L1357) (onde o journal já é fechado — o único
+e em [`main.gd:_exit_tree`](../../src/main.gd#L1408-L1409) (onde o journal já é fechado — o único
 precedente de liberação de recurso externo que existe na casa), `OS.kill(pid)` no filho **que o
 host criou**; `pid = -1` em caso de reuso significa "nada a matar". Morte antecipada se detecta
 com `OS.is_process_running(pid)` em cadência própria, **uma** retentativa por sessão — a segunda
@@ -256,7 +258,7 @@ do §8 decidir; até lá ele é `[OPEN]`, não `120 s` herdado do probe
 **4.5 — Nada disto entra no caminho de simulação, e a citação é do mandato.**
 [`AGENTS.md:35-50`](../../AGENTS.md#L35-L50): *"**A mente propõe, as regras dispõem.**
 LLM/oráculo nunca decide movimento, dano, posição ou estado de mundo"*. O host vive em
-`_process`/timers próprios, **fora** de [`main.gd:_sim_tick`](../../src/main.gd#L316-L358) e fora
+`_process`/timers próprios, **fora** de [`main.gd:_sim_tick`](../../src/main.gd#L325-L376) e fora
 dos 50 ms que o passo divide com os lobos; o `--reasoning off` já é condição do servidor
 ([`run_mind_server.ps1:58`](../../tools/run_mind_server.ps1#L58)) e continua. A saída do oráculo
 não muda de tipo: `_narrations` ([`mind_oracle.gd:47`](../../src/ai/mind_oracle.gd#L47)) →
@@ -298,7 +300,7 @@ não em popup.
 
 O último caso é o único com degradação conhecida e aceita: se a janela **dona** do processo fecha
 primeiro, a outra perde o oráculo no meio da partida e cai no caminho já checado pela suíte
-([`smoke_test.gd:3084-3097`](../../tests/smoke_test.gd#L3084-L3097)). Registro aqui, não em
+([`smoke_test.gd:3149-3162`](../../tests/smoke_test.gd#L3149-L3162)). Registro aqui, não em
 surpresa depois: o host mata o que ele subiu, e "não matar o que não é meu" tem este preço.
 
 ## 6. Custo — as quatro perguntas
@@ -306,11 +308,11 @@ surpresa depois: o host mata o que ele subiu, e "não matar o que não é meu" t
 - **Frame, tick ou às vezes?** O host roda **por frame** (`_process`), não por tick: é um nó I/O
   com um `HTTPRequest` em voo, no mesmo padrão do oráculo
   ([`mind_oracle.gd:85-105`](../../src/ai/mind_oracle.gd#L85-L105)), e nada do que ele faz é
-  determinístico nem entra em `state_hash()` ([`main.gd:1316-1317`](../../src/main.gd#L1316-L1317)). Enquanto carrega: uma sonda por cadência
+  determinístico nem entra em `state_hash()` ([`main.gd:1364-1365`](../../src/main.gd#L1364-L1365)). Enquanto carrega: uma sonda por cadência
   curta (~0,2 s, **proposto**, não medido). Depois de pronto: só a verificação de vida por
   cadência de 1 s, seguindo o precedente de [`main.gd:31`](../../src/main.gd#L31). O custo pesado
   (carga do modelo, inferência) é **de outro processo**, fora dos 50 ms do passo
-  ([`main.gd:307-313`](../../src/main.gd#L307-L313)) e fora dos 400 µs do `SubtreeGuard`.
+  ([`main.gd:316-322`](../../src/main.gd#L316-L322)) e fora dos 400 µs do `SubtreeGuard`.
 - **Quantas entidades são alcançadas?** Um processo filho, uma porta TCP local, zero lobos. A
   matilha inteira é alcançada **só** pelo caminho que já existe (o round-robin do oráculo,
   [`:89-105`](../../src/ai/mind_oracle.gd#L89-L105)).
@@ -322,7 +324,7 @@ surpresa depois: o host mata o que ele subiu, e "não matar o que não é meu" t
 - **Como sei que ficou melhor?** Ainda não existe: os dois números do §8 são a resposta, e até
   eles existirem o lote não pode dizer "o boot ficou N s mais caro/barato". O que **dá** para
   afirmar agora, derivado de número publicado e não medido para este fim: subir o servidor no topo
-  do `_ready` ([`main.gd:129`](../../src/main.gd#L129), antes da geração em `:142` e da malharia em
+  do `_ready` ([`main.gd:134`](../../src/main.gd#L134), antes da geração em `:147` e da malharia em
   `:66`) compra ~5,2 s de sobreposição com os ~0,9 + ~4,3 s de boot de mundo
   ([`README.md:642`](../../README.md#L642)) — **derivado**, e a checagem 2 imprime o número real.
 - **Licenças e rede, para fechar o tripé:** nada novo. O runtime e o modelo já são MIT/Apache-2.0
@@ -349,7 +351,7 @@ Cada checagem nomeia a premissa que exige e imprime o número que a decide — r
    `503` vistos, `pid`. Vermelho no prazo; `503` **não** é vermelho (é o "Loading model" do §0).
 2. **`boot_nao_bloqueia_janela`** — *premissa:* nada espera o modelo de forma síncrona. Enquanto o
    host está em `carregando`, a cena conta frames e `clock.tick`
-   ([`main.gd:307-313`](../../src/main.gd#L307-L313)); imprime os dois. Vermelho com `frames == 0`
+   ([`main.gd:316-322`](../../src/main.gd#L316-L322)); imprime os dois. Vermelho com `frames == 0`
    ou `worst_step_ms` fora da banda da revisão.
 3. **`reuso_nao_cria_segundo_processo`** — *premissa:* servidor nosso já na porta ⇒ pid próprio
    `-1`, estado `reusado`, nenhuma narrativa perdida. Feito com a flag **da cena** `--keep` no run
@@ -429,7 +431,7 @@ implementar mede, com máquina livre — medição de tempo é serial
 - Não deixar o host subir em headless "para testar": a suíte é a corriqueira; o modelo é de 2,7 GB
   e o §7 tem cena própria para isso.
 - Não botar nada disto em `_sim_tick`, em `_physics_process` do lobo, nem no hash do journal
-  ([`main.gd:307-350`](../../src/main.gd#L307-L350), [`:1311-1312`](../../src/main.gd#L1316-L1317)):
+  ([`main.gd:316-368`](../../src/main.gd#L316-L368), [`:1364-1365`](../../src/main.gd#L1364-L1365)):
   processo de oráculo não é estado de mundo.
 - Não propor GDExtension, `native/af_mind`, GBNF, embeddings ou `oracle_cache` "porque já estamos
   mexendo no oráculo": é P4 e está fora do escopo autorizado
@@ -507,9 +509,10 @@ delas muda mandato: é deriva de linha e nome de API.
   `OS.is_process_running`, `OS.get_process_exit_code`.
 - [`docs/melhorias-status.md:70`](../../docs/melhorias-status.md#L70) e
   `:522-523` apontam a degradação do oráculo para
-  `tests/smoke_test.gd:2961-2967`, que é `_check_glide_fall` (planar e queda). Os fatos estão em
-  [`smoke_test.gd:3039-3062`](../../tests/smoke_test.gd#L3039-L3062) (porta 1 armada em `:2674`),
-  com os passos registrados em [`:153-154`](../../tests/smoke_test.gd#L153-L154).
+  `tests/smoke_test.gd:3026-3032`, que é `_check_glide_fall` (planar e queda). Os fatos estão em
+  [`smoke_test.gd:3104-3127`](../../tests/smoke_test.gd#L3104-L3127) (porta 1 armada em `:2739`),
+  com o passo registrado na tabela `_steps` em [`:230`](../../tests/smoke_test.gd#L230)
+(`153-154` era o número de outra árvore).
 - As citações de `main.gd` no contrato estão defasadas **+9** a partir do bloco de diagnóstico —
   conferidas só onde este dossiê encosta: `diagnostics()` é
   `954-965` (o contrato diz `435-446`), o journal em
@@ -522,14 +525,14 @@ delas muda mandato: é deriva de linha e nome de API.
   estava em pé naquela árvore, e transladá-la apagaria a medição — inclusive o `+9` do parágrafo
   acima, que é a diferença *daquela* base. Na ponta desta branch, lidos por conteúdo (a fatia de
   linha confere linha a linha, sem offset adivinhado), os alvos são `diagnostics()`
-  [`:1231-1274`](../../src/main.gd#L1231-L1274), a linha do journal dentro dela
+  [`:1253-1296`](../../src/main.gd#L1253-L1296), a linha do journal dentro dela
   [`:1259`](../../src/main.gd#L1259), `state_hash()`
-  [`:1317-1318`](../../src/main.gd#L1317-L1318), a CLI [`:1321-1328`](../../src/main.gd#L1321-L1328) e
-  `_exit_tree` [`:1370-1371`](../../src/main.gd#L1370-L1371); na suíte o passo de planar é
-  [`:2623-2629`](../../tests/smoke_test.gd#L2623-L2629) (+34), o bloco do oráculo
-  [`:2701-2728`](../../tests/smoke_test.gd#L2701-L2728) com a porta 1 armada em
-  [`:2708`](../../tests/smoke_test.gd#L2708), e os dois passos em
-  [`:136-137`](../../tests/smoke_test.gd#L136-L137). Dos dois ponteiros para o status, o [`:70`](../../docs/melhorias-status.md#L70)
+  [`:1365-1366`](../../src/main.gd#L1365-L1366), a CLI [`:1369-1376`](../../src/main.gd#L1369-L1376) e
+  `_exit_tree` [`:1422-1423`](../../src/main.gd#L1422-L1423); na suíte o passo de planar é
+  [`:2688-2694`](../../tests/smoke_test.gd#L2688-L2694) (+34), o bloco do oráculo
+  [`:2766-2793`](../../tests/smoke_test.gd#L2766-L2793) com a porta 1 armada em
+  [`:2773`](../../tests/smoke_test.gd#L2773), e os dois passos em
+  [`:155-156`](../../tests/smoke_test.gd#L155-L156). Dos dois ponteiros para o status, o [`:82`](../../docs/melhorias-status.md#L70)
   continua na linha (a tabela de prompts) e já cita `smoke_test.gd:3119-3122`; o `:522-523` era o
   item de débito do gate do oráculo, que hoje está em
   [`:1035-1037`](../../docs/melhorias-status.md#L1035-L1037) e com o alvo da degradação já corrigido.

@@ -3552,12 +3552,26 @@ func _test_filhote_cresce_por_tick() -> bool:
 	_check(_wolf.phase == Wolf.Phase.CUB and _wolf.age_ticks == Wolf.CUB_STEPS - 1,
 			"um passo antes do limiar ainda e filhote",
 			"age_ticks=%d limiar=%d fase=%s" % [_wolf.age_ticks, Wolf.CUB_STEPS, _wolf.phase_name()])
+	# O apoio passou a ter duas formas nesta arvore, e a segunda e do rio da perna 26:
+	# na corrida vermelha o filhote foi amostrado nadando (`pes=(8.7, 48.7, 91.9)
+	# em_agua=true bloco_de_baixo=8`), numa celula que e canal (leito 46, topo d'agua 48,
+	# `flow=1.000`). Exigir `on_ground` a esse instante era afirmar que um filhote nunca
+	# entra na agua -- e a 14 escreve justamente que a agua e ultimo recurso, entao ele
+	# entra e boia. O que a checagem paga nao e "terra": e que o corpo tenha DEBAIXO dele
+	# alguma coisa. Pendurado no ar e a unica forma de o colisor nao ter assentado, e
+	# continua vermelha com `apoio=ar`.
 	_check(is_equal_approx(_wolf.body.aabb().size.y, _wolf.dims.y)
-			and _wolf.body.aabb().size.y < Wolf.DIMS.y and _wolf.body.on_ground,
+			and _wolf.body.aabb().size.y < Wolf.DIMS.y
+			and (_wolf.body.on_ground or _wolf.body.in_water),
 			"o colisor encolhe de verdade e o corpo continua apoiado",
-			"altura_colisor=%.3f altura_adulto=%.3f no_chao=%s andou=%s" % [
-			_wolf.body.aabb().size.y, Wolf.DIMS.y, str(_wolf.body.on_ground),
-			str(_wolf.body.feet_pos.distance_to(SPAWN) > 0.05)])
+			("altura_colisor=%.3f altura_adulto=%.3f apoio=%s andou=%s pes=%s em_agua=%s "
+			+ "bloco_de_baixo=%d") % [
+			_wolf.body.aabb().size.y, Wolf.DIMS.y,
+			("terra" if _wolf.body.on_ground else ("lamina" if _wolf.body.in_water else "ar")),
+			str(_wolf.body.feet_pos.distance_to(SPAWN) > 0.05), str(_wolf.body.feet_pos),
+			str(_wolf.body.in_water),
+			_world.get_block(Vector3i(int(floor(_wolf.body.feet_pos.x)),
+					int(floor(_wolf.body.feet_pos.y)) - 1, int(floor(_wolf.body.feet_pos.z))))])
 	_advance(1)
 	_check(_wolf.phase == Wolf.Phase.JUVENILE and _wolf.age_ticks == Wolf.CUB_STEPS
 			and is_equal_approx(_wolf.dims.y, Wolf.DIMS.y * escala_jovem),

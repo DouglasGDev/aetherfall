@@ -1,0 +1,28 @@
+﻿MED_RUN inicio=23:50:52 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=120
+MED_RUN args=--headless --path . --script .tools/_s26_eixo.gd
+MED_RUN pid=9908
+MED_RUN fim=23:50:53 decorrido_s=0.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== 1. as tres candidatas a eixo do tile ==
+celulas=249  thalweg_nascente=52 thalweg_foz=21
+flow    min=0.1800 max=1.0000  /4=[23, 6, 2, 218]  hist20=[23, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 217]
+accum   min=15 max=6147  hist_log20=[2, 5, 5, 0, 5, 0, 5, 4, 5, 1, 5, 5, 25, 0, 3, 8, 16, 47, 64, 44]
+lamina  min=1 max=5  valores={ 1: 34, 2: 7, 3: 26, 4: 7, 5: 175 }
+== 2. as tres escadas de bacia candidatas ==
+degraus x[1, 2, 4] = [120, 240, 480] -> [21, 10, 8, 210]
+degraus x[1, 3, 9] = [120, 360, 1080] -> [21, 14, 32, 182]
+degraus x[1, 4, 16] = [120, 480, 1920] -> [21, 18, 39, 171]
+== 3. costura: pares 4-vizinhos no MESMO plano de topo ==
+pares_canal_mesmo_plano=442 (por celula 1.78)  dmax=0.1905  acima_de_0,02=18  acima_de_0,05=8
+pares_canal_fora_do_canal_mesmo_plano=0  dmax_borda=0.1905  celulas_de_canal_sem_agua=0
+== 4. a abertura que um multiplicador de fase no vertice causaria ==
+k=0.5 t=1s  dphi=0.110 rad  abertura_maxima=5.2 mm
+k=0.5 t=6s  dphi=0.657 rad  abertura_maxima=31.3 mm
+k=0.5 t=60s  dphi=6.572 rad  abertura_maxima=149.6 mm
+k=1.0 t=1s  dphi=0.219 rad  abertura_maxima=10.4 mm
+k=1.0 t=6s  dphi=1.314 rad  abertura_maxima=62.6 mm
+k=1.0 t=60s  dphi=13.144 rad  abertura_maxima=149.6 mm
+SEA_LEVEL=26  (referencia do plano do lago)
+

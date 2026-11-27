@@ -1,0 +1,10 @@
+﻿MED_RUN inicio=22:22:45 exe=C:/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe timeout_s=200
+MED_RUN args=--headless --path . --script .tools/_probe_floor26.gd
+MED_RUN pid=27184
+MED_RUN fim=22:22:45 decorrido_s=0.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+celulas=249 bacia_abaixo_do_min=21 flow_no_piso=23 flow_no_teto=217 flow_min=0.180 flow_max=1.000
+RIVER_MIN_ACCUM=120 RIVER_FLOW_GAIN=1.20 RIVER_FLOW_MIN=0.180
+

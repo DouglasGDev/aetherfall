@@ -51,6 +51,15 @@ const TILE_COBBLE: int = 19
 const TILE_PLANK: int = 20
 const TILE_GLASS: int = 21
 const TILE_BENCH: int = 22
+# Os quatro tiles do rio (dossie 26 §3.7), indexados pela banda de bacia que
+# `WorldGen.river_band()` devolve. Comecam em 23 pelo mesmo motivo dos materiais de
+# craft: 10..18 estao reservados pelo documento 10 (nota da tabela acima), e o atlas e
+# 8x8 = 64 slots, entao cabem sem que nada se mova. No fim da sequencia, nao no meio,
+# porque inserir um pintor deslocaria o RNG e os tiles de todos os blocos seguintes.
+const TILE_RIVER_BROOK: int = 23
+const TILE_RIVER_CREEK: int = 24
+const TILE_RIVER_RUN: int = 25
+const TILE_RIVER_MAIN: int = 26
 
 ## Tamanho de pilha por bloco. O Veloren nao tem numero por item: `max_amount()`
 ## devolve u32::MAX para qualquer item `is_stackable()` e 1 para o resto, e a
@@ -195,7 +204,9 @@ static func display_name(b: int) -> String:
 
 
 ## face: 0=+Y topo, 1=-Y base, 2..5 laterais (+X,-X,+Z,-Z)
-static func tile_for(b: int, face: int) -> int:
+## `river_band` e a banda de bacia do §3.7 (-1 = nao e canal, e o default de todo
+## chamador que nao e agua de rio): so o tile da agua olha para ele.
+static func tile_for(b: int, face: int, river_band: int = -1) -> int:
 	match b:
 		Block.GRASS:
 			if face == 0:
@@ -220,7 +231,15 @@ static func tile_for(b: int, face: int) -> int:
 		Block.LEAVES:
 			return TILE_LEAVES
 		Block.WATER:
-			return TILE_WATER
+			# O lago e o mar continuam no tile 9: o que distingue o rio dele nao e a
+			# cor do tile (a agua e a mesma agua), e a banda — -1 diz "sem canal", e o
+			# rio pinta de cabeceira a tronco maduro.
+			match river_band:
+				0: return TILE_RIVER_BROOK
+				1: return TILE_RIVER_CREEK
+				2: return TILE_RIVER_RUN
+				3: return TILE_RIVER_MAIN
+				_: return TILE_WATER
 		Block.COBBLESTONE:
 			return TILE_COBBLE
 		Block.PLANK:
