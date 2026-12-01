@@ -16,7 +16,7 @@ identificador muda entre duas instâncias com a mesma semente, ele não é funç
 
 Segunda premissa, e ela trava o escopo: **derivar bioma não pode alterar o terreno.** A geração é
 determinística ([world_gen.gd:2](../../src/world/world_gen.gd#L2), `GEN_VERSION = 5` em
-[:9](../../src/world/world_gen.gd#L9)) e o hash por tick do journal recebe as dimensões do mundo
+[:26](../../src/world/world_gen.gd#L26)) e o hash por tick do journal recebe as dimensões do mundo
 ([tick_journal.gd:16-44](../../src/persistence/tick_journal.gd#L16-L44)). Uma projeção de bioma que
 mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
 
@@ -35,15 +35,15 @@ mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
   `surface_block(x, z, h)` escolhia o bloco de topo por
   três condições: `h <= SEA_LEVEL + 1` → `SAND`; `h >= 52` → `SNOW` abaixo de 57, `STONE` acima;
   depois `_temp < -0.35` → `SNOW`, `_moist < -0.30` → `SAND`, senão `GRASS`. Os dois ruídos vêm de
-  [`_moist`](../../src/world/world_gen.gd#L121), configurada em [:158](../../src/world/world_gen.gd#L158) (semente `p_seed + 3`, frequência 0,0045) e
-  [`_temp`](../../src/world/world_gen.gd#L122), configurada em [:159](../../src/world/world_gen.gd#L159) (semente `p_seed + 4`, frequência 0,0030). `SEA_LEVEL` é 26
+  [`_moist`](../../src/world/world_gen.gd#L238), configurada em [:280](../../src/world/world_gen.gd#L280) (semente `p_seed + 3`, frequência 0,0045) e
+  [`_temp`](../../src/world/world_gen.gd#L239), configurada em [:281](../../src/world/world_gen.gd#L281) (semente `p_seed + 4`, frequência 0,0030). `SEA_LEVEL` é 26
   ([voxel_config.gd:13](../../src/world/voxel_config.gd#L13)). O resultado **não é guardado**:
   depois de `generate_chunk` (na leitura da perna, `:174-197`; hoje em
-  [world_gen.gd:505-530](../../src/world/world_gen.gd#L505-L530))
+  [world_gen.gd:910-935](../../src/world/world_gen.gd#L910-L935))
   escrever os blocos, ninguém sabe de que regra cada coluna veio — só de que bloco ela é feita.
   **Relida nesta ponta:** a cadeia das três condições saiu do bloco e virou
-  [`biome_of(x, z, h)`](../../src/world/world_gen.gd#L573-L582); o que restou em
-  [`surface_block`](../../src/world/world_gen.gd#L609-L615) é tradução de bioma em bloco, e a
+  [`biome_of(x, z, h)`](../../src/world/world_gen.gd#L978-L993); o que restou em
+  [`surface_block`](../../src/world/world_gen.gd#L1014-L1022) é tradução de bioma em bloco, e a
   checagem `bioma_nao_altera_terreno` é quem garante que nenhum byte de solo mudou na troca.
 - **O pelo era uma linha só, e compartilhada.** *(leitura anterior à perna 09; o que
   ela entregou está em [../melhorias-status.md](../melhorias-status.md))*
@@ -59,20 +59,20 @@ mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
   três tabelas por canal são constantes
   ([:9-17](../../src/world/aether_field.gd#L9-L17)). Os imprints existentes passam valor fixo por
   evento: `WORK 0,42`/`0,20` no jogador
-  ([main.gd:1002-1007](../../src/main.gd#L1002-L1007)), `FEAR 0,4` no spawn
-  ([:398](../../src/main.gd#L398)), `BLOOD 1,3` + `FEAR 1,0` no cadáver
-  ([:1028-1029](../../src/main.gd#L1028-L1029)). Uma coluna de gelo e uma de savana imprimem o mesmo
+  ([main.gd:1012-1017](../../src/main.gd#L1012-L1017)), `FEAR 0,4` no spawn
+  ([:408](../../src/main.gd#L408)), `BLOOD 1,3` + `FEAR 1,0` no cadáver
+  ([:1038-1039](../../src/main.gd#L1038-L1039)). Uma coluna de gelo e uma de savana imprimem o mesmo
   número.
 - **Onde o bioma seria lido:** `setup` do lobo recebe `p_spawn` e sorteia `_rng` com a semente
   do mundo ([wolf.gd:299-318](../../src/entities/wolf.gd#L299-L318), `:311`) — o ponto natural de
   perguntar "que bioma é este?" uma vez por lobo, sem cadência. A sessão já sorteia o
-  `home` por lobo em [`_spawn_wolves`](../../src/main.gd#L406), que chama
-  [`_spawn_home_point`](../../src/main.gd#L806). *(leitura desta ponta: na ponta do dossiê o
+  `home` por lobo em [`_spawn_wolves`](../../src/main.gd#L441), que chama
+  [`_spawn_home_point`](../../src/main.gd#L841). *(leitura desta ponta: na ponta do dossiê o
   sorteio era `_random_ground_point(16.0, 46.0)` num anel fixo em torno do **centro** do mundo; a
-  perna 14 trocou o anel único pelas [`SPAWN_BANDS`](../../src/main.gd#L568) medidas a partir do
+  perna 14 trocou o anel único pelas [`SPAWN_BANDS`](../../src/main.gd#L603) medidas a partir do
   jogador, e a pergunta do bioma foi respondida — `home_biome` é lido uma vez por lobo em
   [:309](../../src/entities/wolf.gd#L309) e o viés saiu do `aether.imprint` por
-  [`imprint_bias`](../../src/world/world_gen.gd#L600-L602).)*
+  [`imprint_bias`](../../src/world/world_gen.gd#L1005-L1013).)*
 
 ## 3. O que a peça exige
 
@@ -83,9 +83,9 @@ mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
    `surface_block` passa a **consultar** `biome_of` em vez de repetir as comparações, então a regra
    fica uma vez só (mandato: generalizar no segundo chamador — aqui o chamador extra já existe).
    Propriedade exigida: **nenhum byte de bloco muda**; `surface_height`
-   (na leitura da perna, `:71-85`; hoje em [world_gen.gd:162-167](../../src/world/world_gen.gd#L162-L167),
+   (na leitura da perna, `:71-85`; hoje em [world_gen.gd:284-289](../../src/world/world_gen.gd#L284-L289),
    que a perna 26 tornou leitora do corte do rio — o relevo natural migrou para `_relief_height`
-   [world_gen.gd:173-187](../../src/world/world_gen.gd#L173-L187)) e `generate_chunk` ficam intactos.
+   [world_gen.gd:295-311](../../src/world/world_gen.gd#L295-L311)) e `generate_chunk` ficam intactos.
 2. **Cor do pelo derivada do bioma do `home`**, escolhida em `setup` e aplicada em `_build_visual`
    no lugar da linha [:1406](../../src/entities/wolf.gd#L1406). Tabela de quatro cores na própria
    classe do lobo (não em `.tres`: um consumidor só, e o padrão da casa é dado no código até haver
@@ -114,7 +114,7 @@ mexer em byte de bloco muda o hash de revisões antigas e reabre o dossiê 01.
   o número de recursos nem de draw calls.
 - **Como sei que ficou melhor?** Não é "melhor", é "existe": as checagens do §5. E o custo que
   aparece é o de sempre — o rodapé de colheita de `sim_step` do runner de reações
-  ([aether_reactions_test.gd:332-348](../../tests/aether_reactions_test.gd#L332-L348)) tem de sair
+  ([aether_reactions_test.gd:347-363](../../tests/aether_reactions_test.gd#L347-L363)) tem de sair
   na banda das oito árvores medidas (361 464–375 216 µs em 2 768 passos,
   [nota da rodada](../melhorias-status.md)); se sair, o imprint com bioma não custou nada.
 
@@ -147,7 +147,7 @@ Checagens novas, com o número que decide cada uma impresso:
    [aether_field.gd:17](../../src/world/aether_field.gd#L17)) e o valor médio por canal do cenário
    estreito não sai da banda medida.
 
-`EXPECTED_CHECKS` ([aether_reactions_test.gd:64](../../tests/aether_reactions_test.gd#L64), na leitura
+`EXPECTED_CHECKS` ([aether_reactions_test.gd:162](../../tests/aether_reactions_test.gd#L162), na leitura
 **109**) e a contagem da suíte (hoje **236 / 0 falhas**, pin [`README.md`](../../README.md)) sobem
 com o lote e são re-medidos no clone limpo antes de qualquer número ir para o texto.
 
@@ -156,11 +156,11 @@ com o lote e são re-medidos no clone limpo antes de qualquer número ir para o 
 - Não guardar bioma por chunk nem por coluna como dado novo do mundo: é estado que ninguém pediu e
   o save ([save_manager.gd](../../src/persistence/save_manager.gd)) passa a ter de migrar.
   Projeção lida, não gravada.
-- Não mexer em `GEN_VERSION` ([:9](../../src/world/world_gen.gd#L9)) nem em `FORMAT_VERSION` do
+- Não mexer em `GEN_VERSION` ([:26](../../src/world/world_gen.gd#L26)) nem em `FORMAT_VERSION` do
   journal ([tick_journal.gd:16-44](../../src/persistence/tick_journal.gd#L16-L44)) — este lote não
   muda nem terreno nem a projeção do hash. Mudar é reabrir o dossiê 01.
 - Não dar cor aleatória por lobo: o pedido é **por bioma**, e aleatoriedade sem semente do mundo
-  quebraria o que `setup` já garante ([:299](../../src/entities/wolf.gd#L299)).
+  quebraria o que `setup` já garante ([:303](../../src/entities/wolf.gd#L303)).
 - Não colocar o viés dentro de `AetherField`: o campo hoje não conhece voxel nenhum, e essa
   fronteira é o que mantém a difusão barata.
 - Não prometer "bioma deserto" na galeria sem re-bake: as capturas são cena própria

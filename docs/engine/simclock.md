@@ -2,7 +2,7 @@
 
 Esta página deriva de um arquivo só: [src/core/sim_clock.gd](../../src/core/sim_clock.gd), que tem 47
 linhas nesta revisão (`wc -l`; a revisão lida está nomeada no §7). A encomenda é o §5 de
-[docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:83-93](../planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md),
+[docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:82-93](../planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md),
 e a premissa falsificável é a do §1 do mesmo dossiê
 [docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:13](../planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md):
 cada limite escrito aqui corresponde a uma linha de arquivo; número no indicativo sem linha
@@ -26,17 +26,17 @@ estado do relógio são seis variáveis: o contador `tick` [:9](../../src/core/s
 [:14](../../src/core/sim_clock.gd#L14).
 
 `tick` conta passos e a própria classe nunca o incrementa: quem faz isso é a sessão, na última linha
-útil do corpo do passo, antes do journal [src/main.gd:370](../../src/main.gd#L370). Lido junto com
-[main.gd:396-402](../../src/main.gd#L396-L402), isso dá uma regra que quem escreve código dentro do
+útil do corpo do passo, antes do journal [src/main.gd:406](../../src/main.gd#L406). Lido junto com
+[main.gd:407-412](../../src/main.gd#L407-L412), isso dá uma regra que quem escreve código dentro do
 passo precisa saber: durante o `_sim_tick`, `clock.tick` ainda é o índice do passo que está
 terminando, e o hash do journal entra gravado com o número seguinte. O contador atravessa o save
-[main.gd:1121](../../src/main.gd#L1121) e volta do disco [main.gd:1255](../../src/main.gd#L1255); o
+[main.gd:1137](../../src/main.gd#L1137) e volta do disco [main.gd:1277](../../src/main.gd#L1277); o
 `_accumulator` não volta — o relógio recomeça do zero e o que estava sobrando no acumulador do
 processo anterior não existe mais.
 
 A proporção entre os dois relógios tem checagem na suíte, e ela pode falhar: 600 chamadas de
-`advance(1.0 / 60.0)` somam 200 passos [tests/smoke_test.gd:1968-1971](../../tests/smoke_test.gd#L1968-L1971),
-e `step_duration()` é checado igual a 0,05 [tests/smoke_test.gd:1975](../../tests/smoke_test.gd#L1975).
+`advance(1.0 / 60.0)` somam 200 passos [tests/smoke_test.gd:2117-2120](../../tests/smoke_test.gd#L2117-L2120),
+e `step_duration()` é checado igual a 0,05 [tests/smoke_test.gd:2124](../../tests/smoke_test.gd#L2124).
 Dela sai a conta do bench que o dossiê pede: 600 s ÷ 0,05 s = 12 000 ticks, derivado de
 [sim_clock.gd:6](../../src/core/sim_clock.gd#L6) e do texto do §3
 [docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:35](../planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md)
@@ -46,7 +46,7 @@ Fora da classe, `HZ` tem um único leitor em `src/`: a memória de avistamento d
 segundos em passos com `SimClock.HZ` [src/entities/wolf.gd:468](../../src/entities/wolf.gd#L468) sobre
 `SIGHT_MEMORY_SECONDS = 6.0` [wolf.gd:35](../../src/entities/wolf.gd#L35), ou 120 ticks, derivado das
 duas linhas. [`step_duration()`](../../src/core/sim_clock.gd#L42-L43) tem um chamador em `src/`: o corpo
-do tick pega `dt` dele [src/main.gd:352](../../src/main.gd#L352) e nunca lê relógio de parede. É essa a
+do tick pega `dt` dele [src/main.gd:362](../../src/main.gd#L362) e nunca lê relógio de parede. É essa a
 costura que o "driver de `dt` fixo" do dossiê
 [docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:37-45](../planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md)
 quer exercitar, e a peça ainda é `[TARGET]`.
@@ -66,11 +66,11 @@ descartado. Por isso `clock.tick` não é função do tempo de parede decorrido 
 `delta` chegaram, e um travamento apaga simulação em vez de devolvê-la depois. O comentário do método
 [:17-18](../../src/core/sim_clock.gd#L17-L18) nomeia a regra, "nunca catch-up silencioso", e o contador é
 a metade não silenciosa dela: o estouro vira número lido no F3
-[src/ui/hud.gd:256-258](../../src/ui/hud.gd#L256-L258) e no `diagnostics()`
-[src/main.gd:1323](../../src/main.gd#L1323).
+[src/ui/hud.gd:261-262](../../src/ui/hud.gd#L261-L262) e no `diagnostics()`
+[src/main.gd:1393](../../src/main.gd#L1393).
 
 Uma precisão que a própria suíte já mede: `dropped_ticks` conta **eventos de estouro**, não passos
-perdidos. [tests/smoke_test.gd:2466-2468](../../tests/smoke_test.gd#L2466-L2468) chama `advance(1.0)` —
+perdidos. [tests/smoke_test.gd:2121-2123](../../tests/smoke_test.gd#L2121-L2123) chama `advance(1.0)` —
 vinte passos inteiros de acumulado — e espera `s == 5 and c.dropped_ticks == 1`. Cinco rodam, quinze
 são descartados, o contador andou um. Quem lê o número no overlay tem de lê-lo assim: "quantos frames
 estouraram o teto", e não "quantos ticks o mundo deixou de viver". O nome da variável
@@ -81,7 +81,7 @@ O teto está longe de ser o caminho comum: 5 × 0,05 s = 0,25 s de tempo simulad
 chamada, contra os ~16,7 ms que chegam num frame de 60 Hz — aritmética sobre
 [sim_clock.gd:6-7](../../src/core/sim_clock.gd#L6-L7), não medição. Estourar exige um frame que ainda
 deixe um passo inteiro depois de cinco. [`advance()`](../../src/core/sim_clock.gd#L19-L29) tem um
-chamador em `src/`, o `_physics_process` da sessão [src/main.gd:335](../../src/main.gd#L335), e
+chamador em `src/`, o `_physics_process` da sessão [src/main.gd:348](../../src/main.gd#L348), e
 `dropped_ticks` não tem reset nenhum: é acumulado do processo, do mesmo jeito que o pico da seção
 abaixo.
 
@@ -103,57 +103,57 @@ hoje o `worst_step_ms` que sai no F3 e no `diagnostics()` é o pior passo do **p
 de uma janela de observação. Quem quiser comparar dois trechos da mesma corrida precisa reiniciar o
 processo ou escrever o chamador que falta — e isso é tarefa, não texto desta página.
 
-O que está dentro do cronômetro é exatamente uma chamada: [`_sim_tick()`](../../src/main.gd#L326-L377)
-entre [`begin_step`/`end_step`](../../src/main.gd#L346-L348). Ficam fora do número o
-`player.update_local(delta)` que roda antes [main.gd:334](../../src/main.gd#L334) e todo o
-[`_process()`](../../src/main.gd#L380-L386), inclusive o malhamento. Entram nele a difusão do Éter, as
+O que está dentro do cronômetro é exatamente uma chamada: [`_sim_tick()`](../../src/main.gd#L355-L412)
+entre [`begin_step`/`end_step`](../../src/main.gd#L350-L352). Ficam fora do número o
+`player.update_local(delta)` que roda antes [main.gd:347](../../src/main.gd#L347) e todo o
+[`_process()`](../../src/main.gd#L415-L421), inclusive o malhamento. Entram nele a difusão do Éter, as
 mentes, a recolha de cadáveres, a fila de respawn, a roda de acasalamento e — com o journal ativo — o
-SHA256, a escrita e o `flush` do tick [main.gd:396-402](../../src/main.gd#L396-L402). Então
+SHA256, a escrita e o `flush` do tick [main.gd:406-412](../../src/main.gd#L406-L412). Então
 `worst_step_ms` não é tempo de frame: o overlay mostra os dois lado a lado, `fps` / `processo` /
-`fisica` de um lado [hud.gd:248-251](../../src/ui/hud.gd#L248-L251) e `tick` / `sim` / `pior` /
-`perdidos` do outro [hud.gd:256-258](../../src/ui/hud.gd#L256-L258), porque medem coisas diferentes.
+`fisica` de um lado [hud.gd:254-255](../../src/ui/hud.gd#L254-L255) e `tick` / `sim` / `pior` /
+`perdidos` do outro [hud.gd:261-262](../../src/ui/hud.gd#L261-L262), porque medem coisas diferentes.
 
-Consumidores dos dois números: `last_step_ms` só aparece no F3 [hud.gd:258](../../src/ui/hud.gd#L258);
-`worst_step_ms` sai no F3 e como `worst_sim_ms` no `diagnostics()` [main.gd:1322](../../src/main.gd#L1322),
-onde a suíte o confere [tests/smoke_test.gd:394-395](../../tests/smoke_test.gd#L394-L395) — `345-346` na
+Consumidores dos dois números: `last_step_ms` só aparece no F3 [hud.gd:261](../../src/ui/hud.gd#L261);
+`worst_step_ms` sai no F3 e como `worst_sim_ms` no `diagnostics()` [main.gd:1393](../../src/main.gd#L1393),
+onde a suíte o confere [tests/smoke_test.gd:419-420](../../tests/smoke_test.gd#L419-L420) — `345-346` na
 árvore onde a frase foi escrita. A dupla é
-exercitada direto no arquivo [tests/smoke_test.gd:2470-2473](../../tests/smoke_test.gd#L2470-L2473), que abre
+exercitada direto no arquivo [tests/smoke_test.gd:2125-2128](../../tests/smoke_test.gd#L2125-L2128), que abre
 e fecha um passo e exige que o pico tenha sido preenchido. E o runner de reações já colhe os mesmos
 dois números pelo caminho real do frame, com `dt` fixo
-[tests/aether_reactions_test.gd:1406-1411](../../tests/aether_reactions_test.gd#L1406-L1411) e
-[:1443](../../tests/aether_reactions_test.gd#L1443) — precedente vivo do driver que o bench quer.
+[tests/aether_reactions_test.gd:1561-1567](../../tests/aether_reactions_test.gd#L1561-L1567) e
+[:1563](../../tests/aether_reactions_test.gd#L1563) — precedente vivo do driver que o bench quer.
 
 ## 4. (d) As cadências montadas em cima do tick
 
 O relógio só sabe contar passos de 50 ms. Quase tudo o mais no jogo é construído **em cima** disso:
 um contador que decai de `dt` em `dt` até a porta abrir. A tabela é o corpo de
-[`_sim_tick()`](../../src/main.gd#L326-L377) lido por inteiro, mais as duas constantes que o corpo não
+[`_sim_tick()`](../../src/main.gd#L355-L412) lido por inteiro, mais as duas constantes que o corpo não
 usa.
 
 | Subsistema | Cadência hoje | Constante | Onde decai e dispara |
 | --- | --- | --- | --- |
-| Difusão + decaimento do Éter | 4 passadas por segundo | `AETHER_PERIOD = 0.25` [main.gd:27](../../src/main.gd#L27) | contador [main.gd:116](../../src/main.gd#L116), porta e reset [main.gd:363-366](../../src/main.gd#L363-L366) |
-| Decisão de cada lobo vivo | todo tick, com budget de 400 µs | [wolf.gd:448-449](../../src/entities/wolf.gd#L448-L449) | laço [main.gd:368-369](../../src/main.gd#L368-L369), corpo [wolf.gd:875](../../src/entities/wolf.gd#L875) |
-| Grafos de coesão da matilha | todo tick | — | chamada [main.gd:367](../../src/main.gd#L367), corpo [main.gd:953](../../src/main.gd#L953) |
+| Difusão + decaimento do Éter | 4 passadas por segundo | `AETHER_PERIOD = 0.25` [main.gd:27](../../src/main.gd#L27) | contador [main.gd:117](../../src/main.gd#L117), porta e reset [main.gd:373-376](../../src/main.gd#L373-L376) |
+| Decisão de cada lobo vivo | todo tick, com budget de 400 µs | [wolf.gd:452-453](../../src/entities/wolf.gd#L452-L453) | laço [main.gd:378-379](../../src/main.gd#L378-L379), corpo [wolf.gd:887](../../src/entities/wolf.gd#L887) |
+| Grafos de coesão da matilha | todo tick | — | chamada [main.gd:377](../../src/main.gd#L377), corpo [main.gd:963](../../src/main.gd#L963) |
 | Leitor de rastros do lobo | 4 varreduras por segundo | `SCENT_PERIOD = 0.25` [wolf.gd:30](../../src/entities/wolf.gd#L30) | decai [wolf.gd:896](../../src/entities/wolf.gd#L896), porta [:939](../../src/entities/wolf.gd#L939), rearma [:973](../../src/entities/wolf.gd#L973) |
-| Recolha de cadáveres | 1 por segundo | `CORPSE_CHECK_PERIOD = 1.0` [main.gd:31](../../src/main.gd#L31) | contador [main.gd:118](../../src/main.gd#L118), porta [main.gd:370-373](../../src/main.gd#L370-L373) |
-| Fila de respawn | contagem regressiva por tick | `RESPAWN_DELAY = 45.0` [main.gd:30](../../src/main.gd#L30) | entradas, cada uma o par `[segundos, toca]` desde a 16, [main.gd:448](../../src/main.gd#L448) e [:1014](../../src/main.gd#L1014), decaimento sobre `vaga[0]` [main.gd:374-378](../../src/main.gd#L374-L378) |
-| Roda de acasalamento | 1 varredura por segundo | `MATE_PERIOD = 1.0` [main.gd:628](../../src/main.gd#L628) | contador [main.gd:115](../../src/main.gd#L115), porta [main.gd:392-395](../../src/main.gd#L392-L395) |
-| `tick += 1` e gravação do journal | todo tick | — | [main.gd:396-402](../../src/main.gd#L396-L402) |
-| Malhamento de chunks | **por frame**, não por tick: 2 chunks | `MESH_BUDGET = 2` [main.gd:28](../../src/main.gd#L28) | [`_process()`](../../src/main.gd#L380-L381) |
-| Visualização do Éter | **por frame**, não por tick: 0,25 s | `VIZ_PERIOD = 0.25` [main.gd:29](../../src/main.gd#L29) | contador [main.gd:117](../../src/main.gd#L117), decaimento em `delta` de frame [main.gd:407-411](../../src/main.gd#L407-L411) |
+| Recolha de cadáveres | 1 por segundo | `CORPSE_CHECK_PERIOD = 1.0` [main.gd:31](../../src/main.gd#L31) | contador [main.gd:119](../../src/main.gd#L119), porta [main.gd:380-383](../../src/main.gd#L380-L383) |
+| Fila de respawn | contagem regressiva por tick | `RESPAWN_DELAY = 45.0` [main.gd:30](../../src/main.gd#L30) | entradas, cada uma o par `[segundos, toca]` desde a 16, [main.gd:458](../../src/main.gd#L458) e [:1024](../../src/main.gd#L1024), decaimento sobre `vaga[0]` [main.gd:384-388](../../src/main.gd#L384-L388) |
+| Roda de acasalamento | 1 varredura por segundo | `MATE_PERIOD = 1.0` [main.gd:638](../../src/main.gd#L638) | contador [main.gd:116](../../src/main.gd#L116), porta [main.gd:402-405](../../src/main.gd#L402-L405) |
+| `tick += 1` e gravação do journal | todo tick | — | [main.gd:406-412](../../src/main.gd#L406-L412) |
+| Malhamento de chunks | **por frame**, não por tick: 2 chunks | `MESH_BUDGET = 2` [main.gd:28](../../src/main.gd#L28) | [`_process()`](../../src/main.gd#L415-L421) |
+| Visualização do Éter | **por frame**, não por tick: 0,25 s | `VIZ_PERIOD = 0.25` [main.gd:29](../../src/main.gd#L29) | contador [main.gd:118](../../src/main.gd#L118), decaimento em `delta` de frame [main.gd:417-421](../../src/main.gd#L417-L421) |
 
 Três leituras dessa tabela pagam a seção.
 
 **Duas das cinco constantes que o dossiê lista como montadas em cima do tick não estão no tick.**
 `MESH_BUDGET` e `VIZ_PERIOD` correm no `_process`, com o `delta` de frame
-[main.gd:405-411](../../src/main.gd#L405-L411); o texto de §5 do dossiê
+[main.gd:415-421](../../src/main.gd#L415-L421); o texto de §5 do dossiê
 [docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:88-89](../planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md)
 as coloca junto das outras três. Consequência: "2 chunks por frame" e "0,25 s de visualização" escalam
 com o `fps`, não com os 20 Hz. Numa máquina mais lenta a malha anda mais devagar em tempo de mundo, e
 o relógio não tem nada com isso.
 
-**O difusor recebe o período, não o `dt`.** [main.gd:365](../../src/main.gd#L365) chama
+**O difusor recebe o período, não o `dt`.** [main.gd:375](../../src/main.gd#L375) chama
 `diffuse_and_decay(AETHER_PERIOD)`: a passada é quantizada em 0,25 s de lógica por design, e o próprio
 campo declara a convenção no comentário do método
 [src/world/aether_field.gd:108](../../src/world/aether_field.gd#L108). Lido contra
@@ -161,10 +161,10 @@ campo declara a convenção no comentário do método
 
 **O laço do passo não é de cinco lobos.** Ele percorre `wolves`, que nasce com `WOLF_COUNT = 5`
 [main.gd:9](../../src/main.gd#L9) e tem teto de censo em `CENSUS_CAP = 12` [main.gd:18](../../src/main.gd#L18);
-o que a suíte imprime é `wolves` do `diagnostics()` [main.gd:1283](../../src/main.gd#L1283). O custo do
+o que a suíte imprime é `wolves` do `diagnostics()` [main.gd:1373](../../src/main.gd#L1373). O custo do
 tick escala com o censo do momento, não com o número do boot. Com doze mentes a conta bruta de árvores
 é 12 × 400 µs = 4,8 ms dos 50 ms, derivado de [main.gd:18](../../src/main.gd#L18) e
-[wolf.gd:448-449](../../src/entities/wolf.gd#L448-L449) — e a soma real não está medida em log nenhum. O
+[wolf.gd:452-453](../../src/entities/wolf.gd#L452-L453) — e a soma real não está medida em log nenhum. O
 budget é por lobo e cobre só a árvore de comportamento: o `SubtreeGuard` cronometra o filho e conta o
 estouro [src/ai/behavior/bt_tree.gd:130-137](../../src/ai/behavior/bt_tree.gd#L130-L137), com default de
 classe de 250 µs [:120](../../src/ai/behavior/bt_tree.gd#L120) que o lobo sobe para 400; percepção e
@@ -174,30 +174,30 @@ utilidade ficam fora dele, como o `tree_stats()` declara [wolf.gd:1372-1373](../
 
 O cabeçalho do arquivo afirma "Toda decisao de IA, todo imprint de Eter e todo tick de rede vivem
 aqui" [src/core/sim_clock.gd:2-3](../../src/core/sim_clock.gd#L2-L3). A primeira metade é verificável e
-verdadeira: `sim_step` tem um chamador em `src/` [main.gd:369](../../src/main.gd#L369). A segunda não é,
-e a própria sessão documenta o motivo em [main.gd:1019-1022](../../src/main.gd#L1019-L1022), que diz que a
+verdadeira: `sim_step` tem um chamador em `src/` [main.gd:379](../../src/main.gd#L379). A segunda não é,
+e a própria sessão documenta o motivo em [main.gd:1029-1032](../../src/main.gd#L1029-L1032), que diz que a
 pergunta ao gerador roda em evento, "nunca no tick de 20 Hz".
 
 O que anda por **frame de física**, e não por tick:
 
 - **Locomoção e ações do jogador.** `player.update_local(delta)` é chamado antes do `advance`
-  [main.gd:334](../../src/main.gd#L334), dentro do [`_physics_process`](../../src/main.gd#L317-L323) que o
+  [main.gd:347](../../src/main.gd#L347), dentro do [`_physics_process`](../../src/main.gd#L346-L352) que o
   engine dispara, e o corpo dele está em
-  [src/entities/player.gd:354](../../src/entities/player.gd#L354). A lavra soma `delta` de frame até
-  estourar a dureza [player.gd:663-665](../../src/entities/player.gd#L663-L665) e escreve voxel direto em
-  [player.gd:685](../../src/entities/player.gd#L685) e [player.gd:711](../../src/entities/player.gd#L711),
+  [src/entities/player.gd:363](../../src/entities/player.gd#L363). A lavra soma `delta` de frame até
+  estourar a dureza [player.gd:715-717](../../src/entities/player.gd#L715-L717) e escreve voxel direto em
+  [player.gd:737](../../src/entities/player.gd#L737) e [player.gd:763](../../src/entities/player.gd#L763),
   fora de qualquer passo do relógio.
 - **Os imprints do Éter causados pelo jogador.** `_on_acted` escreve WORK
-  [main.gd:1028-1033](../../src/main.gd#L1028-L1033) porque o sinal `acted` é emitido dentro do `update_local`
-  [player.gd:690](../../src/entities/player.gd#L690) e [:715](../../src/entities/player.gd#L715); dano e
-  morte escrevem BLOOD e FEAR pelos handlers [main.gd:1066-1073](../../src/main.gd#L1066-L1073). As ligações
-  são de sinal [main.gd:191-202](../../src/main.gd#L191-L202), não de tick.
+  [main.gd:1038-1043](../../src/main.gd#L1038-L1043) porque o sinal `acted` é emitido dentro do `update_local`
+  [player.gd:742](../../src/entities/player.gd#L742) e [:767](../../src/entities/player.gd#L767); dano e
+  morte escrevem BLOOD e FEAR pelos handlers [main.gd:1076-1083](../../src/main.gd#L1076-L1083). As ligações
+  são de sinal [main.gd:199-210](../../src/main.gd#L199-L210), não de tick.
 - **Locomoção e timers do lobo.** `Wolf._physics_process`
-  [src/entities/wolf.gd:1203-1259](../../src/entities/wolf.gd#L1203-L1259) é callback do engine: aplica
-  gravidade e empuxo, faz o steering, chama `move_and_collide` [wolf.gd:1238](../../src/entities/wolf.gd#L1238)
-  e decide o auto-pulo no ramo de bloqueio [wolf.gd:1239-1254](../../src/entities/wolf.gd#L1239-L1254). Os
-  timers de cadáver [wolf.gd:1205](../../src/entities/wolf.gd#L1205), atordoamento
-  [:1222](../../src/entities/wolf.gd#L1222) e desemperto [:1229](../../src/entities/wolf.gd#L1229) decaem em
+  [src/entities/wolf.gd:1215-1271](../../src/entities/wolf.gd#L1215-L1271) é callback do engine: aplica
+  gravidade e empuxo, faz o steering, chama `move_and_collide` [wolf.gd:1250](../../src/entities/wolf.gd#L1250)
+  e decide o auto-pulo no ramo de bloqueio [wolf.gd:1251-1266](../../src/entities/wolf.gd#L1251-L1266). Os
+  timers de cadáver [wolf.gd:1217](../../src/entities/wolf.gd#L1217), atordoamento
+  [:1234](../../src/entities/wolf.gd#L1234) e desemperto [:1241](../../src/entities/wolf.gd#L1241) decaem em
   segundos de frame — o corpo do lobo não obedece aos 20 Hz, só a cabeça dele.
 
 Uma nuance de versão, porque a página é sobre este arquivo: a cadência de 60 Hz do frame de física não
@@ -211,8 +211,8 @@ Consequência direta para quem vai medir: um runner que chame só `advance()` e 
 mundo e deixa os corpos parados, porque a locomoção inteira mora no `_physics_process` do lobo e no
 `update_local` do jogador. O runner que já existe resolve isso alimentando o frame do próprio relógio,
 com `_session._physics_process(SimClock.STEP)`
-[tests/aether_reactions_test.gd:1443](../../tests/aether_reactions_test.gd#L1443) e os passos de corpo em
-`SimClock.STEP / 3.0` [:358](../../tests/aether_reactions_test.gd#L358).
+[tests/aether_reactions_test.gd:1563](../../tests/aether_reactions_test.gd#L1563) e os passos de corpo em
+`SimClock.STEP / 3.0` [:478](../../tests/aether_reactions_test.gd#L478).
 
 ## 6. O que é alvo, não código `[TARGET]`
 
@@ -238,7 +238,7 @@ indicativo.
   [docs/design/08-roadmap-risks-licensing.md:30](../design/08-roadmap-risks-licensing.md#L30), e a
   entrega descrita em [docs/design/08-roadmap-risks-licensing.md:89-93](../design/08-roadmap-risks-licensing.md#L89-L93).
   O que existe hoje é throttle temporal por subsistema — a tabela da §4 — e avaliação da árvore de todo
-  lobo vivo a cada tick [main.gd:368-369](../../src/main.gd#L368-L369). LOD por distância não existe.
+  lobo vivo a cada tick [main.gd:378-379](../../src/main.gd#L378-L379). LOD por distância não existe.
 - **`af-bench` `[TARGET]`.** O nome aparece como intenção de ferramenta própria em
   [docs/design/06-godot-architecture.md:199-201](../design/06-godot-architecture.md#L199-L201), sob um
   `src/tools/` que não existe no repositório, e é a primeira linha do gate de P0 em

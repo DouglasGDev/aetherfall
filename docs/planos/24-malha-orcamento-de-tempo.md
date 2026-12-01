@@ -8,7 +8,7 @@ travadas qeu esta dando, so falta isso por favor, otimizacao... microtravadas."*
 **`95d519a`** re-derivados contra `a537117` e `99bbbde` (o mapa das dezesseis ponteiros está no §9); os do §10 são da `main` mergida **`7b8924f`**.
 
 A causa já tem nome e número desde a Rodada 2026-11-24 (6) de
-[`docs/melhorias-status.md`](../melhorias-status.md#L7405-L7589): é o **furo #41**. O que não existia
+[`docs/melhorias-status.md`](../melhorias-status.md#L7495-L7745): é o **furo #41**. O que não existia
 era o corte — ele **existe**, em `a537117` + `99bbbde`, com o **#61** pago em `94a4a12` e o pouso em
 `7b8924f` (§10). Esta página entrega a forma do corte, os braços que a medição decide, e o gate que nasceu vermelho.
 
@@ -45,9 +45,9 @@ Os dois sentidos que o ciclo de trabalho (item 3) exige, e que a rodada de ontem
 
 Era este o corpo, lido contra `c86f1a0:src/world/voxel_world.gd:228-236` (prefixo de revisão porque o
 braço B já mudou o alvo — hoje o `process()` está em
-[`src/world/voxel_world.gd:309-359`](../../src/world/voxel_world.gd#L309-L359) e o relógio é perguntado
-**dentro** do laço, **duas** vezes: [`:322`](../../src/world/voxel_world.gd#L322) antes de o chunk
-**entrar** e [`:336`](../../src/world/voxel_world.gd#L336) antes de cada nível `y` — corte commitado em
+[`src/world/voxel_world.gd:784-835`](../../src/world/voxel_world.gd#L784-L835) e o relógio é perguntado
+**dentro** do laço, **duas** vezes: [`:797`](../../src/world/voxel_world.gd#L797) antes de o chunk
+**entrar** e [`:812`](../../src/world/voxel_world.gd#L812) antes de cada nível `y` — corte commitado em
 `a537117` (16:11:57) e **corrigido** em `99bbbde` (16:28:51). O HEAD da branch é hoje `5467c33` (20:23:48, o merge da
 `main` `26c7f33` — re-rome do item 5 de "Branches") e `git diff --name-only 99bbbde HEAD -- src` está **vazio**, com o mesher
 no mesmo md5 (`d985624f…`), então cada ponteiro deste parágrafo vale nos três commits e não só nos dois do corte.
@@ -82,7 +82,7 @@ func process(p_frame_budget: int) -> void:
 
 O `t0` é lido **antes** do loop e o `_last_mesh_ms` é calculado **depois**: a grandeza tempo existe, mas
 como *diagnóstico posterior*, não como *decisão*. Entre um `build_chunk_mesh` e o próximo não há consulta
-de relógio nenhuma. Quem chama é [`src/main.gd:406`](../../src/main.gd#L406), dentro de `_process`, com
+de relógio nenhuma. Quem chama é [`src/main.gd:416`](../../src/main.gd#L416), dentro de `_process`, com
 [`const MESH_BUDGET := 2 # chunks por frame`](../../src/main.gd#L28). O que entra no frame é `2 ×
 chunk_us`, e o teto de `2` não sabe quanto custa um.
 
@@ -90,25 +90,25 @@ Três fatos do mesmo arquivo, lidos contra `99bbbde`:
 
 - a fila é um `Array` de chunk (`var _dirty: Array = []`,
   [`:81`](../../src/world/voxel_world.gd#L81)) consumida por `pop_front()`, e `pending_meshes()`
-  ([`:514`](../../src/world/voxel_world.gd#L514)) já devolve o tamanho — ou seja, "o que sobrou para o
+  ([`:1063`](../../src/world/voxel_world.gd#L1063)) já devolve o tamanho — ou seja, "o que sobrou para o
   frame seguinte" é uma grandeza que **já existe publicada**, sem peça nova;
-- `last_mesh_ms()` ([`:518`](../../src/world/voxel_world.gd#L518)) já é a grandeza que a regra precisa
+- `last_mesh_ms()` ([`:1067`](../../src/world/voxel_world.gd#L1067)) já é a grandeza que a regra precisa
   consultar, e desde `99bbbde` ela tem uma vizinha: `mesh_frame_worst()`
-  ([`:528-537`](../../src/world/voxel_world.gd#L528-L537)) devolve `budget_us`, `level_us`, `scan_us`,
+  ([`:1077-1086`](../../src/world/voxel_world.gd#L1077-L1086)) devolve `budget_us`, `level_us`, `scan_us`,
   `commit_us` e `frame_us` — os três custos que o teto **não** fatia, medidos onde acontecem, e é deles que
   o §2.2.2 trata;
 - o chunk é 16 × 64 × 16 ([`voxel_config.gd:5-7`](../../src/world/voxel_config.gd#L5-L7), e
   [`voxel_world.gd:57-59`](../../src/world/voxel_world.gd#L57-L59) repassa), e o loop triplo que `build_chunk_mesh`
-  ([`:385`](../../src/world/voxel_world.gd#L385)) chamava por dentro percorre as 16 384 células com seis
+  ([`:861`](../../src/world/voxel_world.gd#L861)) chamava por dentro percorre as 16 384 células com seis
   faces cada — desde o corte, o corpo desse laço está em `_mesh_level`
-  ([`:408-473`](../../src/world/voxel_world.gd#L408-L473)), nível por nível. É por isso que o custo de **um**
+  ([`:885-1021`](../../src/world/voxel_world.gd#L885-L1021)), nível por nível. É por isso que o custo de **um**
   chunk é uma grandeza de dezenas de milissegundos, não de fração de quadro: antes do corte a unidade
   minima de trabalho era maior que o quadro inteiro.
 
 ### 2.2 A medição que existe — e a árvore dela
 
 `[MEASURED]` na `main` em **`8a53b56`**, oito braços, dez corridas, máquina livre, em
-[`docs/melhorias-status.md:7405-7589`](../melhorias-status.md#L7405) com os logs arquivados em
+[`docs/melhorias-status.md:7495-7745`](../melhorias-status.md#L7495) com os logs arquivados em
 [`docs/evidence/microtravadas-20261124/`](../evidence/microtravadas-20261124/):
 
 | grandeza | número medido (árvore `8a53b56`) |
@@ -154,7 +154,7 @@ reaberto pela cláusula que a própria página escreveu ("reabre B se a mediçã
 ### 2.2.2 As 128 amostras, e o que o teto não fatia — a régua do QUADRO
 
 Esta seção existe porque o código a cita. Os comentários de `src/world/voxel_world.gd:45`,
-`tests/af_bakeoff.gd:226` e `tests/aether_reactions_test.gd:5590`, `:5605`, `:5613` apontam para **§2.2.2**
+`tests/af_bakeoff.gd:247` e `tests/aether_reactions_test.gd:5636`, `:5651`, `:5659` apontam para **§2.2.2**
 como a fonte do "chunk único custa 45,04 – 152,74 ms em 128 amostras" — e até este parágrafo a seção não
 existia (`grep -n "^### 2\.2"` desta página dava só `2.2` e `2.2.1`), que é o furo **#28** na forma mais
 pior: um ponteiro de prosa cujo alvo é um número de seção, invisível para a varredura numérica da casa. O
@@ -162,9 +162,9 @@ número pedido é o da tabela de §2.2.1, linha "**um chunk sozinho**, fila vazi
 **87,2 / 87,8 ms**, p90 117,3 / 123,0, max **145,4 / 152,7 ms**, soma 5 583,7 / 5 761,7 ms, **mínimo 45,04**
 nas 128 leituras (dois braços do `mesh_cost_probe`, cada chunk medido uma vez na fila vazia e sete vezes
 aquecido). Das cinco citações, quatro se resolvem aqui: o `87 ms/chunk` que o bake-off compara
-(`tests/af_bakeoff.gd:226`) é o p50 desta linha, e os `152,74`/`45,04` dos três ponteiros do runner e do
+(`tests/af_bakeoff.gd:247`) é o p50 desta linha, e os `152,74`/`45,04` dos três ponteiros do runner e do
 mesher estão acima. A quinta — *"§2.2.2 mede tudo-pedra 82 ms contra tudo-ar 8,5 ms"*, em
-[`tests/aether_reactions_test.gd:5590`](../../tests/aether_reactions_test.gd#L5590) — tem o par na **linha
+[`tests/aether_reactions_test.gd:5636`](../../tests/aether_reactions_test.gd#L5636) — tem o par na **linha
 de corpo modificado da tabela do §2.2.1** (`8,54 / 15,77 ms` de tudo-ar contra `82,05 / 83,80 ms` de
 tudo-pedra), uma seção acima e não nesta: o número é verdadeiro e o ponteiro aponta para o irmão. Deixei o
 desvio registrado em vez de duplicar a linha, porque duplicar é o que faz um número ter duas testemunhas.
@@ -199,7 +199,7 @@ código, dois minutos depois de ele publicar `a537117`: o frame parava no meio d
 fechava um chunk, comitava, varria o topo do próximo e andava mais níveis por cima do budget — **15,39 ms
 contra o teto de 10,39** que o comentário da constante publicava. É o furo #41 em escala reduzida,
 sobrevivendo ao próprio conserto, e o gate não via porque media só o **primeiro** frame do lote. Daí a
-guarda no topo do `while` ([`:322`](../../src/world/voxel_world.gd#L322)), que tira do
+guarda no topo do `while` ([`:797`](../../src/world/voxel_world.gd#L797)), que tira do
 `iniciados < p_frame_budget` o direito de gastar tempo, e a checagem nova do §5.1.
 
 ### 2.3 O que a perna 17 acabou de mudar no cenário de carga
@@ -209,18 +209,18 @@ segundo**, o que muda a classe do problema:
 
 - a leitora de `block_changed` era **uma só** na árvore desta página — a fila
   ([`block_update_queue.gd:35`](../../src/world/block_update_queue.gd#L35), `attach` conecta o sinal); a
-  perna 26 assinou o mesmo sinal na água que escoa ([`water_sim.gd:66`](../../src/world/water_sim.gd#L66)) e
+  perna 26 assinou o mesmo sinal na água que escoa ([`water_sim.gd:232`](../../src/world/water_sim.gd#L232)) e
   a partir dela são duas leitoras, o que muda a conta de re-malhe por evento abaixo —
   ela resolve até [`const MAX_PER_TICK: int = 256`](../../src/world/block_update_queue.gd#L13) posições
   por tick, com [`RECHECK_DELAY: int = 1`](../../src/world/block_update_queue.gd#L15) — a cascada desce
   em passos, tick após tick;
 - cada resolução escreve pelo caminho do jogador (`place_falling_block`,
-  [`voxel_world.gd:619-623`](../../src/world/voxel_world.gd#L619-L623) → `set_block`
-  [`:593-604`](../../src/world/voxel_world.gd#L593-L604) → `_touch_chunks_of`
-  [`:626-637`](../../src/world/voxel_world.gd#L626-L637)), e `_touch_chunks_of` marca o chunk próprio **e os
+  [`voxel_world.gd:1173-1177`](../../src/world/voxel_world.gd#L1173-L1177) → `set_block`
+  [`:1142-1158`](../../src/world/voxel_world.gd#L1142-L1158) → `_touch_chunks_of`
+  [`:1180-1191`](../../src/world/voxel_world.gd#L1180-L1191)), e `_touch_chunks_of` marca o chunk próprio **e os
   vizinhos** quando a célula está na borda;
-- o pump roda no tick de 20 Hz ([`main.gd:352`](../../src/main.gd#L352)), enquanto a malha roda por frame
-  ([`main.gd:406`](../../src/main.gd#L406)) a ~165 Hz.
+- o pump roda no tick de 20 Hz ([`main.gd:362`](../../src/main.gd#L362)), enquanto a malha roda por frame
+  ([`main.gd:416`](../../src/main.gd#L416)) a ~165 Hz.
 
 Consequência que a página registra **antes** do corte: com 17, o pior caso deixa de ser "um quadro caro"
 e passa a ser **fila que não drena** — uma cascada de areia suja mais chunks por segundo do que
@@ -234,19 +234,19 @@ alavanca de carga da queda é `MAX_PER_TICK`, **nunca** `MESH_BUDGET`.
 Este é o achado que mais muda a forma do gate, e ele **não** estava na rodada de ontem. A casa já mede o
 atraso entre a edição e o mesh pronto, dentro do próprio `VoxelWorld`:
 
-- [`_mark()` carimba o chunk na primeira edição](../../src/world/voxel_world.gd#L640-L658) com
-  `Time.get_ticks_usec()` ([`:656`](../../src/world/voxel_world.gd#L656)) e o comentário diz o que se quer
+- [`_mark()` carimba o chunk na primeira edição](../../src/world/voxel_world.gd#L1194-L1212) com
+  `Time.get_ticks_usec()` ([`:1210`](../../src/world/voxel_world.gd#L1210)) e o comentário diz o que se quer
   medir: *"o atraso ate o jogador ver o bloco trocado, nao a media das chamadas"*
-  ([`:654`](../../src/world/voxel_world.gd#L654));
-- [`_record_edit_cost()`](../../src/world/voxel_world.gd#L668-L679) fecha a conta e acumula
+  ([`:1208`](../../src/world/voxel_world.gd#L1208));
+- [`_record_edit_cost()`](../../src/world/voxel_world.gd#L1222-L1242) fecha a conta e acumula
   `total` / `count` / `worst` — com **dois** call sites desde o braço B, porque há dois caminhos de
-  fechamento: [`_finish_slice()` `:379`](../../src/world/voxel_world.gd#L379) na última fatia de um chunk
-  e [`build_chunk_mesh()` `:401`](../../src/world/voxel_world.gd#L401) no caminho inteiro (boot); o
-  comentário de [`_finish_slice` `:373-375`](../../src/world/voxel_world.gd#L373-L375) diz por que um
+  fechamento: [`_finish_slice()` `:855`](../../src/world/voxel_world.gd#L855) na última fatia de um chunk
+  e [`build_chunk_mesh()` `:878`](../../src/world/voxel_world.gd#L878) no caminho inteiro (boot); o
+  comentário de [`_finish_slice` `:849-851`](../../src/world/voxel_world.gd#L849-L851) diz por que um
   chunk caduco **não** fecha ali — o carimbo fica aberto e a segunda rodada soma trabalho nele;
-- [`edit_mesh_cost()`](../../src/world/voxel_world.gd#L689-L703) publica `count`, `worst_us`, `mean_us`,
+- [`edit_mesh_cost()`](../../src/world/voxel_world.gd#L1243-L1259) publica `count`, `worst_us`, `mean_us`,
   `worst_build_us`, `mean_build_us` e `pending`, e sai no `diagnostics()`
-  ([`main.gd:1375`](../../src/main.gd#L1375), com o comentário do
+  ([`main.gd:1385`](../../src/main.gd#L1385), com o comentário do
   dossiê 07 §4: sem essa coluna a mesa decidia o mesher sem o lado do jogador).
 
 E a régua composta já existe, com número: o [`dossiê 07:72`](07-af-bench-bake-off-voxel-e-doc-do-simclock.md)
@@ -277,26 +277,26 @@ ganhar por > 10 % em `mesh_ms` somado ao custo de edição.
   `main`, que devolve **0**. Nos dois commits desta perna o `break` por relógio existe, e em **duas**
   unidades: `a537117:src/world/voxel_world.gd:314` (dentro do laço de nível, corpo `a537117:...:295-329`,
   constante `a537117:...:52`) e, desde `99bbbde`, também
-  [`:322`](../../src/world/voxel_world.gd#L322) antes de o chunk **entrar**, com a guarda de nível na linha
-  [`:336`](../../src/world/voxel_world.gd#L336) e a constante em
+  [`:797`](../../src/world/voxel_world.gd#L797) antes de o chunk **entrar**, com a guarda de nível na linha
+  [`:812`](../../src/world/voxel_world.gd#L812) e a constante em
   [`:55`](../../src/world/voxel_world.gd#L55) — que é o §2.1;
 - **nenhuma checagem de QUADRO — na base.** A régua de timing da casa é do **passo** de simulação:
   `espalhamento_nao_estoura_o_passo` exige `worst_sim_ms <= 25.0`
-  ([`aether_reactions_test.gd:4574-4578`](../../tests/aether_reactions_test.gd#L4574-L4578), chamada em
-  [`smoke_test.gd:3648`](../../tests/smoke_test.gd#L3648)). Nada **em `src/`** da base afirma nada sobre o
+  ([`aether_reactions_test.gd:4620-4624`](../../tests/aether_reactions_test.gd#L4620-L4624), chamada em
+  [`smoke_test.gd:3797`](../../tests/smoke_test.gd#L3797)). Nada **em `src/`** da base afirma nada sobre o
   período do quadro de desenho — o que existia sobre malha era dreno e latência, não tempo por frame. Isso
   é o que o §5.1 desta página escreve contra: **quatro** checagens, três no runner
-  (`malha_orca_tempo_e_nao_itens` [`:5571`](../../tests/aether_reactions_test.gd#L5571),
+  (`malha_orca_tempo_e_nao_itens` [`:5617`](../../tests/aether_reactions_test.gd#L5617),
   `dreno_nao_passa_do_teto_com_as_pecas_atomicas`
-  [`:5657`](../../tests/aether_reactions_test.gd#L5657) — esta só existe desde `99bbbde` — e
-  `orcamento_de_malha_tem_nome_e_origem` [`:5671`](../../tests/aether_reactions_test.gd#L5671)) e a composta
-  no bake-off ([`af_bakeoff.gd:233`](../../tests/af_bakeoff.gd#L233)), todas commitadas — `c86f1a0` as três
+  [`:5703`](../../tests/aether_reactions_test.gd#L5703) — esta só existe desde `99bbbde` — e
+  `orcamento_de_malha_tem_nome_e_origem` [`:5717`](../../tests/aether_reactions_test.gd#L5717)) e a composta
+  no bake-off ([`af_bakeoff.gd:254`](../../tests/af_bakeoff.gd#L254)), todas commitadas — `c86f1a0` as três
   primeiras, `a537117` a do bake-off re-portada, `99bbbde` a do quadro (§8.1 e §9);
 - **nenhum orçamento por subsistema de render**: o que existe é contagem (`MESH_BUDGET`) e período
   (`VIZ_PERIOD`, `AETHER_PERIOD`). Não há página, código ou teste para malha em thread — o braço **B** é o
   alvo decidido pelo §2.2.1, e o **C** continua alvo sem autorização nesta perna (§6). O que **passou a
-  existir** é a fatia: `_MeshSlice` ([`:280-301`](../../src/world/voxel_world.gd#L280-L301)) e
-  `_mesh_level()` ([`:408`](../../src/world/voxel_world.gd#L408)) desde `a537117`.
+  existir** é a fatia: `_MeshSlice` ([`:749-776`](../../src/world/voxel_world.gd#L749-L776)) e
+  `_mesh_level()` ([`:885`](../../src/world/voxel_world.gd#L885)) desde `a537117`.
 
 ## 3. O que a peça exige
 
@@ -305,7 +305,7 @@ ganhar por > 10 % em `mesh_ms` somado ao custo de edição.
 `VoxelWorld` é a dona da fila `_dirty` e do cronômetro `_last_mesh_ms`; o corte acontece **dentro** de
 `process()`, onde a fila já vive. O teto novo é uma `const` **na própria classe** — o precedente é
 [`WATER_TOP_DROP`](../../src/world/voxel_world.gd#L34), declarado em `voxel_world.gd:34` e lido por quem
-testa ([`smoke_test.gd:725`](../../tests/smoke_test.gd#L725)) em vez de copiado. `src/main.gd` **não ganha
+testa ([`smoke_test.gd:804`](../../tests/smoke_test.gd#L804)) em vez de copiado. `src/main.gd` **não ganha
 nenhuma linha** nesta perna: `MESH_BUDGET` ([`main.gd:28`](../../src/main.gd#L28)) continua onde está, com
 o significado de sempre (itens por frame), e o objeto deus já é débito registrado — não licença para
 crescer. Não vai para [`voxel_config.gd`](../../src/world/voxel_config.gd#L2) porque o cabeçalho daquele
@@ -349,9 +349,9 @@ uma linha.
 
 **O que o corte tem hoje, lido de `99bbbde`, e as duas frases acima que a corrida ajustou.** A forma mínima
 da época — perguntar o relógio *depois* de cada chunk aceito — virou **duas** perguntas, em lugares
-diferentes: [`:322`](../../src/world/voxel_world.gd#L322) antes de o chunk **entrar** (com o estouro do
+diferentes: [`:797`](../../src/world/voxel_world.gd#L797) antes de o chunk **entrar** (com o estouro do
 teto, `iniciados < p_frame_budget` deixa de ser licença para gastar tempo) e
-[`:336`](../../src/world/voxel_world.gd#L336) antes de cada nível `y`. E o "pior quadro ≈ 10,4 ms, folga de
+[`:812`](../../src/world/voxel_world.gd#L812) antes de cada nível `y`. E o "pior quadro ≈ 10,4 ms, folga de
 2,4×" desta seção era aritmética de **média**: o `2,39 ms` usado como overshoot é `152,74 ÷ 64`, e o número
 medido nível a nível é **8,87 – 12,89 ms** (§2.2.2). O teto, portanto, não é um teto de frame no sentido
 estrito — é o teto de *quanto se anda antes de perguntar de novo*, e o frame pode fechar em teto + um nível.
@@ -365,15 +365,15 @@ escreveu que "nenhum teto de teste é recalibrado por esta perna". Um foi. O tet
 antes de malhar e deixa **26** chunks na fila, e 26 × ~11 fatias ≈ **286** frames — com o `64` fixo,
 `remeshes` parava em 6, `count` ficava em 1 contra 9 e `max_pending` congelava em 24, cinco checagens
 vermelhas de uma causa (os quatro números acima são do comentário que registra o achamento,
-[`aether_reactions_test.gd:5363-5374`](../../tests/aether_reactions_test.gd#L5363-L5374) — testemunha da
+[`aether_reactions_test.gd:5409-5420`](../../tests/aether_reactions_test.gd#L5409-L5420) — testemunha da
 mão que escreveu o código, não corrida desta passada). O conserto é de **unidade**, não de folga: o teto passou a ser
-`pending_meshes() × VoxelChunk.SIZE_Y + 64` ([`aether_reactions_test.gd:5379`](../../tests/aether_reactions_test.gd#L5379)),
+`pending_meshes() × VoxelChunk.SIZE_Y + 64` ([`aether_reactions_test.gd:5425`](../../tests/aether_reactions_test.gd#L5425)),
 ou seja, aritmética do grão — um chunk cabe no máximo `SIZE_Y` frames, mais a margem de 64 que a casa já
 tinha — e assim ele não envelhece a cada mudança de `MESH_FRAME_BUDGET_US`. O bake-off ficou com o `64`
 porque ali o palco é uma edição por vez; e a parte da edição que a página previu está certa, com número
 lido do log: `esper_max_frames=21/64` (`.tools/med24_B4_bakeoff.log:22`, 16:27:26 — dentro da banda de
 **11 – 22** que o §3.3.1.4 escreveu antes do código; o comentário do runner em
-[`aether_reactions_test.gd:5365`](../../tests/aether_reactions_test.gd#L5365) reporta **23** na corrida
+[`aether_reactions_test.gd:5411`](../../tests/aether_reactions_test.gd#L5411) reporta **23** na corrida
 dele, e as duas leituras ficam ditas em vez de arredondadas para a conveniência da previsão).
 
 ### 3.3 O fork, decidido por medição, registrado antes do código
@@ -408,20 +408,20 @@ quatro consequências, e cada uma tem testemunha:
 1. **Borda de fatia.** A face entre o último nível `y` já desenhado e o primeiro ainda não desenhado é
    emitida **uma** vez, no frame em que o vizinho de baixo existe. Se a regra for errada, o fruto muda, e
    quem pega é a dupla que já existe no bake-off — `corpo do mundo == SHA de referencia`
-   ([`af_bakeoff.gd:239`](../../tests/af_bakeoff.gd#L239)) e `triangles do boot == referencia`
-   ([`:156`](../../tests/af_bakeoff.gd#L156), os 214 448 conferidos em cada uma das três corridas de
+   ([`af_bakeoff.gd:260`](../../tests/af_bakeoff.gd#L260)) e `triangles do boot == referencia`
+   ([`:177`](../../tests/af_bakeoff.gd#L177), os 214 448 conferidos em cada uma das três corridas de
    §2.2.1). **B não ganha checagem nova de geometria**: escrever uma espelhando essas seria a checagem que
    não pode falhar (§5.1).
 2. **O carimbo fecha na última fatia.** `_record_edit_cost()` fecha a conta *"ao fim de
    `build_chunk_mesh`"* (o corpo era `36e842c:src/world/voxel_world.gd:367-374` na `main` e
    `a537117:...:606-617` no primeiro commit do corte; em `99bbbde` era `:660-671`; na árvore mergida da
-   perna 26 é [`:668-679`](../../src/world/voxel_world.gd#L668-L679)) e o **pagamento** desta consequência está no
-   local, não na intenção: com o cursor, a função é chamada em [`:379`](../../src/world/voxel_world.gd#L379),
+   perna 26 é [`:1222-1233`](../../src/world/voxel_world.gd#L1222-L1233)) e o **pagamento** desta consequência está no
+   local, não na intenção: com o cursor, a função é chamada em [`:855`](../../src/world/voxel_world.gd#L855),
    dentro de `_finish_slice()` — ou seja, quando a **última** fatia fecha o chunk — e só no caminho inteiro
-   (`build_chunk_mesh`, [`:401`](../../src/world/voxel_world.gd#L401), o do boot) ela continua no fim do
+   (`build_chunk_mesh`, [`:878`](../../src/world/voxel_world.gd#L878), o do boot) ela continua no fim do
    laço; com cursor, "o fim" é a fatia que completa o chunk, senão `mean_us` passa a medir outra coisa sem dizer — que é a classe do
    furo #44/#56 (a testemunha virar constante). A checagem `custo de edicao == chunks remalhados`
-   ([`af_bakeoff.gd:201`](../../tests/af_bakeoff.gd#L201), `count=52 remeshes=52` medidos) é o par que
+   ([`af_bakeoff.gd:222`](../../tests/af_bakeoff.gd#L222), `count=52 remeshes=52` medidos) é o par que
    impede isso, e ela continua valendo porque conta **chunk completado**, não chamada.
 3. **As quinze `Packed*Array` vivem mais tempo.** Nada novo no pico (só um chunk está em voo, como hoje),
    mas o array fica vivo por ~11 frames em vez de um, e o motor não pode liberar antes. É consequência de
@@ -429,12 +429,12 @@ quatro consequências, e cada uma tem testemunha:
    531 MB para o processo da sonda.
 4. **Os dois tetos de frames da casa continuam válidos, e é isso que autoriza o B sem mexer em régua.**
    Quem drena em headless são dois laços, ambos **por edição/por palco**, não por cascata:
-   `_drain()` do bake-off ([`af_bakeoff.gd:263-269`](../../tests/af_bakeoff.gd#L263-L269),
-   `MAX_DRAIN_FRAMES := 64` em [`:86`](../../tests/af_bakeoff.gd#L86)) e `_mesh_frames(frames_limit := -1)`
-   do runner ([`aether_reactions_test.gd:5376`](../../tests/aether_reactions_test.gd#L5376)). Hoje eles
+   `_drain()` do bake-off ([`af_bakeoff.gd:284-290`](../../tests/af_bakeoff.gd#L284-L290),
+   `MAX_DRAIN_FRAMES := 64` em [`:107`](../../tests/af_bakeoff.gd#L107)) e `_mesh_frames(frames_limit := -1)`
+   do runner ([`aether_reactions_test.gd:5422`](../../tests/aether_reactions_test.gd#L5422)). Hoje eles
    fecham em **2** frames (o `esper_max_frames=2` impresso nas três corridas de §2.2.1); com fatia, uma
    edição custa as ~11 fatias do seu próprio chunk, no máximo ~22 — **dentro dos 64 dos dois lados**. O
-   `max_pending <= 8` ([`:5526`](../../tests/aether_reactions_test.gd#L5526)) mede fila em **chunks**, e B
+   `max_pending <= 8` ([`:5572`](../../tests/aether_reactions_test.gd#L5572)) mede fila em **chunks**, e B
    não muda quantos chunks sujam nem a vazão, só o grão: fica como está. Então nenhum teto de teste é
    recalibrado por esta perna, e se um deles vermelhar com o corte a leitura é "o corte mudou a vazão", o
    que a tabela de cima nega — é defeito, não régua velha.
@@ -442,7 +442,7 @@ quatro consequências, e cada uma tem testemunha:
    certa — `mesh_ms` cai 4,7 % e `esper_max_frames` do bake-off vem dentro da banda prevista (**21/64**,
    §3.2) — e o teto de frames do **palco do runner** não continuou válido: com o `64` literal, 26 chunks na
    fila × ~11 fatias ≈ 286 frames não drenam, e a régua foi recalibrada **em unidade**, não em folga
-   (`pending_meshes() × SIZE_Y + 64`, [`:5379`](../../tests/aether_reactions_test.gd#L5379)). O "se um deles
+   (`pending_meshes() × SIZE_Y + 64`, [`:5425`](../../tests/aether_reactions_test.gd#L5425)). O "se um deles
    vermelhar a leitura é defeito, não régua velha" foi posto à prova e veio régua velha: o grão mudou o
    significado de `frames` de "frames de um chunk" para "frames de uma fatia", e um teto fixo em frames de
    chunk é a mesma classe de erro que o `#44` chama de testemunha virando constante. O que a página mantém
@@ -454,16 +454,16 @@ quatro consequências, e cada uma tem testemunha:
 `MESH_BUDGET` **não muda de significado nem de valor** neste corte: continua o teto de itens por frame, e
 o teto novo é uma grandeza ao lado. Isso não é conservadorismo, é leitura de quem o consome:
 
-- [`aether_reactions_test.gd:5384`](../../tests/aether_reactions_test.gd#L5384) drena a fila chamando
+- [`aether_reactions_test.gd:5430`](../../tests/aether_reactions_test.gd#L5430) drena a fila chamando
   `_world.process(int(Session.MESH_BUDGET))` e o comentário de
-  [:5359-5361](../../tests/aether_reactions_test.gd#L5359-L5361)
+  [:5405-5407](../../tests/aether_reactions_test.gd#L5405-L5407)
   diz por que ele lê o número do produto em vez de copiar: *"um 2 escrito a mão envelheceria no dia em
   que o budget mudar"*;
 - o mesmo runner imprime `max_pending` contra `MESH_BUDGET`
-  ([`:5533`](../../tests/aether_reactions_test.gd#L5533));
+  ([`:5579`](../../tests/aether_reactions_test.gd#L5579));
 - o bake-off do mesher se descreve pela régua do produto
   ([`tests/af_bakeoff.gd:10`](../../tests/af_bakeoff.gd#L10), `MAX_DRAIN_FRAMES := 64` em
-  [:86](../../tests/af_bakeoff.gd#L86));
+  [:107](../../tests/af_bakeoff.gd#L107));
 - quatro páginas de dossiê já proíbem subir esse número para esconder fila —
   [`12:441`](12-bicho-cavando-voxel.md), [`17:263`](17-fisica-de-blocos-que-caem.md),
   [`18:239`](18-mundo-vivo-grama-e-mato.md), [`20:504`](20-mente-autonoma-de-mobs-e-ecossistema.md).
@@ -475,15 +475,15 @@ classe do loop, não ao lado do `MESH_BUDGET` de `main.gd`.
 ## 4. Custo — as quatro perguntas
 
 1. **Roda por frame, por tick ou às vezes?** Por frame, em `_process`
-   ([`main.gd:406`](../../src/main.gd#L406)), ~165 Hz nesta máquina; e **só** quando há fila. É o único
+   ([`main.gd:416`](../../src/main.gd#L416)), ~165 Hz nesta máquina; e **só** quando há fila. É o único
    dos três andares do problema que roda no andar de desenho.
 2. **Quantas entidades são alcançadas?** Zero entidades: um `VoxelChunk` por vez, 16 × 64 × 16 células,
    e a fila tem `pending_meshes()` como testemunha. No boot são 64 chunks de uma vez (por isso o congelamento do boot é outro assunto, medido 4 225–4 977 ms, e **esta perna não o toca**); numa cascada de 17, dezenas.
 3. **Aloco no caminho quente?** Sim — **quinze** `Packed*Array` por chunk, três grupos de cinco (opaco,
    água, grama), que na `main` eram locais a `build_chunk_mesh`
-   ([`voxel_world.gd:565-582`](../../src/world/voxel_world.gd#L565-L582)) e desde o corte são campos da
+   ([`voxel_world.gd:1114-1131`](../../src/world/voxel_world.gd#L1114-L1131)) e desde o corte são campos da
    classe `_MeshSlice` (`a537117:src/world/voxel_world.gd:273-287`; no HEAD da branch os quinze arrays
-   estão em [`:287-301`](../../src/world/voxel_world.gd#L287-L301)), alocados no
+   estão em [`:756-776`](../../src/world/voxel_world.gd#L756-L776)), alocados no
    `_MeshSlice.new()` de cada chunk em voo — e a decomposição de §2.2.1
    responde o que nenhuma corrida tinha respondido: esse andar **não é o custo**. `upload_arrays` mede
    **0,1 – 0,3 ms** de uma chamada de 44 – 109 ms, e `scan_col_tops` 0,5 – 3,2 ms; os outros 93–99 % são a
@@ -519,30 +519,30 @@ qual arquivo mora, exige que o censo bata e que as quatro linhas existam. Elas n
 página foi escrita: a pauta previa três, e a quarta (`dreno_nao_passa_do_teto_com_as_pecas_atomicas`) é o
 `99bbbde` pedir conta do que o §2.2.2 mediu. Escrito antes: **a saída idêntica do mesher não precisa de
 checagem nova** — o bake-off já confere `corpo do mundo == SHA de referencia`
-([`af_bakeoff.gd:239`](../../tests/af_bakeoff.gd#L239), `REF_BODY_SHA := b26e09dd5434a919…` em
-[`:76`](../../tests/af_bakeoff.gd#L76); a corrida que confirma esta árvore é o **pin da perna 26** —
+([`af_bakeoff.gd:260`](../../tests/af_bakeoff.gd#L260), `REF_BODY_SHA := b26e09dd5434a919…` em
+[`:97`](../../tests/af_bakeoff.gd#L97); a corrida que confirma esta árvore é o **pin da perna 26** —
 [pin26b_bakeoff_A.log](../evidence/agua-viva-26/pin26b_bakeoff_A.log) e
 [pin26b_bakeoff_C.log](../evidence/agua-viva-26/pin26b_bakeoff_C.log), `12 checagens 0 falhas` nos dois
 braços, com as linhas literais `OK triangles do boot == referencia            220910/220910` e `OK corpo do
 mundo == SHA de referencia        b26e09dd5434a919773dd94a8494a3a8`; as três corridas de §2.2.1 confirmavam
 o `619e891c…`/`214 448` da árvore `95d519a`, que é o que o título daquele § pinna), os `triangles` de boot e de
-lote ([`:156`](../../tests/af_bakeoff.gd#L156), `220910/220910`, e o do lote `220946`), e `custo de edicao ==
-chunks remalhados` ([`:201`](../../tests/af_bakeoff.gd#L201), `count=52 remeshes=52`).
+lote ([`:177`](../../tests/af_bakeoff.gd#L177), `220910/220910`, e o do lote `220946`), e `custo de edicao ==
+chunks remalhados` ([`:222`](../../tests/af_bakeoff.gd#L222), `count=52 remeshes=52`).
 Acrescentar uma checagem espelhando essas seria a checagem que não pode falhar — que a casa lê como
 remoção de código adiada. É por aí que a borda de fatia do §3.3.1.1 é paga, e não por um quarto número —
 o quarto número que esta perna escreve cobra outra coisa: o **tempo** do quadro, que nenhuma das três
 existentes consultava.
 
-1. `malha_orca_tempo_e_nao_itens` ([`aether_reactions_test.gd:5616-5622`](../../tests/aether_reactions_test.gd#L5616-L5622))
+1. `malha_orca_tempo_e_nao_itens` ([`aether_reactions_test.gd:5662-5668`](../../tests/aether_reactions_test.gd#L5662-L5668))
    — sujar `N ≥ 3` chunks de uma vez pelo caminho do jogador (`set_block`,
-   [`player.gd:685`](../../src/entities/player.gd#L685)), chamar `process(2)` **um** frame e exigir
+   [`player.gd:737`](../../src/entities/player.gd#L737)), chamar `process(2)` **um** frame e exigir
    `last_mesh_ms() <= teto_frame_ms` **e** `fechados == 0` **e** `pending_meshes()` ainda igual ao antes
    (o frame não pode ter completado o mundo inteiro disfarçado de uma fatia). O teto **aceito** é
    `MESH_FRAME_BUDGET_US + o nível mais CARO medido`, lido de `mesh_frame_worst()` depois de o próprio
-   frame rodar ([`:5609-5611`](../../tests/aether_reactions_test.gd#L5609-L5611)) — e esta frase corrige a
+   frame rodar ([`:5655-5657`](../../tests/aether_reactions_test.gd#L5655-L5657)) — e esta frase corrige a
    que a página tinha no lugar dela, que derivava o overshoot da **média**: `152,74 ms ÷ 64 = 2,39 ms`,
    logo **10,4 ms**. O número era apertado demais contra a realidade, e o comentário do runner diz isso com
-   a corrida na mesa ([`:5602-5608`](../../tests/aether_reactions_test.gd#L5602-L5608)): com o nível
+   a corrida na mesa ([`:5648-5654`](../../tests/aether_reactions_test.gd#L5648-L5654)): com o nível
    derivado da média, o teto publicado dava 15,63 ms e o dreno real dava 16,49 ms. Medido, o nível mais
    caro por corrida é **8,87 / 9,91 / 12,89 ms** (§2.2.2), e daí os tetos de quadro reais: **16,87 / 17,91
    / 20,89 ms**. Nasce vermelha com o número da base na linha: o mesmo frame custava **45,04 – 152,74 ms**
@@ -579,7 +579,7 @@ existentes consultava.
    `med24_hp2_mine_8kB.log` — imprime `>=33,3ms=0`, que é o lado do corte, e o controle `mine` desta branch,
    `med24_hp2_mine_base_fixattr.log` (16:01:45), imprime **21**, com o verde das duas guardas em
    `med24_hp3_mine_guard.log` (16:29:53, `99bbbde`, `>=33,3ms=0`, `sem_origem=4`). Débito com dono: uma
-   linha de comentário em [`tests/af_bakeoff.gd:219-220`](../../tests/af_bakeoff.gd#L219-L220), que hoje
+   linha de comentário em [`tests/af_bakeoff.gd:240-241`](../../tests/af_bakeoff.gd#L240-L241), que hoje
    atribui os 33 ao log do corte; nenhum veredito muda com isso.)
    Com o portador antigo a composta teria ido de 10 285 para
    **11 769 ms**, ou seja, **vermelha por causa do grão do corte**, e o dreno já estava guardado por outro
@@ -617,12 +617,12 @@ existentes consultava.
    um pouco abaixo do menor dos três números do §2.2.1 (`9 996,76`): é a dispersão desta máquina, não uma
    melhora, e é por isso que o teto se compara à média publicada e não ao melhor run da mesa.
 3. `orcamento_de_malha_tem_nome_e_origem`
-   ([`aether_reactions_test.gd:5666-5674`](../../tests/aether_reactions_test.gd#L5666-L5674)) — o teto é
+   ([`aether_reactions_test.gd:5712-5720`](../../tests/aether_reactions_test.gd#L5712-L5720)) — o teto é
    lido de `VoxelWorld` por quem testa (o mesmo padrão de `WATER_TOP_DROP`, §3.1), o runner imprime o valor,
    e o nome **não** é `MESH_BUDGET`. É a checagem que paga a §3.4 e a que impede o runner envelhecer no dia
    em que o teto mudar — ele lê `Session.MESH_BUDGET` de
    [`main.gd:28`](../../src/main.gd#L28) em vez de copiar o número, e o comentário diz por quê
-   ([`:5359-5361`](../../tests/aether_reactions_test.gd#L5359-L5361)). O vermelho dela estava na linha
+   ([`:5405-5407`](../../tests/aether_reactions_test.gd#L5405-L5407)). O vermelho dela estava na linha
    desde antes do corte: `MESH_FRAME_BUDGET_US=0 em_VoxelWorld=false MESH_BUDGET_em_VoxelWorld=false
    script=voxel_world.gd budget_itens_em_main=2 janela_hitch_us=33300` — a constante não existia, o nome
    antigo existia **só** em `main.gd`, e é isso que a checagem afirma antes de qualquer corte. Desde o
@@ -630,12 +630,12 @@ existentes consultava.
    limpeza: `restaura["left"] == 0` e `cost_fim["pending"] == 0`, ou seja, o lote sai do teste sem fila e
    sem carimbo aberto no instrumento do §2.3.1.
 4. `dreno_nao_passa_do_teto_com_as_pecas_atomicas`
-   ([`aether_reactions_test.gd:5656-5661`](../../tests/aether_reactions_test.gd#L5656-L5661)) — esta é a
+   ([`aether_reactions_test.gd:5702-5707`](../../tests/aether_reactions_test.gd#L5702-L5707)) — esta é a
    checagem que o §2.2.2 abriu, e ela **não estava** na pauta de três que a página escreveu antes do
    código. A premissa nomeada: o teto vale para **todo** o dreno do lote, não só para o primeiro frame, e
    o pior frame honesto é `budget + UM nível + varredura de topo + comitimento` — as duas últimas peças
    não têm onde cortar, porque nenhuma delas é nível de chunk. Os três custos vêm de
-   `mesh_frame_worst()` ([`voxel_world.gd:528-537`](../../src/world/voxel_world.gd#L528-L537)), medidos no
+   `mesh_frame_worst()` ([`voxel_world.gd:1077-1086`](../../src/world/voxel_world.gd#L1077-L1086)), medidos no
    caminho que corre, não derivados de média nenhuma, e a asserção tem **dois** lados:
    `worst_dreno <= teto_dreno` **e** `teto_dreno <= 33.30` — o segundo é o que impede o corte de comprar
    quadro movendo o teto para fora da janela de travada da página (§5.2), que é a forma de "trocar de
@@ -665,7 +665,7 @@ existentes consultava.
 O censo de checagens do runner e o do bake-off sobem com as novas, e o rodapé é o contrato: contagem,
 falhas, tempo. A base era **11** no bake-off (`EXPECTED_CHECKS := 11` em
 `36e842c:tests/af_bakeoff.gd:58`) e as três corridas do §2.2.1 deram **11 / 0** com exit 0; desde o
-commit do gate a literal é **12** ([`af_bakeoff.gd:96`](../../tests/af_bakeoff.gd#L96)) e o bake-off fechou
+commit do gate a literal é **12** ([`af_bakeoff.gd:117`](../../tests/af_bakeoff.gd#L117)) e o bake-off fechou
 `OK censo de checagens | 12/12` com `12 checagens 0 falhas 9,397 s` (`.tools/med24_red_bakeoff.log`, 15:35)
 e de novo `12 / 0 / 10,813 s` no clone limpo do pin (`.tools/med24_pin_af_bakeoff.log`, 16:32). No runner, a
 base é **364** (`36e842c:tests/aether_reactions_test.gd:149`), o `c86f1a0`/árvore em voo deu **367 / 3** às
@@ -724,7 +724,7 @@ um chunk isolado. Aceite escrito com a base de `95d519a` no lugar dos números d
   **98 %**) — daí a re-corrida de `mine` sair marcada como **teto**, não como valor.
 - **A testemunha viva do furo #55 não está mais na mesa, e isso não fecha o #55.** O `pid 23400` — o
   Godot órfão que um `| head -3` deixou queimando núcleo desde as 12:48, publicado com linha literal em
-  [`docs/melhorias-status.md:9760-9783`](../melhorias-status.md#L9760-L9783) — não existe mais na tabela
+  [`docs/melhorias-status.md:9898-9908`](../melhorias-status.md#L9898-L9908) — não existe mais na tabela
   de processos (conferido às ~15:05 com `Get-Process -Id 23400`). O que fecha é a **regra** (corrida
   redireciona para arquivo, nunca pipe), não a morte de um processo; o defeito que o criou continua sem
   conserto no `tools/`, e a janela de hoje ter sido limpa é consequência de ninguém ter vazado agora, não
@@ -747,12 +747,12 @@ um chunk isolado. Aceite escrito com a base de `95d519a` no lugar dos números d
   `worst_sim_ms` sobe e a régua de 25 ms pega. Os dois números do §5 correm juntos, não separados.
 - **Não mexer em `Channel.COUNT`** ([`aether_field.gd:9`](../../src/world/aether_field.gd#L9)),
   `FORMAT_VERSION` ([`tick_journal.gd:4`](../../src/persistence/tick_journal.gd#L4)) nem `GEN_VERSION`
-  ([`world_gen.gd:9`](../../src/world/world_gen.gd#L9)). Dito de outra forma, com a consequência assumida
+  ([`world_gen.gd:26`](../../src/world/world_gen.gd#L26)). Dito de outra forma, com a consequência assumida
   hoje: **mudar o tempo do mesh muda quando a geometria aparece, não o que o mundo contém** — então a
   projeção do `TickJournal` (edições, lobos, crenças) **não** se move com este corte, e um hash que se
   mover com ele é defeito da perna, não consequência de versão.
 - **Não tocar no boot.** Os 4 225–4 977 ms de malharia do boot com a janela congelada são a dor maior do
-  jogo, mas são outro corte ([`generate_meshes_all`, `:251`](../../src/world/voxel_world.gd#L251) no HEAD
+  jogo, mas são outro corte ([`generate_meshes_all`, `:715`](../../src/world/voxel_world.gd#L715) no HEAD
   desta branch; era `:237` em `a537117` e `:207` na `main`), com
   gate próprio, e o `WARMUP_FRAMES := 20` da sonda existe justamente para não culpar o tick pelo boot.
 - **Não escrever o A sozinho e chamar isso de corte.** O vermelho do A está na mesa (`frame_ms=144.35` e
@@ -809,7 +809,7 @@ deixou de ser previsão às 15:51:35 desta passada; a lista abaixo foi re-lida �
    process() que le o relogio fora do laco"*. Escreve **só** `tests/`: runner **+147/−8** (literal
    `EXPECTED_CHECKS` **364 → 366**, em `c86f1a0:tests/aether_reactions_test.gd:159`; no HEAD da branch é
    [`:162`](../../tests/aether_reactions_test.gd#L162)) e
-   bake-off **+21/−2** (**11 → 12**, [`:96`](../../tests/af_bakeoff.gd#L96)). O vermelho está na mesa
+   bake-off **+21/−2** (**11 → 12**, [`:117`](../../tests/af_bakeoff.gd#L117)). O vermelho está na mesa
    **antes** do corte, com três logs da mesma página em três posições do trabalho:
    `.tools/med24_red.log` (15:28:53, árvore com as três checagens no runner) fecha
    **367 / 3 / 57,874 s** com `OK censo de checagens | 367/367` e as linhas
@@ -835,7 +835,7 @@ deixou de ser previsão às 15:51:35 desta passada; a lista abaixo foi re-lida �
    **+65/−33** (censo **366 → 367**). É o commit que o vermelho **`med24_B4_reacoes.log`** (16:19:36,
    `worst_frame_ms=16.49 teto_dreno_ms=15.63 … nivel=2.39`, **367 / 1 / 58,992 s**) pediu: o teto derivado
    da **média** por nível não comportava o frame honesto, o nível tem de ser lido do instrumento como
-   **pior** caso, e a guarda que faltava era a de [`:322`](../../src/world/voxel_world.gd#L322) — antes de
+   **pior** caso, e a guarda que faltava era a de [`:797`](../../src/world/voxel_world.gd#L797) — antes de
    o chunk **entrar**. Entra aqui a quarta checagem, em
    `99bbbde:tests/aether_reactions_test.gd:5642-5647` (prefixo de revisão porque o `94a4a12` abaixo move o
    corpo);
@@ -845,9 +845,9 @@ deixou de ser previsão às 15:51:35 desta passada; a lista abaixo foi re-lida �
    `99bbbde:tests/aether_reactions_test.gd:5595-5597`, o lote era chamado em `:5627`) e julgava um frame
    medido **depois**: quando o nível amostrado saía barato o teto encolhia e um frame do próprio lote o
    passava — o vermelho `med24_B4_reacoes.log` (`nivel=2.39` contra `worst_frame_ms=16.49`) era isso. O
-   conserto lê as peças depois do lote ([`:5648`](../../tests/aether_reactions_test.gd#L5648), o teto em
-   [`:5654-5656`](../../tests/aether_reactions_test.gd#L5654-L5656), a asserção em
-   [`:5662`](../../tests/aether_reactions_test.gd#L5662)), sem mover nenhum teto: a cláusula
+   conserto lê as peças depois do lote ([`:5694`](../../tests/aether_reactions_test.gd#L5694), o teto em
+   [`:5700-5702`](../../tests/aether_reactions_test.gd#L5700-L5702), a asserção em
+   [`:5708`](../../tests/aether_reactions_test.gd#L5708)), sem mover nenhum teto: a cláusula
    `teto_dreno <= 33.30` continua na linha e o vermelho do gate **sem** a guarda de topo (`c86f1a0`,
    `frame_ms=144.35 chunks_no_frame=2`) continua de pé. Duas corridas na árvore do commit: **367 / 0 /
    57,651 s** com `worst_frame_ms=16.42 teto_dreno_ms=25.67 nivel=12.40 scan=4.21 commit=1.07 frames=32/256`
@@ -1174,8 +1174,8 @@ teto_dreno_ms=23.12 nivel=11.20`, `MESH_FRAME_BUDGET_US=8000 em_VoxelWorld=true`
 
 **O que o pouso fecha.** **#41** — a malharia deixa de ser cortada só por contagem: `MESH_FRAME_BUDGET_US`
 `= 8000` µs em [`../../src/world/voxel_world.gd:55`](../../src/world/voxel_world.gd#L55), perguntado em
-**duas** unidades do laço ([`:322`](../../src/world/voxel_world.gd#L322) antes de deixar um chunk entrar,
-[` :336`](../../src/world/voxel_world.gd#L336) antes de cada nível), com o chunk fatiado pela `_MeshSlice` e
+**duas** unidades do laço ([`:797`](../../src/world/voxel_world.gd#L797) antes de deixar um chunk entrar,
+[` :812`](../../src/world/voxel_world.gd#L812) antes de cada nível), com o chunk fatiado pela `_MeshSlice` e
 devolvido à fila; `MESH_BUDGET := 2` continua em itens e as duas grandezas não se traduzem.
 **#60** — pago pelo vínculo de revisão, não pelo critério: a folga de 1,00 ms entre o literal do código e o
 teto da página nunca decidiu nada, e agora nenhuma corrida do gate entra sem `STAMP` e amostrador.

@@ -263,9 +263,15 @@ o "divide pelo que existe" da borda do mapa, que é o que impede a última colun
 mais devagar só por falta de vizinho.
 
 **O `maxf` é do canto, não da célula que emite — e isso é medida, não preferência.** A régua foi corrida
-na árvore de hoje com [`.tools/_s29_perfil.gd`](../../.tools/_s29_perfil.gd) (testemunhas
-`perfil_lamina_run1.out` e `perfil_lamina_run2.out`, números idênticos nas duas corridas, em
-[`docs/evidence/agua-realista-29/`](../evidence/agua-realista-29/readback.md)):
+na árvore da perna pela sonda `_s29_perfil.gd`, que mora em `.tools/` **do worktree** donde a perna rodou
+e não em nenhuma árvore rastreada — `git check-ignore -v` devolve `.gitignore:10:.qoder/` sobre ela. Por
+isso o nome aparece aqui como prosa e não como link: a régua de âncoras resolve `caminho:NNN` contra o disco
+de quem corre, e o disco da `main` não tem a peça. O que sobrevive versionado são as duas saídas seladas
+`perfil_lamina_run1.out` (17 linhas) e `perfil_lamina_run2.out` (19), em
+[`docs/evidence/agua-realista-29/`](../evidence/agua-realista-29/readback.md) — as **15** primeiras linhas
+são as mesmas nas duas corridas e a segunda acrescenta as duas linhas de mordida citadas abaixo. A
+procedência do par foi conferida fora do selo: o md5 de `perfil_lamina_run1.out` (`dda7320e4cf1…`) é o mesmo
+da saída `.tools/_s29_perfil_lamina.out` do worktree que correu a sonda.
 
 - `ADJ tronco=1540 de_3584 pares_molhados=6683` e `ADJ d_q_pares_canal 0:2560 4:136`,
   `ADJ d_q_pares_resto 0:3987`, `ADJ pior_q=4 em_blocos=1.0` — **nenhum par de colunas molhadas

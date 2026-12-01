@@ -44,25 +44,25 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
 
 - **O sinal existe e ninguém o escuta.** [`signal block_changed(pos, prev, now)`](../../src/world/voxel_world.gd#L6)
   é declarado em `voxel_world.gd:6` e emitido no fim de
-  [`set_block`](../../src/world/voxel_world.gd#L593-L604) (emissão em
-  [`:603`](../../src/world/voxel_world.gd#L603)). Um grep de `block_changed` em `src/` e
+  [`set_block`](../../src/world/voxel_world.gd#L1142-L1164) (emissão em
+  [`:1157`](../../src/world/voxel_world.gd#L1157)). Um grep de `block_changed` em `src/` e
   `tests/` devolve **duas** ocorrências, as duas nessa file — a declaração e a emissão — e
   nenhum `.connect(` em lugar nenhum: o sinal nunca teve leitor desde que entrou. A porta do
   design ("a única porta de entrada para 'este voxel tem
   gravidade?' é o sinal", doc 10 [`:663-665`](../design/10-world-layers-and-block-physics.md#L663-L665))
   está construído do lado de escrever e vazia do lado de ler.
 - **`set_block` já é o ponto único de mutação, com as quatro consequências certas**
-  ([`:593-604`](../../src/world/voxel_world.gd#L593-L604)): recusa fora de
+  ([`:1142-1158`](../../src/world/voxel_world.gd#L1142-L1158)): recusa fora de
   `VoxelConfig.in_world_bounds` ( [`:26`](../../src/world/voxel_config.gd#L26), que exige
   `0 ≤ y < 64`), retorna `false` se `prev == b` (`:589-590` — escrever o que já está lá **não**
   emite evento), grava chunk **e** índice linear em
-  [`_write_raw`](../../src/world/voxel_world.gd#L583-L590), guarda a edição em
-  [`edits[p]`](../../src/world/voxel_world.gd#L601) quando `record` (o default é `true`), suja
+  [`_write_raw`](../../src/world/voxel_world.gd#L1132-L1141), guarda a edição em
+  [`edits[p]`](../../src/world/voxel_world.gd#L1150) quando `record` (o default é `true`), suja
   o chunk e os vizinhos de borda em
-  [`_touch_chunks_of`](../../src/world/voxel_world.gd#L626-L637) e só então emite. Os dois
+  [`_touch_chunks_of`](../../src/world/voxel_world.gd#L1180-L1193) e só então emite. Os dois
   únicos chamadores de gameplay hoje são do jogador:
-  [`:685`](../../src/entities/player.gd#L685) (quebra → `AIR`) e
-  [`:711`](../../src/entities/player.gd#L711) (colocação).
+  [`:737`](../../src/entities/player.gd#L737) (quebra → `AIR`) e
+  [`:763`](../../src/entities/player.gd#L763) (colocação).
 - **Nenhuma das peças nomeadas existe.** Grep em `src/` e `tests/`: `BlockUpdateQueue` — zero,
   `FallingBlock` — zero, `FallingBlockSpawner` — zero, `DropSpawner`/`DropItem` — zero,
   `is_supported` — zero, `place_falling_block` — zero. As quatro primeiras são §10.4/§10.5 do
@@ -74,7 +74,7 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
   [`:652-659`](../design/10-world-layers-and-block-physics.md#L652-L659).
 - **As flags de blocos não estão no registro.** [`BlockDefs`](../../src/world/block_defs.gd)
   tem **sete** tabelas paralelas — `_solid`, `_opaque`, `_draw`, `_stack`, `_drop`, `_hard`,
-  `_names` ([`:74-80`](../../src/world/block_defs.gd#L74-L80)) — e nenhum campo de gravidade,
+  `_names` ([`:74-86`](../../src/world/block_defs.gd#L74-L86)) — e nenhum campo de gravidade,
   classe de queda, "quebra queda", "substituível" ou "destrutível". Os nove campos que a
   especificação exige um por pergunta estão descritos em
   [doc 10 `:145-160`](../design/10-world-layers-and-block-physics.md#L145-L160) e na tabela de
@@ -110,32 +110,32 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
   em queda que herdar `step_up` **sobe** em vez de parar no apoio; o `setup` da entidade novo
   tem de zerar `step_up` e o lote tem de ter a checagem que prova isso (§5.4).
 - **O fundo do mundo segura a cascata sem `BEDROCK`.**
-  [`get_block_xyz`](../../src/world/voxel_world.gd#L567-L580) devolve `STONE` para `y < 0` e
+  [`get_block_xyz`](../../src/world/voxel_world.gd#L1116-L1131) devolve `STONE` para `y < 0` e
   para `x`/`z` fora do mapa, e `AIR` acima de `CHUNK_SIZE_Y` (`:560-565`). Logo
   `is_supported(x, 0, z)` é **verdadeiro por construção** e nenhuma cascata atravessa o soalho
   — o que também significa que um bloco expulso pelo topo só para com o teto de ticks da
   entidade (`MAX_FALL_TICKS`, doc [`:486`](../design/10-world-layers-and-block-physics.md#L486)).
 - **O custo real de cada voxel movido é a malharia, e ela tem orçamento próprio.**
   `set_block` → `_touch_chunks_of` → fila `_dirty` consumida por
-  [`process(p_frame_budget)`](../../src/world/voxel_world.gd#L309-L359) chamada no
+  [`process(p_frame_budget)`](../../src/world/voxel_world.gd#L784-L841) chamada no
   `_process`, **fora** do passo de simulação, com
   [`MESH_BUDGET := 2`](../../src/main.gd#L28) chunks por frame
-  (chamada em [main.gd:406](../../src/main.gd#L406)). Desde o dossiê 24 (`99bbbde`) o mesmo loop
+  (chamada em [main.gd:416](../../src/main.gd#L416)). Desde o dossiê 24 (`99bbbde`) o mesmo loop
   para **também** pelo relógio — `MESH_FRAME_BUDGET_US` = 8 000 µs na mesma classe
   ([`:55`](../../src/world/voxel_world.gd#L55)) —, e o preço medido do lado daqui é fila mais longa
   (o chunk passa a viver ~11 frames na fila, span +34,9 %) em troca do pior quadro, que cai de
   159,70 / 166,66 ms para 10,06 – 10,59 ms: a régua composta está no §5.1 daquela página, e nada
   nela muda o que a cascata escreve no mundo. As duas leituras que o contrato
-  publica: **64 chunks em ~4,3 s no boot** ([README.md:148-149](../../README.md#L148-L149)) ≈
-  67 ms/chunk, e o `_last_mesh_ms` do frame lido pelo F3. Uma pilha de N areias em cascata
+  publica: **64 chunks em 6,50–6,58 s no boot** ([README.md:720-721](../../README.md#L720-L721)) ≈
+  102 ms/chunk, e o `_last_mesh_ms` do frame lido pelo F3. Uma pilha de N areias em cascata
   são N remoções **e** N fixações: até `2N` células sujas, e a malharia não sabe que a
   remoção e a fixação foram o mesmo cubo. Isso é motivo para o teto por tick da fila
   (doc [`:672`](../design/10-world-layers-and-block-physics.md#L672)) existir, não para
   aumentar `MESH_BUDGET`.
 - **Cada escrita de bloco entra no save e no hash.** `edits[p]` é gravado inteiro no
-  [`save_game()`](../../src/main.gd#L1104-L1147) (`:1112-1113`, `:1130`) e re-aplicado no
-  [`load_game()`](../../src/main.gd#L1148-L1275) (`:1173-1175`), e o `diagnostics()` já imprime
-  `edits.size()` ([`:1362`](../../src/main.gd#L1362)). A projeção do
+  [`save_game()`](../../src/main.gd#L1114-L1157) (`:1122-1123`, `:1140`) e re-aplicado no
+  [`load_game()`](../../src/main.gd#L1158-L1285) (`:1183-1185`), e o `diagnostics()` já imprime
+  `edits.size()` ([`:1372`](../../src/main.gd#L1372)). A projeção do
   [`TickJournal.state_hash`](../../src/persistence/tick_journal.gd#L16-L44) ordena e mistura as
   **edições** na conta ([`:17-21`](../../src/persistence/tick_journal.gd#L17-L21)).
   Consequência declarada antes do código: um corrida com areia caindo **não** reproduz os
@@ -180,14 +180,14 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
    posição do corpo (doc [`:549-553`](../design/10-world-layers-and-block-physics.md#L549-L553)):
    o integrador para em substep e a AABB pode parar um substep acima do solo.
 5. **Onde a roda roda**: `updates.flush(clock.tick)` e depois o `sim_step` das entidades,
-   dentro de [`_sim_tick`](../../src/main.gd#L345) — **antes** das mentes, para que uma
+   dentro de [`_sim_tick`](../../src/main.gd#L355) — **antes** das mentes, para que uma
    conversão só integre no tick seguinte (doc
    [`:757-759`](../design/10-world-layers-and-block-physics.md#L757-L759)). Nada em
    `_physics_process`: o passo de simulação é o que o `clock.begin_step`/`end_step` cronometra
-   ([main.gd:340-342](../../src/main.gd#L340-L342),
+   ([main.gd:350-352](../../src/main.gd#L350-L352),
    [sim_clock.gd:32-39](../../src/core/sim_clock.gd#L32-L39)) e é o que o hash lê.
 6. **`queued` e `overflow` visíveis**, no `diagnostics()` ao lado de `dropped_ticks`
-   ([main.gd:1358-1411](../../src/main.gd#L1358-L1411)) e no F3, como o doc exige em
+   ([main.gd:1368-1421](../../src/main.gd#L1368-L1421)) e no F3, como o doc exige em
    [`:746-749`](../design/10-world-layers-and-block-physics.md#L746-L749): estourar o teto
    adia grãos, não os perde, e sem o número a discussão sobre `MAX_PER_TICK` é opinião.
 7. **O estado de queda não vai para o save — e isso é decisão escrita, não esquecimento.**
@@ -213,7 +213,7 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
   que os 100 dicionários/s do blackboard que o contrato já lista como não medidos. No passo
   sem eventos, `flush` alocaria um `Array` vazio: o lote devolve cedo (`if _pending.is_empty()`),
   e isso é uma linha, não uma abstração. O `_flat` já existe para leitura barata
-  ([`:575`](../../src/world/voxel_world.gd#L575)).
+  ([`:1124`](../../src/world/voxel_world.gd#L1124)).
 - **Como sei que ficou melhor / quanto custa?** Não é otimização, é mecânica: o número que
   tem de existir antes de qualquer celebração é `worst_sim_ms` com a cascata andando
   (`clock.worst_step_ms`, [sim_clock.gd:37-39](../../src/core/sim_clock.gd#L37-L39), já lido
@@ -255,8 +255,8 @@ godot --headless --path . tests/smoke_test.tscn
    edição, um com a cascata: o primeiro **reproduz** o hash da rodada sem a feature (nenhum
    bloco se move sozinho), o segundo diverge e a divergência é atribuída às duas chaves de
    `edits` novas. Sem o primeiro lado, a checagem aceita queda em qualquer lugar.
-8. `EXPECTED_CHECKS` ([aether_reactions_test.gd:149](../../tests/aether_reactions_test.gd#L149),
-   **364** na árvore do pouso) e a última linha do smoke ([smoke_test.gd:369](../../tests/smoke_test.gd#L369))
+8. `EXPECTED_CHECKS` ([aether_reactions_test.gd:162](../../tests/aether_reactions_test.gd#L162),
+   **364** na árvore do pouso) e a última linha do smoke ([smoke_test.gd:381](../../tests/smoke_test.gd#L381))
    sobem com o lote e são re-medidos no clone limpo com `--import` frio, com o SHA pinado —
    foi o que aconteceu: `95d519a` dá **364 / 0** no runner e **278 / 0** no smoke, e nenhum dos
    dois acréscimos é desta perna (§10, item 2).
@@ -274,7 +274,7 @@ godot --headless --path . tests/smoke_test.tscn
   design novo, com custo medido, não como otimização de emergência.
 - **Não dar destino inventado ao `_shatter`**: não existe entidade de item no chão
   ([doc 10 `:655`](../design/10-world-layers-and-block-physics.md#L655) já tabela isso, e o
-  drop do jogador vai direto para `inv`, [player.gd:679-688](../../src/entities/player.gd#L679-L688)).
+  drop do jogador vai direto para `inv`, [player.gd:731-740](../../src/entities/player.gd#L731-L740)).
   Enquanto não houver `quebra_queda` com comprador, o caminho não é escrito.
 - **Não reabrir a reserva de ids 9..18** com um bloco novo de conveniência, nem usar tile fora
   do que o doc promete ([block_defs.gd:5-8](../../src/world/block_defs.gd#L5-L8),
@@ -313,7 +313,7 @@ que já existe.
   ligar, existem para serem escritas; o doc 10 as especifica em pseudocódigo e o próprio doc
   as lista como inexistentes em [`:652-659`](../design/10-world-layers-and-block-physics.md#L652-L659).
 - "processar no tick de 20 Hz com orçamento": correto e alinhado com
-  [`_sim_tick`](../../src/main.gd#L345)/[`SimClock`](../../src/core/sim_clock.gd#L5-L7) — mas o
+  [`_sim_tick`](../../src/main.gd#L355)/[`SimClock`](../../src/core/sim_clock.gd#L5-L7) — mas o
   prompt chama de "orçamento" o que **não** é o budget de malha; os dois tetos são diferentes
   e o do meio de campo (`MESH_BUDGET`) não pode ser tocado por esta perna.
 - "`Landing.SHATTER` vira item no chão": não há item no chão. Ver §6.
@@ -338,8 +338,8 @@ quais **443 linhas em sete arquivos de `src/`** e **944 em `tests/`**. O resto �
    [`falling_block.gd`](../../src/entities/falling_block.gd) (109),
    [`falling_block_spawner.gd`](../../src/entities/falling_block_spawner.gd) (77),
    [`main.gd`](../../src/main.gd) +82 (`setup_block_physics` em
-   [:1296](../../src/main.gd#L1296), o flush em [:352](../../src/main.gd#L352), o quiesce do save em
-   [:1335](../../src/main.gd#L1335), o `clear()` do load em [:1180](../../src/main.gd#L1180)),
+   [:1306](../../src/main.gd#L1306), o flush em [:362](../../src/main.gd#L362), o quiesce do save em
+   [:1345](../../src/main.gd#L1345), o `clear()` do load em [:1190](../../src/main.gd#L1190)),
    [`voxel_world.gd`](../../src/world/voxel_world.gd) +19 (`is_supported`, `place_falling_block`),
    [`block_defs.gd`](../../src/world/block_defs.gd) +18 (`_gravity` em
    [:84](../../src/world/block_defs.gd#L84), a tabela em [:165](../../src/world/block_defs.gd#L165),
@@ -352,11 +352,11 @@ quais **443 linhas em sete arquivos de `src/`** e **944 em `tests/`**. O resto �
    o `_test_setup` que afirma as premissas — **9 testes, 16 checagens**.
 2. **O débito mais velho do repositório fecha com uma linha.** `block_changed` tinha declaração
    ([voxel_world.gd:6](../../src/world/voxel_world.gd#L6)) e emissão
-   ([:603](../../src/world/voxel_world.gd#L603)) e **zero** `.connect(` em `src/`; hoje a conexão
+   ([:1157](../../src/world/voxel_world.gd#L1157)) e **zero** `.connect(` em `src/`; hoje a conexão
    única está em [block_update_queue.gd:35](../../src/world/block_update_queue.gd#L35). As outras
    três menções à palavra em `src/` são comentário
    ([main.gd:70](../../src/main.gd#L70), [:177](../../src/main.gd#L177),
-   [:1178](../../src/main.gd#L1178)).
+   [:1188](../../src/main.gd#L1188)).
 3. **Censo.** O gate escreve as 16 checagens no runner **próprio**: os quatro contratos não
    ganharam uma linha desta perna. `277 → 278` no smoke é a perna 25
    (`[PASS] slot do dono devolvido byte a byte`) e `355 → 364` no runner é a Fase 3 da perna 22

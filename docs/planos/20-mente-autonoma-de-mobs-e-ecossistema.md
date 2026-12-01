@@ -26,13 +26,13 @@ a **24** (orçamento de tempo da malharia — `7b8924f`) e as **Fases 1–3 da 2
 processo, crença em quarentena, curva UCB1 por tática). O contrato de referência desta página passa a
 ser o do pouso da 24: suíte **278 / 0** e runner de reações **367 / 0** (`EXPECTED_CHECKS` em
 [tests/aether_reactions_test.gd:162](../../tests/aether_reactions_test.gd#L162), a asserção em
-[` :3257`](../../tests/aether_reactions_test.gd#L3257)), com a queda **16 / 0** e o bake-off **12 / 0**
+[` :3303`](../../tests/aether_reactions_test.gd#L3303)), com a queda **16 / 0** e o bake-off **12 / 0**
 nos braços A e C. E cinco afirmações desta página deixaram de ser verdade, todas na mesma direção —
 **a árvore entregou pieces que a página ainda listava como ausentes**:
 
 | A página dizia | A árvore de `7d44230` tem |
 |---|---|
-| "Nenhuma célula de mundo é escrita por criatura: os dois `set_block` de gameplay são os do jogador" | **três** escritores: o jogador ([player.gd:685](../../src/entities/player.gd#L685), [`:711`](../../src/entities/player.gd#L711)) e o lobo, que escreve `AIR` ao fim do cavar ([wolf.gd:1204](../../src/entities/wolf.gd#L1204)) |
+| "Nenhuma célula de mundo é escrita por criatura: os dois `set_block` de gameplay são os do jogador" | **três** escritores: o jogador ([player.gd:737](../../src/entities/player.gd#L737), [`:763`](../../src/entities/player.gd#L763)) e o lobo, que escreve `AIR` ao fim do cavar ([wolf.gd:1204](../../src/entities/wolf.gd#L1204)) |
 | "`block_changed` tem zero consumidores em `src/`" | **um** ([block_update_queue.gd:35](../../src/world/block_update_queue.gd#L35), na `attach()` de [` :32`](../../src/world/block_update_queue.gd#L32)) — débito da 17, pago |
 | "não existe clima, não existe shader, não existe partícula" | o nó `Weather` com `chuva`/`molhado` rampados e `WEATHER_SEED` ([weather.gd:16](../../src/rendering/weather.gd#L16), [`:28-29`](../../src/rendering/weather.gd#L28-L29)) e a porta `pedir_chuva()` ([`:53`](../../src/rendering/weather.gd#L53)) |
 | "desistência vira fator de utilidade **a escrever**" | a curva já existe: `bandit_abrir()` ([mind.gd:199](../../src/ai/mind.gd#L199)), `bandit_vitoria()` ([`:216`](../../src/ai/mind.gd#L216)), `bandit_bonus()` ([`:237`](../../src/ai/mind.gd#L237)) somados pelo escorredor ([utility_scorer.gd:84-87](../../src/ai/utility_scorer.gd#L84-L87)) e abertos pelo lobo na troca de tática ([wolf.gd:873-875](../../src/entities/wolf.gd#L873-L875)) |
@@ -64,11 +64,11 @@ escreve BLOOD e FEAR no Éter ([`:1331-1332`](../../src/entities/wolf.gd#L1331-L
 de cadáver ([`:1333`](../../src/entities/wolf.gd#L1333), `const CORPSE_SECONDS: float = 6.0` em
 [`:40`](../../src/entities/wolf.gd#L40)) e só **então** emite `died` ([`:1334`](../../src/entities/wolf.gd#L1334)).
 O sinal tem **dois** consumidores em `src/`, e nenhum deles é um item: `_on_wolf_died`
-([main.gd:484](../../src/main.gd#L484) conecta, corpo em [`:1084-1089`](../../src/main.gd#L1084-L1089)) faz
-**uma** coisa — `stats["wolves_felled"] += 1` ([`:1089`](../../src/main.gd#L1089), o campo declarado em
+([main.gd:494](../../src/main.gd#L494) conecta, corpo em [`:1094-1099`](../../src/main.gd#L1094-L1099)) faz
+**uma** coisa — `stats["wolves_felled"] += 1` ([`:1099`](../../src/main.gd#L1099), o campo declarado em
 [`:82`](../../src/main.gd#L82)) — e o diretor de áudio toca `wolf_died`
-([audio_director.gd:161](../../src/audio/audio_director.gd#L161), corpo em
-[` :412`](../../src/audio/audio_director.gd#L412)). É isso que o §3.8 cobra. Desde a re-derivação de
+([audio_director.gd:219](../../src/audio/audio_director.gd#L219), corpo em
+[` :491-492`](../../src/audio/audio_director.gd#L491-L492)). É isso que o §3.8 cobra. Desde a re-derivação de
 2026-11-26 há um **terceiro** efeito colateral da morte que a página não citava: `bandit_vitoria()`
 ([wolf.gd:1345](../../src/entities/wolf.gd#L1345)) fecha a curva da tática que produziu o abate — ou
 seja, o matador **já aprende** com a morte de hoje, e é nesse portão que o §3.11 pendura a espécie
@@ -79,8 +79,8 @@ nova em vez de abrir um ledger de aprendizado paralelo.
 ([wolf.gd:1259](../../src/entities/wolf.gd#L1259)), com `STEP_JUMP = 7.6` ([`:101`](../../src/entities/wolf.gd#L101))
 e o ápice de 1,203 m **escrito no comentário de [`:97-100`](../../src/entities/wolf.gd#L97-L100)**;
 e "variedade de vida pelo bioma" tem a metade de baixo pronta desde a **09** — `enum Biome`
-([world_gen.gd:97](../../src/world/world_gen.gd#L97)) e `surface_block`
-([`:609`](../../src/world/world_gen.gd#L609)) — que é exatamente onde a "preferência de habitat"
+([world_gen.gd:214](../../src/world/world_gen.gd#L214)) e `surface_block`
+([`:1014`](../../src/world/world_gen.gd#L1014)) — que é exatamente onde a "preferência de habitat"
 do §3.5 e as bandas do §3.12 vão buscar o número em vez de inventar um campo.
 
 ## 1. Premissas nomeadas
@@ -99,10 +99,10 @@ lobo com outro nome". Falsificável: o mesmo cenário com arquétipos diferentes
 no número de saltos, no raio de fuga e no ledger de drop; se convergir, a tabela é enfeite.
 
 **C. O leito sonoro de pássaro toca sem nenhuma criatura no mundo.** Medido, não lido:
-`const AMBIENCE` mapeia `"open": "amb_birds"` ([audio_director.gd:101](../../src/audio/audio_director.gd#L101)),
-a cama é escolhida por `_pick_ambience()` ([`:538`](../../src/audio/audio_director.gd#L538)) a cada
-`AMBIENCE_PERIOD := 1.0` ([`:37`](../../src/audio/audio_director.gd#L37), aplicado em
-[` :193-196`](../../src/audio/audio_director.gd#L193-L196)) e a proveniência é CC0 conferida por SHA
+`const AMBIENCE` mapeia `"open": "amb_birds"` ([audio_director.gd:100](../../src/audio/audio_director.gd#L100)),
+a cama é escolhida por `_pick_ambience()` ([`:617`](../../src/audio/audio_director.gd#L617)) a cada
+`AMBIENCE_PERIOD := 1.0` ([`:36`](../../src/audio/audio_director.gd#L36), aplicado em
+[` :253-254`](../../src/audio/audio_director.gd#L253-L254)) e a proveniência é CC0 conferida por SHA
 ([`docs/audio-provenance.md:27`](../audio-provenance.md#L27), [`:98`](../audio-provenance.md#L98)).
 Isto **não** é um defeito do tipo da 19: é uma cama de ambiência, correta como ambiência de campo
 aberto. O que ela prova é que o mundo já **promete** céu vivo, e hoje `src/entities/` tem
@@ -116,7 +116,7 @@ Falsificável: N mortes de uma espécie produzem um ledger com contagem por item
 impressa (não "caiu uma cabeça porque sim"). A premissa incômoda que o prompt não diz: hoje
 **item é id de bloco** — `_ids := PackedInt32Array()` ([inventory.gd:29](../../src/items/inventory.gd#L29))
 — e não existe entidade de item no chão; os comentários do próprio registro declaram isso
-([player.gd:676](../../src/entities/player.gd#L676),
+([player.gd:728](../../src/entities/player.gd#L728),
 [inventory.gd:130](../../src/items/inventory.gd#L130)).
 
 **E. A mente propõe, as regras dispõem — inclusive para as espécies novas.** Nenhuma decisão de
@@ -210,22 +210,22 @@ nunca consultado devolve a **mesma** sequência de `intent`, e isso já é cobra
   [`:10-17`](../../src/main.gd#L10-L17) — **12 × 400 µs = 4,8 ms dos 50 ms do passo** —, a fila de
   respawn `_respawn_queue` com `RESPAWN_DELAY := 45.0` ([`:30`](../../src/main.gd#L30)), o sorteio
   por `_population_rng` ([`:97`](../../src/main.gd#L97)), as bandas
-  `SPAWN_BANDS` ([`:593`](../../src/main.gd#L593)) e o predicado `_spawn_point_ok()`
-  ([`:805`](../../src/main.gd#L805)) com `SAFE_SPAWN_DIST := 32.0` ([`:24`](../../src/main.gd#L24)).
+  `SPAWN_BANDS` ([`:603`](../../src/main.gd#L603)) e o predicado `_spawn_point_ok()`
+  ([`:815`](../../src/main.gd#L815)) com `SAFE_SPAWN_DIST := 32.0` ([`:24`](../../src/main.gd#L24)).
 - **Desde a 16, a matilha tem toca — e isso muda o §3.9, não o resto.** O que não existia quando a
   página foi escrita e existe agora: `var _dens: Array = []` ([main.gd:142](../../src/main.gd#L142),
-  "criada uma vez e só cresce"), `den_components()` ([`:715`](../../src/main.gd#L715)) exposto em
-  `diagnostics()["den_components"]` ([`:1370`](../../src/main.gd#L1370)), o pedido de spawn carrying
-  a toca (`_place_request(for_den)` [`:747`](../../src/main.gd#L747), `_entrada()`
-  [`:784`](../../src/main.gd#L784)) e a pertença por entidade — `var den: int = -1`
+  "criada uma vez e só cresce"), `den_components()` ([`:725`](../../src/main.gd#L725)) exposto em
+  `diagnostics()["den_components"]` ([`:1380`](../../src/main.gd#L1380)), o pedido de spawn carrying
+  a toca (`_place_request(for_den)` [`:757`](../../src/main.gd#L757), `_entrada()`
+  [`:794`](../../src/main.gd#L794)) e a pertença por entidade — `var den: int = -1`
   ([wolf.gd:186](../../src/entities/wolf.gd#L186)), gravado e lido no disco
   ([`:1388`](../../src/entities/wolf.gd#L1388), [`:1421`](../../src/entities/wolf.gd#L1421)). Consequência
   para esta perna: **espécie nova não pode herdar o censo da matilha por cima das tocas** — o teto de
   aves nasce ao lado de `_dens`, não dentro dele, e a `BIRD_CAP` do §3.6 é checada contra
   `den_components()` e não contra um número de lobos. Consequência para a leitura antiga: a mordaca
-  `PACK_LEASH` de 18 m ([`:602`](../../src/main.gd#L602)) deixou de ter `_pack_leash()` como centro —
+  `PACK_LEASH` de 18 m ([`:612`](../../src/main.gd#L612)) deixou de ter `_pack_leash()` como centro —
   a função não existe mais em `src/`, e o centro lido hoje é a própria entrada da toca
-  ([`_entrada()`](../../src/main.gd#L784)). E a 27 abriu a pergunta que esta perna herda pronta:
+  ([`_entrada()`](../../src/main.gd#L794-L804:
   **a boca da toca é derivada de `world.edits`**
   ([dossiê 27 §3.3](27-boca-da-toca.md)), então espécie nova que precise de abrigo lê edições, não
   ganha campo novo no save.
@@ -265,13 +265,13 @@ nunca consultado devolve a **mesma** sequência de `intent`, e isso já é cobra
 - **O que muda sozinho hoje é o Éter, os corpos, a chuva e uma célula de cada vez — não mais só o
   jogador.** Difusão a 4 passadas/s (`AETHER_PERIOD := 0.25`, [main.gd:27](../../src/main.gd#L27)),
   recolha de cadáver 1×/s (`CORPSE_CHECK_PERIOD := 1.0`, [`:31`](../../src/main.gd#L31), corpo
-  [`:1002`](../../src/main.gd#L1002)), clima com rampa própria e semente fixa
+  [`:1012`](../../src/main.gd#L1012)), clima com rampa própria e semente fixa
   (`WEATHER_SEED` [weather.gd:16](../../src/rendering/weather.gd#L16), estado em
   [`:28-29`](../../src/rendering/weather.gd#L28-L29), integrada por
   [`:62`](../../src/rendering/weather.gd#L62)) e malha com **duas** grandezas desde a 24:
-  `MESH_BUDGET := 2` ([`:28`](../../src/main.gd#L28), usado em [`:406`](../../src/main.gd#L406)) e
+  `MESH_BUDGET := 2` ([`:28`](../../src/main.gd#L28), usado em [`:416`](../../src/main.gd#L416)) e
   `MESH_FRAME_BUDGET_US = 8000` ([voxel_world.gd:55](../../src/world/voxel_world.gd#L55), perguntado
-  em [`:322`](../../src/world/voxel_world.gd#L322) **e** em [`:336`](../../src/world/voxel_world.gd#L336)).
+  em [`:797`](../../src/world/voxel_world.gd#L797) **e** em [`:812`](../../src/world/voxel_world.gd#L812)).
   **A frase antiga desta bala está superada**: não são mais "os dois `set_block` de gameplay do
   jogador" — o lobo remove voxel ao fim do cavar ([wolf.gd:1204](../../src/entities/wolf.gd#L1204),
   com o custo de malha que a 12 mediu no runner) e a fila da 17 escreve o bloco que pousa
@@ -432,8 +432,8 @@ lida:
 | `dims`, `speed`, `step_jump`, `apice` | `DIMS` [wolf.gd:96](../../src/entities/wolf.gd#L96), `STEP_JUMP` [`:101`](../../src/entities/wolf.gd#L101), gravidade [voxel_body.gd:17](../../src/entities/voxel_body.gd#L17) |
 | `reach`, altura da sonda | `step_reach()` [voxel_body.gd:162-163](../../src/entities/voxel_body.gd#L162-L163) — **já existe, já é a pergunta única**; a vertical do §3.1 é a que falta |
 | `tries`, `cautela` | base `personality` [mind.gd:31-35](../../src/ai/mind.gd#L31-L35), banda sorteada [`:67-69`](../../src/ai/mind.gd#L67-L69), **deriva por experiência** [`:87-95`](../../src/ai/mind.gd#L87-L95) → a tabela declara base e banda, não valor final |
-| `agressao`, `forca` (o "mais agressivos, mais fortes" do pedido) | agressão é `temperament("aggression")` [mind.gd:72](../../src/ai/mind.gd#L72), lido nas folhas em [wolf.gd:813](../../src/entities/wolf.gd#L813), [`:825`](../../src/entities/wolf.gd#L825), [`:851`](../../src/entities/wolf.gd#L851) — **e já tem porta de escala**: `bite_damage()` devolve `BITE_DAMAGE * PHASE_SCALE[phase]` ([` :342-343`](../../src/entities/wolf.gd#L342-L343), `BITE_DAMAGE := 8.5` em [`:24`](../../src/entities/wolf.gd#L24)) e `max_hp()` a mesma conta ([`:334`](../../src/entities/wolf.gd#L334)). **Força de espécie entra por esse multiplicador, não por uma constante nova.** O dano do jogador é outro número: `ATTACK_DAMAGE := 14.0` ([player.gd:42](../../src/entities/player.gd#L42)) |
-| `habitat` | `biome_of` [world_gen.gd:573](../../src/world/world_gen.gd#L573), `biome_at` [`:589`](../../src/world/world_gen.gd#L589), `surface_block` [`:609`](../../src/world/world_gen.gd#L609), com o `enum Biome` de quatro valores [`:97`](../../src/world/world_gen.gd#L97) |
+| `agressao`, `forca` (o "mais agressivos, mais fortes" do pedido) | agressão é `temperament("aggression")` [mind.gd:72](../../src/ai/mind.gd#L72), lido nas folhas em [wolf.gd:813](../../src/entities/wolf.gd#L813), [`:825`](../../src/entities/wolf.gd#L825), [`:851`](../../src/entities/wolf.gd#L851) — **e já tem porta de escala**: `bite_damage()` devolve `BITE_DAMAGE * PHASE_SCALE[phase]` ([` :342-343`](../../src/entities/wolf.gd#L342-L343), `BITE_DAMAGE := 8.5` em [`:24`](../../src/entities/wolf.gd#L24)) e `max_hp()` a mesma conta ([`:334`](../../src/entities/wolf.gd#L334)). **Força de espécie entra por esse multiplicador, não por uma constante nova.** O dano do jogador é outro número: `ATTACK_DAMAGE := 14.0` ([player.gd:51](../../src/entities/player.gd#L51)) |
+| `habitat` | `biome_of` [world_gen.gd:978](../../src/world/world_gen.gd#L978), `biome_at` [`:994`](../../src/world/world_gen.gd#L994), `surface_block` [`:1014`](../../src/world/world_gen.gd#L1014), com o `enum Biome` de quatro valores [`:214`](../../src/world/world_gen.gd#L214) |
 | `drops` | nada — é o §3.8, e a cabeça é o §3.13 |
 | flags `voa`/`nada`/`pousa`/`foge_de_humano` | nado do lobo existe ([wolf.gd:1224-1229](../../src/entities/wolf.gd#L1224-L1229), `SWIM_RISE` [`:147`](../../src/entities/wolf.gd#L147), `SWIM_BUOYANCY` lido em [`:1223`](../../src/entities/wolf.gd#L1223)); voo não existe em lugar nenhum |
 
@@ -467,8 +467,8 @@ espécie não o fecha sozinha: ela dá o dado que uma árvore por arquétipo con
   escreve o teto da ave como constante própria, na classe que hospeda o bando, com o número do
   §4 — e nada de `budget_governor.gd`, que continua peça que nenhum documento de `src/` tem.
 - **Ave não entra na lista que o censo do lobo guarda.** `CENSUS_CAP` é perguntado contra
-  `wolves.size()` no nascimento ([main.gd:547-549](../../src/main.gd#L547-L549)) e contra o load
-  ([`:1166-1169`](../../src/main.gd#L1166-L1169)); se a ave entrar ali, o teto de lobos passa a
+  `wolves.size()` no nascimento ([main.gd:557-559](../../src/main.gd#L557-L559)) e contra o load
+  ([`:1176-1179`](../../src/main.gd#L1176-L1179)); se a ave entrar ali, o teto de lobos passa a
   recusar **galinhas** e a recusa impressa passa a mentir sobre o que recusou. Ver §3.9.
 - **Voo não é física nova:** corpo no chão existe; nada voa. `voa` quer dizer "y alvo acima do
   topo da coluna + altura de voo, sem colisão de apoio" e é decidido no §3.6.a com a checagem
@@ -505,7 +505,7 @@ espécie não o fecha sozinha: ela dá o dado que uma árvore por arquétipo con
   ([`:282`](../../src/world/block_defs.gd#L282)) **não** ganha item: um troféu não nasce na barra do
   jogador, isso é mudança de UI sem pedido. Vem com a propriedade que o prompt quer de graça: **é
   colocável**, porque colocar é `set_block` do slot selecionado
-  ([player.gd:711](../../src/entities/player.gd#L711)).
+  ([player.gd:763](../../src/entities/player.gd#L763)).
 - **A cláusula que a perna 17 acrescentou, e ela é uma armadilha de gate.** `has_gravity` existe
   porque agora há **fila de atualização de bloco** com a 17 como única dona
   ([block_update_queue.gd:35](../../src/world/block_update_queue.gd#L35)); um bloco de troféu que
@@ -514,15 +514,15 @@ espécie não o fecha sozinha: ela dá o dado que uma árvore por arquétipo con
   **Troféu é `has_gravity` falso e `is_solid` falso**, e isso é decisão escrita antes da linha.
 - **A forma, com o material que a árvore tem.** Hoje há **três** superfícies por chunk —
   `_mat_opaque` (um `ShaderMaterial`, [voxel_world.gd:73](../../src/world/voxel_world.gd#L73),
-  criado em [`:153`](../../src/world/voxel_world.gd#L153)), `_mat_water`
-  ([`:74`](../../src/world/voxel_world.gd#L74), [`:154`](../../src/world/voxel_world.gd#L154)) e
+  criado em [`:596`](../../src/world/voxel_world.gd#L596)), `_mat_water`
+  ([`:74`](../../src/world/voxel_world.gd#L74), criado em [`:597`](../../src/world/voxel_world.gd#L597)) e
   `_mat_glass` ([`:75`](../../src/world/voxel_world.gd#L75), corpo em
-  [`:158-164`](../../src/world/voxel_world.gd#L158-L164)) — commitidas por índice em
-  [`:482-494`](../../src/world/voxel_world.gd#L482-L494), e uma face `Draw.ALPHA` vai **para o grupo
-  do vidro** ([`:459-461`](../../src/world/voxel_world.gd#L459-L461)). Então um troféu Alpha não pede
+  [`:601-607`](../../src/world/voxel_world.gd#L601-L607)) — commitidas por índice em
+  [`:1030-1034`](../../src/world/voxel_world.gd#L1030-L1034), e uma face `Draw.ALPHA` vai **para o grupo
+  do vidro** ([`:1002-1004`](../../src/world/voxel_world.gd#L1002-L1004)). Então um troféu Alpha não pede
   material novo: herda o do vidro, com o `roughness` de `0.25` dele e a banda de indiferença que é o
   **furo #48**. Quarto grupo de surface é outro preço — o comentário de
-  [`:479-481`](../../src/world/voxel_world.gd#L479-L481) existe justamente porque índice de surface
+  [`:1027-1029`](../../src/world/voxel_world.gd#L1027-L1029) existe justamente porque índice de surface
   errado passa quieto na suíte de triângulos. **Escolha: reusar Alpha/vidro, e dizer que o troféu é
   do mesmo pano da janela.** O tile novo entra **por último** no atlas, senão o `ATLAS_SEED`
   compartilhado ([voxel_atlas.gd:7](../../src/world/voxel_atlas.gd#L7)) reescreve os tiles pinados
@@ -542,21 +542,21 @@ espécie não o fecha sozinha: ela dá o dado que uma árvore por arquétipo con
 
 - **Braço A (escolhido): a morte escreve no inventário de quem matou**, do mesmo jeito que a
   lavra já faz — `drop := BlockDefs.drop_of(b)` e `inv.add(drop, 1)`
-  ([player.gd:679](../../src/entities/player.gd#L679), [`:688`](../../src/entities/player.gd#L688))
+  ([player.gd:731](../../src/entities/player.gd#L731), [`:740`](../../src/entities/player.gd#L740))
   — com a porta de recusa que já existe (`space_for` [inventory.gd:132](../../src/items/inventory.gd#L132),
   comentada em [`:129-131`](../../src/items/inventory.gd#L129-L131)). **Mas a lavra e a morte não têm
   a mesma saída, e isso tem de ser dito antes do código:** a lavra *recusa o golpe* quando não cabe
-  ([player.gd:680-681](../../src/entities/player.gd#L680-L681) zera `_mining_accum`), e uma morte não
+  ([player.gd:732-733](../../src/entities/player.gd#L732-L733) zera `_mining_accum`), e uma morte não
   pode ser recusada — o bicho já caiu. O primitivo certo é o retorno de `add()`, que a casa já
   define como "devolve o que **NAO** entrou" ([inventory.gd:168-169](../../src/items/inventory.gd#L168-L169)):
   entrada parcial, sobra **contada e impressa** via `hud.show_message` (o canal que a 14 respeitou:
   feedback da ação do próprio jogador fica, letreiro de criatura não), nunca perdida em silêncio. Os
-  comentários de [player.gd:303-304](../../src/entities/player.gd#L303-L304) e
+  comentários de [player.gd:312-313](../../src/entities/player.gd#L312-L313) e
   [inventory.gd:131](../../src/items/inventory.gd#L131) são a casa dizendo que hoje o que não coube
   simplesmente não acontece.
 - **Quem entrega o drop é `_on_wolf_died`, e ela hoje só conta.** O corpo do handler é
-  [main.gd:1084-1089](../../src/main.gd#L1084-L1089) e soma `stats["wolves_felled"]`
-  ([`:1089`](../../src/main.gd#L1089)); a conexão está em [`:484`](../../src/main.gd#L484). É o
+  [main.gd:1094-1099](../../src/main.gd#L1094-L1099) e soma `stats["wolves_felled"]`
+  ([`:1099`](../../src/main.gd#L1099)); a conexão está em [`:494`](../../src/main.gd#L494). É o
   lugar do drop, e é o lugar do **registro por espécie** do §3.13 — não um sinal novo.
 - **Braço B: `DropItem` no mundo** (entidade física, coleta por proximidade, persistência no
   save). Rejeitado porque nada no pedido depende dele, e porque introduz estado de mundo novo sem
@@ -568,8 +568,8 @@ espécie não o fecha sozinha: ela dá o dado que uma árvore por arquétipo con
   deles", e a forma honesta disso é o limiar contado do §3.13, não uma roleta rara. Chance rara
   **com semente**: o sorteio usa o riacho do próprio lobo/espécie, nunca `_population_rng`
   ([main.gd:97](../../src/main.gd#L97), semeada de verdade em
-  [`:433`](../../src/main.gd#L433) com a `"population:%d"` que a suíte de RNG reproduz em
-  [`:438`](../../src/main.gd#L438)) — a checagem `drop_nao_consome_rng_da_sessao` existe por
+  [`:443`](../../src/main.gd#L443) com a `"population:%d"` que a suíte de RNG reproduz em
+  [`:448`](../../src/main.gd#L448)) — a checagem `drop_nao_consome_rng_da_sessao` existe por
   isso, e o riacho novo é contado em `tests/simulation_rng_test.gd` (**27 checagens** hoje).
 
 ### 3.9 Censo, respawn e a matilha não podem ser compartilhados
@@ -578,24 +578,24 @@ A fila de respawn, o teto e as bandas do §2 são da matilha. Se a ave entrar po
 checagens publicadas param de dizer o que dizem (censo, spawn seguro, convivência). Decisão:
 **as aves têm censo próprio** (`BIRD_CAP`, número do §4 — com a cláusula do §3.6: se a 22 Fase 4
 pousar antes, o teto é o governor dela, não uma constante nova) e **não** tocam `_respawn_queue`
-([main.gd:103](../../src/main.gd#L103), consumida em [`:374-378`](../../src/main.gd#L374-L378), que é
+([main.gd:103](../../src/main.gd#L103), consumida em [`:384-388`](../../src/main.gd#L384-L388), que é
 devolver **vaga de lobo** à fila) nem `_population_rng` ([`:97`](../../src/main.gd#L97)); o lobo
 continua as 5–12 mentes que o contrato já soma. Consequência honesta, e ela tem número: as
 **283 checagens** do runner (pouso da 12) e as **367** de hoje (pouso da 24) incluem as do censo, do
 spawn seguro e da convivência — se a ave mexer em `wolves.size()`, o `OK censo de checagens` deixa
 de responder ao que respondia. Consequência de leitura: o F3 e o `diagnostics()`
-([main.gd:1358](../../src/main.gd#L1358)) passam a ter de dizer quantos lobos e quantas aves —
+([main.gd:1368](../../src/main.gd#L1368)) passam a ter de dizer quantos lobos e quantas aves —
 separados, nunca um `animals` único, que é o jeito como um censo compartilhado vira mentira. As
 chaves que já existem e **não** mudam de nome: `"wolves"` / `"wolves_alive"`
-([`:1363`](../../src/main.gd#L1363)), `"dens"` / `"den_components"`
-([`:1369-1370`](../../src/main.gd#L1369-L1370)), `"census_cap"` ([`:1380`](../../src/main.gd#L1380)).
+([`:1373`](../../src/main.gd#L1373)), `"dens"` / `"den_components"`
+([`:1379-1380`](../../src/main.gd#L1379-L1380)), `"census_cap"` ([`:1390`](../../src/main.gd#L1390)).
 Um `"birds"` ao lado é acréscimo; renomear `"wolves"` é quebrar três documentos por gosto.
 
 **E há um elo na frente desta perna que toca o mesmo censo.** A fila serializada põe a **27**
 (a boca da toca, `docs/planos/27-boca-da-toca.md`) antes da 20: ela deriva a boca do
 `world.edits`, dá teto de boca por chunk e **reajusta spawn e bandas da matilha** — incluindo a
 testemunha `esper_max_frames` do lote de malha. Quando a 20 abrir, as bandas de
-[main.gd:593](../../src/main.gd#L593) e o predicado de [`:805`](../../src/main.gd#L805) já são os da
+[main.gd:603](../../src/main.gd#L603) e o predicado de [`:815`](../../src/main.gd#L815) já são os da
 27, e a **re-derivação é obrigatória** (item 5 de "Branches": re-rome o gate na árvore resultante).
 Nada desta página cita número de banda como constante dela.
 
@@ -623,8 +623,8 @@ Nada desta página cita número de banda como constante dela.
   **não compila** (o array é tipado) e, se alguém trocar para `Array`, o `sort_custom` de
   [`:26`](../../src/persistence/tick_journal.gd#L26) perde a garantia de ordem e o hash muda por
   *causa errada*. (2) `_on_attacked` é um `if target is Wolf:` sem `else`
-  ([main.gd:1061-1063](../../src/main.gd#L1061-L1063)) e a mira itera `wolves`
-  ([`:909-914`](../../src/main.gd#L909-L914)) — no dia da 20 um alvo não-lobo **não sofre dano e não
+  ([main.gd:1071-1073](../../src/main.gd#L1071-L1073)) e a mira itera `wolves`
+  ([`:919-924`](../../src/main.gd#L919-L924)) — no dia da 20 um alvo não-lobo **não sofre dano e não
   imprime nada**. Esse é o **furo #76**, aberto pela página 27 com dono nomeado nesta perna; a 20
   chega nele junto com o fork (1), porque os dois são a mesma pergunta dita em dois arquivos: *quem é
   a criatura viva deste mundo?* A resposta cirúrgica é **uma base comum mínima** (`identity`, `alive`,
@@ -655,18 +655,18 @@ peças que a 20 ia construir.
 
 O pedido do dono é literal: *"preciso de um mundo mais vivo, pássaros, patos, galinhas, isso tudo com
 o habitat deles"*. Habitat, neste repositório, **já tem nome e já tem número**: o `enum Biome` de
-quatro valores ([world_gen.gd:97](../../src/world/world_gen.gd#L97)) com `biome_of(x, z, h)`
-([`:573`](../../src/world/world_gen.gd#L573)), `biome_at(x, z)` ([`:589`](../../src/world/world_gen.gd#L589))
-e `surface_block` ([`:609`](../../src/world/world_gen.gd#L609)) — a 09 transformou bioma em código, e
+quatro valores ([world_gen.gd:214](../../src/world/world_gen.gd#L214)) com `biome_of(x, z, h)`
+([`:978`](../../src/world/world_gen.gd#L978)), `biome_at(x, z)` ([`:994`](../../src/world/world_gen.gd#L994))
+e `surface_block` ([`:1014`](../../src/world/world_gen.gd#L1014)) — a 09 transformou bioma em código, e
 é isso que a escada abaixo pisa. **Nenhuma faixa nova de mundo é inventada aqui.**
 
 | Degrau | Espécie | Habitat lido do código | O que a árvore **não** tem e a perna escreve |
 |---|---|---|---|
-| 1 | **galinha** (TEMPERATE, junto de bancada/estrutura do jogador) | `Biome.TEMPERATE` [`:97`](../../src/world/world_gen.gd#L97); `surface_block` devolve GRASS/DIRT/SAND conforme a coluna [`:609`](../../src/world/world_gen.gd#L609) | corpo que **não** usa `VoxelBody` inteira (pastejo em superfície plana), fuga com raio curto, drop de `FEATHER` |
-| 2 | **pato** (WETLAND, lâmina d'água) | `Biome.WETLAND` [`:97`](../../src/world/world_gen.gd#L97); água é id 8 ([block_defs.gd:19](../../src/world/block_defs.gd#L19)) e `SEA_LEVEL` existe em `VoxelConfig` | o **nado** já tem número no lobo (`SWIM_RISE` [wolf.gd:147](../../src/entities/wolf.gd#L147), corpo [`:1224-1229`](../../src/entities/wolf.gd#L1224-L1229)) — a ave reusa a pergunta de superfície líquida, não escreve flutuabilidade nova |
-| 3 | **passarada** (céu, qualquer bioma aberto) | topo da coluna `surface_height` ([voxel_world.gd:819](../../src/world/voxel_world.gd#L819)); poleiro em `LEAVES` id 7 ([block_defs.gd:18](../../src/world/block_defs.gd#L18)) | **voo** não existe em lugar nenhum (§3.6); o bando é *steering* puro fora do horizonte |
-| 4 | **lobo** (matilha com toca, 09→16→27) | `SPAWN_BANDS` [main.gd:593](../../src/main.gd#L593), `_spawn_point_ok()` [`:805`](../../src/main.gd#L805), `_dens` [`:142`](../../src/main.gd#L142) | já pago — é o degrau de referência, não tarefa |
-| 5 | **urso** (FROZEN, caverna própria, hiberna) | `Biome.FROZEN` [`:97`](../../src/world/world_gen.gd#L97), neve id 5 ([block_defs.gd:16](../../src/world/block_defs.gd#L16)) | **dossiê 28**, não esta página |
+| 1 | **galinha** (TEMPERATE, junto de bancada/estrutura do jogador) | `Biome.TEMPERATE` [`:214`](../../src/world/world_gen.gd#L214); `surface_block` devolve GRASS/DIRT/SAND conforme a coluna [`:1014`](../../src/world/world_gen.gd#L1014) | corpo que **não** usa `VoxelBody` inteira (pastejo em superfície plana), fuga com raio curto, drop de `FEATHER` |
+| 2 | **pato** (WETLAND, lâmina d'água) | `Biome.WETLAND` [`:214`](../../src/world/world_gen.gd#L214); água é id 8 ([block_defs.gd:19](../../src/world/block_defs.gd#L19)) e `SEA_LEVEL` existe em `VoxelConfig` | o **nado** já tem número no lobo (`SWIM_RISE` [wolf.gd:147](../../src/entities/wolf.gd#L147), corpo [`:1224-1229`](../../src/entities/wolf.gd#L1224-L1229)) — a ave reusa a pergunta de superfície líquida, não escreve flutuabilidade nova |
+| 3 | **passarada** (céu, qualquer bioma aberto) | topo da coluna `surface_height` ([voxel_world.gd:1373](../../src/world/voxel_world.gd#L1373)); poleiro em `LEAVES` id 7 ([block_defs.gd:18](../../src/world/block_defs.gd#L18)) | **voo** não existe em lugar nenhum (§3.6); o bando é *steering* puro fora do horizonte |
+| 4 | **lobo** (matilha com toca, 09→16→27) | `SPAWN_BANDS` [main.gd:603](../../src/main.gd#L603), `_spawn_point_ok()` [`:815`](../../src/main.gd#L815), `_dens` [`:142`](../../src/main.gd#L142) | já pago — é o degrau de referência, não tarefa |
+| 5 | **urso** (FROZEN, caverna própria, hiberna) | `Biome.FROZEN` [`:214`](../../src/world/world_gen.gd#L214), neve id 5 ([block_defs.gd:16](../../src/world/block_defs.gd#L16)) | **dossiê 28**, não esta página |
 
 A escada é o corte do pedido: **a 20 entrega os degraus 1–3 e o mecanismo (tabela + curva + censo
 próprio); o degrau 5 é a 28 com dossiê e gate próprios**, porque o urso é a única peça do lote que
@@ -677,13 +677,13 @@ pede estado novo de mundo (caverna) e comportamento sazonal (hibernação) ao me
 ([`:16`](../../src/rendering/weather.gd#L16)), `chuva`/`molhado` ([`:28-29`](../../src/rendering/weather.gd#L28-L29))
 e `pedir_chuva()` ([`:53`](../../src/rendering/weather.gd#L53)) — e **`chuva` hoje é lida só por
 `main.gd` e por `src/rendering/`** (a_sink `_apply_clima` em
-[main.gd:1486-1488](../../src/main.gd#L1486-L1488) escreve o valor nos dois materiais; o CLI
-`--weather=` entra em [`:1471-1473`](../../src/main.gd#L1471-L1473)). Uma criatura que segurasse a
+[main.gd:1496-1498](../../src/main.gd#L1496-L1498) escreve o valor nos dois materiais; o CLI
+`--weather=` entra em [`:1481-1483`](../../src/main.gd#L1481-L1483)). Uma criatura que segurasse a
 referência do nó leria estado de mundo a partir do render, e é o contrário do que a casa faz.
 **A casa já tem a porta, e ela tem nome:** o padrão `Callable` entregue por `main.gd` —
-`wolves_provider` ([audio_director.gd:106](../../src/audio/audio_director.gd#L106), consumido em
-[` :499`](../../src/audio/audio_director.gd#L499)), `bench_provider`
-([player.gd:106](../../src/entities/player.gd#L106), lido em [` :222`](../../src/entities/player.gd#L222)),
+`wolves_provider` ([audio_director.gd:164](../../src/audio/audio_director.gd#L164), consumido em
+[` :575`](../../src/audio/audio_director.gd#L575)), `bench_provider`
+([player.gd:115](../../src/entities/player.gd#L115), lido em [` :231`](../../src/entities/player.gd#L231)),
 `roster_provider` ([mind_oracle.gd:64](../../src/ai/mind_oracle.gd#L64)) — e o comentário do próprio
 `Weather` nomeia a regra: "pela mesma porta do `llm_status_provider`: **leitura, nunca o objeto do
 lado de lá**" ([weather.gd:100-101](../../src/rendering/weather.gd#L100-L101)). A 20 escolhe o
@@ -695,7 +695,7 @@ sua própria pauta), e o fork fica registrado com as pontas:
   linha em `main.gd` + uma curva — **zero nó novo, zero campo de save**.
 - **C (rejeitado):** mover `Weather` para dono de estado em `src/core/`. Custo: a CLI
   `--weather=`, a sonda §5.4 da 23 e `diagnostics()["weather"]`
-  ([main.gd:1400](../../src/main.gd#L1400)) estão ligados no nó de render; mover o dono é reescrever
+  ([main.gd:1410](../../src/main.gd#L1410)) estão ligados no nó de render; mover o dono é reescrever
   a Fase 2 da 23 — perna que **já passou o gate dela**, e o contrato proíbe "melhorar" sistema que
   passou no próprio portão.
 - Isso é o **furo #79**, dono perna 20, pago **só** quando o clima deixar de ser enfeite e virar
@@ -717,16 +717,16 @@ primeiro não é o que a página antiga dizia:
    espécie**: a cada abate, `stats` incrementa a chave da espécie, e ao atingir o limiar o próximo
    abate **garante** a cabeça (a roleta rara continua ao lado como chance extra). Onde mora a
    contagem importa, e a árvore tem uma armadilha nomeável: **`stats` é gravado e nunca lido** — a
-   chave `"stats"` sai no dicionário de save ([main.gd:1129](../../src/main.gd#L1129)), mas o
+   chave `"stats"` sai no dicionário de save ([main.gd:1139](../../src/main.gd#L1139)), mas o
    `load_game()` restaura `gen_version`, `wolves`, `edits`, `player`, `aether`, `dens`, `tick`,
-   `elapsed` ([`:1154`](../../src/main.gd#L1154) em diante) e **não toca em `stats`**. Um registro de
+   `elapsed` ([`:1164`](../../src/main.gd#L1164) em diante) e **não toca em `stats`**. Um registro de
    abates em `stats` acordaria zerado a cada load, que é a classe do achado do `COLOR` escrito e não
    lido (**furo #43**, pago pela 23). A 20 resolve **por construção**: o ledger de avanço é o
    **próprio inventário** — `count_of(b)` ([inventory.gd:114](../../src/items/inventory.gd#L114))
    pergunta quantas cabeças o jogador tem, e o inventário **já** é salvo e restaurado aditivo
-   ([main.gd:1197-1202](../../src/main.gd#L1197-L1202)). **Nenhuma chave nova de save, nenhum
+   ([main.gd:1207-1212](../../src/main.gd#L1207-L1212)). **Nenhuma chave nova de save, nenhum
    `FORMAT_VERSION`.** O contador de abate vivo fica em `stats["wolves_felled"]`
-   ([`:1089`](../../src/main.gd#L1089)) como está, e a checagem do gate é a que **confirma que o
+   ([`:1099`](../../src/main.gd#L1099)) como está, e a checagem do gate é a que **confirma que o
    inventário atravessa o load com a cabeça dentro** — se um dia `stats` ganhar leitura explícita,
    isso é decisão de versão, escrita no status.
 3. **Uso: "avançar no mundo" tem onde cair, e não é código novo.** Os cinco eixos de progressão do
@@ -740,13 +740,13 @@ primeiro não é o que a página antiga dizia:
    item colocado, empilhável, com nome, tile e `count_of()` lido. O gancho fica escrito como contrato
    entre esta página e a futura perna de progressão, e é por isso que a cabeça é **bloco id** (braço A
    do §3.7) e não chave de inventário: "avançar no mundo" no mundo voxel desta casa significa **deixar
-   algo no mundo**, e colocar já existe ([player.gd:711](../../src/entities/player.gd#L711)).
+   algo no mundo**, e colocar já existe ([player.gd:763](../../src/entities/player.gd#L763)).
 - **Os sete pontos que a cabeça toca, um por um:** `enum Block`
   ([block_defs.gd:10-23](../../src/world/block_defs.gd#L10-L23)) → a tabela de
   `init_tables()` ([`:89`](../../src/world/block_defs.gd#L89)) → o tile novo **no fim** do atlas
   ([voxel_atlas.gd:10](../../src/world/voxel_atlas.gd#L10), com o `ATLAS_SEED` de `20260116` do
   [`:7`](../../src/world/voxel_atlas.gd#L7) intocado) → o writer de drop na morte
-  ([main.gd:1084-1089](../../src/main.gd#L1084-L1089)) → `count_of()`
+  ([main.gd:1094-1099](../../src/main.gd#L1094-L1099)) → `count_of()`
   ([inventory.gd:114](../../src/items/inventory.gd#L114)) → o `swatch`/`display_name` do HUD
   ([block_defs.gd:202](../../src/world/block_defs.gd#L202), [`:260`](../../src/world/block_defs.gd#L260))
   → a checagem de **não-colisão** (§3.7: `is_solid` falso, `has_gravity` falso) e, por último, o
@@ -768,10 +768,10 @@ primeiro não é o que a página antiga dizia:
   perdido (`reinforce` [mind.gd:129-138](../../src/ai/mind.gd#L129-L138)), lida pela utilidade no
   mesmo tick. **E há uma quarta cadência que esta página não pode ignorar, porque a perna 24 deu nome
   a ela:** cada bloco que um bicho ou um troféu escreve passa por `_mark()`
-  ([voxel_world.gd:640-658](../../src/world/voxel_world.gd#L640-L658)) e entra na fila de remalha
+  ([voxel_world.gd:1194-1212](../../src/world/voxel_world.gd#L1194-L1212)) e entra na fila de remalha
   sob o teto de **8 000 µs** ([`:55`](../../src/world/voxel_world.gd#L55), perguntado em duas
-  unidades — [`:322`](../../src/world/voxel_world.gd#L322) antes de um chunk entrar e
-  [`:336`](../../src/world/voxel_world.gd#L336) no laço de nível). Um chunk deste mundo custa
+  unidades — [`:797`](../../src/world/voxel_world.gd#L797) antes de um chunk entrar e
+  [`:812`](../../src/world/voxel_world.gd#L812) no laço de nível). Um chunk deste mundo custa
   **45,04 – 152,74 ms** medidos ([docs/melhorias-status.md](../melhorias-status.md), a re-medição de
   `95d519a`), ou seja: **não existe criatura que escreva no mundo de graça**, e por isso a escada de
   fauna do §3.12 pôs as aves fora de `world.edits`
@@ -796,7 +796,7 @@ primeiro não é o que a página antiga dizia:
   drop: um `Dictionary` por morte, fora do caminho quente. **O bando é o lugar onde esta pergunta se
   responde errada**: a casa já tem o precedente de *não* alocar — `pack_of()` devolve o buffer da
   sessão e o comentário diz que é isso que permite a leitura de 20 Hz sem alocar
-  ([main.gd:940-946](../../src/main.gd#L940-L946)). Um `flock_of()` que montasse um `Array` novo por
+  ([main.gd:950-956](../../src/main.gd#L950-L956)). Um `flock_of()` que montasse um `Array` novo por
   ave por tick seria a terceira alocação sem medição no HOT, ao lado das duas que o contrato já
   nomeia (o blackboard e o `PackedInt32Array` da difusão).
 - **Como sei que ficou melhor — e o log existe?** Não existe log dessa régua ainda, então o
@@ -848,8 +848,8 @@ godot --headless --path . tests/smoke_test.tscn
    que paga o **furo #24** (§2 desta página: `setup()` → `_build_tree()` por lobo, nenhum `.tres`).
 9. **`passaro_nao_anda_no_chao`** e **`passaro_pousa_em_copa`** — `y` médio acima do topo da coluna
    lido pela régua do mundo em execução (`surface_height`
-   [voxel_world.gd:819](../../src/world/voxel_world.gd#L819); a homônima de geração em
-   [world_gen.gd:188](../../src/world/world_gen.gd#L188) é a do terreno antes das edições, e a
+   [voxel_world.gd:1373](../../src/world/voxel_world.gd#L1373); a homônima de geração em
+   [world_gen.gd:312](../../src/world/world_gen.gd#L312) é a do terreno antes das edições, e a
    diferença entre as duas é justamente `world.edits`) e o poleiro é célula de `LEAVES` id 7
    ([block_defs.gd:18](../../src/world/block_defs.gd#L18)).
 10. **`passaro_foge_na_aproximacao`** — distância em que a fuga dispara, impressa ao lado dos
@@ -860,12 +860,12 @@ godot --headless --path . tests/smoke_test.tscn
     `dropped_ticks == 0` e a soma das árvores dentro do que o teto de 12 mentes já compromete
     ([main.gd:10-17](../../src/main.gd#L10-L17)).
 12. **`lobo_morto_dropa_carne`** — nasce **vermelho contra a árvore de hoje**: `_on_wolf_died` é
-    uma linha de contador ([`main.gd:1084-1089`](../../src/main.gd#L1084-L1089), `stats["wolves_felled"] += 1`)
+    uma linha de contador ([`main.gd:1094-1099`](../../src/main.gd#L1094-L1099), `stats["wolves_felled"] += 1`)
     e zero drop. N mortes produzem o ledger impresso, com a recusa de espaço contando junto
     (`space_for` [inventory.gd:132](../../src/items/inventory.gd#L132)) e a sobra devolvida por
     `add()` ([`:168-169`](../../src/items/inventory.gd#L168-L169)) **impressa**, nunca perdida.
 13. **`trofeu_e_colocavel_e_nao_e_ancora`** e **`trofeu_nao_tem_gravidade`** — a cabeça colocada
-    vira célula no mundo ([player.gd:711](../../src/entities/player.gd#L711)), **não** é sólida
+    vira célula no mundo ([player.gd:763](../../src/entities/player.gd#L763)), **não** é sólida
     (`is_solid` [block_defs.gd:168](../../src/world/block_defs.gd#L168)), **não** é opaca
     ([`:172`](../../src/world/block_defs.gd#L172)) e **não** cai
     ([`has_gravity` `:178`](../../src/world/block_defs.gd#L178)) — a cláusula que protege as pernas
@@ -875,12 +875,12 @@ godot --headless --path . tests/smoke_test.tscn
     ([voxel_body.gd:176-181](../../src/entities/voxel_body.gd#L176-L181)) não pode ler um bife ou um
     troféu como parede. Paga o número do §3.7.
 14. **`drop_nao_consome_rng_da_sessao`** — o riacho novo não toca `_population_rng`
-    ([main.gd:97](../../src/main.gd#L97), semeada em [`:433`](../../src/main.gd#L433) e reproduzida
-    em [`:438`](../../src/main.gd#L438)); a mesma semente devolve a mesma sequência de spawns já
+    ([main.gd:97](../../src/main.gd#L97), semeada em [`:443`](../../src/main.gd#L443) e reproduzida
+    em [`:448`](../../src/main.gd#L448)); a mesma semente devolve a mesma sequência de spawns já
     conferida por `tests/simulation_rng_test.gd` (**27 checagens**).
 15. **`aves_nao_movem_o_censo_da_matilha`** — `WOLF_COUNT`, `CENSUS_CAP` e as contagens publicadas
     da matilha inalterados com aves vivas no mapa, e `diagnostics()`
-    ([main.gd:1358](../../src/main.gd#L1358)) dizendo lobos e aves **separados** — a chave
+    ([main.gd:1368](../../src/main.gd#L1368)) dizendo lobos e aves **separados** — a chave
     `"wolves"` continua sendo lobos (§3.9: renomeá-la é quebrar três documentos por gosto).
 16. **`decisao_nao_vem_do_oraculo`** — o cenário de alcance rodado com o oráculo nunca consultado
     devolve a mesma sequência de `intent` (mandato 2; a cena de prova do oráculo é própria,
@@ -892,14 +892,14 @@ godot --headless --path . tests/smoke_test.tscn
     [aether_reactions_test.gd:162](../../tests/aether_reactions_test.gd#L162) com **367** nesta
     leitura (a 16 subiu 225 → 240, a 12 → 283, a 22 Fase 3 e a 24 → 367) e a linha que a cobra é o
     rodapé `_check(_checks + 1 == EXPECTED_CHECKS, "censo de checagens", …)`
-    ([`:3257`](../../tests/aether_reactions_test.gd#L3257)). O `EXPECTED_CHECKS` do áudio
+    ([`:3303`](../../tests/aether_reactions_test.gd#L3303)). O `EXPECTED_CHECKS` do áudio
     ([audio_test.gd:25](../../tests/audio_test.gd#L25), **73**) só se a metade sonora for aprovada
     com asset novo — e aí com SHA na proveniência antes do commit.
 19. **`duas_especies_no_jogo`** — a checagem que paga o **furo #76** e é, por isso, a primeira que
     a perna deve conseguir escrever vermelha: um roster com lobo **e** ave exige que
-    `_on_attacked` ([main.gd:1061-1063](../../src/main.gd#L1061-L1063), hoje um `if target is Wolf`
+    `_on_attacked` ([main.gd:1071-1073](../../src/main.gd#L1071-L1073), hoje um `if target is Wolf`
     sem `else`) aplique dano ao não-lobo, que `targets_under_crosshair()`
-    ([`:909-914`](../../src/main.gd#L909-L914)) devolva os dois, e que `state_hash()` itere o roster
+    ([`:919-924`](../../src/main.gd#L919-L924)) devolva os dois, e que `state_hash()` itere o roster
     misto sem trocar `Array[Wolf]` ([tick_journal.gd:22-26](../../src/persistence/tick_journal.gd#L22-L26))
     por `Array` a descoberto. Imprime `especies_no_roster`, `dano_aplicado`, `alvos_na_mira`. Sem
     esta checagem a segunda espécie entra muda: o alvo não-lobo **não sofre dano e não imprime
@@ -911,19 +911,19 @@ godot --headless --path . tests/smoke_test.tscn
     deles"), e o motivo de não ser uma checagem só do lobo.
 21. **`trofeu_atravessa_o_load`** — colocar a cabeça, gravar, carregar, e `count_of()`
     ([inventory.gd:114](../../src/items/inventory.gd#L114)) devolvê-la — o `inv` vai ao disco em
-    [main.gd:1132](../../src/main.gd#L1132) e volta em [`:1199-1200`](../../src/main.gd#L1199-L1200).
+    [main.gd:1142](../../src/main.gd#L1142) e volta em [`:1209-1210`](../../src/main.gd#L1209-L1210).
     A cláusula dura é **nenhuma chave nova de save**: `git diff --name-only main..HEAD --
     src/persistence` vazio e `FORMAT_VERSION` intocado, e a checagem imprime que o ledger lido é o
-    inventário, não `stats` — que é gravado ([`:1129`](../../src/main.gd#L1129)) e **nunca lido no
+    inventário, não `stats` — que é gravado ([`:1139`](../../src/main.gd#L1139)) e **nunca lido no
     load** (§3.13).
 22. **`chuva_nao_move_fauna`** — o braço (a) do §3.12 precisa de testemunha, senão é ausência com
-    sorte: a mesma semente com `--weather=` ([main.gd:1471-1473](../../src/main.gd#L1471-L1473)) e
+    sorte: a mesma semente com `--weather=` ([main.gd:1481-1483](../../src/main.gd#L1481-L1483)) e
     sem ele devolve a **mesma** sequência de `intent` das aves. Espelha a checagem que a Fase 2 da
-    23 já tem em [`tests/smoke_test.gd:1564`](../../tests/smoke_test.gd#L1564)
+    23 já tem em [`tests/smoke_test.gd:1713`](../../tests/smoke_test.gd#L1713)
     (`chuva_nao_escreve_o_mundo`), e é o **furo #79** registrado com o número que o reabre.
 23. **`fauna_nao_infla_o_edits`** — aves vivas, nenhum cavar: `world.edits`
     ([voxel_world.gd:62](../../src/world/voxel_world.gd#L62)) continua de tamanho inalterado e
-    `pending_meshes()` ([`:514`](../../src/world/voxel_world.gd#L514)) volta a zero dentro da mesma
+    `pending_meshes()` ([`:1063`](../../src/world/voxel_world.gd#L1063)) volta a zero dentro da mesma
     janela do lote. É a cláusula que deixa o teto de 8 000 µs da perna 24
     ([`:55`](../../src/world/voxel_world.gd#L55)) fora da conta das aves, e a testemunha de que o
     **#75** da página 27 não ganhou um segundo comprador sem dono.
@@ -933,7 +933,7 @@ godot --headless --path . tests/smoke_test.tscn
 - **Nenhum `Channel.COUNT`, `FORMAT_VERSION` ou `GEN_VERSION`**
   ([aether_field.gd:9](../../src/world/aether_field.gd#L9),
   [tick_journal.gd:4](../../src/persistence/tick_journal.gd#L4),
-  [world_gen.gd:9](../../src/world/world_gen.gd#L9)). Canal de morte é dossiê 03; árvore de
+  [world_gen.gd:26](../../src/world/world_gen.gd#L26)). Canal de morte é dossiê 03; árvore de
   parentesco é 13, que é última por causa disso.
 - **Nada de LLM ou oráculo em movimento, alcance, voo, dano ou drop** — mandato 2, inegociável
   aqui e em qualquer espécie nova.
@@ -1050,8 +1050,8 @@ página 28; e o **governador de orçamento da 22 Fase 4** pode chegar antes e en
   [voxel_body.gd:181](../../src/entities/voxel_body.gd#L181)), o contador de tentativas, a
   desistência e a memória — e é isso que a página cobra, não o pulo.
 - **"Drops são fracos"** — são **zero**: dos dois consumidores de `died`, um só incrementa contador
-  ([main.gd:1084-1089](../../src/main.gd#L1084-L1089)) e o outro só toca um som
-  ([audio_director.gd:412-413](../../src/audio/audio_director.gd#L412-L413)); nenhum escreve no
+  ([main.gd:1094-1099](../../src/main.gd#L1094-L1099)) e o outro só toca um som
+  ([audio_director.gd:491-492](../../src/audio/audio_director.gd#L491-L492)); nenhum escreve no
   inventário.
 - **"Drops como carne, pena e troféu"** — não há item fora de id de bloco: `item == bloco`
   ([inventory.gd:29](../../src/items/inventory.gd#L29)) e os grep de `MEAT`, `FEATHER`, `feather`,
@@ -1084,11 +1084,11 @@ página 28; e o **governador de orçamento da 22 Fase 4** pode chegar antes e en
   esta perna: ela é a primeira compradora. Não é peça a "ligar", é peça a escrever.
 - **"O mundo ainda não respira sozinho"** — era verdade sobre o **mundo de blocos** quando a página
   foi escrita, e a 12 mudou isso: hoje há **três** escritores, o jogador
-  ([player.gd:685](../../src/entities/player.gd#L685),
-  [`:711`](../../src/entities/player.gd#L711)) e o lobo escrevendo `AIR` no fim do cavar
+  ([player.gd:737](../../src/entities/player.gd#L737),
+  [`:763`](../../src/entities/player.gd#L763)) e o lobo escrevendo `AIR` no fim do cavar
   ([wolf.gd:1204](../../src/entities/wolf.gd#L1204)). Falsa sobre o Éter sempre foi: ele difunde 4×/s
   ([main.gd:27](../../src/main.gd#L27)) e os corpos são recolhidos 1×/s
-  ([`:31`](../../src/main.gd#L31), `_reap_corpses()` em [`:1002`](../../src/main.gd#L1002)). O que falta
+  ([`:31`](../../src/main.gd#L31), `_reap_corpses()` em [`:1012`](../../src/main.gd#L1012)). O que falta
   respirar é vida com input zero de **espécies que não sejam o lobo** — um bloco a menos por pata é
   fôlego do terreno, não do palco vivo que ele pediu, e é isso que a pauta compra.
 

@@ -223,7 +223,7 @@ o que existe hoje é o que os §§5.3–5.4, o §18 e o §19 pagaram com gate.
 | o nó de transporte | `mind_oracle.gd:42` `var _http: HTTPRequest = null`, criado em `mind_oracle.gd:62`, timeout em `mind_oracle.gd:64`, conectado em `mind_oracle.gd:66` |
 | a chamada | `bb13752:src/ai/mind_oracle.gd:122` `_http.request(server_url + "/v1/chat/completions", auth_headers(), HTTPClient.METHOD_POST, JSON.stringify(payload))` |
 | a resposta | `bb13752:src/ai/mind_oracle.gd:151` `_on_response`, com o `_clean` de 140 caracteres em `bb13752:src/ai/mind_oracle.gd:199` |
-| o que **não** é transporte | o agendamento (`_process` [`:71`](../../src/ai/mind_oracle.gd#L71)), o roster round-robin ([`:85-91`](../../src/ai/mind_oracle.gd#L85-L91)), o recuo (`RETRY_COOLDOWN` [`:13`](../../src/ai/mind_oracle.gd#L13), `LOADING_COOLDOWN` [`:28`](../../src/ai/mind_oracle.gd#L28)), a chave do servidor ([`:19-20`](../../src/ai/mind_oracle.gd#L19-L20), [`:219`](../../src/ai/mind_oracle.gd#L219)), o prompt ([`:131`](../../src/ai/mind_oracle.gd#L131)), a narrativa pública ([`:96`](../../src/ai/mind_oracle.gd#L96)) e o `narration_ready` ([`:9`](../../src/ai/mind_oracle.gd#L9)) |
+| o que **não** é transporte | o agendamento (`_process` [`:123`](../../src/ai/mind_oracle.gd#L123)), o roster round-robin ([`:153-159`](../../src/ai/mind_oracle.gd#L153-L159)), o recuo (`RETRY_COOLDOWN` [`:36`](../../src/ai/mind_oracle.gd#L36), `LOADING_COOLDOWN` [`:28`](../../src/ai/mind_oracle.gd#L28)), a chave do servidor ([`:43-44`](../../src/ai/mind_oracle.gd#L43-L44), [`:402`](../../src/ai/mind_oracle.gd#L402)), o prompt ([`:315`](../../src/ai/mind_oracle.gd#L315)), a narrativa pública ([`:86`](../../src/ai/mind_oracle.gd#L86)) e o `narration_ready` ([`:30`](../../src/ai/mind_oracle.gd#L30)) |
 
 É esta separação que o §6.2 explora: **a ponte é ~60 linhas; os outros ~200 são a mente do
 oráculo**, e ela não muda quando a ponte muda. O pedido do dono ("a camada Python precisa virar um
@@ -271,22 +271,22 @@ A saída do oráculo tem exatamente **três consumidores** em `src/`, todos de l
 - [`src/main.gd:217`](../../src/main.gd#L217) — injeta o `narration_provider` no HUD chamando
   `oracle.narration_of(id)`;
 - [`src/ui/hud.gd:276-277`](../../src/ui/hud.gd#L276-L277) — imprime `ia:` no F3;
-- o `narration_ready` ([`src/ai/mind_oracle.gd:9`](../../src/ai/mind_oracle.gd#L9)) que o lobo não
+- o `narration_ready` ([`src/ai/mind_oracle.gd:30`](../../src/ai/mind_oracle.gd#L30)) que o lobo não
   consome: **nenhum** `connect(` a este sinal existe em `src/` hoje. Ele é a superfície para o
   futuro MindsInspector, e a Fase 5 da tabela do §5.6 é o comprador que faltava.
 
-E a única porta de **entrada** é o roster (`roster_provider`, [`:40`](../../src/ai/mind_oracle.gd#L40),
-ligado em [`src/main.gd:225`](../../src/main.gd#L225) com `Callable(self, "wolves_roster")`) mais os
+E a única porta de **entrada** é o roster (`roster_provider`, [`:64`](../../src/ai/mind_oracle.gd#L64),
+ligado em [`src/main.gd:229`](../../src/main.gd#L229) com `Callable(self, "wolves_roster")`) mais os
 campos injetáveis de `server_url`/`request_timeout`/`api_key`/`ready_provider`
 ([`:32-40`](../../src/ai/mind_oracle.gd#L32-L40)); o `ready_provider` é ligado pelo hospedeiro em
-[`src/main.gd:297`](../../src/main.gd#L297). Nada de `Wolf`, `VoxelWorld` ou `Player` chama o oráculo.
+[`src/main.gd::307.
 A regra do dono — "a mente propõe, as regras dispõem" — hoje é verdadeira **por topologia**: não existe
 caminho do oráculo para a intenção. A Fase 1 tem de manter a topologia, e o §7.1 registra que topologia
 não é prova.
 
 ### 2.4 O que o F3 já diz sobre a IA, e o que ele não diz
 
-`diagnostics()` de [`src/main.gd:1294`](../../src/main.gd#L1294) expõe `"llm": llm_host.diagnostics()`,
+`diagnostics()` de [`src/main.gd:1368`](../../src/main.gd#L1368) expõe `"llm": llm_host.diagnostics()`,
 que por sua vez (`llm_server_host.gd:159` — aposentado no Passo 4 do dossiê 22, commit 5138549)
 devolve
 `state`, `pid`, `boot_ms`, `loading_503`, `retries`, `requests`, `kills`, `spawned`, `detail` e `url` —
@@ -297,8 +297,8 @@ em `llm_server_host.gd:152-153`); o `server_url` que define a porta também é l
 (`llm_server_host.gd:189`).
 
 **Não há** tokens/s, µs de decodificação, profundidade de fila, taxa de cache nem memória do contexto —
-e os contadores do próprio oráculo (`requests_issued` `mind_oracle.gd:56`, `last_status`
-`mind_oracle.gd:57`, `last_reason` `mind_oracle.gd:58`) não aparecem em `diagnostics()` nem no HUD:
+e os contadores do próprio oráculo (`requests_issued` `mind_oracle.gd:105`, `last_status`
+`mind_oracle.gd:106`, `last_reason` `mind_oracle.gd:107`) não aparecem em `diagnostics()` nem no HUD:
 `grep -n "requests_issued\|last_status\|last_reason" src/main.gd src/ui/hud.gd` devolve **vazio**. O
 prompt pede isso e o mandato 5 do contrato exige — hoje a observabilidade do oráculo é uma string de
 erro. O §5.5 fecha isso antes de fechar qualquer mecânica nova.
@@ -436,7 +436,7 @@ não levanta processo nenhum de IA. Checagem `transporte_http_zerado` no runner,
 `oracle_cache` (hash → resposta, §6.5), `BeliefVerifier` mínimo (§7.1) e as métricas do §2.4 no F3.
 Gate: `af_cache_determina_replay` (a mesma semente duas vezes, com o modelo desligado na segunda,
 devolve a mesma frase) e `budget_do_oraculo_nao_estoura_a_arvore` — `worst_sim_ms` do cenário de
-reação dentro do `SubtreeGuard` de **400 µs** ([`src/entities/wolf.gd:448-449`](../../src/entities/wolf.gd#L448-L449)),
+reação dentro do `SubtreeGuard` de **400 µs** ([`src/entities/wolf.gd:452-453`](../../src/entities/wolf.gd#L452-L453)),
 porque a regra de bolso do contrato é que o que vai em `_sim_tick` divide os 50 ms do passo com a
 matilha do momento ([`docs/engine/simclock.md:21`](../engine/simclock.md#L21)) — cinco lobos no boot,
 teto de censo 12, e o laço percorre `wolves` e não um literal
@@ -552,7 +552,7 @@ põe `mind.kind`, `intent` e as crenças ordenadas é [`:35`](../../src/persiste
 Um modelo amostrado não é determinístico. A resposta é a §6.5: **CI lê cache**, e a checagem que
 garante que rodar sem modelo não move hash **já existe e está verde** —
 `journal_hash_inalterado_sem_escolha`
-([`tests/aether_reactions_test.gd:3825`](../../tests/aether_reactions_test.gd#L3825), registrada no
+([`tests/aether_reactions_test.gd:3871`](../../tests/aether_reactions_test.gd#L3871), registrada no
 runner em [`:36`](../../tests/aether_reactions_test.gd#L36)): ela prova os dois lados, o de que o
 que **não** está na projeção não move o hash e o de que uma confiança mexida na mesma chave move.
 O que a Fase 1 acrescenta a esse contrato é o terceiro lado: **com cache, o texto tem de ser o mesmo**
@@ -585,20 +585,20 @@ Registrado antes do código porque é isto que o §0 de uma próxima re-derivaç
    [`:862`](../../src/entities/wolf.gd#L862) `intent = _scorer.choose(...)`, com a histerese de
    `min_lead` 0,06 (`src/ai/utility_scorer.gd:41`) e o intervalo mínimo de 0,45 s (`:42`). O que já
    **registra consequência** é a mente: `Mind.remember` ([`src/ai/mind.gd:45`](../../src/ai/mind.gd#L45))
-   grava o átomo e chama `_drift` ([`:56-64`](../../src/ai/mind.gd#L56-L64)), que **muda a
+   grava o átomo e chama `_drift` ([`:87-95`](../../src/ai/mind.gd#L87-L95)), que **muda a
    personalidade a partir do histórico** — `caution` sobe com `hurt`, `aggression` sobe com `win` e
    cai com `hurt`, `curiosity` cai com `fed` — e `_consolidate`
    ([`:67-74`](../../src/ai/mind.gd#L67-L74)) converte o que transbordou do `EPISODIC_CAP` de 24
    ([`:7`](../../src/ai/mind.gd#L7)) em crença com `confidence` e `source`. Então a Fase 3 **não**
    começa do zero: o estado de "quem esta criatura virou" existe e é lido
-   (`temperament()` [`:41`](../../src/ai/mind.gd#L41)), com decaimento por minuto
-   (`decay` [`:133`](../../src/ai/mind.gd#L133)) e soleira de uso (`believes`
-   [`:119`](../../src/ai/mind.gd#L119)). Falta exatamente uma coisa para virar UCB1: **a curva de
+   (`temperament()` [`:72`](../../src/ai/mind.gd#L72)), com decaimento por minuto
+   (`decay` [`:164`](../../src/ai/mind.gd#L164)) e soleira de uso (`believes`
+   [`:150`](../../src/ai/mind.gd#L150)). Falta exatamente uma coisa para virar UCB1: **a curva de
    resultado por opção**. Hoje o `scored()` do scorer
    ([`src/ai/utility_scorer.gd:54`](../../src/ai/utility_scorer.gd#L54)) pondera o presente e o
    temperamento, e nada nele guarda `(vitórias, tentativas, variância)` por tática — o termo de
    exploração `sqrt(2 ln N / n_i)` precisa de `N` e `n_i` por **par arquétipo × tática**, e o
-   `breakdown()` ([`:109`](../../src/ai/utility_scorer.gd#L109)) é a superfície onde ele mora. Isto é
+   `breakdown()` ([`:121`](../../src/ai/utility_scorer.gd#L121)) é a superfície onde ele mora. Isto é
    Fase 3, é pequeno, e é **por cima do estado que já existe** — não uma estrutura nova.
 4. **"Manter a opção de servidor externo como fallback."** — não vem escrito assim no prompt, mas é
    o que a leitura "substituir gradualmente" sugere, e eu recuso: dual-path é a primeira forma de
@@ -852,7 +852,7 @@ o hash tem de registrar é a do **checkout**, não a do editor.
 
 O §5.1 prometia uma checagem que **nasce vermelha**. Ela existe, roda, e o vermelho é número, não
 adjetivo. `_test_extensao_carrega_classe`
-([`tests/aether_reactions_test.gd:5585`](../../tests/aether_reactions_test.gd#L5585)) entrou no fim da
+([`tests/aether_reactions_test.gd:5631`](../../tests/aether_reactions_test.gd#L5631)) entrou no fim da
 lista de testes (`:49`) e imprime, nesta ordem, as cinco premissas de que o Passo 1 é dono:
 
 1. **descritor no disco** — `FileAccess.file_exists("res://native/af_mind/af_mind.gdextension")`;
@@ -1791,11 +1791,11 @@ chave externa `KEY_ENV`/`KEY_FILE` (`5138549:src/ai/mind_oracle.gd:31`) — quem
 `llama-server` na mão lê as mesmas duas fontes. O que morre: o `LOADING_COOLDOWN` do `503`, porque a
 espera pelo modelo deixa de ser transporte e passa a ser o portão `ready_provider`, ligado ao
 `AfMindRuntime.ready()` ([af_mind_runtime.gd:68](../../src/ai/af_mind_runtime.gd#L68)) em
-[main.gd:297](../../src/main.gd#L297). Num clone sem o dll gitignored, `_ext` nasce null e cada
+[main.gd:327](../../src/main.gd#L327). Num clone sem o dll gitignored, `_ext` nasce null e cada
 pedido nomeia a ausência — o degradado continua checado pela suíte, agora com o motivo da fila:
 "runtime sem pack nao emite chamada na ponte"
-([smoke_test.gd:3183](../../tests/smoke_test.gd#L3183)) e as duas checagens da recusa que nomeia o
-motivo e arma o recuo cheio ([:3202-3206](../../tests/smoke_test.gd#L3202-L3206)).
+([smoke_test.gd:3332](../../tests/smoke_test.gd#L3332)) e as duas checagens da recusa que nomeia o
+motivo e arma o recuo cheio ([:3351-3355](../../tests/smoke_test.gd#L3351-L3355)).
 
 ### 18.3 O `AfMindRuntime`: ciclo do pack sobre disco e ClassDB, sem processo filho, sem porta
 
@@ -1811,8 +1811,8 @@ o processo filho, a sonda de porta, o vigia e os dois kills; a sonda da perna 15
 vira **cliente de referência dentro do runner** — as 17 ocorrências de `HTTPRequest` que sobram
 vivem em `tests/aether_reactions_test.gd`, e o grep do gate mira só `src/`. A fiação em `main.gd`:
 `llm_host` agora é `AfMindRuntime` ([main.gd:55](../../src/main.gd#L55)), o `diagnostics()` mantém
-a chave `"llm"` ([main.gd:1294](../../src/main.gd#L1294)) e o F3 lê a linha de status por
-`llm_status_provider` ([main.gd:299](../../src/main.gd#L299)), que junta estado, contexto,
+a chave `"llm"` ([main.gd:1304](../../src/main.gd#L1304)) e o F3 lê a linha de status por
+`llm_status_provider` ([main.gd:309](../../src/main.gd#L309)), que junta estado, contexto,
 `load_ms`, VRAM e o `last_reason` do oráculo
 ([af_mind_runtime.gd:85-87](../../src/ai/af_mind_runtime.gd#L85-L87)) — leitura, nenhuma escrita,
 mandato 2 intacto.
@@ -1947,13 +1947,13 @@ código da fase nasce desta ponta e se chama **`feat/oraculo-nativo-fase2-22`**;
 
 | O §5.6 pede para a Fase 2 | O que a árvore de hoje tem |
 |---|---|
-| relevância por **recência** | crença nenhuma carimba tempo — o `decay` **apaga** abaixo de `CONFIDENCE_MIN` ([`src/ai/mind.gd:144`](../../src/ai/mind.gd#L144)), não carimba |
-| **frequência** | não existe contador por crença — o `reinforce` soma no confidence ([`src/ai/mind.gd:98`](../../src/ai/mind.gd#L98)) e só |
-| **peso emocional** | parcial e já dentro do código: `hurt` +0,22 contra `saw_player` +0,15 na consolidação ([`src/ai/mind.gd:67-74`](../../src/ai/mind.gd#L67-L74)) |
-| **centralidade no grafo** | não existe grafo — `relations` é ator→confiança, uma aresta por ator ([`src/ai/mind.gd:26`](../../src/ai/mind.gd#L26)) |
+| relevância por **recência** | crença nenhuma carimba tempo — o `decay` **apaga** abaixo de `CONFIDENCE_MIN` ([`src/ai/mind.gd:175`](../../src/ai/mind.gd#L175)), não carimba |
+| **frequência** | não existe contador por crença — o `reinforce` soma no confidence ([`src/ai/mind.gd:134`](../../src/ai/mind.gd#L134)) e só |
+| **peso emocional** | parcial e já dentro do código: `hurt` +0,22 contra `saw_player` +0,15 na consolidação ([`src/ai/mind.gd:100-104`](../../src/ai/mind.gd#L100-L104)) |
+| **centralidade no grafo** | não existe grafo — `relations` é ator→confiança, uma aresta por ator ([`src/ai/mind.gd:38`](../../src/ai/mind.gd#L38)) |
 | **embeddings locais** | zero no repositório — e o §9 já decidiu: sem métrica de recall antes, sem embedding |
 | **consolidação no sono** | não existe ciclo de sono no mundo; o que existe é consolidação por overflow (§20.4.2) |
-| **verifier grounded por ids do ledger** | o portão guarda ids do **roster** ([`src/ai/belief_verifier.gd:37`](../../src/ai/belief_verifier.gd#L37), [`src/ai/mind_oracle.gd:176-200`](../../src/ai/mind_oracle.gd#L176-L200)); id de ledger nenhum passa por ele |
+| **verifier grounded por ids do ledger** | o portão guarda ids do **roster** ([`src/ai/belief_verifier.gd:50`](../../src/ai/belief_verifier.gd#L50), [`src/ai/mind_oracle.gd:176-200`](../../src/ai/mind_oracle.gd#L176-L200)); id de ledger nenhum passa por ele |
 
 ### 20.3 O estado real da memória, linha a linha
 
@@ -2087,7 +2087,7 @@ cache vira máquina do tempo de memória velha.
 
 - **`Channel.COUNT`** ([`src/world/aether_field.gd:9`](../../src/world/aether_field.gd#L9)),
   **`FORMAT_VERSION`** ([`src/persistence/tick_journal.gd:4`](../../src/persistence/tick_journal.gd#L4))
-  e **`GEN_VERSION`** ([`src/world/world_gen.gd:9`](../../src/world/world_gen.gd#L9)) não são
+  e **`GEN_VERSION`** ([`src/world/world_gen.gd:26`](../../src/world/world_gen.gd#L26))) não são
   tocados por nenhum commit da fase.
 - **A projeção do `TickJournal` não muda** — as chaves novas de belief entram nela por serem lidas
   do dicionário (§20.3); nenhuma linha do journal é editada.
@@ -2112,9 +2112,9 @@ O commit **`094dbe9`** só acrescenta checagens: as dezenove do censo novo
 ([`tests/aether_reactions_test.gd:126`](../../tests/aether_reactions_test.gd#L126), `EXPECTED_CHECKS`
 de 336 para 355; os três cenários na lista em
 [:54-56](../../tests/aether_reactions_test.gd#L54-L56), corpos em
-[:6600](../../tests/aether_reactions_test.gd#L6600),
-[:6705](../../tests/aether_reactions_test.gd#L6705) e
-[:6843](../../tests/aether_reactions_test.gd#L6843)). A corrida de abertura imprime as três
+[:6646](../../tests/aether_reactions_test.gd#L6646),
+[:6751](../../tests/aether_reactions_test.gd#L6751) e
+[:6889](../../tests/aether_reactions_test.gd#L6889)). A corrida de abertura imprime as três
 premissas vermelhas e o censo converge o aborto
 ([`fase2_abertura_runner.log`](../evidence/oraculo-nativo-fase2-22/fase2_abertura_runner.log)):
 `janela=false` em
@@ -2196,7 +2196,7 @@ no `Mind` de quem narrou, por `Mind.quarentena`
 0.10` e fonte `"oracle"` ([`src/ai/mind.gd:14-15`](../../src/ai/mind.gd#L14-L15)), abaixo da
 soleira de `believes`; a leitura do `mind` é por `w.get("mind")` porque o roster pode ter corpo de
 prova sem mente. O main liga o ledger no boot ([`src/main.gd:215`](../../src/main.gd#L215) →
-[`src/main.gd:904-920`](../../src/main.gd#L904-L920)): lobos e jogador no mesmo espaço de ids, com
+[`src/main.gd:914-930`](../../src/main.gd#L914-L930)): lobos e jogador no mesmo espaço de ids, com
 o id 1 **compartilhado** (`ACTOR_PLAYER = 1`,
 [`src/entities/wolf.gd:18`](../../src/entities/wolf.gd#L18)) e a escolha conservadora nomeada no
 comentário — falso positivo custa narrativa recusada com motivo impresso; falso negativo é o que a

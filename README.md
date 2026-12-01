@@ -177,7 +177,7 @@ próprio editor faz o import e o passo acima é desnecessário.
 Ou, pelo editor: **Importar** → selecionar `project.godot` → **F5**.
 
 O primeiro boot gera o mundo e malha os 64 chunks antes de entregar o controle ao
-jogador: ~0,9 s de geração e ~4,3 s de malharia nesta máquina (medido; veja
+jogador: ~1,1 s de geração e ~6,5 s de malharia nesta máquina (medido; veja
 *Limites*). O save vai para `user://saves/world_alpha.json` — no Windows,
 `%APPDATA%\Godot\app_userdata\Aetherfall\saves\`. `F5` salva, `F9` carrega.
 
@@ -294,7 +294,7 @@ as três checagens que ela abriu sobre as 252 do pin anterior são `espalhamento
 custo pareado contra `99d1167` deu **−0,70 %** no cenário estreito e **−0,76 %** nos passos de matilha
 ([custo-pareado.md](docs/evidence/tocas-alcateia-16/custo-pareado.md)). A 12 é o **terceiro**
 `set_block` de gameplay do repositório — antes dela só os dois do jogador, em
-[src/entities/player.gd:685](src/entities/player.gd#L685) e [:711](src/entities/player.gd#L711) — e
+[src/entities/player.gd:737](src/entities/player.gd#L737) e [:763](src/entities/player.gd#L763) — e
 escreve `AIR` num voxel de `DIG_MATERIALS` (neve, areia, terra, grama) só depois do
 `not world.edits.has(p)`, que é o furo #22 fechado por construção: a pata não desfaz construção
 registrada (`DIG_WORK` 0,42 no canal de trabalho que já existe; nenhum canal novo, nenhuma
@@ -468,7 +468,7 @@ de rastros e journal continuaram na árvore de trabalho. Falta a aprovação vis
 Tirar o apoio de um grão faz o grão descer — e só ele. A única porta para a gravidade
 de bloco é o sinal `block_changed` do mundo
 ([`voxel_world.gd:6`](src/world/voxel_world.gd#L6), emitido em
-[`voxel_world.gd:603`](src/world/voxel_world.gd#L603)), e a fila de gravidade
+[`voxel_world.gd:1157`](src/world/voxel_world.gd#L1157)), e a fila de gravidade
 ([`block_update_queue.gd`](src/world/block_update_queue.gd)) é hoje o **único** inscrito em
 `src/`. Por isso a regra "atualize a física só nos vizinhos, nunca varra o mundo" é um número
 e não uma promessa: cada evento custa **2 leituras** do grid (a célula de cima, que perdeu o
@@ -485,8 +485,8 @@ Quem cai é o que o registro marca com gravidade (`BlockDefs.has_gravity()`, hoj
 **ao lado** de uma parede, não em cima dela, e a célula de pouso vem do **apoio** lido no mundo,
 não da altura do próprio corpo. Uma pilha de N grãos leva N ticks para assentar, em ordem Y
 decrescente. Salvar no meio de uma cascata é seguro: `settle_block_updates()`
-([`main.gd:1335`](src/main.gd#L1335)) drena a fila e os grãos em voo antes de escrever o disco,
-e o load limpa o estado transitório ([`main.gd:1180`](src/main.gd#L1180)) — o save nunca grava um
+([`main.gd:1345`](src/main.gd#L1345)) drena a fila e os grãos em voo antes de escrever o disco,
+e o load limpa o estado transitório ([`main.gd:1190`](src/main.gd#L1190)) — o save nunca grava um
 bloco fantasma.
 
 O gate é um runner próprio, do tamanho dos demais:
@@ -717,12 +717,15 @@ está pronto — o slice é o P0/P1 do roadmap.
 
 ## Limites conhecidos (medidos nesta máquina)
 
-- Boot: ~0,9 s de geração + ~4,3 s de malharia dos 64 chunks (214.480
+- Boot: **1,09–1,13 s** de geração + **6,50–6,58 s** de malharia dos 64 chunks (**219.696**
   triângulos), com a janela congelada. Os ~16 s originais caíram para ~7,5 s
   quando as consultas de vizinhança do mesher passaram a ler uma cópia linear
   do mundo em vez do dicionário de chunks; a medição acima é do relevo atual
-  (`GEN_VERSION` 4), que escava cavernas e alaga cubas e portanto tem menos
-  faces sólidas por chunk.
+  (`GEN_VERSION` 7), que escava cavernas, traça o rio e alaga o banco e portanto
+  tem mais faces por chunk que o relevo de ~4,3 s medido na era 4. As duas
+  pontas são os braços A e C do bake-off na mesma árvore
+  (`.tools/w29_bakeoff_A.log`, `.tools/w29_bakeoff_C.log`, `triangles do boot ==
+  referencia 219696/219696` nos dois).
 - Mundo fixo em 128×64×128 (8×8 chunks de 16×64×16), sem streaming de chunks.
 - Uma criatura (lobo) e um NPC conceitual: a memória existe, mas não há
   aldeia nem facções.

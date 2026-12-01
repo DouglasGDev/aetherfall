@@ -47,49 +47,49 @@ Os dois sentidos que o ciclo de trabalho (item 3) exige:
 e filtro `LINEAR_WITH_MIPMAPS` (`b0ed929:src/world/voxel_world.gd:92-97`, a árvore desta leitura) —
 nada de tempo, nada de normal, nada de cena. O tile é 16×16 com **faixa fixa por linha**
 (`y % 4 == 0` clareia, `y % 4 == 2` escurece) e alfa **0,72 escrito no pixel**
-([voxel_atlas.gd:169-178](../../src/world/voxel_atlas.gd#L169-L178)). Isso é o que o prompt chama
+([voxel_atlas.gd:169-182](../../src/world/voxel_atlas.gd#L169-L182)). Isso é o que o prompt chama
 de "bloco transparente simples", e é exato. **O que a perna pôs no lugar:** `_mat_water` agora vem de
 `WaterSurface.build_material(_atlas, _water_sun)`
-([voxel_world.gd:154](../../src/world/voxel_world.gd#L154) no HEAD de hoje, com o acessor
-`water_material()` em [`:177-178`](../../src/world/voxel_world.gd#L177-L178); o ponteiro desta linha
+([voxel_world.gd:597](../../src/world/voxel_world.gd#L597) no HEAD de hoje, com o acessor
+`water_material()` em [`:620-621`](../../src/world/voxel_world.gd#L620-L621); o ponteiro desta linha
 dizia `:131`, que na árvore do próprio pouso (`05e8917`) era `_flat_ready = false` dentro de `generate()`
 — face do furo #28: em-range não é correto); `StandardMaterial3D` sobrou só para o
 opaco (`eb218fe:src/world/voxel_world.gd:91-96`, a árvore desta leitura) e para o vidro
 (`eb218fe:src/world/voxel_world.gd:101-107`), e `voxel_atlas.gd` não foi tocado. **O parágrafo
 anterior é o estado de abertura da Fase 2 também**: o que restou de `StandardMaterial3D` é justamente o
 que a Fase 2 troca por shader — o opaco passou a `OpaqueSurface.build_material(_atlas)`
-([:153](../../src/world/voxel_world.gd#L153)) e o vidro continua `StandardMaterial3D`, hoje em
-[:158-164](../../src/world/voxel_world.gd#L158-L164) —, e o `COLOR` do grupo opaco, que a água
+([:596](../../src/world/voxel_world.gd#L596)) e o vidro continua `StandardMaterial3D`, hoje em
+[:601-607](../../src/world/voxel_world.gd#L601-L607) —, e o `COLOR` do grupo opaco, que a água
 aprendeu a ler, continua tendo um
 canal que ninguém lê — a leitura com número está no §3.10b.
 
 **Quem desenha a água é o mesmo culling dos demais blocos, e ele só cede face contra AR.** Na
 malharia, `Draw.LIQUID` descarta a face quando o vizinho **não é** `AIR`
-([voxel_world.gd:432-434](../../src/world/voxel_world.gd#L432-L434)); o vizinho sólido **do outro
+([voxel_world.gd:920-931](../../src/world/voxel_world.gd#L920-L931)); o vizinho sólido **do outro
 lado** desenha a face contra a água, porque a água não é opaca
-(`is_opaque` 0 — [block_defs.gd:109](../../src/world/block_defs.gd#L109), teste em
-[voxel_world.gd:438](../../src/world/voxel_world.gd#L438)). Consequência que o plano aproveita: a
+(`is_opaque` 0 — [block_defs.gd:117](../../src/world/block_defs.gd#L117), teste em
+[voxel_world.gd:939](../../src/world/voxel_world.gd#L939)). Consequência que o plano aproveita: a
 geometria de água visível é **a superfície mais as faces laterais expostas ao ar** — o leito já é
 desenhado pelo material opaco, então refração tem o que refratar. O topo afunda
 `WATER_TOP_DROP = 0,12` ([`:34`](../../src/world/voxel_world.gd#L34), aplicado na chamada da água em
-[`:454-456`](../../src/world/voxel_world.gd#L454-L456) e no vértice de topo dentro de
-[`_emit_face:974-975`](../../src/world/voxel_world.gd#L974-L975)).
+[`:987-989`](../../src/world/voxel_world.gd#L987-L989) e no vértice de topo dentro de
+[`_emit_face:1621-1622`](../../src/world/voxel_world.gd#L1621-L1622)).
 
 **Cada face é um quad de quatro vértices próprios, e o `COLOR` do surface de água estava livre.**
-`_emit_face` acrescenta 4 vértices por face ([`:971-976`](../../src/world/voxel_world.gd#L971-L976))
+`_emit_face` acrescenta 4 vértices por face ([`:1641-1644`](../../src/world/voxel_world.gd#L1641-L1644))
 e o vertex color da água **não era lido por ninguém**: `_mat_water` não ligava
 `vertex_color_use_as_albedo` (o ligador era só o do opaco `b0ed929:src/world/voxel_world.gd:88` e o do
-vidro, hoje [`:161`](../../src/world/voxel_world.gd#L161)), e a água entrava com o `ao` forçado em
-`[1,1,1,1]` ([`:455`](../../src/world/voxel_world.gd#L455) na chamada de hoje,
+vidro, hoje [`:604`](../../src/world/voxel_world.gd#L604)), e a água entrava com o `ao` forçado em
+`[1,1,1,1]` ([`:988`](../../src/world/voxel_world.gd#L988) na chamada de hoje,
 `b0ed929:529-530` na leitura de abertura). É o canal que a malharia já escrevia e o jogo já
 descartava — §3.3. E é um achado, não uma conveniência: a face escreve
 `bright = clampf(tint * ao[k], 0.05, 1.2)` com o `tint` sendo o `FACE_TINT[f]` da face
-([`:981`](../../src/world/voxel_world.gd#L981); `b0ed929:627-628` onde esta leitura o achou) — as
+([`:1649`](../../src/world/voxel_world.gd#L1649); `b0ed929:627-628` onde esta leitura o achou) — as
 laterais 0,88/0,82 e o fundo 0,60 — e na árvore de abertura ninguém lia o resultado, então a água era
 desenhada com a **mesma** cor em topo, lado e fundo, e o
 trabalho de calcular a sombra de face ia embora. Isso é o **furo #43**, dono esta perna, e o conserto é
 exatamente o canal virar lido: hoje o `COLOR` dos quatro cantos da face de água é a máscara que o
-shader lê ([`:991-995`](../../src/world/voxel_world.gd#L991-L995)).
+shader lê ([`:1678-1682`](../../src/world/voxel_world.gd#L1678-L1682)).
 
 **Não há shader nenhum no repositório, e o atlas é gerado em runtime de propósito.** A regra está
 escrita no cabeçalho do próprio atlas: "sem binarios no repositorio, deterministico"
@@ -104,9 +104,9 @@ como código (§3.6, §4).
 **Quem sabe que um corpo está na água é o próprio corpo, a cada frame de física.**
 `VoxelBody.move_and_collide` grava `in_water = world.box_in_water(aabb())`
 ([voxel_body.gd:55](../../src/entities/voxel_body.gd#L55)), e `box_in_water` varre as células cobertas
-pela caixa ([voxel_world.gd:731-740](../../src/world/voxel_world.gd#L731-L740)). O jogador lê o campo
-para nadar e para a respiração ([player.gd:486](../../src/entities/player.gd#L486),
-[:537](../../src/entities/player.gd#L537), [:593](../../src/entities/player.gd#L593)) e o lobo para
+pela caixa ([voxel_world.gd:1285-1294](../../src/world/voxel_world.gd#L1285-L1294)). O jogador lê o campo
+para nadar e para a respiração ([player.gd:538](../../src/entities/player.gd#L538),
+[:589](../../src/entities/player.gd#L589), [:645](../../src/entities/player.gd#L645)) e o lobo para
 empuxo, velocidade e o cronômetro de nado ([wolf.gd:1223-1224](../../src/entities/wolf.gd#L1223-L1224),
 [:1230](../../src/entities/wolf.gd#L1230), [:1265](../../src/entities/wolf.gd#L1265)).
 
@@ -124,17 +124,17 @@ pedir um mecanismo novo.
 `DirectionalLight3D` com `rotation_degrees = (-42, 55, 0)`, `light_energy = 1,60`, sombra a 80 m,
 `ProceduralSkyMaterial`, `ambient_light_energy = 0,85`, `TONE_MAPPER_FILMIC`, `fog_enabled` com
 `fog_light_color = (0,55, 0,65, 0,78)` e `fog_density = 0,006`
-([main.gd:1413-1448](../../src/main.gd#L1413-L1448)). Não há ciclo de dia/noite, então "caústicas
+([main.gd:1423-1458](../../src/main.gd#L1423-L1458)). Não há ciclo de dia/noite, então "caústicas
 quando o sol está alto" (§ Fase 1) é hoje uma **constante**, não uma variável: a elevação do sol é
 fixa em ~48°. Registrar isso é o que impõe §3.9. **O que a perna mudou aqui:** a direção parada
 deixou de ser invisível ao material — `world.set_water_sun_direction(_sun_dir)` no boot
 ([`main.gd:156`](../../src/main.gd#L156)) grava o vetor no uniform `sun_dir`
-([`voxel_world.gd:188-190`](../../src/world/voxel_world.gd#L188-L190)), e o shader decide o ganho de
-caústica por ele ([`water_surface.gd:303`](../../src/world/water_surface.gd#L303)). O que continua
+([`voxel_world.gd:631-633`](../../src/world/voxel_world.gd#L631-L633)), e o shader decide o ganho de
+caústica por ele ([`water_surface.gd:619`](../../src/world/water_surface.gd#L619)). O que continua
 parado é o sol, não o canal — e é isso que deixa a Fase 2 como pauta.
 
 **Headless não exercita o renderer, e isso é premissa do gate, não detalhe.** A suíte roda com
-`DisplayServer.get_name()` impresso em [smoke_test.gd:394](../../tests/smoke_test.gd#L394) e nenhuma
+`DisplayServer.get_name()` impresso em [smoke_test.gd:406](../../tests/smoke_test.gd#L406) e nenhuma
 checagem sua depende de pixel. Um `Shader` quebrado **não** faz a suíte vermelha: a compilação é do
 `RenderingDevice`, que em headless não existe. §5 separa as duas provas por causa disso, e o mandato
 1 não permite publicar "shader ok" com o número de uma corrida que não compila nada.
@@ -185,7 +185,7 @@ o "continua lendo como bloco" que o princípio 1 do prompt pede.
 índices no mesmo lugar que já é o furo **#41** (malharia medida em 52–177 ms no pior quadro, com
 orçamento de 2 chunks por frame — [`AGENTS.md`](../../AGENTS.md), tabela de orçamentos) e moveria o
 `triangle_count()` que a suíte hoje compara entre dois mundos gerados
-([smoke_test.gd:500-508](../../tests/smoke_test.gd#L500-L508), a checagem `malha identica entre mundos`).
+([smoke_test.gd:558-566](../../tests/smoke_test.gd#L558-L566), a checagem `malha identica entre mundos`).
 
 **Número que reabre o braço:** se a onda de 4 cantos por célula precisar de mais de **uma** harmônica
 a mais para não virar rampa plana, o caminho passa por subdivisão do **topo da água** com formato
@@ -207,7 +207,7 @@ momento da face:
 
 **Braço rejeitado (a):** atributo custom do `ArrayMesh` (`ARRAY_DATA`). Não há precedente nenhum no
 repositório e a suíte teria de aprender um caminho de leitura novo; o `COLOR` já é enviado por
-`_surface_arrays` ([voxel_world.gd:944-954](../../src/world/voxel_world.gd#L944-L954)) para os três
+`_surface_arrays` ([voxel_world.gd:1576-1588](../../src/world/voxel_world.gd#L1576-L1588)) para os três
 grupos.
 **Braço rejeitado (b):** deduzir tudo no shader a partir de `NORMAL` e da posição. Isso **não**
 distingue o canto de topo da face lateral do canto de baixo — e é justamente a costura que abre.
@@ -225,7 +225,7 @@ Fresnel (Schlick, com `f0 = 0,02`). O próprio `ALPHA` do material faz o resto d
 **Braço rejeitado:** sonda de reflexão / `ReflectionProbe` por bioma, ou `SSR` do
 `Environment`. O SSR do engine em `forward_plus` é um passe global cujo custo ninguém mediu nesta
 máquina, e uma sonda por cuba exigiria saber onde as cubas estão — o mundo é 128×128 e a água é
-gerada ([world_gen.gd:639-640](../../src/world/world_gen.gd#L639-L640)), ninguém a indexa.
+gerada ([world_gen.gd:1044-1045](../../src/world/world_gen.gd#L1044-L1045)), ninguém a indexa.
 
 **Número que reabre:** se a reflexão de tela mostrar o **chão** no lugar do céu em mais de um quadro
 da sonda com janela (§5.2), a alternativa com `sky` no `ALBEDO` pela direção do raio volta à mesa.
@@ -268,7 +268,7 @@ não pool dinâmico.
 dispara na **transição** `fora → dentro` com `velocity.y` negativo acima de um limiar; a posição do
 salpico é o plano de topo da coluna de água sob o corpo, obtido por uma consulta nova ao mundo
 (`water_surface_y(x, z)` — a mesma família de `surface_height`,
-[voxel_world.gd:819-825](../../src/world/voxel_world.gd#L819-L825)).
+[voxel_world.gd:1373-1379](../../src/world/voxel_world.gd#L1373-L1379)).
 
 **Braço rejeitado:** um sinal `entered_water` no `VoxelBody`. Seria o **primeiro** chamador de um
 mecanismo de transição que o áudio já resolve por leitura (`audio_director.gd:439`), e a regra da
@@ -294,13 +294,13 @@ Estas linhas entram na fila da perna, **sem nenhuma linha escrita agora**:
   um segundo comprador para o anel — passou a ter dono, canal e custo lido.
 - **Fase 3 — vegetação viva.** Vento em folhas/grama é deslocamento de vértice com a mesma forma do
   §3.2, e aqui a malharia **não** distingue a face: grama e folha entram no mesmo surface opaco, com
-  um `ao` real ([`:463`](../../src/world/voxel_world.gd#L463)) — então o que a fase precisa
+  um `ao` real ([`:1006`](../../src/world/voxel_world.gd#L1006)) — então o que a fase precisa
   decidir primeiro é **qual canal do `COLOR` opaco** fica livre, e isso é conversa com o face-culling
   que a suíte trava hoje. **A Fase 2 gasta o último canal livre daquele grupo (§3.10c)** e a Fase 3
   herda a consequência escrita lá: o portador dela é o atributo custom do §3.3, cujo número que
   reabria o braço ("se um quarto canal for necessário") agora está satisfeito.
 - **Fase 4 — atmosfera.** `fog_enabled` e `fog_density = 0,006` existem com **uma** curva
-  ([main.gd:1417-1421](../../src/main.gd#L1417-L1421)); height fog é outra função e precisa do
+  ([main.gd:1427-1431](../../src/main.gd#L1427-L1431)); height fog é outra função e precisa do
   `Environment` em recurso versionado, não em código — hoje a neblina é escrita à mão dentro de
   `_build_environment`. God rays em `forward_plus` é volumetria do engine, e ninguém mediu o custo
   dela nesta máquina: a fase **começa pela colheita**, como manda o mandato 5.
@@ -308,7 +308,7 @@ Estas linhas entram na fila da perna, **sem nenhuma linha escrita agora**:
   material por id; o atlas é 8×8 de 16 px gerado com `seed` fixa
   ([voxel_atlas.gd:5-14](../../src/world/voxel_atlas.gd#L5-L14)) e **um** `StandardMaterial3D` serve
   os 23 ids. O corte é: variação por material único (canal já existe — o `COLOR` opaco com jitter
-  `0,012` em [`:464`](../../src/world/voxel_world.gd#L464)) antes de qualquer atlas novo.
+  `0,012` em [`:1007`](../../src/world/voxel_world.gd#L1007)) antes de qualquer atlas novo.
 
 ### 3.10 Fase 2 — chuva e superfícies molhadas: decisão, braço rejeitado, número
 
@@ -316,7 +316,7 @@ A pauta do §3.9 dizia que a Fase 2 "reabre a discussão do §3.1 com número na
 cláusula do próprio §3.1, ela **não** reabre, e o motivo é o número (c) abaixo. O resto do corte é o que
 estava escrito lá: `Weather` como dono de um estado lido pelo FX **e** pelo material, e o plano de
 superfície da água como gancho honesto — a mesma consulta que decide a espuma decide onde a gota cria
-anel ([`water_surface_y`](../../src/world/voxel_world.gd#L833-L839)).
+anel ([`water_surface_y`](../../src/world/voxel_world.gd#L1389-L1402)).
 
 **(a) Dono do estado: um nó visual novo, com RNG própria.**
 
@@ -325,7 +325,7 @@ números — `chuva` (alvo, 0…1) e `molhado` (0…1, integrado por `WEATHER_RI
 nomeados, com `DECAY < RISE`: o vale seca mais devagar do que molha) — e a única porta de entrada é
 `pedir_chuva(alvo)`, chamada no boot pelo CLI `--weather=<alvo>` e pela suíte pelo mesmo caminho. O
 estado sai por `apply_sink(Callable)` — o padrão da casa para "um lê, ninguém escreve", o mesmo de
-`llm_status_provider` ([main.gd:299](../../src/main.gd#L299)) e `narration_provider` — e por
+`llm_status_provider` ([main.gd:309](../../src/main.gd#L309)) e `narration_provider` — e por
 `diagnostics()`. Quem sorteia colunas de gota sorteia numa `RandomNumberGenerator` **sua**, com
 `WEATHER_SEED` nomeada.
 
@@ -343,7 +343,7 @@ ser de determinismo, não de pixel. Isso é pauta da 20 e da 18, não desta pern
 **Decisão:** a malharia escreve no alfa dos vértices do grupo opaco
 `a = clampf(1.0 - float(topo - int(py)) / float(EXPOSURE_FALL), 0.0, 1.0)` — o `topo` é o topo da
 coluna —, com `EXPOSURE_FALL = 4` nomeado no mundo
-([voxel_world.gd:1007](../../src/world/voxel_world.gd#L1007), [:41](../../src/world/voxel_world.gd#L41)).
+([voxel_world.gd:1694](../../src/world/voxel_world.gd#L1694), [:41](../../src/world/voxel_world.gd#L41)).
 O canal está livre **por leitura, não por intuição**:
 `eb218fe:src/world/voxel_world.gd:689` (a árvore desta leitura) escreve `Color(bright, bright, bright, 1.0)`
 — alfa constante — e o consumidor da base era um `StandardMaterial3D` com
@@ -352,7 +352,7 @@ ligada, então o alfa do vértice não chega a lugar nenhum. É o achado do furo
 mesma mesa: lá, um canal escrito e lido por ninguém virou o portador da onda; aqui, o portador é o alfa
 que ninguém lê. O `topo` vem de uma varredura de coluna feita **uma vez por rebuild de chunk**
 (um `PackedInt32Array` de 16×16, a mesma família de `surface_height`
-[voxel_world.gd:886](../../src/world/voxel_world.gd#L886)), com contador lido e impresso.
+[voxel_world.gd:1435](../../src/world/voxel_world.gd#L1435)), com contador lido e impresso.
 
 **Braço rejeitado (a):** re-malhar quando o molhamento muda. Ele muda a cada quadro de chuva, e a
 malharia é o furo #41 (52–177 ms no pior quadro, orçamento de 2 chunks por frame).
@@ -368,7 +368,7 @@ no `fragment()`, e a fração da caixa "abrigo" que muda com a chuva.
 
 **Consequência para a Fase 3, escrita agora porque é desta linha que ela nasce:** o `COLOR` do grupo
 opaco passa a ter R, G e B amarrados ao mesmo `bright`
-([:1008](../../src/world/voxel_world.gd#L1008)) e o A gasto. O §3.3 dava como número que reabria o seu
+([:1695](../../src/world/voxel_world.gd#L1695)) e o A gasto. O §3.3 dava como número que reabria o seu
 braço (a) — *"se um quarto canal for necessário, o `COLOR` fica cheio e aí o atributo custom tem
 comprador real"* — e a Fase 2 é exatamente esse quarto canal. O portador do vento na Fase 3 deixa de
 ser o `COLOR` e passa a ser o `ARRAY_DATA`, com a leitura de custo re-escrita lá.
@@ -382,12 +382,12 @@ virar no-op silencioso. O shader **reproduz** o que o `StandardMaterial3D` de
 `eb218fe:src/world/voxel_world.gd:91-96` (a árvore desta leitura) fazia na base, e a lista é a fidelidade:
 tile amostrado com o filtro do material da base — `BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS`
 (`eb218fe:src/world/voxel_world.gd:94`) — e no shader pela declaração equivalente
-`filter_nearest_mipmap` ([opaque_surface.gd:61](../../src/world/opaque_surface.gd#L61)) (o atlas gera mips de verdade —
+`filter_nearest_mipmap` ([opaque_surface.gd:95](../../src/world/opaque_surface.gd#L95)) (o atlas gera mips de verdade —
 [voxel_atlas.gd:43](../../src/world/voxel_atlas.gd#L43) `generate_mipmaps(false)` — e já vem linear,
 [:42](../../src/world/voxel_atlas.gd#L42) `srgb_to_linear()`, então **sem** `source_color`), `COLOR.rgb`
 multiplicando o albedo, `ROUGHNESS = 0.92`, `METALLIC = 0.0`, alfa 1 (o passe continua opaco), e as
 sombras da `DirectionalLight3D` (`sun.shadow_enabled = true`,
-[main.gd:1317](../../src/main.gd#L1317)) recebidas pelo próprio engine — um shader spatial sem
+[main.gd:1327](../../src/main.gd#L1327)) recebidas pelo próprio engine — um shader spatial sem
 `render_mode unshaded` entra no loop de luz normal. Sobre isso a fase acrescenta o molhamento:
 `molhado × COLOR.a` escurece o albedo para o `wet_tint` e baixa a rugosidade de `dry_roughness` para
 `wet_roughness`.
@@ -407,7 +407,7 @@ de novo, com número, é o §3.3 — ver a consequência do (b).
 **(d) O anel da gota é o segundo comprador do pool que já existe.**
 
 **Decisão:** `WaterFx.ring_at(x, z, plano)` é a porta pública do `_anel` privado
-([water_fx.gd:299-310](../../src/rendering/water_fx.gd#L299-L310)), e quem a chama é o `RainFx` por um
+([water_fx.gd:483-494](../../src/rendering/water_fx.gd#L483-L494)), e quem a chama é o `RainFx` por um
 `ring_sink: Callable` ligado no boot pelo `main.gd` — o mesmo formato dos provedores da casa, e por
 isso o RainFx não conhece o tipo do WaterFx. O anel passa a ter dono de **origem** (`corpo` ou `chuva`)
 num slot do pool, e a testemunha é a soma: `anis_vivos_chuva + anis_vivos_corpo <= RING_POOL`. A
@@ -443,7 +443,7 @@ de longe.
 
 **(f) O que a Fase 2 não toca, e por nome.**
 
-`Environment`, `fog_*`, `sky` e `ProceduralSkyMaterial` ([main.gd:1426-1448](../../src/main.gd#L1426-L1448))
+`Environment`, `fog_*`, `sky` e `ProceduralSkyMaterial` ([main.gd:1436-1458](../../src/main.gd#L1436-L1458))
 são da **Fase 4** — o §3.9 já os tinha deixado lá e nada desta perna os move. **Som de chuva** não é
 desta perna: a cláusula do dono é "só visual", o `AudioDirector` tem dono próprio e a fila dele não é
 esta. `block_defs.gd` (reserva de ids 9–18), `src/ai/`, `native/`, `Channel.COUNT`, `FORMAT_VERSION`,
@@ -452,10 +452,10 @@ de chuva (§5.3) é quem paga a frase, não este parágrafo. O `COLOR.a` dos gru
 **vidro** continuava `1.0` e lido por ninguém **na árvore desta fase** — a água já encheu R, G e B com
 as máscaras do §3.3 e o vidro não tinha comprador de molhamento. A perna 26 gastou a metade da água
 para fechar o furo **#67**: o alfa de água passou a ser a correnteza do rio (§3.4 daquela página) —
-[`voxel_world.gd:991-995`](../../src/world/voxel_world.gd#L991-L995) escreve `water_flags.z` no quarto
-componente e [`water_surface.gd:199-203`](../../src/world/water_surface.gd#L199-L203) lê. A metade do
+[`voxel_world.gd:1678-1682`](../../src/world/voxel_world.gd#L1678-L1682) escreve `water_flags.z` no quarto
+componente e [`water_surface.gd:382-386`](../../src/world/water_surface.gd#L382-L386) lê. A metade do
 vidro continua: `1,0` escrito e sem comprador
-([`voxel_world.gd:1003-1008`](../../src/world/voxel_world.gd#L1003-L1008), e o comentário da própria
+([`voxel_world.gd:1690-1695`](../../src/world/voxel_world.gd#L1690-L1695), e o comentário da própria
 linha remete ao §3.10f).
 
 ## 4. Custo — as quatro perguntas
@@ -465,7 +465,7 @@ linha remete ao §3.10f).
    (`_physics_process`), com o mesmo custo de leitura do `box_in_water` que o corpo já faz — ele não
    adiciona varredura de mundo: lê `body.in_water` que já foi calculado. A colocação de anel e o
    disparo de salpico são **por evento** (transição), e a busca do plano de topo percorre **uma
-   coluna**: `water_surface_y` ([voxel_world.gd:833-839](../../src/world/voxel_world.gd#L833-L839))
+   coluna**: `water_surface_y` ([voxel_world.gd:1389-1398](../../src/world/voxel_world.gd#L1389-L1398))
    desce de `CHUNK_SIZE_Y - 1` e **sai no primeiro voxel de água** — que já é o topo da coluna, por
    construção — então são no máximo 64 leituras e a coluna seca paga as 64 inteiras para devolver
    `-1,0`. Não é varredura de mapa.
@@ -617,7 +617,7 @@ em `suite23-merged.log`.
 ### 5.3 headless da Fase 2 (mesma suíte, passos novos no `_steps`)
 
 Os números da terceira coluna são **derivados à mão** das constantes nomeadas em §3.10 e do `bright` de
-[voxel_world.gd:981](../../src/world/voxel_world.gd#L981), do mesmo modo que a tabela de §5.1 foi
+[voxel_world.gd:1649](../../src/world/voxel_world.gd#L1649), do mesmo modo que a tabela de §5.1 foi
 derivada de `FACE_CORNERS` e do culling `LIQUID`; foram escritos assim para o vermelho nascer
 conferível. A quarta coluna é o que a corrida imprimiu, na ponta de código `1a676fa` lida do clone
 limpo do pin ([`pin-suite.log:385-414`](../evidence/elevacao-visual-chuva-23/pin-suite.log)), e **cinco
@@ -652,7 +652,7 @@ vermelho antes do re-pino ([`largo26_suite_red.log`](../evidence/agua-viva-26/la
 `base=219796  espelho=220910`) e revisto verde
 ([`largo26_suite.log`](../evidence/agua-viva-26/largo26_suite.log):
 `base=220910  espelho=220910  sessao=220910`) — a cadeia inteira está escrita no comentário da
-asserção, [`tests/smoke_test.gd:557-571`](../../tests/smoke_test.gd#L557-L571). O
+asserção, [`tests/smoke_test.gd:615-650`](../../tests/smoke_test.gd#L615-L650). O
 `material_da_agua_e_shader` deixa de ser `declarados=16 gravados=14` para `declarados=17 gravados=15`
 com o uniforme `chuva` do §3.10e — medido `shader=true  surface=1  declarados=17  gravados=15
 sem_fonte=0` **na árvore da Fase 2** — e a perna 26 declara quatro uniformes de rio a mais (`river_color`,
@@ -717,7 +717,7 @@ perguntas, na ordem:
   **Decisão publicada: o shader fica como está — sem `source_color`, §3.10c de propósito — e o
   desvio de +5/255 em R e +5/255 em G no relevo exposto é a diferença entre um material que decodifica
   uma vez e o resto do mundo que decodifica duas.** Isso abre o **furo #48**: `_mat_glass`
-  ([`voxel_world.gd:158-164`](../../src/world/voxel_world.gd#L158-L164)) continua
+  ([`voxel_world.gd:601-607`](../../src/world/voxel_world.gd#L601-L607)) continua
   `StandardMaterial3D` com `albedo_texture = _atlas` e, portanto, continua com o decode duplo; vidro e
   pedra vizinhos estão hoje a um decode de distância, e o número que paga isso é uma caixa sobre uma
   parede de vidro ao lado de uma de pedra no mesmo quadro — consequência **derivada do código, ainda
@@ -777,7 +777,7 @@ cerimônia — o incidente do dossiê 03 apagou uma versão já conferida.
   e os documentos.
 - **Choque real:** `src/main.gd` é de escritor único e a 22 também o toca (o hospedeiro do modelo,
   `attach_llm_host` / `_wire_llm_host` em
-  [main.gd:296-331](../../src/main.gd#L296-L331)); `src/world/voxel_world.gd` e `block_defs.gd` são os
+  [main.gd:306-341](../../src/main.gd#L306-L341)); `src/world/voxel_world.gd` e `block_defs.gd` são os
   terrenos da 17 e da 18. Esta perna **não** toca `block_defs.gd` nem `src/ai/` nem `native/`.
 - **Consequência aceita e escrita agora** (item 5 de "Branches"): quem pousar depois re-rome o gate
   na árvore resultante. A 23 muda `triangle_count()`? **Não** — e é checagem (§5.1), justamente para
@@ -800,7 +800,7 @@ antes da primeira linha de `src/` (mandato 4):
   com nome: a árvore primária está em `feat/oraculo-nativo-passo5-22`, escrevendo `src/main.gd` neste
   momento (as métricas de fila/decode/cache da linha F3 e do `diagnostics()`).
 - **Choque real e medido, não previsto:** `src/main.gd` é de escritor único e a 22 **já** o escreveu
-  depois da base da Fase 1 — `diagnostics()` ([main.gd:1252-1295](../../src/main.gd#L1252-L1295)) é o
+  depois da base da Fase 1 — `diagnostics()` ([main.gd:1368-1422](../../src/main.gd#L1368-L1422)) é o
   mesmo bloco onde esta fase acrescenta a linha do `weather`/`rain_fx`. Esta Fase 2 escreve ali
   **quatro coisas**: o nó do `Weather`, o nó do `RainFx`, o `apply_sink` para o mundo e a linha de
   diagnóstico — nenhuma delas toca host de modelo, ponte ou journal. O merge resolve por posição (linhas
@@ -816,7 +816,7 @@ antes da primeira linha de `src/` (mandato 4):
   passo**: a pasta nova de evidência leva um `.gdignore` — mecanismo que **já tem número nesta casa**,
   porque o `build.bat` da perna 22 escreve `bin/.gdignore` e o `--import` que antes devolvia 464 B de
   stderr passou a devolver **exit 0 com 0 bytes**
-  ([`docs/melhorias-status.md:6801-6804`](../melhorias-status.md#L6801-L6804)) — e é o conserto local do
+  ([`docs/melhorias-status.md:6929-6937`](../melhorias-status.md#L6929-L6937)) — e é o conserto local do
   #45 demonstrado em uma pasta, e **não** fecha o #45 — os quatro `caixa-*.png` continuam gerando sidecar
   em todo clone, e a arrumação neles continua sendo do dono do repositório, não desta perna.
 - **Arquivos que a Fase 2 escreve:** `src/rendering/weather.gd` **novo**, `src/rendering/rain_fx.gd`

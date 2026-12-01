@@ -138,9 +138,9 @@ Quatro receitas ([recipes.gd:31-43](../../src/items/recipes.gd)):
 | 1 vidro | 2 areia | bancada | areia em vidro **no lugar** de forja/caldeirão: simplificação explícita, até existir estação de calor (o documento 10 trata de lava) `[TARGET]` |
 
 A estação é um bloco no mundo, casado por distância, no modelo do sprite do Veloren:
-`Main._benches` mantém a lista ([main.gd:1028-1037](../../src/main.gd#L1028-L1037)) — entra no
+`Main._benches` mantém a lista ([main.gd:1038-1047](../../src/main.gd#L1038-L1047)) — entra no
 `block_placed`, sai no `block_broken`, e é **reconstruída do diário de edições** no load
-([main.gd:1255-1258](../../src/main.gd#L1255-L1258)), então não há estado de bancada para corromper.
+([main.gd:1265-1268](../../src/main.gd#L1265-L1268)), então não há estado de bancada para corromper.
 `Player.bench_near()` pergunta ao `bench_provider` (um `Callable` injetado, não uma
 referência de cena) e compara com `Recipes.BENCH_RANGE = 5,0`
 ([player.gd:216-225](../../src/entities/player.gd)). A varredura é de ~5 entradas, não do
@@ -193,13 +193,13 @@ slots.
 
 ## 11.9 Persistência: campo aditivo, sem bump de schema
 
-`save_game` escreve `"inv": player.inv.to_dict()` ([main.gd:1117](../../src/main.gd#L1117)); o
+`save_game` escreve `"inv": player.inv.to_dict()` ([main.gd:1127](../../src/main.gd#L1127)); o
 formato é `{slots: [[i,b,n]…], pins: […], sel: n, hand: [id,n]}` — só os slots com
 quantidade, então um inventário vazio custa ~2 bytes de JSON e não 36 triples.
 
 `SaveManager.SCHEMA` continua **1**. O campo é aditivo e o loader não tem whitelist de
 chaves: `load_game` usa `inv` quando existe e, quando não existe, aplica o kit
-([main.gd:1174-1177](../../src/main.gd#L1174-L1177)) — um save de antes da hotbar infinita não
+([main.gd:1184-1187](../../src/main.gd#L1184-L1187)) — um save de antes da hotbar infinita não
 acordaria um jogador sem blocos. O `SCHEMA = 2` está reservado ao rebase de Y do
 documento 10, que é a única mudança que invalida saves de verdade. O `from_dict` faz
 `clampi` em índice, id e quantidade, então um save corrompido não indexa fora do
@@ -208,7 +208,7 @@ registro.
 Esse save não é o novo `TickJournal`: a projeção mínima do hash **não inclui jogador nem
 inventário** ([tick_journal.gd:16-44](../../src/persistence/tick_journal.gd#L16-L44)).
 O load válido fecha o journal antes da restauração
-([main.gd:1142-1144](../../src/main.gd#L1142-L1144)); o JSONL não é replay do inventário.
+([main.gd:1152-1154](../../src/main.gd#L1152-L1154)); o JSONL não é replay do inventário.
 
 ## 11.10 Decidido × aberto
 

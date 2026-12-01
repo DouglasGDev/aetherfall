@@ -27,9 +27,9 @@ de `src/world/` (`VoxelConfig`, `BlockDefs`, `VoxelChunk`, `VoxelWorld`, `WorldG
 | Gravidade de **bloco** | existia só no papel até 2026-11-25: hoje `SAND` carrega o bit `_gravity` e cai por entidade. Gravidade de **corpo** é a mesma de sempre: 24,0 m/s², terminal 42,0 | [block_defs.gd:165](../../src/world/block_defs.gd#L165) com `has_gravity` em [:178](../../src/world/block_defs.gd#L178), [`falling_block.gd`](../../src/entities/falling_block.gd), [`voxel_body.gd:6-15`](../../src/entities/voxel_body.gd#L6-L15) |
 | Queda do jogador | dano por velocidade de impacto; seguro 14 m/s, 3,5 por m/s, teto 55 | [player.gd:75-77](../../src/entities/player.gd), `:567-573` |
 | Respiração / sufoco | medidor `air` + dano por período, ligado só a água | [player.gd:565-577](../../src/entities/player.gd) |
-| Evento de bloco | **declarado, emitido e ouvido** desde 2026-11-25: a fila de gravidade é o único inscrito em `src/` | [voxel_world.gd:6](../../src/world/voxel_world.gd#L6), emissão em [`:603`](../../src/world/voxel_world.gd#L603), conexão em [block_update_queue.gd:35](../../src/world/block_update_queue.gd#L35) |
-| Colisão voxel | binária: `aabb_hits_solid` pergunta `is_solid` por célula | [voxel_world.gd:718-728](../../src/world/voxel_world.gd#L718-L728) |
-| Drop / item coletável | no baseline, minerar só apagava e contava; hoje há pilhas (§11), mas não entidade de item no mundo | contador atual em [main.gd:1036-1037](../../src/main.gd#L1036-L1037); coleta em [player.gd:676-690](../../src/entities/player.gd#L676-L690) |
+| Evento de bloco | **declarado, emitido e ouvido** desde 2026-11-25: a fila de gravidade é o único inscrito em `src/` | [voxel_world.gd:6](../../src/world/voxel_world.gd#L6), emissão em [`:1157`](../../src/world/voxel_world.gd#L1157), conexão em [block_update_queue.gd:35](../../src/world/block_update_queue.gd#L35) |
+| Colisão voxel | binária: `aabb_hits_solid` pergunta `is_solid` por célula | [voxel_world.gd:1272-1282](../../src/world/voxel_world.gd#L1272-L1282) |
+| Drop / item coletável | no baseline, minerar só apagava e contava; hoje há pilhas (§11), mas não entidade de item no mundo | contador atual em [main.gd:1046-1047](../../src/main.gd#L1046-L1047); coleta em [player.gd:728-742](../../src/entities/player.gd#L728-L742) |
 
 **O baseline é o commit em que a spec foi escrita, e três linhas dele já foram pagas
 pelo [documento 11](11-inventory-crafting.md):** a dureza saiu de `Player._hardness()`
@@ -203,7 +203,7 @@ Regras que a tabela carrega:
   Um único campo "não sólido" daria a resposta errada para a lava.
 - **`quebra_queda` ≠ `not solido`.** SLAB é sólido para movimento (você pisa nela) e é
   alvo de quebra para queda — no modelo de colisão binário de hoje
-  ([voxel_world.gd:718-728](../../src/world/voxel_world.gd#L718-L728)) não existe "colisão de meia altura",
+  ([voxel_world.gd:1272-1282](../../src/world/voxel_world.gd#L1272-L1282)) não existe "colisão de meia altura",
   então a laje precisa
   dos dois flags separados ou a regra do pedido vira mentira. A colisão parcial fica
   `[OPEN]` (§10.9).
@@ -449,14 +449,14 @@ coluna de células (`0.5 ± 0.49 ⊂ [0, 1)`), que é o que permite derivar a c�
 do corpo sem ambiguidade.
 
 Integração `[TARGET]` no tick de simulação, em `Main._sim_tick()`
-([main.gd:325-368](../../src/main.gd#L325-L368)), 20 Hz (`SimClock.HZ`,
+([main.gd:335-378](../../src/main.gd#L335-L378)), 20 Hz (`SimClock.HZ`,
 [sim_clock.gd:5-7](../../src/core/sim_clock.gd)) — nunca em `_process`: queda de
 bloco é estado de mundo, e o hash de estado do gate P0 depende disso. O `TickJournal`
 atual só assina uma projeção mínima, **sem corpos nem comandos**
 ([tick_journal.gd:16-44](../../src/persistence/tick_journal.gd#L16-L44)); não cobre a
 entidade de queda proposta nem fecha esse gate. Hoje, jogador e locomoção/timers do lobo
-ainda mudam por frame de física ([main.gd:317](../../src/main.gd#L317),
-[wolf.gd:1215-1271](../../src/entities/wolf.gd#L1215-1271)).
+ainda mudam por frame de física ([main.gd:327](../../src/main.gd#L327),
+[wolf.gd:1215-1271](../../src/entities/wolf.gd#L1215-L1271)).
 
 ### Matemática
 
@@ -614,10 +614,10 @@ func _overlapping(cell: Vector3i) -> Array:
 ```
 
 `e.has_method("body_aabb")` não é decoração: `body_aabb()` já é o contrato de
-entidade visada do projeto (player.gd:616, [wolf.gd:309-310](../../src/entities/wolf.gd#L309-310)),
+entidade visada do projeto (player.gd:616, [wolf.gd:309-310](../../src/entities/wolf.gd#L309-L310)),
 e `entity_provider` é o `Callable` que `Main` injeta hoje no jogador
 ([main.gd:175](../../src/main.gd#L175) → `targets_under_crosshair`,
-[main.gd:883-888](../../src/main.gd#L883-L888)).
+[main.gd:893-898](../../src/main.gd#L893-L898)).
 
 ### Da fila para a entidade
 
@@ -662,8 +662,8 @@ bloco cair para sempre em cima de um suporte recém-colocado.)
 
 | Necessidade | Estado hoje | Custo real |
 |---|---|---|
-| Entidade física de bloco | **existe desde 2026-11-25** (perna 17): o grão em voo, o spawner e o passo de 20 Hz | pago: [`src/entities/falling_block.gd`](../../src/entities/falling_block.gd) (109 linhas), [`falling_block_spawner.gd`](../../src/entities/falling_block_spawner.gd) (77) e [`block_update_queue.gd`](../../src/world/block_update_queue.gd) (129), com a fila andada em [main.gd:352](../../src/main.gd#L352) |
-| Item coletável / drop | entidade no mundo inexistente; pilhas já existem (§11). `_on_block_broken` atualiza o contador e as bancadas ([main.gd:1036-1039](../../src/main.gd#L1036-L1039)) | sistema inteiro: `DropItem` (VoxelBody pequeno) + pickup + destino no HUD. O `_shatter` do pedido **não tem onde cair** sem isso |
+| Entidade física de bloco | **existe desde 2026-11-25** (perna 17): o grão em voo, o spawner e o passo de 20 Hz | pago: [`src/entities/falling_block.gd`](../../src/entities/falling_block.gd) (109 linhas), [`falling_block_spawner.gd`](../../src/entities/falling_block_spawner.gd) (77) e [`block_update_queue.gd`](../../src/world/block_update_queue.gd) (129), com a fila andada em [main.gd:362](../../src/main.gd#L362) |
+| Item coletável / drop | entidade no mundo inexistente; pilhas já existem (§11). `_on_block_broken` atualiza o contador e as bancadas ([main.gd:1046-1049](../../src/main.gd#L1046-L1049)) | sistema inteiro: `DropItem` (VoxelBody pequeno) + pickup + destino no HUD. O `_shatter` do pedido **não tem onde cair** sem isso |
 | Sufocamento em jogador | o medidor `air` existe, mas `_update_breath` só olha água (player.gd:572-574) | uma linha: `no_air := world.is_water_xyz(olho) or BlockDefs.blocks_air(world.get_block(olho))` — `blocks_air` é derivado dos campos de §10.3, não um décimo flag |
 | Sufocamento em NPC | o lobo **não tem medidor de ar** | ou um `Breath` comum aos dois, ou dano por tick direto no NPC enterrado |
 | Dano vindo de objeto do mundo | `take_damage` é `(amount, from)` no jogador e `(amount, actor, from)` no lobo | dispatch no dono da cena (padrão `Main._on_attacked`, main.gd:967-970); nenhum `is Player` dentro da física |
@@ -760,7 +760,7 @@ func stats() -> Dictionary:
 	return {"queued": _pending.size(), "overflow": _overflow}
 ```
 
-`Main.diagnostics()` ([main.gd:1252-1278](../../src/main.gd#L1252-L1278)) ganha `"block_updates":
+`Main.diagnostics()` ([main.gd:1262-1288](../../src/main.gd#L1262-L1288)) ganha `"block_updates":
 updates.stats()` junto de `"dropped_ticks"` — os dois são a mesma categoria de medida
 (quantos ticks de simulação o orçamento não absorveu), e sem o número a discussão sobre
 `MAX_PER_TICK` e `MAX_QUEUED` seria opinião.
@@ -897,7 +897,7 @@ func _carved(x: int, y: int, z: int, h: int, deep: bool) -> bool:
 ```
 
 Determinismo: `_rand2`/`_rand3` são extensões de `_mix`/`_hash_mix`
-([world_gen.gd:584-597](../../src/world/world_gen.gd#L584-L597)), **semeadas por `world_seed`** e
+([world_gen.gd:989-1002](../../src/world/world_gen.gd#L989-L1002)), **semeadas por `world_seed`** e
 por coordenada. Nenhuma função nova pode usar um `RandomNumberGenerator` global —
 se não, a geração deixa de ser reproduzível e a checagem
 `geracao deterministica (16 colunas)` (smoke_test.gd:349-353) quebra, junto com o
@@ -1014,7 +1014,7 @@ mundo velho não tinha nada ali, e o novo tem faixa profunda, lava e bedrock. Re
 fechamento `[DECIDED]`: migrar por translação e **recusar o slot se qualquer edição
 antiga cair em faixa que o novo mundo não conhece** (`y_novo < Y_BEDROCK_TOP + 1`).
 A gravação/conferência de `gen_version` já existe em `save_game`/`load_game`
-([main.gd:1125](../../src/main.gd#L1125), [main.gd:1154](../../src/main.gd#L1154)):
+([main.gd:1135](../../src/main.gd#L1135), [main.gd:1164](../../src/main.gd#L1164)):
 hoje o save incompatível é recusado antes da restauração. A migração proposta precisa
 atualizar essa versão junto das edições; não há migração implementada aqui.
 

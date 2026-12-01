@@ -30,7 +30,7 @@ a regra pedida.
 **B. O mato é visto, pisado e colhido, e não é um cubo.** Falsificável: `PLANT` colocado sobre
 `GRASS` por geração **e** por espalhamento, `is_solid` falso (corpo atravessa), `line_of_sight`
 atravessa (o ray só para em sólido,
-[voxel_world.gd:764](../../src/world/voxel_world.gd#L764), [`:782`](../../src/world/voxel_world.gd#L782)),
+[voxel_world.gd:1318](../../src/world/voxel_world.gd#L1318), [`:1336`](../../src/world/voxel_world.gd#L1336)),
 dureza de mão nua, e um drop não-zero. A parte visual tem uma premissa própria e incômoda: o
 atlas é gerado em runtime por uma função por tile
 ([voxel_atlas.gd:10-38](../../src/world/voxel_atlas.gd#L10-L38)), então "tem forma de mato" só é
@@ -39,10 +39,10 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
 ## 2. Estado real do código (lido, não medido)
 
 - **Nada cresce hoje.** A única escrita de bloco de gameplay é do jogador
-  ([player.gd:685](../../src/entities/player.gd#L685) quebra,
-  [`:711`](../../src/entities/player.gd#L711) coloca). O mundo é estático depois da geração:
-  `world_gen.gd` escreve as colunas uma vez (em [`generate_chunk`](../../src/world/world_gen.gd#L618)
-  e companhia) e o [`apply_edits`](../../src/world/voxel_world.gd#L262) só reaplica o que o
+  ([player.gd:737](../../src/entities/player.gd#L737) quebra,
+  [`:763`](../../src/entities/player.gd#L763) coloca). O mundo é estático depois da geração:
+  `world_gen.gd` escreve as colunas uma vez (em [`generate_chunk`](../../src/world/world_gen.gd#L1023-L1046)
+  e companhia) e o [`apply_edits`](../../src/world/voxel_world.gd#L726-L741) só reaplica o que o
   jogador já tinha feito.
 - **Grama é só um bloco com drop de terra.** `GRASS` = id 1, tile 0/1, dureza 0,38, e o drop é
   `DIRT` ([`_drop[Block.GRASS] = Block.DIRT`](../../src/world/block_defs.gd#L151), com a razão
@@ -51,14 +51,14 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
   a lavra do jogador cria o `DIRT` exposto que a propagação consome. A mecânica é o fechamento
   de um ciclo que já existe, não um sistema paralelo.
 - **A superfície é decidida por bioma, e só por ruído.**
-  [`surface_block(x, z, h)`](../../src/world/world_gen.gd#L609-L615): `WETLAND`/`ARID` →
+  [`surface_block(x, z, h)`](../../src/world/world_gen.gd#L1014-L1022): `WETLAND`/`ARID` →
   `SAND`, `FROZEN` → `SNOW` (ou `STONE` acima de 57), o resto → `GRASS`
-  ([`:610-615`](../../src/world/world_gen.gd#L610-L615)). Logo a grama **não** existe em deserto
+  ([`:1015-1020`](../../src/world/world_gen.gd#L1015-L1020)). Logo a grama **não** existe em deserto
   nem em tundra: é lá que a regra A tem de ser recusada por bioma, e é por isso que o
   dossiê 09 (bioma como código) já entregue é pré-condição, não vizinhança.
 - **`DIRT` exposto é uma pergunta de duas leituras**: `get_block(p + Y) == AIR` e o vizinho.
   O que **não** se faz para responder é chamar
-  [`surface_height(x, z)`](../../src/world/voxel_world.gd#L819-L825): ela sobe a coluna do topo
+  [`surface_height(x, z)`](../../src/world/voxel_world.gd#L1373-L1388): ela sobe a coluna do topo
   (`CHUNK_SIZE_Y - 1 = 63`) até achar sólido — 64 `is_solid` por coluna, por candidato. Um
   candidato por tick custa 2 + 4 leituras; uma varredura de superfície do mapa inteiro custaria
   128 × 128 × ~64 = **~1 048 576** leituras por passada. O número é aritmética sobre
@@ -75,8 +75,8 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
   bloco novo **sem registro é um cubo de pedra invisível no mapa**, e é isso que a checagem
   §5.6 pega.
 - **O drop não pode ser "pouco" sem um item novo.** Não há item: o inventário guarda
-  **blocos** com `stack_max` ([`:161`](../../src/world/block_defs.gd#L161)) e o que cai é
-  `drop_of` ([`:166`](../../src/world/block_defs.gd#L166)) — um id de bloco, não uma
+  **blocos** com `stack_max` ([`:188`](../../src/world/block_defs.gd#L188)) e o que cai é
+  `drop_of` ([`:193`](../../src/world/block_defs.gd#L193)) — um id de bloco, não uma
   quantidade fracionada. O "dropa pouco" do prompt vira, no vocabulário que existe, `PLANT`
   caindo como `PLANT` com pilha cheia e sem semente. **Semente** é outra peça (não existe
   `sapling` — o próprio registro já admite isso para `LEAVES`:
@@ -84,17 +84,17 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
   dossiê: o mato cai como 1 `PLANT`, e plantar de novo é **colocar o bloco**, não item de
   agricultura.
 - **O que uma célula que muda custa.** Cada conversão é um `set_block` → `edits[p] = b`
-  ([voxel_world.gd:601](../../src/world/voxel_world.gd#L601)) + chunk sujo
-  ([`:626-637`](../../src/world/voxel_world.gd#L626-L637)) remalhado a **2 chunks por frame**
-  ([main.gd:28](../../src/main.gd#L28), [`:406`](../../src/main.gd#L406)) ≈ 67 ms de
-  boot por chunk nas medidas do contrato ([README.md:148-149](../../README.md#L148-L149)).
+  ([voxel_world.gd:1150](../../src/world/voxel_world.gd#L1150)) + chunk sujo
+  ([`:1180-1191`](../../src/world/voxel_world.gd#L1180-L1191)) remalhado a **2 chunks por frame**
+  ([main.gd:28](../../src/main.gd#L28), [`:416`](../../src/main.gd#L416)) ≈ 102 ms de
+  boot por chunk nas medidas do contrato ([README.md:720-721](../../README.md#L720-L721)).
   O `edits` **não tem teto** ([`:62`](../../src/world/voxel_world.gd#L62) é um `Dictionary`
-  puro, serializado inteiro em [main.gd:1080](../../src/main.gd#L1080)); hoje cresce
+  puro, serializado inteiro em [main.gd:1090](../../src/main.gd#L1090)); hoje cresce
   1 chave por ação do jogador, e um ecossistema que cresce sozinho o faria crescer por tempo de
   sessão, não por trabalho do jogador. Isso é o débito real desta linha, declarado antes.
 - **RNG: há um riacho por dono e a suíte bate nele.** A sessão tem
-  `_population_rng` ([main.gd:86](../../src/main.gd#L86), semeado por
-  `("population:%d" % world_seed).hash()` em [`:407`](../../src/main.gd#L407) na perna 11) e
+  `_population_rng` ([main.gd:97](../../src/main.gd#L97), semeado por
+  `("population:%d" % world_seed).hash()` em [`:443`](../../src/main.gd#L443) na perna 11) e
   cada lobo tem o `_rng` próprio. Uma propagação que sortear célula **comendo o riacho da
   população** muda a ordem de spawns e derruba a suíte de RNG isolada
   (`tests/simulation_rng_test.gd`) sem mudar uma linha de comportamento. O lote abre riacho
@@ -132,7 +132,7 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
    não-sólido, [`block_defs.gd:108-113`](../../src/world/block_defs.gd#L108-L113)), e ≥ 1 das 4 vizinhas horizontais == `GRASS`. A
    recusa por bioma **não** entra aqui como segunda regra: ela já é verdade por construção,
    porque `surface_block` não põe grama em deserto nem tundra
-   ([world_gen.gd:610-615](../../src/world/world_gen.gd#L610-L615)) e sem grama vizinha não há
+   ([world_gen.gd:1015-1020](../../src/world/world_gen.gd#L1015-L1020)) e sem grama vizinha não há
    propagação. O que tem de existir é a checagem que diz isso (§5.4), não um `if biome` novo.
 4. **`PLANT` registrado, não só numerado**: id 17 (append-only, `[DECIDED]` 8 do doc 10,
    [`:1067-1070`](../design/10-world-layers-and-block-physics.md#L1067-L1070)), tile 18,
@@ -145,15 +145,15 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
    então o primeiro `PLANT` é uma **face Alpha desenhada como mato num cubo fino** — e o que
    não for isso é dito no §6, não feito.
 5. **Colocação e lavra não mudam de porta**: o `PLANT` entra no inventário pelo drop, sai pela
-   lavra do mesmo `_mine_target` ([player.gd:677-690](../../src/entities/player.gd#L677-L690))
+   lavra do mesmo `_mine_target` ([player.gd:729-742](../../src/entities/player.gd#L729-L742))
    e é colocado pelo `_try_place`, **que hoje recusa qualquer célula que não seja `AIR` ou
-   `WATER`** ([`:702-703`](../../src/entities/player.gd#L702-L703)). Isso significa que mato no
+   `WATER`** ([`:754-755`](../../src/entities/player.gd#L754-L755)). Isso significa que mato no
    chão bloqueia colocar bloco ali. A peça nova é o campo `substituivel` do doc
    ([`:159`](../design/10-world-layers-and-block-physics.md#L159)) lido por `_try_place` —
    **um campo, um comprador**, e o comprador é a colocação do jogador. Não é refatoração
    opcional: sem isso o mato é um obstáculo invisível que come o clique do jogador.
 6. **Observabilidade antes de orgulho**: `diagnostics()`
-   ([main.gd:1252-1295](../../src/main.gd#L1252-L1295)) ganha `growth_queued`, `growth_converted`
+   ([main.gd:1262-1305](../../src/main.gd#L1262-L1305)) ganha `growth_queued`, `growth_converted`
    e `edits.size()` já está lá (`:721`) — o par `edits` × tempo de sessão é o que mede se a
    linha é ecologia ou vazamento de disco.
 
@@ -162,7 +162,7 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
 - **Roda por frame, por tick ou às vezes?** A fila de crescimento: **dentro do tick de 20 Hz**,
   mas com reavaliação a cada `GROW_PERIOD` segundos de simulação; a conversão: no máximo
   1 por tick. A malha resultante: `_process`, fora do budget do passo
-  ([main.gd:381](../../src/main.gd#L381)).
+  ([main.gd:391](../../src/main.gd#L391)).
 - **Quantas entidades são alcançadas?** Nenhum bicho. Células: 1 evento de bloco candidata
   **5** (ela + 4 vizinhas), e cada reavaliação custa 6 `get_block` (1 própria + 1 acima + 1
   abaixo + 4 vizinhas, menos as sobrepostas). Com `GROW_MAX_PER_TICK = 1`, o teto por segundo
@@ -195,7 +195,7 @@ godot --headless --path . tests/smoke_test.tscn
    impresso ao lado como o que **não** aconteceu.
 3. **`crescimento_sobrevive_ao_save`** — grama crescida está no `edits` e volta no load;
    imprime `edits.size()` antes/depois e o `GEN_VERSION`
-   [world_gen.gd:9](../../src/world/world_gen.gd#L9), que **não** sobe aqui: nenhuma regra de
+   [world_gen.gd:26](../../src/world/world_gen.gd#L26), que **não** sobe aqui: nenhuma regra de
    geração mudou, só o que o mundo faz depois de gerado).
 4. **`grama_nao_cresce_onde_nao_ha_grama`** — cenário em bioma `ARID`/`FROZEN` (mesmo seed do
    smoke, colunas lidas de `surface_block`): nenhum candidato nasce, porque não há `GRASS`
@@ -206,7 +206,7 @@ godot --headless --path . tests/smoke_test.tscn
 6. **`mato_e_nao_solidez_nem_pedra`** — `PLANT` no mundo: `is_solid` falso, `is_opaque` falso,
    `line_of_sight` atravessa uma linha com 20 cells de mato entre olho e alvo, `hardness` = a
    mão nua mais rápida do registro, `drop_of != AIR`, e `tile_for` **não** devolve
-   `TILE_STONE` (o default silencioso de [`:229-230`](../../src/world/block_defs.gd#L229-L230)).
+   `TILE_STONE` (o default silencioso de [`:255-256`](../../src/world/block_defs.gd#L255-L256)).
    Esta checagem existe porque as cinco primeiras propriedades viram verdade por tabela e a
    sexta **não**: errar o registro dá um cubo de pedra invisível.
 7. **`mato_nao_engole_o_clique`** — com `PLANT` no chão, o `_try_place` do jogador coloca o
@@ -215,8 +215,8 @@ godot --headless --path . tests/smoke_test.tscn
 8. **`crescimento_nao_consome_rng_da_sessao`** — o riacho novo não toca `_population_rng`: a
    mesma semente, com e sem mecânica ligada, devolve a mesma sequência de spawns já conferida
    por `tests/simulation_rng_test.gd`. Sem ela, a perna passa a mentir sobre sorteio.
-9. `EXPECTED_CHECKS` ([aether_reactions_test.gd:39](../../tests/aether_reactions_test.gd#L39),
-   **183** nesta leitura) e a última linha do smoke ([smoke_test.gd:284](../../tests/smoke_test.gd#L284))
+9. `EXPECTED_CHECKS` ([aether_reactions_test.gd:162](../../tests/aether_reactions_test.gd#L162),
+   **183** nesta leitura) e a última linha do smoke ([smoke_test.gd:381](../../tests/smoke_test.gd#L381))
    sobem com o lote, re-medidos no clone limpo com `--import` frio.
 
 ## 6. O que NÃO fazer

@@ -22,7 +22,7 @@ Os dois sentidos que o ciclo de trabalho (item 3) exige:
 - **braço vermelho de origem**: com o código de hoje, o mesmo cenário não sobe. Isso é aritmética
   do código, não opinião — ver §2;
 - **braço de indiferença**: com a parede de 6 blocos do cenário que já existe
-  ([`aether_reactions_test.gd:1169`](../../tests/aether_reactions_test.gd#L1169)), o corpo **não**
+  ([`aether_reactions_test.gd:1195`](../../tests/aether_reactions_test.gd#L1195)), o corpo **não**
   é lançado para cima, e ainda assim re-arma o desvio. Sem esse lado, a checagem verde estaria
   afirmando apenas que atiramos o corpo para o alto sempre que ele encosta em alguma coisa.
 
@@ -30,7 +30,7 @@ Os dois sentidos que o ciclo de trabalho (item 3) exige:
 
 **O grid tem célula de 1 unidade de mundo**, e nada no mundo tem altura intermediária: o teste de
 colisão percorre as células cobertas pela caixa com `floori` em cada eixo
-([voxel_world.gd:718-728](../../src/world/voxel_world.gd#L718-L728)), e a conversão contínua→bloco é
+([voxel_world.gd:1272-1282](../../src/world/voxel_world.gd#L1272-L1282)), e a conversão contínua→bloco é
 o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então "subir um bloco" é
 **subir 1,00 m**, e essa é a régua contra a qual os três números abaixo falham.
 
@@ -46,10 +46,10 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
   implementação, não promessa de design.
 - **O lobo salta baixo demais para o degrau.** Quando o integrador chama bloqueio horizontal e o
   desvio expirou, o passo sorteia um novo desvio **e** dá um impulso vertical de **5,2 m/s** se
-  estava apoiado ([wolf.gd:844-848](../../src/entities/wolf.gd#L844-848) — o literal está em
+  estava apoiado ([wolf.gd:844-848](../../src/entities/wolf.gd#L844-L848) — o literal está em
   `:844`). A gravidade é a default do integrador, 24,0
   ([voxel_body.gd:17](../../src/entities/voxel_body.gd#L17)), e os dois corpos a usam com fator 1
-  fora d'água ([player.gd:516](../../src/entities/player.gd#L516),
+  fora d'água ([player.gd:568](../../src/entities/player.gd#L568),
   [wolf.gd:970](../../src/entities/wolf.gd#L970)). O ápice de um lançamento vertical é
   `v² / (2g)`: **5,2² / 48 = 0,563 m** — 44 % de um bloco. O corpo sobe, torna a descer, e com
   `blocked_horizontal` persistindo re-arma a cada 0,35–0,8 s
@@ -58,10 +58,10 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
 - **O jogador só sobe se apertar espaço.** O impulso manual existe e é suficiente —
   `JUMP_SPEED 8,2` ([player.gd:38](../../src/entities/player.gd#L38)), ápice **8,2²/48 = 1,401 m**,
   que limpa o bloco com folga — mas ele só sai do papel pelo buffer de tecla: `_jump_buffer > 0` e
-  coyote ([`:512-515`](../../src/entities/player.gd#L512-L515)), alimentado por
-  `event.is_action_pressed("jump")` ([`:242-243`](../../src/entities/player.gd#L242-L243)). No passo
+  coyote ([`:564-567`](../../src/entities/player.gd#L564-L567)), alimentado por
+  `event.is_action_pressed("jump")` ([`:251-252`](../../src/entities/player.gd#L251-L252)). No passo
   de movimento não há nenhuma leitura de "estou bloqueado contra coisa de um bloco":
-  `body.move_and_collide(delta)` ([`:373`](../../src/entities/player.gd#L373)) marca
+  `body.move_and_collide(delta)` ([`:382`](../../src/entities/player.gd#L382)) marca
   `blocked_horizontal` ([voxel_body.gd:99-101](../../src/entities/voxel_body.gd#L99-L101)) e
   **ninguém lê esse flag no jogador** — grep de `blocked_horizontal` em `src/` devolve o
   declarador, o gravador no integrador e um único leitor, o lobo.
@@ -73,11 +73,11 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
   do lobo é o segundo comprador da regra, não abstração no primeiro.
 - **Os dois cenários que a suíte já tem apontam para direções opostas.** No corredor liso o contrato
   é **nenhum** lançamento: `horizontais == 0 and rearms == 0 and lancamentos == 0`
-  ([aether_reactions_test.gd:1078](../../tests/aether_reactions_test.gd#L1078)) — e ele continuaria
+  ([aether_reactions_test.gd:1104](../../tests/aether_reactions_test.gd#L1104)) — e ele continuaria
   verde com o conserto, porque sem bloqueio horizontal nenhum dos dois caminhos é pego. Na parede de
   6 blocos o contrato era **tem lançamento**: `rearms > 0 and lancamentos > 0`, na linha `:1035` da
   leitura desta página. Essa asserção **muda de lado** com este dossiê — hoje é `rearms > 0 and
-  lancamentos == 0` ([`:1169`](../../tests/aether_reactions_test.gd#L1169)) —: contra um muro de seis
+  lancamentos == 0` ([`:1195`](../../tests/aether_reactions_test.gd#L1195)) —: contra um muro de seis
   blocos, saltar é desperdício, e é ela que o braço de indiferença do §1 vira de cabeça para baixo.
   Registrar isso antes do código é o ponto: o verde antigo não era errado, era a melhor afirmação
   possível antes de existir o predicado que distingue os dois casos.
@@ -98,15 +98,15 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
    caso, e só quando já houve bloqueio.
 2. **O salto do lobo limpa o degrau, e só limpa degrau.** Trocar o literal `5,2` por constante
    nomeada com o ápice escrito ao lado, e exigir o predicado antes de gastar o impulso. Os sorteios
-   de `_rng` de `src/entities/wolf.gd:999-1000` **continuam na mesma ordem e na mesma quantidade**: a regra nova decide
+   de `_rng` de `src/entities/wolf.gd:1252-1253` **continuam na mesma ordem e na mesma quantidade**: a regra nova decide
    apenas se a velocidade vertical é escrita. mover o sorteio para dentro de um `if` mudaria o
    riacho e o cenário `simulation_rng_test` deixaria de medir a mesma coisa que mede hoje.
 3. **Auto-pulo do jogador, com as recusas escritas.** Depois de `move_and_collide`, quando
    `blocked_horizontal`, `on_ground`, `wish != ZERO` e o predicado aprova, dar ao corpo o mesmo
    `JUMP_SPEED` que a tecla dá — um caminho de salto, não dois. Recusa explícita: painel aberto,
    dentro d'água, planando, rolamento e **agachado** (agachar é o "não me arremesse" do jogador, e
-   é o que hoje já segura outros comportamentos, [player.gd:436-437](../../src/entities/player.gd#L436-L437)
-   e [`:528`](../../src/entities/player.gd#L528)). A tecla física continua funcionando idêntica:
+   é o que hoje já segura outros comportamentos, [player.gd:464-465](../../src/entities/player.gd#L464-L465)
+   e [`:580`](../../src/entities/player.gd#L580)). A tecla física continua funcionando idêntica:
    o auto-pulo escreve a mesma velocidade, não um segundo impulsor.
 4. **Nada de mexer em `step_up`.** Deixar 0,62 como está e passar o bloco a limpo por salto é a
    metade mais barata e a mais visível: um corpo que *pula* é animável (o `_animate(delta)` do lobo
@@ -115,7 +115,7 @@ o mesmo `floori` ([coords.gd:21-22](../../src/world/coords.gd#L21-L22)). Então 
    linha, não de propriedade — e a propriedade perde.
 5. **Altura de célula é 1 unidade, e isso é premissa, não constante nomeada.** O predicado usa
    `+1,0` porque o grid é de 1 — `aabb_hits_solid` percorre células por `floori`
-   ([`voxel_world.gd:718-728`](../../src/world/voxel_world.gd#L718-L728)). Se um dia
+   ([`voxel_world.gd:1272-1282`](../../src/world/voxel_world.gd#L1272-L1282)). Se um dia
    existir `SLAB` de meia altura — o id 18 já está reservado no registro de blocos — o número vira
    pergunta do `BlockDefs`, e é aí, no segundo comprador, que ele sobe de degrau.
 
@@ -156,8 +156,9 @@ medido nesta perna, um `timeout 300` matou um boot de jogo que não estava testa
    nasce vermelha.
 3. **`penhasico_nao_gasta_salto`** — o braço de indiferença: a parede de 6 blocos do cenário que já
    existe, agora com `lancamentos == 0` e `rearms > 0`. É a asserção que esta página lia em `:1035`
-   — re-derivada hoje em [`aether_reactions_test.gd:1169`](../../tests/aether_reactions_test.gd#L1169),
-   lida do outro lado — e é por isso que ela é re-derivada neste lote em vez de apagada.
+   — re-derivada hoje em [`aether_reactions_test.gd:1294-1296`](../../tests/aether_reactions_test.gd#L1294-L1296)
+   ("contra um muro de seis o desvio re-arma, mas nenhum salto e gasto"), lida do outro lado
+   — e é por isso que ela é re-derivada neste lote em vez de apagada.
 4. **`agachado_nao_e_arremessado`** — o mesmo degrau com `crouching` true: corpo continua do lado de
    cá, `Δy == 0`. A checagem que dá dente à recusa do §3.3.
 5. **`predicado_degrau_recusa_teto_baixo`** — o predicado sozinho, em cinco braços montados com a
@@ -170,9 +171,9 @@ medido nesta perna, um `timeout 300` matou um boot de jogo que não estava testa
 6. **`pulo_nao_custou_passo_de_ninguem`** — 1 000 ticks andando em plano sem bloqueio e 1 000 ticks
    com um degrau no caminho, `worst_sim_ms` e `dropped_ticks` lado a lado; atribuição por
    composição, como o contrato exige.
-7. `EXPECTED_CHECKS` ([`aether_reactions_test.gd:39`](../../tests/aether_reactions_test.gd#L39),
-   **183** nesta leitura, na `main` mergida da perna 14) sobe com o lote e é re-medido no clone
-   limpo com `--import` frio, com o SHA pinado.
+7. `EXPECTED_CHECKS` ([`aether_reactions_test.gd:162`](../../tests/aether_reactions_test.gd#L162),
+   **367** nesta árvore; **183** na leitura daquela `main` mergida da perna 14) sobe com o lote e é
+   re-medido no clone limpo com `--import` frio, com o SHA pinado.
 
 ## 6. O que NÃO fazer
 
@@ -181,7 +182,7 @@ medido nesta perna, um `timeout 300` matou um boot de jogo que não estava testa
   melhor e com intenção, e o auto-pulo tem de ser indiferente ao input manual, nunca somar os dois
   impulsos no mesmo frame.
 - **Não** mexer no riacho de `_rng` do lobo nem no `_population_rng` da sessão
-  ([`main.gd:96`](../../src/main.gd#L96)): o conserto é regra geométrica, não sorteio novo, e um
+  ([`main.gd:97`](../../src/main.gd#L97)): o conserto é regra geométrica, não sorteio novo, e um
   riacho novo derrubaria `tests/simulation_rng_test.gd` sem consertar nada.
 - **Não** tocar em `FORMAT_VERSION`, `Channel.COUNT` nem na projeção do `TickJournal`: nenhum bloco
   se move por esta perna, e o `state_hash` continua função do que já era.

@@ -23,73 +23,77 @@ Citações contra a `main` em `eb6ec8d`; a árvore de trabalho já trazia a 10 e
    criatura chega ao toast, e o feedback da ação do próprio jogador continua chegando. **Nasce
    vermelha**: `main.gd:263` e `:511` daquela ponta — os dois letreiros — existem.
    *(Entregue: os dois saíram da tela. A fila de respawn é hoje só o comentário em
-   [main.gd:344-352](../../src/main.gd#L344-L352) e a morte imprime apenas o contador em
-   [`_on_wolf_died`](../../src/main.gd#L1058-L1063).)*
+   [main.gd:354-362](../../src/main.gd#L354-L362) e a morte imprime apenas o contador em
+   [`_on_wolf_died`](../../src/main.gd#L1094-L1101).)*
 4. **Spawn não aparece na frente do jogador.** Criar lobo (boot [main.gd:253](../../src/main.gd#L253),
-   fila [:352](../../src/main.gd#L352)) a menos de `SAFE_SPAWN_DIST` do jogador ou com LOS
+   fila [:362](../../src/main.gd#L362)) a menos de `SAFE_SPAWN_DIST` do jogador ou com LOS
    livre do olho até o ponto não o coloca ali, e a recusa é impressa — nunca revertida em silêncio ao
    centro. **Nasce vermelha por construção**: na ponta do dossiê, `_random_ground_point`
    (`main.gd:322-336` de `eb6ec8d`) não menciona o jogador em nenhuma linha.
-   *(Entregue: quem sorteia é [`_spawn_home_point`](../../src/main.gd#L806-L878) sobre as
-   [`SPAWN_BANDS`](../../src/main.gd#L568), e cada candidata passa antes por
-   [`_spawn_point_ok`](../../src/main.gd#L780-L785) — distância e visada contra o olho do jogador;
+   *(Entregue: quem sorteia é [`_spawn_home_point`](../../src/main.gd#L841-L906) sobre as
+   [`SPAWN_BANDS`](../../src/main.gd#L603), e cada candidata passa antes por
+   [`_spawn_point_ok`](../../src/main.gd#L815-L820) — distância e visada contra o olho do jogador;
    a recusa conta os motivos e imprime "spawn RECUSADO:" em
-   [:862-864](../../src/main.gd#L862-L864), sem fallback para o centro.)*
+   [:872-874](../../src/main.gd#L872-L874), sem fallback para o centro.)*
 
 ## 2. Estado real do código (lido, não medido)
 
 - **A água tem três peças e uma delas mente.**
-  [`_leaf_wander`](../../src/entities/wolf.gd#L652-L674) sorteia até 8 pontos secos a 5–22 m
+  [`_leaf_wander`](../../src/entities/wolf.gd#L656-L674) sorteia até 8 pontos secos a 5–22 m
   (`continue` se `not _dry_ground`, [`:717-721`](../../src/entities/wolf.gd#L717-L721), que lê a
-  superfície **atual**); [`_shore_point`](../../src/entities/wolf.gd#L725-L735) varre 5 raios
+  superfície **atual**); [`_shore_point`](../../src/entities/wolf.gd#L729-L739) varre 5 raios
   (1,6→8 m) × 8 direções; [`sim_step`](../../src/entities/wolf.gd#L894-L905) acumula `_swim_time` em
   `dt` — já tick-based (`SHORE_AFTER` 2,0 s = 40 passos, [:149](../../src/entities/wolf.gd#L149)).
   **Achado:** o comentário `:454-455` jura que a margem manda "acima de qualquer outra intenção da
   árvore", mas a atribuição em [`:811`](../../src/entities/wolf.gd#L811) roda **antes** de
-  `_sense`/`_think`/`_tree.tick` ([:907-911](../../src/entities/wolf.gd#L907-L911)) e é sobrescrita
+  `_sense`/`_think`/`_tree.tick` ([:919-923](../../src/entities/wolf.gd#L919-L923)) e é sobrescrita
   por qualquer folha com alvo — inclusive na 10 em curso, que só acrescentou `_read_pack()`.
-- **Quatro folhas sem teste de solo:** [`_leaf_flee`](../../src/entities/wolf.gd#L480-L500),
-  [`_leaf_chase`](../../src/entities/wolf.gd#L503-L521),
-  [`_leaf_stalk`](../../src/entities/wolf.gd#L554-L564),
-  [`_leaf_investigate`](../../src/entities/wolf.gd#L567-L605) → `_scent_pos` de
-  [`_find_scent`](../../src/entities/wolf.gd#L960-L1000) com o chão de
+- **Quatro folhas sem teste de solo:** [`_leaf_flee`](../../src/entities/wolf.gd#L484-L504),
+  [`_leaf_chase`](../../src/entities/wolf.gd#L507-L520),
+  [`_leaf_stalk`](../../src/entities/wolf.gd#L558-L568),
+  [`_leaf_investigate`](../../src/entities/wolf.gd#L571-L609) → `_scent_pos` de
+  [`_find_scent`](../../src/entities/wolf.gd#L972-L1012) com o chão de
   [`_scent_ground_y`](../../src/entities/wolf.gd#L1037-L1041). O corpo já nada: `SWIM_SPEED_FACTOR`
   [:1230](../../src/entities/wolf.gd#L1230), flutuabilidade `:760-766`, remo `:815-826`, e o
-  `feet_pos.y < -6,0` → `home` [:1255-1257](../../src/entities/wolf.gd#L1255-L1257).
+  `feet_pos.y < -6,0` → `home` [:1267-1268](../../src/entities/wolf.gd#L1267-L1268).
 - **Spawn seco, desencaixado e indiferente ao jogador.** `spawn_point()` é a **coluna central**
-  ([`:308-311`](../../src/main.gd#L308-L311)) — onde o próprio jogador é posto
+  ([`:318-321`](../../src/main.gd#L318-L321)) — onde o próprio jogador é posto
   ([`:174`](../../src/main.gd#L174)) — e o anel 16–46 m gira em torno **dele**
-  ([`:400`](../../src/main.gd#L400)), exigindo `y > SEA_LEVEL` (26,
+  ([`:410`](../../src/main.gd#L410)), exigindo `y > SEA_LEVEL` (26,
   [voxel_config.gd:13](../../src/world/voxel_config.gd#L13)) e volume inteiro livre
-  ([`_volume_clear`](../../src/main.gd#L878-L880): encaixado, o corpo congela — diz o comentário);
-  após 24 tentativas cai **em silêncio** no centro ([`:458-459`](../../src/main.gd#L458-L459)), o
+  ([`_volume_clear`](../../src/main.gd#L914-L918): encaixado, o corpo congela — diz o comentário);
+  após 24 tentativas cai **em silêncio** no centro ([`:468-469`](../../src/main.gd#L468-L469)), o
   pior ponto possível num 128×128 ([`:10-11`](../../src/world/voxel_config.gd#L10-L11)) com margem
-  sobrando. O `load` põe o jogador onde estava ([`:1154`](../../src/main.gd#L1154)) e a matilha segue
-  no centro fixo. [`line_of_sight`](../../src/world/voxel_world.gd#L810-L816) (DDA) só é lida pelo
+  sobrando. O `load` põe o jogador onde estava ([`:1164`](../../src/main.gd#L1164)) e a matilha segue
+  no centro fixo. [`line_of_sight`](../../src/world/voxel_world.gd#L1364-L1372) (DDA) só é lida pelo
   portão de 30 m da percepção ([wolf.gd:922](../../src/entities/wolf.gd#L922)) — nunca no spawn.
 - **Dois tipos de aviso numa fila só**
-  ([`show_message`](../../src/ui/hud.gd#L154-L157), fade `:212-214`): anúncio de criatura —
-  [main.gd:338](../../src/main.gd#L338) e `main.gd:871` (dispara para **qualquer** morte, vista ou não) — e
-  feedback/diagnóstico: boot `:107`, morte do jogador `:194`, `player.notice` →
-  [`_on_notice`](../../src/main.gd#L1027-L1028) (emissores
-  [player.gd:309](../../src/entities/player.gd#L309)/[:682](../../src/entities/player.gd#L682)/[:700](../../src/entities/player.gd#L700)),
-  save/load `:377`/`:379`/`:385`/`:389`/`:425`, craft [hud.gd:603](../../src/ui/hud.gd#L603)/`:605`.
+  ([`show_message`](../../src/ui/hud.gd#L158-L161), fade `:216-218`): na abertura da perna a fila tinha
+  tambem letreiro de criatura — `f2823a8:src/main.gd:242` ("uma nova matilha entrou no vale") e
+  `f2823a8:src/main.gd:483` ("o lobo caiu o sangue fica no eter", disparando para **qualquer** morte,
+  vista ou nao) — e foi esta pagina que os tirou; o que resta é feedback/diagnóstico: boot
+  [`:224`](../../src/main.gd#L224), morte do jogador `:436` (no corpo de `respawn()`), `player.notice` →
+  [`_on_notice`](../../src/main.gd#L1063-L1064) (emissores
+  [player.gd:318](../../src/entities/player.gd#L318)/[:734](../../src/entities/player.gd#L734)/[:752](../../src/entities/player.gd#L752)),
+  save/load `:1153`/`:1155`/`:1161`/`:1165`/`:1179`/`:1280`, craft
+  [hud.gd:612](../../src/ui/hud.gd#L612)/`:614`.
 - **O que substitui o texto, lido e não assumido:** passos posicionais
-  ([`_wolves_stride`](../../src/audio/audio_director.gd#L495-L508)), latido ≤ 14 m em `hunt` e uivo
-  com cooldown global de 18 s ([`_vocalize`](../../src/audio/audio_director.gd#L513-L531);
-  `BARK_RANGE`/`HOWL_COOLDOWN`/alcance 64 m [:26-44](../../src/audio/audio_director.gd#L26-L44)),
-  sfx espacializado de mordida/dano/morte (`:404-413`), BLOOD 1,1 + FEAR 0,55 do
+  ([`_wolves_stride`](../../src/audio/audio_director.gd#L574-L588)), latido ≤ 14 m em `hunt` e uivo
+  com cooldown global de 18 s ([`_vocalize`](../../src/audio/audio_director.gd#L592-L612);
+  `BARK_RANGE` `:41`/`HOWL_COOLDOWN` `:43`/`HOWL_RANGE` 70 m `:126`, em
+  [:35-43](../../src/audio/audio_director.gd#L35-L43)),
+  sfx espacializado de mordida/dano/morte (`:484-492`), BLOOD 1,1 + FEAR 0,55 do
   [`die()`](../../src/entities/wolf.gd#L1324-L1335) (lidos por qualquer nariz, vistos no F4) e o
   cadáver por 6 s ([wolf.gd:40](../../src/entities/wolf.gd#L40)) até a recolha de 1 s
-  ([`_reap_corpses`](../../src/main.gd#L976-L996)). Roster e narrativa só com F3.
+  ([`_reap_corpses`](../../src/main.gd#L1012-L1032)). Roster e narrativa só com F3.
 - **A 10 em curso é fronteira, não concorrente:** `pack_provider` no lobo,
   `PACK_COHESION_RADIUS` 24, `_rebuild_packs()` uma vez por passo e `pack` já no contexto do
   escorredor e do `_tree.tick`. Nenhum item do §3 reabre isso; o filtro de alvo entra **depois** do
   `_tree.tick`, que é onde a 10 escreve `_move_target`.
 - **Sítios que tratam censo/spawn como fixos:**
-  [smoke_test.gd:295-296](../../tests/smoke_test.gd#L295-L296), posições indexadas `:278-279` e
-  `:204-208`, recolha/fila [`:3523-3552`](../../tests/smoke_test.gd#L3523-L3552), o lago do passo de
-  nado [`:2764-2786`](../../tests/smoke_test.gd#L2764-L2786) com `patrulha so sorteia terra seca`
+  [smoke_test.gd:307-308](../../tests/smoke_test.gd#L307-L308), posições indexadas `:278-279` e
+  `:204-208`, recolha/fila [`:3672-3701`](../../tests/smoke_test.gd#L3672-L3701), o lago do passo de
+  nado [`:2913-2935`](../../tests/smoke_test.gd#L2913-L2935) com `patrulha so sorteia terra seca`
   `:1725` e `lobo preso busca a margem` `:1741`;
   [tick_journal_test.gd:77-79](../../tests/tick_journal_test.gd#L77-L79) (`== WOLF_COUNT`);
   [audio_test.gd:422-424](../../tests/audio_test.gd#L422-L424); e
@@ -99,8 +103,8 @@ Citações contra a `main` em `eb6ec8d`; a árvore de trabalho já trazia a 10 e
   os cinco.
 - **Deriva de citação:** o contrato apontava o blackboard para `wolf.gd:622`, fim de
   `_build_scorer`; re-ancorado, hoje é **um** `Dictionary` por lobo por tick, na chamada da
-  árvore ([`wolf.gd:911`](../../src/entities/wolf.gd#L911)) e no `_breakdown` do escorredor ([`utility_scorer.gd:76`](../../src/ai/utility_scorer.gd#L76)).
-  `EXPECTED_CHECKS` é [`:64`](../../tests/aether_reactions_test.gd#L64) (150 na leitura deste dossiê) e os
+  árvore ([`wolf.gd:923`](../../src/entities/wolf.gd#L923)) e no `_breakdown` do escorredor ([`utility_scorer.gd:88`](../../src/ai/utility_scorer.gd#L88)).
+  `EXPECTED_CHECKS` é [`:162`](../../tests/aether_reactions_test.gd#L162) (150 na leitura deste dossiê) e os
   30 cenários vão de [`:8-29`](../../tests/aether_reactions_test.gd#L8-L29).
 
 ## 3. O que a peça exige
@@ -119,7 +123,7 @@ Citações contra a `main` em `eb6ec8d`; a árvore de trabalho já trazia a 10 e
    exatamente o "parece desorganizado" do pedido. Nada de `Time.get_ticks_*`.
 3. **Ordem sem invadir a 10.** Da 10 são, e não se reabre: assentos angulares do anel de mordida,
    escalonamento por `_bite_cd`, `pack_provider`, território compartilhado, contágio. Sobram: (i)
-   `_scent_pos` é o **centro da célula** ([`:999-1000`](../../src/entities/wolf.gd#L999-L1000)) — N
+   `_scent_pos` é o **centro da célula** ([`:1011-1012`](../../src/entities/wolf.gd#L1011-L1012)) — N
    lobos no mesmo rastro recebem o mesmo ponto; quem chega primeiro mantém, os demais param em offset
    determinístico por `identity` fora da célula (4 blocos,
    [voxel_config.gd:16](../../src/world/voxel_config.gd#L16)); (ii) **alvo estável** sob teto de
@@ -128,7 +132,7 @@ Citações contra a `main` em `eb6ec8d`; a árvore de trabalho já trazia a 10 e
 4. **Higiene de spawn em uma função, dois compradores.** `_spawn_point_ok(p)` em `main.gd`:
    `p.distance_squared_to(player.position3()) >= SAFE_SPAWN_DIST²` **e** `not
    line_of_sight(player.eye_position(), p + Vector3(0, Wolf.DIMS.y * 0.5, 0))`
-   ([eye_position, player.gd:203-204](../../src/entities/player.gd#L203-L204)). `SAFE_SPAWN_DIST`
+   ([eye_position, player.gd:212-213](../../src/entities/player.gd#L212-L213)). `SAFE_SPAWN_DIST`
    **proposto** 32 m, com o motivo impresso: acima do portão de 30 m em que o lobo já consulta LOS,
    acima dos 14 m de latido, dentro dos 46 m do anel para que um ponto conforme exista normalmente.
    Sem cone de câmera: "não visível" é estritamente mais forte que "não na frente" e custa uma DDA.
@@ -140,14 +144,14 @@ Citações contra a `main` em `eb6ec8d`; a árvore de trabalho já trazia a 10 e
    antes de escrever.
 6. **Política de aviso como classificação.** Saem só as duas chamadas de anúncio de criatura; ficam
    notice de inventário/slot, craft, save/load, boot e respawn do jogador.
-   `stats["wolves_felled"]` ([`:1063`](../../src/main.gd#L1063)) continua contando: sai o texto, não o
+   `stats["wolves_felled"]` ([`:1073`](../../src/main.gd#L1073)) continua contando: sai o texto, não o
    fato.
 
 ## 4. Custo — as quatro perguntas
 
 - **Frame, tick ou às vezes?** Filtro: **tick de 20 Hz**, uma pergunta por lobo vivo (100/s), dentro
-  de `begin_step`/`end_step` ([main.gd:320-322](../../src/main.gd#L320-L322)) e **fora** dos 400 µs
-  do `SubtreeGuard` ([`:448-449`](../../src/entities/wolf.gd#L448-L449)) — o custo novo sai no
+  de `begin_step`/`end_step` ([main.gd:350-352](../../src/main.gd#L350-L352)) e **fora** dos 400 µs
+  do `SubtreeGuard` ([`:452-453`](../../src/entities/wolf.gd#L452-L453)) — o custo novo sai no
   `sim_step` do runner, não no `last_us`. Re-escolha de travessia: 4×/s. Offset de célula: só na
   folha de investigação. Higiene de spawn: **rara** — 5 no boot, 1 por fila de 45 s
   ([main.gd:30](../../src/main.gd#L30)).
@@ -173,7 +177,7 @@ godot --headless --path . tests/smoke_test.tscn
 ```
 
 Cenários novos no runner dedicado, sobre `_arm`/`_advance` já existentes
-([`:329-353`](../../tests/aether_reactions_test.gd#L329-L353)):
+([`:344-368`](../../tests/aether_reactions_test.gd#L344-L368)):
 
 1. **`lobo_escolhe_trilha_seca`** — alvo molhado com margem seca a < 8 m, 200 passos:
    `ticks_com_alvo_molhado_final == 0`, com a distância à margem. **Nasce vermelha.**
@@ -193,11 +197,11 @@ Cenários novos no runner dedicado, sobre `_arm`/`_advance` já existentes
 8. **`feedback_do_jogador_continua_no_hud`** — par obrigatório do 7: inventário cheio, slot vazio,
    craft e save/load seguem chegando. Sem ela, o 7 é remoção silenciosa de feedback.
 9. **`convivio_nao_estoura_orcamento`** — `trips == 0` **e** o rodapé de `sim_step`/`_bt_us`
-   ([`:3162-3163`](../../tests/aether_reactions_test.gd#L3162-L3163)) na banda da revisão; nenhuma
+   ([`:3208-3209`](../../tests/aether_reactions_test.gd#L3208-L3209)) na banda da revisão; nenhuma
    banda absoluta se publica aqui — µs não transferem de janela e a medição é serial.
 
 `EXPECTED_CHECKS` (119), os censores irmãos (audio 73, simulation_rng 27, journal 128) e o rodapé da
-suíte (237, [README.md:192](../../README.md#L192)) sobem com o lote e só viram número **publicado**
+suíte (237, [README.md:223](../../README.md#L223)) sobem com o lote e só viram número **publicado**
 re-medidos em clone limpo do commit com `--import` frio, SHA pino no texto e `git ls-remote --heads
 origin` conferido.
 

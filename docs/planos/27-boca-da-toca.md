@@ -18,10 +18,10 @@ com a cláusula de proveniência `not world.edits.has(pos)`
 ([wolf.gd:1266](../../src/entities/wolf.gd#L1266)) e a entrada achada pelo nariz
 ([`:1165-1181`](../../src/entities/wolf.gd#L1165-L1181)). A toca **existe** e já pousou: centros em
 `_dens` ([main.gd:142](../../src/main.gd#L142)), fundação até `DEN_COUNT`
-([`:609`](../../src/main.gd#L609), aplicada em [`:750`](../../src/main.gd#L750)), separação mínima
-([`:617`](../../src/main.gd#L617), conferida em [`:680`](../../src/main.gd#L680)) e componentes
-conexos publicados no `diagnostics()` ([`:715`](../../src/main.gd#L715),
-[`:1369`](../../src/main.gd#L1369)). **Entre os dois não existe nada**: `grep -n "boca\|cav\|escav"
+([`:619`](../../src/main.gd#L619), aplicada em [`:760`](../../src/main.gd#L760)), separação mínima
+([`:627`](../../src/main.gd#L627), conferida em [`:690`](../../src/main.gd#L690)) e componentes
+conexos publicados no `diagnostics()` ([`:725`](../../src/main.gd#L725),
+[`:1380`](../../src/main.gd#L1380)). **Entre os dois não existe nada**: `grep -n "boca\|cav\|escav"
 src/main.gd` devolve zero ocorrências, e o próprio comentário da toca declara que nenhum outro
 campo é guardado ([`:138-139`](../../src/main.gd#L138-L139)). "Cavar buraco pra toca" é, portanto,
 **ligar as duas peças que já existem**, e não construir uma terceira. É isso que cabe nesta página
@@ -46,9 +46,9 @@ buraco.
 espalhados por três chunks são três remalhas — e um remalha de chunk único custa
 **45,04 – 152,74 ms** de trabalho `[MEASURED]` em `95d519a`, distribuído a no máximo
 `MESH_FRAME_BUDGET_US = 8000` µs por frame ([voxel_world.gd:55](../../src/world/voxel_world.gd#L55),
-as duas guardas em [`:322`](../../src/world/voxel_world.gd#L322) e
-[`:336`](../../src/world/voxel_world.gd#L336)). Falsificável: `chunks_sujos == 1` e, no fim do lote,
-`pending_meshes() <= 8` ([`:514`](../../src/world/voxel_world.gd#L514)) com `dropped_ticks == 0`.
+as duas guardas em [`:797`](../../src/world/voxel_world.gd#L797) e
+[`:812`](../../src/world/voxel_world.gd#L812)). Falsificável: `chunks_sujos == 1` e, no fim do lote,
+`pending_meshes() <= 8` ([`:1063`](../../src/world/voxel_world.gd#L1063)) com `dropped_ticks == 0`.
 Traduzido: **uma boca cabe em 6–19 frames de fila; três bocas simultâneas em três chunks já não
 cabem no `esper_max_frames` medido no pouso da 24 (24–27/64)**.
 
@@ -68,16 +68,16 @@ lido pelo jogador (WORK no Éter + voxel em `world.edits`) sem aumentar o númer
   COLUNA nao e guardada -- e `Vector2i(int(center.x), int(center.z))`, e uma lista com dois campos
   para o mesmo fato e um campo que pode mentir"
   ([`:138-139`](../../src/main.gd#L138-L139)). Fundação em `_place_request()`
-  ([`:747`](../../src/main.gd#L747)) enquanto `_dens.size() < DEN_COUNT`
-  ([`:750`](../../src/main.gd#L750)); entrada pela mordaca `_entrada()`
-  ([`:784`](../../src/main.gd#L784)); sem toca, `_sem_toca()`
-  ([`:795`](../../src/main.gd#L795)) deixa `den = -1` impresso. No disco a toca são **três floats**
-  ([`:1139`](../../src/main.gd#L1139), lidos em [`:1213-1215`](../../src/main.gd#L1213-L1215)). O
+  ([`:757`](../../src/main.gd#L757)) enquanto `_dens.size() < DEN_COUNT`
+  ([`:760`](../../src/main.gd#L760)); entrada pela mordaca `_entrada()`
+  ([`:794`](../../src/main.gd#L794)); sem toca, `_sem_toca()`
+  ([`:805`](../../src/main.gd#L805)) deixa `den = -1` impresso. No disco a toca são **três floats**
+  ([`:1149`](../../src/main.gd#L1149), lidos em [`:1223-1225`](../../src/main.gd#L1223-L1225)). O
   lobo guarda o **índice**: `var den: int = -1` ([wolf.gd:186](../../src/entities/wolf.gd#L186)),
   gravado em [`:1388`](../../src/entities/wolf.gd#L1388) e lido em
   [`:1421`](../../src/entities/wolf.gd#L1421).
 - **O cavar tem um só acumulador e dois fornecedores.** `DIG_MATERIALS`
-  ([wolf.gd:110-115](../../src/entities/wolf.gd#L110-115): SNOW, SAND, DIRT, GRASS),
+  ([wolf.gd:110-115](../../src/entities/wolf.gd#L110-L115): SNOW, SAND, DIRT, GRASS),
   `DIG_STEPS_BEFORE = 8` ([`:129`](../../src/entities/wolf.gd#L129)), `DIG_WORK = 0,42`
   ([`:138`](../../src/entities/wolf.gd#L138)), o sentinela `DIG_NONE`
   ([`:142`](../../src/entities/wolf.gd#L142)); `_dig_ok()`
@@ -99,14 +99,14 @@ lido pelo jogador (WORK no Éter + voxel em `world.edits`) sem aumentar o númer
 - **O orçamento que decide o tamanho já é código, e é de duas grandezas.** `MESH_BUDGET := 2`
   chunks por frame ([main.gd:28](../../src/main.gd#L28)) e `MESH_FRAME_BUDGET_US: int = 8000` µs
   ([voxel_world.gd:55](../../src/world/voxel_world.gd#L55)), perguntado **antes de um chunk entrar**
-  ([`:322`](../../src/world/voxel_world.gd#L322)) **e antes de cada nível**
-  ([`:336`](../../src/world/voxel_world.gd#L336)), com o chunk fatiado devolvido à fila. A conta de
-  edição existe e separa span de trabalho ([`_record_edit_cost()` `:668`](../../src/world/voxel_world.gd#L668),
-  publicado por `edit_mesh_cost()` [`:689`](../../src/world/voxel_world.gd#L689) e no `diagnostics()`
-  [main.gd:1375](../../src/main.gd#L1375)); `mesh_frame_worst()`
-  ([voxel_world.gd:528](../../src/world/voxel_world.gd#L528)) e `pending_meshes()`
-  ([`:514`](../../src/world/voxel_world.gd#L514)) são as duas réguas que este gate usa. O `_mark()`
-  que carimba o chunk ([`:640-658`](../../src/world/voxel_world.gd#L640-L658)) é o que transforma
+  ([`:797`](../../src/world/voxel_world.gd#L797)) **e antes de cada nível**
+  ([`:812`](../../src/world/voxel_world.gd#L812)), com o chunk fatiado devolvido à fila. A conta de
+  edição existe e separa span de trabalho ([`_record_edit_cost()` `:1222`](../../src/world/voxel_world.gd#L1222),
+  publicado por `edit_mesh_cost()` [`:1243`](../../src/world/voxel_world.gd#L1243) e no `diagnostics()`
+  [main.gd:1385](../../src/main.gd#L1385)); `mesh_frame_worst()`
+  ([voxel_world.gd:1077](../../src/world/voxel_world.gd#L1077)) e `pending_meshes()`
+  ([`:1063`](../../src/world/voxel_world.gd#L1063)) são as duas réguas que este gate usa. O `_mark()`
+  que carimba o chunk ([`:1194-1212`](../../src/world/voxel_world.gd#L1194-L1212)) é o que transforma
   um `set_block` em fila de malha.
 - **A geometria do lobo não exige poço.** `DIMS = (0,75; 0,95; 1,35)`
   ([wolf.gd:96](../../src/entities/wolf.gd#L96)) e `PHASE_SCALE = [0,45; 0,72; 1,0]`
@@ -117,17 +117,17 @@ lido pelo jogador (WORK no Éter + voxel em `world.edits`) sem aumentar o númer
   ([main.gd:9](../../src/main.gd#L9)), `CENSUS_CAP := 12` ([`:18`](../../src/main.gd#L18)),
   `SAFE_SPAWN_DIST := 32,0` ([`:24`](../../src/main.gd#L24)), `RESPAWN_DELAY := 45,0`
   ([`:30`](../../src/main.gd#L30)), `PACK_COHESION_RADIUS := 24,0` ([`:39`](../../src/main.gd#L39)),
-  `SPAWN_BANDS = [[16,46],[46,70]]` ([`:593`](../../src/main.gd#L593)), `SPAWN_ATTEMPTS := 24`
-  ([`:594`](../../src/main.gd#L594)), `PACK_LEASH := 18,0` ([`:602`](../../src/main.gd#L602)),
-  `DEN_COUNT := 3` ([`:609`](../../src/main.gd#L609)), `DEN_MIN_DIST := 48,0`
-  ([`:617`](../../src/main.gd#L617)). `_spawn_home_point()`
-  ([`:831`](../../src/main.gd#L831)) tenta **quatro** faixas — a mordaca em torno da toca
-  ([`:836`](../../src/main.gd#L836)) e as bandas 1/2/3
-  ([`:837-839`](../../src/main.gd#L837-L839), com a 3 indo até `_band_edge()`
-  [`:816-819`](../../src/main.gd#L816-L819), o clamp de 6 m da borda) — e conta sete motivos de
-  recusa ([`:841-842`](../../src/main.gd#L841-L842)): `perto`, `visivel`, `coluna`, `molhado`,
+  `SPAWN_BANDS = [[16,46],[46,70]]` ([`:603`](../../src/main.gd#L603)), `SPAWN_ATTEMPTS := 24`
+  ([`:604`](../../src/main.gd#L604)), `PACK_LEASH := 18,0` ([`:612`](../../src/main.gd#L612)),
+  `DEN_COUNT := 3` ([`:619`](../../src/main.gd#L619)), `DEN_MIN_DIST := 48,0`
+  ([`:627`](../../src/main.gd#L627)). `_spawn_home_point()`
+  ([`:841`](../../src/main.gd#L841)) tenta **quatro** faixas — a mordaca em torno da toca
+  ([`:846`](../../src/main.gd#L846)) e as bandas 1/2/3
+  ([`:847-849`](../../src/main.gd#L847-L849), com a 3 indo até `_band_edge()`
+  [`:826-829`](../../src/main.gd#L826-L829), o clamp de 6 m da borda) — e conta sete motivos de
+  recusa ([`:851-852`](../../src/main.gd#L851-L852)): `perto`, `visivel`, `coluna`, `molhado`,
   `encaixado`, `vazia`, `perto_de_toca`. O predicado de segurança é único:
-  `_spawn_point_ok()` ([`:805`](../../src/main.gd#L805)) exige ≥ 32 m **e** visada bloqueada.
+  `_spawn_point_ok()` ([`:815`](../../src/main.gd#L815)) exige ≥ 32 m **e** visada bloqueada.
 - **O journal conta edições, não origens.** A projeção ordena **todas** as chaves de `world.edits`
   e as serializa com o id de bloco ([tick_journal.gd:17-20](../../src/persistence/tick_journal.gd#L17-L20));
   `FORMAT_VERSION = 1` ([`:4`](../../src/persistence/tick_journal.gd#L4)) e o roster é **tipado em
@@ -148,7 +148,7 @@ lido pelo jogador (WORK no Éter + voxel em `world.edits`) sem aumentar o númer
   existe (`SCENT_PERIOD`, [dossiê 12 §3.2 (b)](12-bicho-cavando-voxel.md)). Zero constante nova de
   acumulação, zero `intent` novo, zero arquivo novo, zero campo novo.
 - **B (rejeitado): a fundação cava.** `main.gd` escrever os voxels da entrada num lote, no instante
-  em que `_dens.append()` ([`:755`](../../src/main.gd#L755)) aceita o centro. Rejeitado por três
+  em que `_dens.append()` ([`:765`](../../src/main.gd#L765)) aceita o centro. Rejeitado por três
   leituras: (i) é o burst que a premissa C proíbe — 3 tocas × 3 chunks = 9 remalhas de uma vez
   contra o `MESH_BUDGET := 2` ([main.gd:28](../../src/main.gd#L28)) e o teto de 8 000 µs
   ([voxel_world.gd:55](../../src/world/voxel_world.gd#L55)); (ii) o mundo ganharia geometria **sem
@@ -190,7 +190,7 @@ A pergunta que a página tem de responder antes do código é "onde mora o progr
 a resposta é em lugar nenhum: **a boca está aberta se e somente se a célula de entrada não está em
 `DIG_MATERIALS`** — lida por `world.get_block` ([wolf.gd:1078](../../src/entities/wolf.gd#L1078)) e
 pela cláusula `not world.edits.has(pos)` do `_dig_ok`. Vantagens medidas em linhas: `_dens` continua
-três floats ([main.gd:1139](../../src/main.gd#L1139), [`:1213-1215`](../../src/main.gd#L1213-L1215)),
+três floats ([main.gd:1149](../../src/main.gd#L1149), [`:1223-1225`](../../src/main.gd#L1223-L1225)),
 o comentário que proíbe o segundo campo
 ([`:138-139`](../../src/main.gd#L138-L139)) continua verdadeiro, `FORMAT_VERSION` não se move
 ([tick_journal.gd:4](../../src/persistence/tick_journal.gd#L4)) e **não existe migração de save**.
@@ -203,29 +203,29 @@ O dono pediu "ajustar". Ajustar **o quê** é decisão que esta leitura **não t
 motivo é a regra da casa: *"se a resposta da última [pergunta] for 'não existe', o trabalho do bloco
 é a colheita"* ([AGENTS.md](../../AGENTS.md), "As quatro perguntas"). Não existe hoje nenhum número
 publicado de **quão longe** o jogador está dos lobos, nem de quantas tocas se fundam numa sessão
-real — `den_components()` ([main.gd:715](../../src/main.gd#L715)) e `den_min_dist()`
-([`:693`](../../src/main.gd#L693)) existem e são publicados ([`:1369`](../../src/main.gd#L1369)),
+real — `den_components()` ([main.gd:725](../../src/main.gd#L725)) e `den_min_dist()`
+([`:703`](../../src/main.gd#L703)) existem e são publicados ([`:1379`](../../src/main.gd#L1379)),
 mas nunca foram lidos **como distribuição de presença** em corrida. Então:
 
 - **(a) Colheita primeiro**, sem gameplay novo: por lobo vivo, a distância ao jogador em cada
   amostra; por toca, `ok`/recusa com os sete `motivos` agregados; e o `esper_max_frames` do lote.
   Isto é o commit (a) do §7 e a régua de todos os braços abaixo.
 - **(b) `DEN_COUNT` 3 → 4** (braço B1, **não escolhido agora**): a geometria cabe — a caixa útil é
-  116 × 116 m (clamp de 6 m em [main.gd:817-818](../../src/main.gd#L817-L818) sobre 128 × 128) e
+  116 × 116 m (clamp de 6 m em [main.gd:827-828](../../src/main.gd#L827-L828) sobre 128 × 128) e
   quatro pontos com separação ≥ `DEN_MIN_DIST = 48`
-  ([`:617`](../../src/main.gd#L617) ) existem nela. O custo é a fundação passar a ser **recusada
+  ([`:627`](../../src/main.gd#L627) ) existem nela. O custo é a fundação passar a ser **recusada
   mais vezes**: cada fundação gasta `SPAWN_ATTEMPTS = 24`
-  ([`:594`](../../src/main.gd#L594)) sorteios por tentativa × 4 faixas
-  ([`:835-839`](../../src/main.gd#L835-L839)) e o `motivos["perto_de_toca"]` cresce com o quadrado
+  ([`:604`](../../src/main.gd#L604)) sorteios por tentativa × 4 faixas
+  ([`:845-849`](../../src/main.gd#L845-L849)) e o `motivos["perto_de_toca"]` cresce com o quadrado
   das tocas. Entra **só** com a colheita (a) mostrando `motivos["perto_de_toca"]` baixo e a
   checagem `quatro_tocas_se_separam` (§5.8) verde.
 - **(c) `DEN_MIN_DIST` 48 → 40** (B2, rejeitado): encolhe a recusa comprando a separação que é a
   resposta exata do furo #16 — o dono percorreu o vale inteiro vendo um lobo porque as tocas eram
   longe **demais**, e 48 m foi o número derivado do arco (`> PACK_COHESION_RADIUS` de 24 m, comentário
-  [`:611-616`](../../src/main.gd#L611-L616)). Rebaixar sem número é desfazer a perna.
+  [`:621-626`](../../src/main.gd#L621-L626)). Rebaixar sem número é desfazer a perna.
 - **(d) Encurtar `SPAWN_BANDS` para 12–40** (B3, **rejeitado por gate já pousado**): a 14 gateou
   "nunca spawnar na frente do jogador" com `SAFE_SPAWN_DIST = 32` **e** visada bloqueada
-  ([`_spawn_point_ok()` `:805`](../../src/main.gd#L805), dossiê
+  ([`_spawn_point_ok()` `:815`](../../src/main.gd#L815), dossiê
   [14](14-convivio-da-alcateia.md) §3.4). Aproximar a banda 1 para 12 m cria um sorteio que passa a
   existir quase todo em recusa, e o `motivos["perto"]`/`["visivel"]` estouram — a régua da 16 é
   justamente `soma(motivos) == buscas × SPAWN_ATTEMPTS`.
@@ -242,7 +242,7 @@ mas nunca foram lidos **como distribuição de presença** em corrida. Então:
 ### 3.5 Flora: a boca não toca planta nenhuma
 
 O dono mandou ser "cirúrgico com a fauna e flora". Traduzido em cláusula: a lista que a boca remove
-**é a que já existe** — `DIG_MATERIALS` ([wolf.gd:110-115](../../src/entities/wolf.gd#L110-115)),
+**é a que já existe** — `DIG_MATERIALS` ([wolf.gd:110-115](../../src/entities/wolf.gd#L110-L115)),
 que contém o **bloco de solo** GRASS (id 1) e não contém nem a bancada (id 22) nem o mato
 decorativo `[PLANT]` (id 17) que a perna 18 vai gastar
 ([block_defs.gd:11-24](../../src/world/block_defs.gd#L11-L24) hoje para em 0–8 e 19–22, `COUNT = 23`
@@ -258,15 +258,15 @@ pousar antes, a checagem nasce com a asserção vazia **declarada vazia**, não 
   frame. O trabalho novo é uma `get_block` + um `Coords.chunk_of` por lobo com `den >= 0` por
   amostragem. Nada entra no `_physics_process` ([`:1215`](../../src/entities/wolf.gd#L1215)).
 - **Quantas entidades são alcançadas?** Até 12 lobos (teto em [main.gd:18](../../src/main.gd#L18)),
-  3 tocas ([`:609`](../../src/main.gd#L609)), ≤ 6 voxels por boca, ≤ 18 edições novas por mundo. O
+  3 tocas ([`:619`](../../src/main.gd#L619)), ≤ 6 voxels por boca, ≤ 18 edições novas por mundo. O
   journal vê 18 chaves a mais em `edits` ([tick_journal.gd:17-20](../../src/persistence/tick_journal.gd#L17-L20)).
 - **Aloco no caminho quente?** Não: nenhuma coleção nova, nenhum `Dictionary` novo, nenhuma closure
   nova — a boca reescreve um `Vector3i` que já existe (`_dig_scent`).
 - **Como sei que ficou melhor — e o log existe?** Os instrumentos existem e são publicados:
-  `pending_meshes()` ([voxel_world.gd:514](../../src/world/voxel_world.gd#L514)),
-  `mesh_frame_worst()` ([`:528`](../../src/world/voxel_world.gd#L528)), `edit_mesh_cost()`
-  ([`:689`](../../src/world/voxel_world.gd#L689)), `diagnostics()["dens"]/["edits"]`
-  ([main.gd:1362-1369](../../src/main.gd#L1362-L1369)). O que **não** existe é a distribuição de
+  `pending_meshes()` ([voxel_world.gd:1063](../../src/world/voxel_world.gd#L1063)),
+  `mesh_frame_worst()` ([`:1077`](../../src/world/voxel_world.gd#L1077)), `edit_mesh_cost()`
+  ([`:1243`](../../src/world/voxel_world.gd#L1243)), `diagnostics()["dens"]/["edits"]`
+  ([main.gd:1372-1379](../../src/main.gd#L1372-L1379)). O que **não** existe é a distribuição de
   presença do jogador × lobos — por isso a colheita é o commit (a), e por isso o número de
   `worst_sim_ms` desta perna só vale publicado **com a janela ao lado** (regra do furo #31 e do
   #56, [AGENTS.md](../../AGENTS.md)).
@@ -286,7 +286,7 @@ godot --headless --path . tests/smoke_test.tscn
    ([coords.gd:31](../../src/world/coords.gd#L31)) das seis células impresso lado a lado. É a
    checagem da premissa C.
 3. **`voxel_por_comprometimento_e_um`** — `voxels_por_passo == 1` e o tempo entre dois voxels ≥
-   `DIG_STEPS_BEFORE` + dureza (0,65 s na neve medida em [wolf.gd:1169-1170](../../src/entities/wolf.gd#L1169-L1170)).
+   `DIG_STEPS_BEFORE` + dureza (0,65 s na neve medida em [wolf.gd:1168-1169](../../src/entities/wolf.gd#L1168-L1169)).
    Vale como testemunha de que a boca **não** é lote (braço B do §3.1).
 4. **`boca_e_gated_por_obstaculo`** — o par anti-farsa da premissa B: toca desimpedida devolve
    `edits_novos == 0` e `armou == 0`. Sem esta, a 1 verdeia por decoração.
@@ -299,7 +299,7 @@ godot --headless --path . tests/smoke_test.tscn
    (§2 da 12).
 7. **`boca_sobrevive_ao_save_sem_campo_novo`** — save/load reproduz a boca aberta **e** o dicionário
    gravado continua com a mesma forma: `keys(dens[i]).size() == 3`
-   ([main.gd:1139](../../src/main.gd#L1139), [`:1213-1215`](../../src/main.gd#L1213-L1215)); é a
+   ([main.gd:1149](../../src/main.gd#L1149), [`:1223-1225`](../../src/main.gd#L1223-L1225)); é a
    checagem que paga o **#77**.
 8. **`quatro_tocas_se_separam`** — escrita agora, **corrida só se o braço B1 do §3.4 for aceito**:
    `den_components() == 4` com `den_min_dist() >= DEN_MIN_DIST` e a soma dos `motivos` igual a
@@ -310,17 +310,17 @@ godot --headless --path . tests/smoke_test.tscn
    (censo **27**).
 10. **`boca_nao_esconde_o_eter`** — o WORK do voxel removido cai na mesma célula do do jogador
     ([wolf.gd:1209](../../src/entities/wolf.gd#L1209), offset 0,5 como em
-    [player.gd:690](../../src/entities/player.gd#L690)) e `Channel.COUNT` continua **3**
+    [player.gd:742](../../src/entities/player.gd#L742)) e `Channel.COUNT` continua **3**
     ([aether_field.gd:9](../../src/world/aether_field.gd#L9)): a boca não é canal novo.
 11. **`lar_nao_nasce_sobre_copa`** — escrita agora, paga o **#80**: exige, na coluna aceita pelo
     sorteio, que o bloco lido em `world.surface_height()` **não** seja `LEAVES`
-    ([voxel_world.gd:819-825](../../src/world/voxel_world.gd#L819-L825) devolve o primeiro sólido e
+    ([voxel_world.gd:1373-1379](../../src/world/voxel_world.gd#L1373-L1379) devolve o primeiro sólido e
     folha é sólida — [block_defs.gd:103-120](../../src/world/block_defs.gd#L103-L120) não zera `LEAVES`),
     e imprime `copa_rejeitada` ao lado de `coluna`, `molhado` e `encaixado` no mesmo dicionário de
-    motivos ([main.gd:841-842](../../src/main.gd#L841-L842)). Testemunha: a grade de 32 × 32 já medida
-    devolve `7=68` de 1 024 ([tests/smoke_test.gd:39](../../tests/smoke_test.gd#L39)).
+    motivos ([main.gd:851-852](../../src/main.gd#L851-L852)). Testemunha: a grade de 32 × 32 já medida
+    devolve `7=68` de 1 024 ([tests/smoke_test.gd:51](../../tests/smoke_test.gd#L51)).
 12. **Censo.** `EXPECTED_CHECKS` ([tests/aether_reactions_test.gd:162](../../tests/aether_reactions_test.gd#L162),
-    **367** nesta leitura; a linha de asserção é [`:3257`](../../tests/aether_reactions_test.gd#L3257))
+    **367** nesta leitura; a linha de asserção é [`:3303`](../../tests/aether_reactions_test.gd#L3303))
     sobe com as checagens deste lote, e o rodapé do `smoke_test.tscn` sobe junto — a régua da casa é
     "nenhuma checagem a menos", não "o número que eu digitei".
 
@@ -336,7 +336,7 @@ godot --headless --path . tests/smoke_test.tscn
 - **Nenhum `Channel.COUNT`, `FORMAT_VERSION` ou `GEN_VERSION`**
   ([aether_field.gd:9](../../src/world/aether_field.gd#L9),
   [tick_journal.gd:4](../../src/persistence/tick_journal.gd#L4),
-  [world_gen.gd:9](../../src/world/world_gen.gd#L9)).
+  [world_gen.gd:26](../../src/world/world_gen.gd#L26)).
 - **Não subir `MESH_BUDGET`** ([main.gd:28](../../src/main.gd#L28)) **nem o teto da 24**
   ([voxel_world.gd:55](../../src/world/voxel_world.gd#L55)) para acomodar a boca: se o dreno não
   cabe, o que desce é `DEN_MOUTH_CAP`.
@@ -389,34 +389,34 @@ portões de spawn é esta perna (§3.4).
 - **#75 — `world.edits` não tem teto nem custo publicado por origem.** A boca soma até 18 chaves e
   o `state_hash` ordena e serializa **todas** elas por tick
   ([tick_journal.gd:17-20](../../src/persistence/tick_journal.gd#L17-L20)); hoje o `journal.worst_us`
-  ([main.gd:1393](../../src/main.gd#L1393)) é lido com o mundo quase intacto. Dono: perna 27, com o
+  ([main.gd:1403](../../src/main.gd#L1403)) é lido com o mundo quase intacto. Dono: perna 27, com o
   par `edits=0` × `edits=18` no mesmo cenário. Antes de qualquer câmara da 28 — que é quem **realmente**
   multiplica edições.
 - **#76 — o dano do jogador é um `if target is Wolf` sem else**
-  ([main.gd:1061-1063](../../src/main.gd#L1061-L1063)), e a mira itera `wolves`
-  ([`:909-914`](../../src/main.gd#L909-L914)). Enquanto não há segunda espécie é inofensivo; no dia
+  ([main.gd:1071-1073](../../src/main.gd#L1071-L1073)), e a mira itera `wolves`
+  ([`:919-924`](../../src/main.gd#L919-L924)). Enquanto não há segunda espécie é inofensivo; no dia
   da 20/28 um alvo não-lobo **não sofre dano e não imprime nada** — o pior tipo de silencioso. Dono:
   perna 20, com a checagem `dano_chega_a_especie_nao_lobo`. Esta página não toca nas linhas: quem
   abre o comprador abre o conserto.
 - **#77 — a boca é o primeiro atributo de mundo da toca e a casa decide derivar, não guardar.**
   Se alguém guardar `boca` em `_dens`, o `dens` do save muda de forma
-  ([main.gd:1139](../../src/main.gd#L1139), [`:1213-1215`](../../src/main.gd#L1213-L1215)) sem
+  ([main.gd:1149](../../src/main.gd#L1149), [`:1223-1225`](../../src/main.gd#L1223-L1225)) sem
   `FORMAT_VERSION` e o comentário de [`:138-139`](../../src/main.gd#L138-L139) passa a mentir. Dono:
   perna 27, com a checagem 7 pagando o número.
 - **#80 — o portão de spawn lê a coluna pelo topo atual, e topo atual pode ser copa.** Acrescentado
   **depois** dos três de cima, pela leitura que escreveu o dossiê [28](28-urso-do-gelo-e-o-trofeu-que-avanca.md)
   (a numeração pula para **#80** porque **#78** fica de folga para as pernas em voo e **#79** já tem
-  dono na página 20). `world.surface_height()` ([voxel_world.gd:819-825](../../src/world/voxel_world.gd#L819-L825))
+  dono na página 20). `world.surface_height()` ([voxel_world.gd:1373-1379](../../src/world/voxel_world.gd#L1373-L1379))
   desce do teto do chunk e para no **primeiro sólido**, e `LEAVES` é sólido: `init_tables()` zera
   `_solid` só para `AIR` e `WATER` ([block_defs.gd:103-120](../../src/world/block_defs.gd#L103-L120)),
-  com `LEAVES` ficando no `1` do laço. O portão do sorteio ([main.gd:862](../../src/main.gd#L862),
-  seguido de `_volume_clear` em [`:867`](../../src/main.gd#L867) e `_spawn_point_ok` em
-  [`:870`](../../src/main.gd#L870)) aceita, portanto, uma coluna cujo chão é o topo de uma árvore:
+  com `LEAVES` ficando no `1` do laço. O portão do sorteio ([main.gd:872](../../src/main.gd#L872),
+  seguido de `_volume_clear` em [`:877`](../../src/main.gd#L877) e `_spawn_point_ok` em
+  [`:880`](../../src/main.gd#L880)) aceita, portanto, uma coluna cujo chão é o topo de uma árvore:
   `feet = y + 1` cai no ar acima da copada, e o `home` do lobo passa a ser um galho — com a ronda de
   `WANDER_RADIUS` (22 m) e a mordaca de 18 m medidas a partir dele. Não é hipótese: a grade de
   32 × 32 que a suíte já pinça devolve **68 de 1 024** colunas com `LEAVES` como bloco de topo
-  (`BIOME_BASE_TOP_HIST = "1=476 3=6 4=161 5=313 7=68"`, [tests/smoke_test.gd:39](../../tests/smoke_test.gd#L39),
-  conferida coluna a coluna em [`:1603-1608`](../../tests/smoke_test.gd#L1603-L1608)) — **6,6 %** das
+  (`BIOME_BASE_TOP_HIST = "1=476 3=6 4=161 5=313 7=68"`, [tests/smoke_test.gd:51](../../tests/smoke_test.gd#L51),
+  conferida coluna a coluna em [`:1752-1757`](../../tests/smoke_test.gd#L1752-L1757)) — **6,6 %** das
   colunas amostradas. Dono: perna 27, porque é ela que mexe nos portões de lar (§3.4); a checagem é a
   11 do §5, com o motivo impresso no mesmo dicionário dos outros sete. A 28 é a segunda compradora:
   o habitat do urso precisa ler `biome_at` (coluna **gerada**), não o topo atual, justamente para não
@@ -425,7 +425,7 @@ portões de spawn é esta perna (§3.4).
   `_on_wolf_died` mudou-se quando a 16 escreveu `src/main.gd`, e a página 20 carregava três ponteiros
   para a linha velha — que hoje é branca. A re-derivação de 2026-11-26 da escada de fauna rodou e os
   três foram reescritos contra o corpo atual
-  ([`main.gd:1084-1089`](../../src/main.gd#L1084-L1089)); `check_doc_anchors.py` na página 20 desta
+  ([`main.gd:1094-1099`](../../src/main.gd#L1094-L1099)); `check_doc_anchors.py` na página 20 desta
   árvore dá **497** ponteiros conferidos e **0** casos objetivos.
 - **Como a régua lê ponteiro (aprendido ao escrever o parágrafo acima):** `check_doc_anchors.py` tem
   **dois** padrões — o de link `](…gd#LNN)` e o nu `caminho/arquivo.gd:NNN` em qualquer lugar do

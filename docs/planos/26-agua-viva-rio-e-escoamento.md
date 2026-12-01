@@ -52,13 +52,13 @@ Os dois sentidos que o item 3 do ciclo de trabalho exige:
   repositório inteiro, um `range(h + 1, SEA_LEVEL + 1)` que a base tinha em `:195-196`. O vermelho
   correu e está pineado no commit `7693eb1` (`16 checagens 9 falhas`). Hoje a mesma linha é
   `range(h + 1, river_water_top(gx, gz) + 1)`
-  ([`world_gen.gd:639-640`](../../src/world/world_gen.gd#L639-L640)) e as três checagens do canal
+  ([`world_gen.gd:1044-1045`](../../src/world/world_gen.gd#L1044-L1045)) e as três checagens do canal
   (§5.1 itens 1–3) estão **verdes** com o traçado — na primeira medida, com **249** células de leito
   ([`rerome26_gate_agua.log`](../evidence/agua-viva-26/rerome26_gate_agua.log) linhas 21–23):
   `rio_e_canal_continuo nascente=34,99 foz=71,44 celulas=249 saltos=0 alcancadas=249 componentes=1
   thalweg_nascente=52 thalweg_foz=21 mar=true`, `leito_nunca_sobe violacoes=0 passos=248`,
   `rio_nao_e_cuba cubas=2044 canais_com_foz=1 celulas_de_canal=249`, rodapé `16 checagens 6 falhas` —
-  e hoje com o **banco** que a reclamação do §3.2 pediu: `celulas=443 leito=249`, `passos=442`,
+  e no lote largo do **banco** que a reclamação do §3.2 pediu: `celulas=443 leito=249`, `passos=442`,
   `celulas_de_canal=443` e rodapé `16 checagens 0 falhas 9/9 testes concluidos 19,959 s`
   ([`largo26_gate.log`](../evidence/agua-viva-26/largo26_gate.log)).
   O escoamento estava vermelho pela mesma razão da base, e não por canal nenhum: a única fila de física
@@ -108,7 +108,7 @@ for y in range(h + 1, VoxelConfig.SEA_LEVEL + 1):
 É preenchimento por altura absoluta: se a coluna está abaixo de `SEA_LEVEL = 26`
 ([`voxel_config.gd:13`](../../src/world/voxel_config.gd#L13)), enche até 26; senão, não tem água nenhuma.
 Não havia fluxo, fonte, nível por célula nem dreno. O que a §3.2/§3.3 escreveram no lugar do limite alto,
-na árvore de hoje ([`world_gen.gd:639-640`](../../src/world/world_gen.gd#L639-L640)):
+na árvore de hoje ([`world_gen.gd:1044-1045`](../../src/world/world_gen.gd#L1044-L1045)):
 
 ```gdscript
 for y in range(h + 1, river_water_top(gx, gz) + 1):
@@ -118,7 +118,7 @@ for y in range(h + 1, river_water_top(gx, gz) + 1):
 Fora do canal `river_water_top` devolve `SEA_LEVEL`, e é isso que o par de sondas do §1 paga coluna por
 coluna (`fora_do_canal=2044` dos dois lados). Os outros dois lugares que citam `WATER` em `src/` são
 leitura: `place_falling_block` aceita bloco em cima de líquido
-([`voxel_world.gd:619-623`](../../src/world/voxel_world.gd#L619-L623); a leitura foi feita em `95d519a`
+([`voxel_world.gd:1173-1177`](../../src/world/voxel_world.gd#L1173-L1177); a leitura foi feita em `95d519a`
 como `:328-330`, antes do corte da malha da perna 24 empurrar o corpo do arquivo para baixo) e `tile_for`
 devolve o tile 9 ([`block_defs.gd:233-242`](../../src/world/block_defs.gd#L233-L242)).
 
@@ -126,30 +126,30 @@ devolve o tile 9 ([`block_defs.gd:233-242`](../../src/world/block_defs.gd#L233-L
 
 **Na base**, `surface_height` (`:94-108`) somava os três termos de ruído e o recorte de spawn, e devolvia
 a altura natural sem perguntar nada sobre descida. Hoje o relevo natural mora em `_relief_height`
-([`world_gen.gd:199-215`](../../src/world/world_gen.gd#L199-L215)) e `surface_height`
-([`:188-193`](../../src/world/world_gen.gd#L188-L193)) é o leitor do corte — os mesmos três termos, na
+([`world_gen.gd:326-340`](../../src/world/world_gen.gd#L326-L340)) e `surface_height`
+([`:312-320`](../../src/world/world_gen.gd#L312-L320)) é o leitor do corte — os mesmos três termos, na
 mesma ordem:
 
 ```gdscript
-# src/world/world_gen.gd:209-211
+# src/world/world_gen.gd:336-338
 var bs: float = _basin.get_noise_2d(float(x), float(z))
 var cuba: float = clampf((-bs - 0.18) / 0.60, 0.0, 1.0)
 var h: float = 27.0 + n1 * 10.0 + mask * 23.0 - cuba * 22.0
 ```
 
-O `_basin` é ruído de frequência `0,0055` e **1 oitava** ([`:123`](../../src/world/world_gen.gd#L123),
-[`setup` `:160`](../../src/world/world_gen.gd#L160)) — manchas grandes e lisas. Uma mancha dessas afunda a
+O `_basin` é ruído de frequência `0,0055` e **1 oitava** ([`:240`](../../src/world/world_gen.gd#L240),
+[`setup` `:282`](../../src/world/world_gen.gd#L282)) — manchas grandes e lisas. Uma mancha dessas afunda a
 baixada até 22 blocos, o fundo dela fica abaixo de 26, e o §2.1 enche. O resultado é o que está na
 tela: um espelho d'água **arredondado, sem direção, sem entrada e sem saída**, ladeado por areia porque
 `biome_of` devolve `WETLAND` em `h <= SEA_LEVEL + 1`
-([`world_gen.gd:574-575`](../../src/world/world_gen.gd#L574-L575)) e `surface_block` faz `WETLAND → SAND`
-([`:611-612`](../../src/world/world_gen.gd#L611-L612)). É um lago. Chamar de rio era o que a tela faz, não
+([`world_gen.gd:979-980`](../../src/world/world_gen.gd#L979-L980)) e `surface_block` faz `WETLAND → SAND`
+([`:1016-1017`](../../src/world/world_gen.gd#L1016-L1017)). É um lago. Chamar de rio era o que a tela faz, não
 o código — e é por isso que a perna escreve o traçado (§3.2) em cima dessas cubas, não no lugar delas:
 `rio_nao_e_cuba cubas=2044 canais_com_foz=1` diz que as duas coisas existem juntas.
 
 Existe um segundo `-22 blocos` no mundo, e também não é rio: `_carved`
-([chamada em `world_gen.gd:636`](../../src/world/world_gen.gd#L636), corpo em
-[`650`](../../src/world/world_gen.gd#L650); na base, `:206`) abre cavernas e túneis **dentro da rocha**,
+([chamada em `world_gen.gd:1041`](../../src/world/world_gen.gd#L1041), corpo em
+[`1055`](../../src/world/world_gen.gd#L1055); na base, `:206`) abre cavernas e túneis **dentro da rocha**,
 abaixo do topo, e só fora da plataforma de spawn.
 
 ### 2.3 A fila que existe não aceita água
@@ -173,35 +173,42 @@ construída para areia:
 
 Ou seja: a água não entra onde deveria entrar porque **nenhum caminho do código a move**, não porque o
 mesher não desenha. O mesher desenharia: `set_block` suja os chunks do vizinho
-([`voxel_world.gd:593-604`](../../src/world/voxel_world.gd#L593-L604); lido em `95d519a` como `:302-312`)
-e emite `block_changed` (`:603`).
+([`voxel_world.gd:1142-1158`](../../src/world/voxel_world.gd#L1142-L1158); lido em `95d519a` como `:302-312`)
+e emite `block_changed` ([`:1157`](../../src/world/voxel_world.gd#L1157); ali `:312`, e `:603` no pouso desta
+perna).
 
 ### 2.4 Na base lida: a cor da água é global, e o portador por coluna existe — escrito `1.0`
 
 O material é um shader de GLSL embutido, sem recurso importado
 ([`water_surface.gd`](../../src/world/water_surface.gd), montado em
-[`voxel_world.gd:154`](../../src/world/voxel_world.gd#L154) e com o acessor `water_material()` em
-[`:177-178`](../../src/world/voxel_world.gd#L177-L178) — os dois números foram lidos na base
+[`voxel_world.gd:597`](../../src/world/voxel_world.gd#L597) e com o acessor `water_material()` em
+[`:620-621`](../../src/world/voxel_world.gd#L620-L621) — os dois números foram lidos na base
 (`95d519a`/`36e842c`) como `:114` e `:137-138`, e o que os empurrou foi o corte da malha da perna 24
 no merge `7b8924f`, não esta perna). A cor dele vem de **um par de uniformes globais**:
 
 ```glsl
-// src/world/water_surface.gd:75-76 (lido na base como :58-59 — texto idêntico, só o número mudou)
+// src/world/water_surface.gd:58-59 (base 36e842c) — o par como a página o abriu
 uniform vec4 shallow_color : source_color = vec4(0.34, 0.62, 0.63, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.02, 0.11, 0.24, 1.0);
 ```
 
+Na árvore do pouso da 29 o par está em [`:147-148`](../../src/world/water_surface.gd#L147-L148): o
+`shallow` com o **mesmo texto**, número movido só pela malha da 24 e pelo escoamento desta perna; o `deep`
+não é mais o mesmo texto — a lâmina da 29 escureceu-o para `vec4(0.015, 0.10, 0.14, 1.0)` no commit
+`9dc6a28`, e nenhuma linha desta página.
+
 e a mistura é uma função da **profundidade da coluna**, não do tipo de água: `body` por
-`absorb_per_block` ([`:214`](../../src/world/water_surface.gd#L214), lido na base como `:186`) sobre
-`col_blocks = COLOR.g * 4.0` ([`:198`](../../src/world/water_surface.gd#L198), ali `:175`). **Na base lida**
+`absorb_per_block` ([`:453`](../../src/world/water_surface.gd#L453), lido na base como `:186`) sobre
+`col_blocks = COLOR.g * 4.0` ([`:381`](../../src/world/water_surface.gd#L381), ali `:175`). **Na base lida**
 um rio raso e rápido e um lago fundo têm a mesma cor — o que muda entre eles é só o verde-azulado do
-`shallow` para o azul do `deep`. É essa cláusula que a perna quebra de propósito: o alfa do `COLOR` passa a
-correnteza ([`:203`](../../src/world/water_surface.gd#L203)) e a rampa do lago é puxada por ela para o tom
-do canal ([`:219`](../../src/world/water_surface.gd#L219)), com a checagem `cor_tem_portador`
-([`tests/water_world_test.gd:736`](../../tests/water_world_test.gd#L736)) pagando o número.
+`shallow` para o azul do `deep` ([`:457`](../../src/world/water_surface.gd#L457)). É essa cláusula que a
+perna quebra de propósito: o alfa do `COLOR` passa a correnteza
+([`:386`](../../src/world/water_surface.gd#L386)) e a rampa do lago é puxada por ela para o tom do canal
+([`:458`](../../src/world/water_surface.gd#L458)), com a checagem `cor_tem_portador`
+([`tests/water_world_test.gd:1496`](../../tests/water_world_test.gd#L1496)) pagando o número.
 
 **Na base lida**, o portador por coluna existe e está vazio. O grupo de água escreve o `COLOR` em
-[`voxel_world.gd:991-995`](../../src/world/voxel_world.gd#L991-L995) (era `979-983` na `main` antes deste
+[`voxel_world.gd:1678-1682`](../../src/world/voxel_world.gd#L1678-L1682) (era `979-983` na `main` antes deste
 merge; `36e842c` tinha o bloco em `775-779`):
 
 ```gdscript
@@ -214,13 +221,13 @@ cols.append(Color(
 ```
 
 `R`, `G` e `B` têm comprador no shader (base `:153`, `:173`, `:175`; na árvore mergida,
-[`water_surface.gd`](../../src/world/water_surface.gd) [`:176`](../../src/world/water_surface.gd#L176),
-[`:196`](../../src/world/water_surface.gd#L196), [`:198`](../../src/world/water_surface.gd#L198)).
+[`water_surface.gd`](../../src/world/water_surface.gd) [`:345`](../../src/world/water_surface.gd#L345),
+[`:379`](../../src/world/water_surface.gd#L379), [`:381`](../../src/world/water_surface.gd#L381)).
 **`A` não tinha**: era constante `1.0`, e o mesmo comentário do furo #43 se aplicava do outro lado do
 canal — um atributo gravado e não lido é um canal aberto, não um defeito fechado. É o **furo #67** desta
 página (escrito primeiro como #64; o índice já tinha dono na `main` — ver o §10), **pago por esta perna**:
-o quarto componente passa a `water_flags.z` ([`voxel_world.gd:995`](../../src/world/voxel_world.gd#L995))
-e o `fragment()` o compra em [`water_surface.gd:203`](../../src/world/water_surface.gd#L203).
+o quarto componente passa a `water_flags.z` ([`voxel_world.gd:1682`](../../src/world/voxel_world.gd#L1682))
+e o `fragment()` o compra em [`water_surface.gd:386`](../../src/world/water_surface.gd#L386).
 
 ### 2.5 Na base lida: o atlas tem ordem de RNG, 41 slots sem dono e mip sem borda
 
@@ -244,7 +251,7 @@ pelo mesmo documento ([`block_defs.gd:5-8`](../../src/world/block_defs.gd#L5-L8)
 
 ### 2.6 A plataforma de spawn é um disco plano no meio do relevo
 
-`_spawn_flatten` ([`world_gen.gd:217-225`](../../src/world/world_gen.gd#L217-L225); na base, `:112-120`)
+`_spawn_flatten` ([`world_gen.gd:344-352`](../../src/world/world_gen.gd#L344-L352); na base, `:112-120`)
 substitui a altura por
 um `base` fixo dentro de `d ≤ 6` do centro e o mistura ao ruído até `d = 16`. Dentro do disco,
 `surface_height` é **constante**: não existe "vizinho mais baixo", e qualquer descida que entre ali tem
@@ -260,19 +267,19 @@ Três donos, e nenhum deles é `main.gd`:
 
 | Estado | Dono | Por quê |
 | --- | --- | --- |
-| A projeção do rio (leito, acúmulo, correnteza) | `WorldGen` | É regra de geração, pura em `(x, z)` + seed. Já tem precedentes: `biome_of`/`biome_at` ([`world_gen.gd:573-597`](../../src/world/world_gen.gd#L573-L597)) são projeção lida, "nada aqui e gravado no mundo". |
+| A projeção do rio (leito, acúmulo, correnteza) | `WorldGen` | É regra de geração, pura em `(x, z)` + seed. Já tem precedentes: `biome_of`/`biome_at` ([`world_gen.gd:978-995`](../../src/world/world_gen.gd#L978-L995)) são projeção lida, "nada aqui e gravado no mundo". |
 | A coluna d'água que se move | `src/world/water_sim.gd` (novo) | O `BlockUpdateQueue` é da perna 17, é de gravidade e tem um valor por célula (§2.3). Água precisa de regra própria e do seu teto próprio. |
-| A escrita no mundo | `VoxelWorld.set_block` | Continua a única mão que escreve voxel, com `record` e `block_changed` intactos ([`voxel_world.gd:593-604`](../../src/world/voxel_world.gd#L593-L604); lido em `95d519a` como `:302-312`) — e a própria fila do §3.5 escreve só por ela ([`water_sim.gd:216-217`](../../src/world/water_sim.gd#L216-L217)). |
+| A escrita no mundo | `VoxelWorld.set_block` | Continua a única mão que escreve voxel, com `record` e `block_changed` intactos ([`voxel_world.gd:1142-1158`](../../src/world/voxel_world.gd#L1142-L1158); lido em `95d519a` como `:302-312`) — e a própria fila do §3.5 escreve só por ela: na árvore desta perna a fila chamava `set_block` direto; na do pouso da 29 ela passa pela porta nomeada do campo ([`water_sim.gd:710`](../../src/world/water_sim.gd#L710)/[` :718`](../../src/world/water_sim.gd#L718) → `water_set_col`) e pelo projeto ([`water_sim.gd:719`](../../src/world/water_sim.gd#L719) → `water_project`), que é onde mora a única chamada de `set_block` do lado da água ([`voxel_world.gd:446`](../../src/world/voxel_world.gd#L446), corpo em [` :444`](../../src/world/voxel_world.gd#L444)) — uma mão a mais, e ela é do mundo, não do sim. |
 
 `main.gd` ganha **três linhas**: nó no `_ready`, `step` depois do `block_updates.flush` na
-[`_sim_tick` `:352-362`](../../src/main.gd#L352-L362), e uma chave no `diagnostics()`
-([`:1391`](../../src/main.gd#L1391)). O objeto-deus não vira simulador de fluido.
+[`_sim_tick` `:362-372`](../../src/main.gd#L362-L372), e uma chave no `diagnostics()`
+([`:1401`](../../src/main.gd#L1401)). O objeto-deus não vira simulador de fluido.
 
 ### 3.2 Rio: bacia por *burn-in* sobre o relevo, corte dentro de `surface_height`
 
 **Decisão.** Cinco tabelas calculadas uma vez por `setup` (`_build_river`,
-[`world_gen.gd:239-263`](../../src/world/world_gen.gd#L239-L263), chamada no fim de
-[`setup` `:154`](../../src/world/world_gen.gd#L154) — a linha é [:174`](../../src/world/world_gen.gd#L174)),
+[`world_gen.gd:366-392`](../../src/world/world_gen.gd#L366-L392), chamada no fim de
+[`setup` `:276`](../../src/world/world_gen.gd#L276) — a linha é [:296`](../../src/world/world_gen.gd#L296)),
 puras de `(x, z)` + seed, e consultadas por
 `surface_height`: `_base`, `_down`, `_accum`, `_thal`, `_wtop` — cinco `PackedInt32Array` de 16 384 =
 **320 KiB** — mais `_disc` (`PackedByteArray`, **16 KiB**) e `_river` (a lista das **249** células do
@@ -289,37 +296,37 @@ poço sem saída: a água sobe até transpor a soleira. Descrição a descriçã
 menor altura *vizinho*, e o que o pedido do dono precisa é o caminho **mínimo-máximo**.
 
 **O que entrou no lugar — *burn-in* / preenchimento por soleira** (`_burn_in`,
-[`world_gen.gd:279-319`](../../src/world/world_gen.gd#L279-L319)): cada célula é reivindicada **uma**
+[`world_gen.gd:408-448`](../../src/world/world_gen.gd#L408-L448)): cada célula é reivindicada **uma**
 vez, pelo vizinho alcançado de menor nível, com `level[j] = max(base[j], level[cur])` — a água sobe até
 transpor a soleira mais baixa antes de escolher por onde sair. A fila é de **baldes por nível**
 (`0 … CHUNK_SIZE_Y`, linear no número de colunas: o relevo desta geração vale no máximo 27+10+23 = 60,
 nenhum índice estoura), **FIFO dentro do balde**, desempate pela ordem fixa de `RIVER_NBR`
-([`:42-46`](../../src/world/world_gen.gd#L42-L46)) — nunca `Dictionary`, nunca `RandomNumberGenerator`,
+([`:59-63`](../../src/world/world_gen.gd#L59-L63)) — nunca `Dictionary`, nunca `RandomNumberGenerator`,
 nunca ordem de varredura do chamador. Um detalhe de instrumento, e ele custou uma corrida: `Array` de
 baldes e **não** `PackedInt32Array` dentro de `Array`, porque elemento de `Array` copiado por valor
 devolve o dado **antes** do `append` (copy-on-write) e a fila perdia célula em silêncio.
 
 A ordem de coleta que `_burn_in` devolve é **ordem topológica de `_down`** — o pai sai antes do filho —,
-então `_accumulate` ([`:326-334`](../../src/world/world_gen.gd#L326-L334)) percorre essa ordem **ao
+então `_accumulate` ([`:455-463`](../../src/world/world_gen.gd#L455-L463)) percorre essa ordem **ao
 reves** e soma o `_accum` do filho no pai. Resultado: **`accum_max=6170`** numa bacia de 16 384 colunas
 ([`rerome26_probe_river.log`](../evidence/agua-viva-26/rerome26_probe_river.log), linha 9), contra os 20 do D8.
 
 O corte vem do acúmulo, e a monotonicidade é imposta por **mínimo corrente**, não por crescer o corte até
 a descida fechar:
 
-- `_eligible(i)` ([`:340-342`](../../src/world/world_gen.gd#L340-L342)) — cabeça candidata é
+- `_eligible(i)` ([`:469-471`](../../src/world/world_gen.gd#L469-L471)) — cabeça candidata é
   `_accum ≥ RIVER_HEAD_ACCUM` **e** `base > SEA_LEVEL` (abaixo disso a coluna já é lago, e o §3.3 não pede
   corte ali) **e** `_disc[i] == 0`, a resposta do **#69** (§2.6);
-- `_cut_of(i)` ([`:348-350`](../../src/world/world_gen.gd#L348-L350)) —
+- `_cut_of(i)` ([`:477-479`](../../src/world/world_gen.gd#L477-L479)) —
   `clampi(1 + floor(log(_accum / RIVER_MIN_ACCUM) * RIVER_CUT_GAIN), RIVER_MIN_CUT, RIVER_MAX_CUT)`. O
-  **piso** `RIVER_MIN_CUT = 2` ([`:55`](../../src/world/world_gen.gd#L55)) é o que faz o rio ter cabeça:
+  **piso** `RIVER_MIN_CUT = 2` ([`:72`](../../src/world/world_gen.gd#L72)) é o que faz o rio ter cabeça:
   abaixo de `RIVER_MIN_ACCUM` o log é negativo, e sem piso a nascente nasceria como canion seco de um
   bloco;
-- `_upstream_trunk(m)` ([`:360-383`](../../src/world/world_gen.gd#L360-L383)) — da boca sobe montante pelo
+- `_upstream_trunk(m)` ([`:489-512`](../../src/world/world_gen.gd#L489-L512)) — da boca sobe montante pelo
   **filho de maior bacia** (filho = a célula cujo `_down` é a atual), desempate por `RIVER_NBR`. Subindo, a
   bacia é estritamente menor, então o caminho é finito e sem laço — é por isso que a checagem 1 do gate
   pode exigir `alcancadas == celulas` de um conjunto que é uma linha (`alcancadas=249 celulas=249`);
-- `_carve_trunk(n)` ([`:393-427`](../../src/world/world_gen.gd#L393-L427)) — boca candidata é toda célula
+- `_carve_trunk(n)` ([`:522-556`](../../src/world/world_gen.gd#L522-L556)) — boca candidata é toda célula
   elegível cujo jusante não é, e ganha o **tronco mais longo** entre os que cumprem as duas cláusulas
   lidas na boca: o leito encosta o mar (`<= SEA_LEVEL`) **e** a superfície se junta ao mar com no máximo
   **uma queda de dois blocos** (`topo <= SEA_LEVEL + 2`) — sem a segunda cláusula a foz era uma cachoeira
@@ -330,17 +337,17 @@ a descida fechar:
   superfície da água subir ladeira acima — a checagem 2 hoje imprime **`violacoes=0 passos=248`** para o
   leito e a sonda **`superficie_sobe_rio_abaixo=0`** para a lâmina.
 
-`surface_height` ([`:188-193`](../../src/world/world_gen.gd#L188-L193)) devolve `_thal[i]` na célula de
+`surface_height` ([`:312-320`](../../src/world/world_gen.gd#L312-L320)) devolve `_thal[i]` na célula de
 canal e `_base[i]` fora dela — e é a única leitura que os outros têm, o que é a razão da decisão abaixo.
 
 **A largura, escrita depois do primeiro verde, porque o verde não respondia à reclamação.** O tronco
 cortado deu `celulas=249`, `violacoes=0`, `superficie_sobe_rio_abaixo=0` — um rio *geográfico* de uma
 célula. A reclamação do dono é de aspeto ("não parece um rio de verdade"), e fita de uma célula com capim
 nos dois lados não tem frente: não há água em borda, não há onde a correnteza aparecer larga. Então
-`_widen_channel(tronco)` ([`:447-482`](../../src/world/world_gen.gd#L447-L482)) arrasta de um a dois anéis
-de banco para os lados — `RIVER_BANK_RINGS = 2` ([`:87`](../../src/world/world_gen.gd#L87)), com o anel
+`_widen_channel(tronco)` ([`:828-887`](../../src/world/world_gen.gd#L828-L887)) arrasta de um a dois anéis
+de banco para os lados — `RIVER_BANK_RINGS = 2` ([`:114`](../../src/world/world_gen.gd#L114)), com o anel
 extra só onde a bacia já é larga (`RIVER_BANK_WIDE_ACCUM = 4 × RIVER_MIN_ACCUM`,
-[`:88`](../../src/world/world_gen.gd#L88)) — leito **uma célula mais alto por anel** e **o mesmo espelho**
+[`:121`](../../src/world/world_gen.gd#L121)) — leito **uma célula mais alto por anel** e **o mesmo espelho**
 do tronco, que é o que faz não haver cachoeira na borda do canal.
 
 Quem entra é decidido **por altura, não por raio**: o banco tem de estar a no máximo um bloco acima do
@@ -355,7 +362,7 @@ porque `_accumulate` já fechou e `flow_at`/`river_band` precisam responder "rio
 pai único, então o fio **nunca** "chega" a uma célula de banco: `alcancadas == celulas` do canal inteiro era
 falsa por construção, não por defeito. A checagem 1 agora diz as duas coisas com nomes próprios — (i) o
 **leito** é uma linha contínua que deságua, sobre `thalweg_columns()`
-([`:489-493`](../../src/world/world_gen.gd#L489-L493), o prefixo `_thalweg_len` de `_river`), e (ii) a
+([`:894-898`](../../src/world/world_gen.gd#L894-L898), o prefixo `_thalweg_len` de `_river`), e (ii) a
 **faixa** inteira drena pelo canal, caminhando célula a célula. Medido na árvore do banco largo
 ([`largo26_gate.log`](../evidence/agua-viva-26/largo26_gate.log), 02:59:27, `16 checagens 0 falhas 9/9
 20 s`): `celulas=443 leito=249 saltos=0 alcancadas=249 componentes=1 celulas_sem_mar=0 lacos=0
@@ -365,22 +372,22 @@ existia não o via porque não havia banco.
 
 **Por dentro de `surface_height`, e não como edits depois do `generate()`**: `surface_height` é a única
 leitura de relevo que os outros têm. O mundo expõe a sua ([`voxel_world.gd`](../../src/world/voxel_world.gd)
-é chamada em [`main.gd:331`](../../src/main.gd#L331) e [`:862`](../../src/main.gd#L862), e o Éter lê a direta
-do gerador em [`main.gd:1024`](../../src/main.gd#L1024)), o lobo anda e fareja pela mesma coluna (o
+é chamada em [`main.gd:341`](../../src/main.gd#L341) e [`:872`](../../src/main.gd#L872), e o Éter lê a direta
+do gerador em [`main.gd:1034`](../../src/main.gd#L1034)), o lobo anda e fareja pela mesma coluna (o
 *step-up* da perna 19 e `_scent_ground_y`), e o spawn seguro exige altura e visada no
-`_spawn_point_ok` ([`main.gd:805`](../../src/main.gd#L805)). Um rio gravado como `edits` depois faria
+`_spawn_point_ok` ([`main.gd:815`](../../src/main.gd#L815)). Um rio gravado como `edits` depois faria
 **duas verdades** de relevo no mesmo mundo, e é exatamente a classe do furo #22 (bancada apontando para
 o ar): quem pergunta a altura e quem pergunta ao bloco discordariam. A cláusula foi conferida no fruto,
 não na intenção: na nascente do traçado, `thalweg_at(34,99) = 52` **é** o que `surface_height(34,99)`
 devolve, e o bloco de topo ali é `SNOW` (id **5**) porque `biome_of` corta em `h >= 52`
-([`world_gen.gd:576`](../../src/world/world_gen.gd#L576)) — a altura cortada e o bloco vêm da
+([`world_gen.gd:981`](../../src/world/world_gen.gd#L981)) — a altura cortada e o bloco vêm da
 mesma fonte, [`rerome26_probe_spawn.log`](../evidence/agua-viva-26/rerome26_probe_spawn.log) linha 12:
 `coluna=34,99 rio=true surface=52 thal=52 topo_id=5 flow=0.180`.
 
 **Fork rejeitado — braço (b), rio como estado mutável do `VoxelWorld`.** Rejeitado porque a projeção tem
 de sobreviver a `load` sem migrar save, e `apply_edits` escreve por `_write_raw` e **não** emite
-`block_changed` ([`voxel_world.gd:262-272`](../../src/world/voxel_world.gd#L262-L272)), enquanto o `load_game`
-reconstrói o mundo pela seed e recusa gerador antigo em [`main.gd:1154`](../../src/main.gd#L1154):
+`block_changed` ([`voxel_world.gd:726-736`](../../src/world/voxel_world.gd#L726-L736)), enquanto o `load_game`
+reconstrói o mundo pela seed e recusa gerador antigo em [`main.gd:1164`](../../src/main.gd#L1164):
 um rio-edit precisaria de migração de save no meio da fila de versão. A cláusula que reabria era
 "**+120 ms** no boot medido" — **foi exercitada e não disparou**, e agora com o par medido no *mesmo*
 instrumento dos dois lados: `.tools/_probe_boot26.gd` chama apenas `WorldGen.setup()` e
@@ -430,7 +437,7 @@ escavado ainda está acima de 26, e é isso que **a maior parte** do canal é �
 de **21 a 52** com `SEA_LEVEL = 26`, e a sonda não conta colunas secas porque a regra nova as proíbe:
 **`celulas_de_canal_sem_agua=0`** com lâmina de **1 a 5** blocos.
 A regra, escrita antes do código e hoje em `river_water_top`
-([`:560-570`](../../src/world/world_gen.gd#L560-L570)):
+([`:965-975`](../../src/world/world_gen.gd#L965-L975)):
 
 - **cama** `_thal = mini(base - corte)` e **superfície** `_wtop = mini(base - 1)` — um bloco abaixo do
   chão natural das margens, que é o que faz o rio ter barranca em vez de transbordar para o lado;
@@ -447,7 +454,7 @@ A regra, escrita antes do código e hoje em `river_water_top`
   [`sim26_reacoes.log`](../evidence/agua-viva-26/sim26_reacoes.log) da era estreita, mesma linha 334,
   `pes=(8.70375, 48.72648, 91.90476) bloco_de_baixo=8`. O bloco de baixo mudou de id com a célula, e a
   mudança é lida, não presumida: o leito de `(8,96)` a 47 cai no ramo `_temp < -0.35` de `biome_of`
-  ([`world_gen.gd:576-582`](../../src/world/world_gen.gd#L576-L582)) e vira `SNOW` em vez do `WATER` que a
+  ([`world_gen.gd:981-987`](../../src/world/world_gen.gd#L981-L987)) e vira `SNOW` em vez do `WATER` que a
   coluna anterior tinha embaixo do corpo — `apoio=lamina` é a mesma grandeza dos dois lados, que é o que a
   checagem decide;
 - fora do canal, `_wtop = -1` e a coluna cai no `max(..., SEA_LEVEL)` de sempre, isto é, **a linha atual
@@ -479,7 +486,7 @@ COLOR.a de água = clamp(log(_accum / RIVER_MIN_ACCUM) * RIVER_FLOW_GAIN, 0, 1) 
 
 lido do mesher pela projeção (`gen` já mora na classe: [`voxel_world.gd:63`](../../src/world/voxel_world.gd#L63)
 segura `gen: WorldGen`, e `generate()` chama `gen.setup(p_seed)` em
-[`voxel_world.gd:196`](../../src/world/voxel_world.gd#L196)) — então o mesher sabe o tipo da coluna sem
+[`voxel_world.gd:639`](../../src/world/voxel_world.gd#L639)) — então o mesher sabe o tipo da coluna sem
 estado novo, sem save migrado e sem `block_changed`. No shader, `COLOR.a` passa a ter três compradores
 em [`water_surface.gd`](../../src/world/water_surface.gd), **todos dentro do `fragment()`**: `mix` da paleta
 para um `river_color`, ganho do detalhe de corrente (o tremeluzir) e espuma condicionada a `a > 0`.
@@ -551,8 +558,8 @@ regista como débito, não como economia.
 
 ### 3.6 Onde roda no tick, e quem paga a malha
 
-Ordem na `_sim_tick`: `block_updates.flush(clock.tick)` ([`main.gd:352`](../../src/main.gd#L352)) →
-**`water_sim.step(dt)`** → `block_spawner.step(dt)` ([`:362`](../../src/main.gd#L362)). O escoamento roda
+Ordem na `_sim_tick`: `block_updates.flush(clock.tick)` ([`main.gd:362`](../../src/main.gd#L362)) →
+**`water_sim.step(dt)`** → `block_spawner.step(dt)` ([`:372`](../../src/main.gd#L372)). O escoamento roda
 **depois** da fila de gravidade e **antes** do spawner porque a queda de um bloco sobre a água é o caso
 que a perna 17 já desenha: se o escoamento visse a célula ainda em voo, escreveria água em cima de um
 bloco que ainda não pousou.
@@ -568,10 +575,10 @@ se o lote de um flood estourar o frame, o trabalho continua no frame seguinte pe
 contrato do dossiê 24.
 
 O quiesce do save precisa do sim junto: `settle_block_updates`
-([`main.gd:1335-1345`](../../src/main.gd#L1335-L1345)) rodava a fila da areia até `queued == 0`; a água em
+([`main.gd:1345-1355`](../../src/main.gd#L1345-L1355)) rodava a fila da areia até `queued == 0`; a água em
 trânsito tinha de esvair na mesma janela, senão o save grava um estado que o jogo ainda estava mudando —
 a mesma promessa de `no_disco=6 fantasma_no_disco=0` da perna 17. A condição saiu duplicada e virou
-`_settled()` ([`:1350-1355`](../../src/main.gd#L1350-L1355)), que pergunta as três filas — areia, grãos em
+`_settled()` ([`:1360-1365`](../../src/main.gd#L1360-L1365)), que pergunta as três filas — areia, grãos em
 voo e `water_sim.stats()["queued"]` — e `diagnostics()` publica o par (`passos`, `escritas`, `fila`).
 
 ### 3.7 Textura de rio no atlas
@@ -582,9 +589,10 @@ própria replicada, porque o `generate_mipmaps(false)` de
 [`voxel_atlas.gd:36`](../../src/world/voxel_atlas.gd#L36) — a linha da base lida; na árvore mergida ela é
 [` :43`](../../src/world/voxel_atlas.gd#L43), empurrada pelos quatro pintores que esta própria seção pede —
 não conhece a borda: é o conserto local do **#68** dentro do que esta perna paga. **Nenhum id de bloco muda**:
-`tile_for` recebe a **banda** por parâmetro de chamada no mesher (a linha do `tile_for` já existe em
-[`voxel_world.gd:442`](../../src/world/voxel_world.gd#L442), com default `-1` para todo chamador que não é
-rio) e a banda vem de leitura de tabela em `WorldGen.river_band(x, z) -> int`, `(-1)` fora do canal.
+`tile_for` recebe a **banda** por parâmetro de chamada no mesher (a declaração com default `-1` para todo
+chamador que não é rio está em [`block_defs.gd:209`](../../src/world/block_defs.gd#L209), os chamadores logo
+abaixo) e a banda vem de leitura de tabela em
+`WorldGen.river_band(x, z) -> int`, `(-1)` fora do canal.
 
 **Os dois ponteiros acima são de árvore, e um nunca foi da base declarada.** `_bench` continua na linha
 [`voxel_atlas.gd:29`](../../src/world/voxel_atlas.gd#L29) da mergida, mas deixou de ser o último pintor: os
@@ -592,10 +600,10 @@ quatro `_river` entram depois dele, em [` :33-36`](../../src/world/voxel_atlas.g
 [` :30-32`](../../src/world/voxel_atlas.gd#L30-L32) nomeia este **#68** como o motivo de irem ao fim e não ao
 meio. E a `voxel_world.gd:442` do `tile_for` é linha de `4d1d731` — a `main` desta leitura, **não** da base
 `36e842c`, onde a `:442` é `_axis_sign`. Na mergida, o chamador que passa a banda está em
-[`voxel_world.gd:453`](../../src/world/voxel_world.gd#L453) e os dois que não passam em
-[` :458`](../../src/world/voxel_world.gd#L458) e [` :1034`](../../src/world/voxel_world.gd#L1034); a razão de a
+[`voxel_world.gd:986`](../../src/world/voxel_world.gd#L986) e os dois que não passam em
+[` :1001`](../../src/world/voxel_world.gd#L1001) e [` :1721`](../../src/world/voxel_world.gd#L1721); a razão de a
 banda entrar por parâmetro e não dentro de `tile_for(b, face)` está escrita no próprio mesher, em
-[` :448-452`](../../src/world/voxel_world.gd#L448-L452). É a face do **#28** que nenhuma régua desta casa vê: os
+[` :981-984`](../../src/world/voxel_world.gd#L981-L984). É a face do **#28** que nenhuma régua desta casa vê: os
 números seguem dentro do arquivo e não-brancos nos dois casos.
 
 **A `verify_plan_ids.py` só vê `river_band` escrito como token puro, e a página usou as duas formas.**
@@ -607,7 +615,7 @@ desta passada dá **170** identificadores com **21** ausentes contra os **166 ·
 o nome entre backticks e por isso se conta, a mesma pena da linha que lista ausências e conta a si mesma. É o
 **#28** pelo lado do identificador, com a consequência de sempre: os números descrevem o que a regex vê, não
 o que a página cita. A peça era inexistente na árvore daquela régua (`grep -rn river_band src` devolvia vazio
-nesta árvore) e ela era do item 4 — que a escreve: [`world_gen.gd:546-558`](../../src/world/world_gen.gd#L546-L558).
+nesta árvore) e ela era do item 4 — que a escreve: [`world_gen.gd:951-963`](../../src/world/world_gen.gd#L951-L963).
 Consequência contada, não medida aqui: quando a régua de ids for re-corrida no item 6, o **21** de ausentes
 desta página tem de cair, e cair para menos de **20** seria outra coisa sumida do índice.
 
@@ -644,8 +652,8 @@ entrega); o escoamento continua com a resposta derivada do plano, porque nenhuma
 | Pergunta | Resposta com número |
 | --- | --- |
 | Roda por frame, por tick ou às vezes? | A projeção: **uma vez** por `setup`. Medido (`setup_ms` da mesma sonda, duas amostras de cada lado, na era do banco): **0,0 / 0,0 → 43,7 … 46,8 ms** para construir `_base`/`_disc` + o *burn-in* + a acumulação + o tronco + o `_widen_channel`; depois disso `surface_height` não pergunta ruído nenhum fora do canal e a varredura de relevo **não ficou mais cara**: `relief_sweep_ms` **17,8 / 18,0** na base contra **17,9 / 17,9 / 18,1 / 18,5** nesta árvore, com **`soma_altura=655952` idêntica** nos seis arquivos — a testemunha de que o relevo natural não se moveu, só o corte dentro do traçado ([`base26_26c7f33_probe.log`](../evidence/agua-viva-26/base26_26c7f33_probe.log) / [`_b`](../evidence/agua-viva-26/base26_26c7f33_probe_b.log) × [`largo26_probe_river.log`](../evidence/agua-viva-26/largo26_probe_river.log) / [`_b`](../evidence/agua-viva-26/largo26_probe_river_b.log) × [`largo26_probe_tronco.log`](../evidence/agua-viva-26/largo26_probe_tronco.log) / [`_b`](../evidence/agua-viva-26/largo26_probe_tronco_b.log)). O escoamento: **por tick** (20 Hz), com teto próprio `FLOW_PER_TICK` e fila `FLOW_QUEUED` — ainda não existe. A malha do que ele escreveu: **por frame**, e o teto de 8 000 µs da perna 24 **não morava nesta árvore** — na de `53d55e1` o gate lia `MESH_FRAME_BUDGET_US=-1`; desde o merge `4168a99` ele lê **8000** com `mesh_frame_worst()` na classe ([`voxel_world.gd:55`](../../src/world/voxel_world.gd#L55)), e é contra ele que o escoamento passa a ser drenado (§7.2). O dreno em itens (`MESH_BUDGET = 2` em [`main.gd:28`](../../src/main.gd#L28)) continua coexistindo com o de tempo. |
-| Quantas entidades alcança? | 16 384 colunas no mapa. O canal **medido**: **443** células — **249** de leito mais **194** de banco ([`largo26_probe_tronco.log`](../evidence/agua-viva-26/largo26_probe_tronco.log), `celulas=443`, `leito=249 banco=194`), com `colunas_ja_alagadas=2195` e **876** células com bacia `>= RIVER_MIN_ACCUM` (=120). A frase desta linha dizia "**721** células acima de `RIVER_HEAD_ACCUM`" e estava errada nos dois pontos, ambos corrigidos com a sonda na mão: o contador imprime `celulas_com_bacia_acima_do_minimo`, isto é, contra `RIVER_MIN_ACCUM`, e não contra `RIVER_HEAD_ACCUM` (=14, [`world_gen.gd:49`](../../src/world/world_gen.gd#L49)); e **721** era a leitura da era estreita ([`carve26_probe_river.log`](../evidence/agua-viva-26/carve26_probe_river.log)), os **155** que faltam para 876 são as células de banco que herdam o `_accum` do tronco que as reclamou ([`world_gen.gd:477`](../../src/world/world_gen.gd#L477)) — herança deliberada, registrada no comentário da função, porque `flow_at` e `river_band` precisam responder "rio" na largura inteira. O "alvo de 400–1 200" que esta página punha antes do código **se cumpre no canal medido (443)**, não na rede: o burn-in com `RIVER_MIN_ACCUM=120` e o disco do #69 fecham em **um** tronco de `nascente=34,99` a `boca=71,44`, `componentes=1`, `saltos=0`, `accum_max=6170`. Isso é um rio de 443 células num vale de 128×128, não dois mil; se o dono quiser mais rio, a alavanca é `RIVER_MIN_ACCUM`, e ela é constante nomeada com esse fim ([`world_gen.gd:47`](../../src/world/world_gen.gd#L47)). |
-| Aloco no caminho quente? | Cinco `PackedInt32Array` de 16 384 = **320 KiB** + `_disc` (`PackedByteArray`) **16 KiB** + `_river` com as 249 células ≈ 1 KiB, alocados **uma vez** em `setup` ([`:217-225`](../../src/world/world_gen.gd#L217-L225)) e **nenhuma** alocação por consulta — os três números "a mais" sobre os três previstos da pauta (`_thal`, `_wtop`, `_disc`) vêm de o corte precisar de duas monotonicidades (§3.3) e do disco precisar de byte próprio (#69). A fila de baldes é `Array` de 65 baldes, viva só durante `_burn_in`. O `Dictionary` da fila do sim será o análogo do `_pending` da perna 17 ([`block_update_queue.gd:20`](../../src/world/block_update_queue.gd#L20)), limitado por `FLOW_QUEUED`. Débito da casa mantido: alocação do caminho quente continua sem colheita (AGENTS, "Alocação no caminho quente existe e não é medida"). |
+| Quantas entidades alcança? | 16 384 colunas no mapa. O canal **medido**: **443** células — **249** de leito mais **194** de banco ([`largo26_probe_tronco.log`](../evidence/agua-viva-26/largo26_probe_tronco.log), `celulas=443`, `leito=249 banco=194`), com `colunas_ja_alagadas=2195` e **876** células com bacia `>= RIVER_MIN_ACCUM` (=120). A frase desta linha dizia "**721** células acima de `RIVER_HEAD_ACCUM`" e estava errada nos dois pontos, ambos corrigidos com a sonda na mão: o contador imprime `celulas_com_bacia_acima_do_minimo`, isto é, contra `RIVER_MIN_ACCUM`, e não contra `RIVER_HEAD_ACCUM` (=14, [`world_gen.gd:66`](../../src/world/world_gen.gd#L66)); e **721** era a leitura da era estreita ([`carve26_probe_river.log`](../evidence/agua-viva-26/carve26_probe_river.log)), os **155** que faltam para 876 são as células de banco que herdam o `_accum` do tronco que as reclamou ([`world_gen.gd:882`](../../src/world/world_gen.gd#L882)) — herança deliberada, registrada no comentário da função, porque `flow_at` e `river_band` precisam responder "rio" na largura inteira. O "alvo de 400–1 200" que esta página punha antes do código **se cumpre no canal medido (443)**, não na rede: o burn-in com `RIVER_MIN_ACCUM=120` e o disco do #69 fecham em **um** tronco de `nascente=34,99` a `boca=71,44`, `componentes=1`, `saltos=0`, `accum_max=6170`. Isso é um rio de 443 células num vale de 128×128, não dois mil; se o dono quiser mais rio, a alavanca é `RIVER_MIN_ACCUM`, e ela é constante nomeada com esse fim ([`world_gen.gd:64`](../../src/world/world_gen.gd#L64)). |
+| Aloco no caminho quente? | Seis `PackedInt32Array` de 16 384 = **384 KiB** + `_disc` (`PackedByteArray`) **16 KiB** + `_river` com as 249 células ≈ 1 KiB, alocados **uma vez** em `setup` ([`:370-380`](../../src/world/world_gen.gd#L370-L380)) e **nenhuma** alocação por consulta — os quatro números "a mais" sobre os três previstos da pauta (`_thal`, `_wtop`, `_encosta`, `_disc`) vêm de o corte precisar de duas monotonicidades (§3.3), do banco precisar de encosta seca em array próprio porque `_thal` responde "rio" e uma célula seca respondendo "rio" encheria de água um chão acima do espelho — quem lê `_encosta` é só `surface_height` ([:264-268](../../src/world/world_gen.gd#L264-L268)) — e do disco precisar de byte próprio (#69). A sexta tabela não existia quando esta linha foi escrita: ela chega com a perna 29, é o que move o total de **320** para **384 KiB**, e o comentário do gerador já carrega o número (**seis**, [`:245-246`](../../src/world/world_gen.gd#L245-L246)); o resize dela está no intervalo citado logo acima, em `:377-378`. A fila de baldes é `Array` de 65 baldes, viva só durante `_burn_in`. O `Dictionary` da fila do sim será o análogo do `_pending` da perna 17 ([`block_update_queue.gd:20`](../../src/world/block_update_queue.gd#L20)), limitado por `FLOW_QUEUED`. Débito da casa mantido: alocação do caminho quente continua sem colheita (AGENTS, "Alocação no caminho quente existe e não é medida"). |
 | Como sei que ficou melhor? | **A pergunta do dono não é de orçamento**: é "parece um rio de verdade?", e quem responde é a sonda com janela do §5.2 (distância RGB entre rio e lago no mesmo enquadramento, com o chão pareado da própria janela). O resto desta linha é o custo. **Boot do produto** (`tests/af_bakeoff.gd`, `gen_ms` = `setup_world` + `generate`, censo **12** dos dois lados, árvore pareada com a perna 24 dentro): base `7d44230` **974,169 (C) / 986,693 (A)** → rio **1 035,255 (A) / 1 038,239 (C)**, ou **+48,6 (A) / +64,1 (C) ms** por braço — abaixo dos **+120 ms** que reabriam o braço rejeitado do §3.2, e o par é par: os dois braços corridos dos dois lados. (A primeira versão desta linha publicava **+51,5 ms** para o braço C; era `1 038,239 − 986,693`, isto é, o C do rio contra a **A** da base, pareado por posição na frase e não por braço. Os operandos ficam escritos aqui porque é assim que o número se confere: `base26_7d44230_bakeoff_A.log:34` e `_C.log:34`.) Na era anterior ao merge, censo **11**, era **968,078 → 1 004,850 (C) / 1 026,417 (A)** com só o braço A da base corrido — faixa, não par, e por isso a régua de cima é a que vale. **Composta do dossiê 07** em `mean_build_us`: A **8 349,93 → 9 323,82** e C **8 467,87 → 10 407,72 ms** — os dois braços **acima da base** e **abaixo** do teto herdado da 24 (`11 313,03`), com a folga mínima do lote de **905,31 ms** no braço C. O clone limpo do tip (`0d162fd`, mesmo `src` de `d8f9af9`, duas horas e três pastas depois) fecha a mesma régua em **9 143,16 (A) / 9 608,11 (C)** — **−180,66 / −799,61 ms** contra o verde da worktree, árvore parada — então nenhum dos quatro é "o número da era larga", e a mesa completa está no §7.4. O que esta linha **não** afirma mais: a frase antiga punha o alargamento como o autor de **+806 / +1 940 ms** contra a era `rerome`, e os operandos atravessam o commit do escoamento (`e7e48e6`) — o passo que se vê na régua é do escoamento, não da largura, e a largura devolve uma faixa que **se sobrepõe** à da era estreita (`A 9 097,42–9 323,82` e `C 9 665,57–10 407,72` no lote largo contra `A 10 035,11–10 063,18` e `C 9 874,50–10 465,89` em `sim26`/`pin26`). A mesa completa, braço a braço e era a era, está no §7.4, com a dispersão de **226 / 742 ms** medida dentro da **mesma** árvore — que é o tamanho do erro que esta linha tinha. A testemunha de que a régua não é decorativa está arquivada: o braço sem par do mesmo palco devolve `FALHA ... composta=11368.00` acima do teto ([`feat26_pareo_A_feat_sempar.log`](../evidence/agua-viva-26/feat26_pareo_A_feat_sempar.log)). Não comparável com o `9 942,32` da ponta 24, que é a mesma régua lida na definição antiga (**#62**, §7.4). **Geometria**: `triangles_boot` **214 448 → 220 910** (+6 462) e `triangles_lote` **214 484 → 220 946**, os mesmos nos dois braços, com `corpo` **`619e891c…` → `b26e09dd…`** igual entre A e C. **Água**: colunas alagadas **2 044 → 2 487** = `no_canal=443` + `fora_do_canal=2044` (a base intocada, célula por célula). Headless: **16 checagens / 0 falhas / 9/9 testes** no gate da perna ([`largo26_gate.log`](../evidence/agua-viva-26/largo26_gate.log)) e **278 checagens / 2 falhas** na suíte, as duas do **furo #38** (`portao aberto volta a pedir` e `recusa da fila nomeia o motivo`, ambas `motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore`) e nenhuma desta perna ([`largo26_suite.log`](../evidence/agua-viva-26/largo26_suite.log) linhas 303 e 306). |
 
 ## 5. Gate
@@ -656,8 +664,10 @@ Runner novo, no precedente da perna 17 (`tests/block_physics_test.gd`), com o se
 e **sem tocar** nos censo de `tests/aether_reactions_test.gd` (que a perna 24 e a 22 Fase 4 estão
 escrevendo agora — colisão de arquivo, item 6 de "Branches"). As **oito** checagens nomeadas abaixo, cada
 uma no seu `TESTS`, mais um `_test_setup` que confere o contrato de nomes antes de qualquer chamada e um
-fechamento de três: **16** checagens no censo (`EXPECTED_CHECKS = 5 + 8 + 3`,
-[`water_world_test.gd:54`](../../tests/water_world_test.gd#L54)), todas nascendo vermelhas:
+fechamento de três: **16** checagens no censo **da árvore desta perna** (`EXPECTED_CHECKS = 5 + 8 + 3`,
+[`water_world_test.gd:94`](../../tests/water_world_test.gd#L94)), todas nascendo vermelhas. O mesmo
+[`:94`](../../tests/water_world_test.gd#L94) é **36** na árvore do pouso da 29 — a emenda está logo abaixo
+da lista, e nenhuma linha dela é desta página:
 
 1. `rio_e_canal_continuo` — o conjunto de canal forma **um** caminho 4-vizinho de uma nascente a uma foz;
    imprime `nascente=x,z foz=x,z celulas=N saltos=0`.
@@ -668,7 +678,7 @@ fechamento de três: **16** checagens no censo (`EXPECTED_CHECKS = 5 + 8 + 3`,
 4. `cor_tem_portador` — malha um chunk com canal e lê o `COLOR.a` do grupo de água: `>0` na célula de
    rio, `==0` no lago, **igual nos quatro cantos** do quad de topo; imprime as amostras. Esta é a que
    paga o **#67**. A unidade da amostra é o **grupo de face** (4 vértices contíguos por face em
-   [`voxel_world.gd:963`](../../src/world/voxel_world.gd#L963)), não o filtro de posição no plano — ver
+   [`voxel_world.gd:1598`](../../src/world/voxel_world.gd#L1598)), não o filtro de posição no plano — ver
    §5.1, onde a troca está medida com as duas linhas.
 5. `agua_entra_na_cava` — cava uma poça encostada no canal e corre passos finitos: as células viram
    `WATER`; imprime `passos=N fundo=T topo=B`.
@@ -681,6 +691,27 @@ fechamento de três: **16** checagens no censo (`EXPECTED_CHECKS = 5 + 8 + 3`,
 
 A saída do mesher fora do canal **não** ganha checagem nova de geometria: as quatro assinaturas do §7 já
 são a testemunha, e checagem que não pode falhar é remoção de código adiada (ciclo, item 7).
+
+**Emenda do pouso da 29 — o censo deste runner é 36, e nenhuma linha desta página o moveu.** A mesma
+[`tests/water_world_test.gd:94`](../../tests/water_world_test.gd#L94) é hoje
+`const EXPECTED_CHECKS: int = 36`, com o comentário da linha de cima declarando a soma
+(**5** abertura + **28** gate + **3** fechamento,
+[`:93`](../../tests/water_world_test.gd#L93)). O delta é todo da perna da lâmina: as **oito** checagens
+nomeadas acima continuam sendo as oito primeiras do `TESTS`
+([`:64`](../../tests/water_world_test.gd#L64)–[`:71`](../../tests/water_world_test.gd#L71)) e a 29 acrescentou
+**20** depois delas ([`:72`](../../tests/water_world_test.gd#L72)–[`:91`](../../tests/water_world_test.gd#L91):
+nivelamento no tanque, controle de renorma, vaso comunicante, portador do nível, superfície que move
+vértice, correnteza medida, orçamento do nivelamento, fonte e sorvedouro, campo e projeção, boca mais
+larga, lâmina sem parede interna, canto com partilha, normal pelo declive, perfil do canal, puxe da
+correnteza, queda que mexe o FX, cascata, aeração sem fantasma, aeração no material, aeração sem re-envio)
+sem reescrever uma linha das oito desta página. Consequência de leitura, e é a razão de o número antigo
+continuar publicado: `OK censo de checagens 16/16` nos logs arquivados abaixo (o vermelho `7693eb1`, o
+re-rome `4168a99`, o verde do pouso `6f63a18`) é a régua **daquele** `tests/`, e o mesmo comando na árvore
+da 29 devolve `36 checagens 0 falhas 29/29 testes concluidos 40,458 s` — exit 0, com o par de STAMP em
+`HEAD=a9d6c62` e os 13 md5 iguais antes e depois
+([`p29_agua.log`](../evidence/agua-realista-29/p29_agua.log),
+[`p29_stamp_agua_antes.log`](../evidence/agua-realista-29/p29_stamp_agua_antes.log) /
+[`_depois`](../evidence/agua-realista-29/p29_stamp_agua_depois.log)).
 
 **O vermelho correu antes do código, e está arquivado no commit `7693eb1`.** Quatro corridas em `d087a96`
 (base `main` = `26c7f33`, `src` intocado: `git diff --name-only main...HEAD -- src` devolve **0**) dão o
@@ -745,9 +776,9 @@ FALHA cor_tem_portador a_rio=1.000 a_lago=-1.000 esp4=0.000 vertices_no_quad=6 f
 
 e **a explicação que esta página deu dela estava errada**. O item de `vertices_no_quad=6` dizia "o mesher
 emite a face de topo como dois triângulos não indexados". Não emite: `_emit_face` acrescenta **4 vértices e
-6 índices por face** — o laço `for k in 4` em [`voxel_world.gd:963`](../../src/world/voxel_world.gd#L963) e
+6 índices por face** — o laço `for k in 4` em [`voxel_world.gd:1611`](../../src/world/voxel_world.gd#L1611) e
 os seis `idx.append` em
-[:1012-1012](../../src/world/voxel_world.gd#L1012) — e o surface de água é indexado como os outros dois. O
+[:1699-1704](../../src/world/voxel_world.gd#L1699-L1704) — e o surface de água é indexado como os outros dois. O
 `6` e o `10` vinham do **filtro de posição** que a checagem usava: ele apanhava todo vértice com
 `B ≤ 0,5` no plano de topo dentro do retângulo da célula, e os vizinhos que partilham o **mesmo plano**
 têm cantos coincidentes com os desta — os mesmos **442** pares medidos em
@@ -846,10 +877,13 @@ assinatura do contrato — os mesmos nomes que as tabelas do §3 usam:
 
 `EXPECTED_CHECKS = 16`: **5** de abertura (argumento limpo, `main.tscn` instanciada, os três andaimes
 vivos) + **8** do gate + **3** de fechamento (limpeza dos nós do runner, todos os testes devolvendo
-`true`, o censo). Checagem nova move este número na mesma linha.
+`true`, o censo). Checagem nova move este número na mesma linha. **Moveu**: a linha
+[`tests/water_world_test.gd:94`](../../tests/water_world_test.gd#L94) é **36** na árvore do pouso da 29,
+e as vinte a mais são do gate dela, não deste contrato — ver a emenda acima, §5.1. A tabela de nomes acima
+continua a mesma: as **8** checagens que ela descreve seguem sendo as oito primeiras do `TESTS`.
 
 As sentinelas `gen=5/5` e `gen=0/5` citadas no §5.1 são **literais de corrida**, não o contrato de hoje:
-o denominador sai de `GEN_METHODS.size()` ([`water_world_test.gd:255`](../../tests/water_world_test.gd#L255))
+o denominador sai de `GEN_METHODS.size()` ([`water_world_test.gd:394`](../../tests/water_world_test.gd#L394))
 e a lista tinha **5** nomes até `d8f9af9` acrescentar `thalweg_columns()` — que é exatamente a peça sem a
 qual a checagem 1 não pode exigir continuidade depois do banco: `river_columns()` virou uma **faixa**, e
 "o canal é um caminho" é uma asserção sobre o **fio d'água**. Que os seis existem hoje é testemunhado pela
@@ -967,7 +1001,7 @@ próprio de **0,109** no mesmo mirante, **62×** o chão.
   fica **1** ([`tick_journal.gd:4`](../../src/persistence/tick_journal.gd#L4)).
 - **Não** mexer `MESH_BUDGET` nem o teto da 24 para "acomodar" o escoamento (§3.6).
 - **Não** escrever água por `apply_edits` nem por `_write_raw`: a fila da perna 17 e o re-malhe dependem
-  do `block_changed` ([`voxel_world.gd:603`](../../src/world/voxel_world.gd#L603)).
+  do `block_changed` ([`voxel_world.gd:1157`](../../src/world/voxel_world.gd#L1157)).
 - **Não** tocar em `src/ai/`, `native/`, `src/entities/wolf.gd` nem em `block_defs.gd` além da tabela de
   tiles — é visual/mundo, e a cláusula do dono na perna 23 vale aqui por analogia.
 - **Não** fazer o crescimento de grama/mato/árvore (dossiê 18), a textura dos materiais dos blocos
@@ -976,9 +1010,9 @@ próprio de **0,109** no mesmo mirante, **62×** o chão.
 
 ## 7. Consequências de versão e as assinaturas re-pinadas
 
-`GEN_VERSION: 4 → 5` ([`world_gen.gd:9`](../../src/world/world_gen.gd#L9), com o motivo nas três linhas de
+`GEN_VERSION: 4 → 5` ([`world_gen.gd:26`](../../src/world/world_gen.gd#L26), com o motivo nas três linhas de
 comentário acima dela, `:6-8`). Efeito imediato e desejado: save velho é **recusado com mensagem**
-([`main.gd:1154`](../../src/main.gd#L1154)) — o precedente que o AGENTS manda citar. Nada de migração de
+([`main.gd:1164`](../../src/main.gd#L1164)) — o precedente que o AGENTS manda citar. Nada de migração de
 rio em save: a projeção nasce da seed.
 
 Seis números publicados deixam de valer, e em **duas passadas**: o traçado (`53d55e1`, leito de 249
@@ -992,18 +1026,18 @@ veredito desta tabela depende de era, e o caso está nomeado no §5.2 como **fur
 
 | Assinatura | Onde | base → leito 249 → canal 443 | Por que se move |
 | --- | --- | --- | --- |
-| `BIOME_BASE_REL16_SHA` | [`tests/smoke_test.gd:37`](../../tests/smoke_test.gd#L37) | `f1fca48dc6d1…` → **o mesmo, literal inteiro `f1fca48dc6d1db6e0ce0484ca5b16a8202ccedaafd0a0efcd1fc98d3ee71c9af`** → **e o mesmo de novo com o banco** | **não se move nas duas passadas, e é a testemunha**: as 4×4 = 16 colunas amostradas ([`:1598-1600`](../../tests/smoke_test.gd#L1598-L1600)) não caem no traçado **nem nos dois anéis que o `_widen_channel` reclamou**. Um pin que não se moveu duas vezes é número medido, não presunção — o log do rio imprime os 64 hex e casa com o da base no prefixo de 12 que a base imprimia |
-| `BIOME_BASE_TOP_SHA`, `BIOME_BASE_TOP_HIST` | [`tests/smoke_test.gd:38-39`](../../tests/smoke_test.gd#L38-L39) | `2b630c0085cc…` / `1=491 3=6 4=145 5=313 7=69` → `f15ff667ca32…` / `1=478 3=6 4=159 5=313 7=68` → **`46e8dbd528cb2d7c31aa9916be99c7dda365f0cf7eafece07185d9c9045b6fe4`** / **`1=476 3=6 4=161 5=313 7=68`** | o corte altera altura, topo e bioma **dentro do canal**. Estreito: `−13 GRASS, +14 SAND, −1 LEAVES` contra `249/16 384` ≈ **15,5** células amostradas. Largo: o canal cresce **+194** células e o histograma mexe só **2** (`−2 GRASS, +2 SAND`), porque o banco recua **altura, não tipo de bloco** — o leito novo continua neve onde era neve, medido em [`largo26_probe_bed.log`](../evidence/agua-viva-26/largo26_probe_bed.log): `coluna=8,96 rio=true thal=47 wtop=48 biome=0` com `y=47 bloco=5(neve)` sobre `y=46 bloco=2(terra)` e `y=48 bloco=8(agua)`. É por isso que a **contagem** sozinha seria testemunha fraca da largura: quem a decide são os dois SHAs |
-| `BIOME_BASE_FULL_SHA` | [`tests/smoke_test.gd:44`](../../tests/smoke_test.gd#L44) | `75fb058ed409…` → `dc13e4f6203d…` → **`21bc96792b73b75ae774b936222267c4d8ea659b612465c4534d021bdc23d142`** | o byte a byte dos 1 048 576 voxels: é a checagem que a amostra de 4 em 4 já engoliu uma vez (limiar de umidade movido a propósito, `smoke_test.gd:40-43`), e por isso ela é a que manda — nas duas passadas |
-| `tri == 214448` de `agua nao muda a malha` | [`tests/smoke_test.gd:570`](../../tests/smoke_test.gd#L570) e [`tests/af_bakeoff.gd:59`](../../tests/af_bakeoff.gd#L59) | **214 448 → 219 796** (+5 348) → **220 910** (+1 114) | mais água exposta = mais faces: o traçado abriu a lâmina no capim e cada banco recuado abre mais uma face de água no espelho. A linha da suíte dá `espelho=220910 sessao=220910` e os **dois** braços do bake-off dão o **mesmo** `220910/220910` com `triangles_lote=220946` nos quatro logs — o que a checagem paga continua sendo a igualdade `espelho == sessao == referencia`, não o valor |
-| `REF_BODY_SHA` | [`tests/af_bakeoff.gd:76`](../../tests/af_bakeoff.gd#L76) | `619e891c95dc…` → `c81486d5fdb6…` → **`b26e09dd5434…`** (pleno `b26e09dd5434a919773dd94a8494a3a8610098f7d20886a7d2ec0d3aaa998e67`) | o corpo voxel mudou de letra duas vezes, com o mundo. Igual entre os braços A e C nos **quatro** logs da largura (`corpo=b26e09dd5434a919` nas duas linhas `GATE` verdes e nas duas vermelhas), que é o que faz o par ser uma medição e não duas |
+| `BIOME_BASE_REL16_SHA` | [`tests/smoke_test.gd:49`](../../tests/smoke_test.gd#L49) | `f1fca48dc6d1…` → **o mesmo, literal inteiro `f1fca48dc6d1db6e0ce0484ca5b16a8202ccedaafd0a0efcd1fc98d3ee71c9af`** → **e o mesmo de novo com o banco** | **não se move nas duas passadas, e é a testemunha**: as 4×4 = 16 colunas amostradas ([`:1747-1749`](../../tests/smoke_test.gd#L1747-L1749)) não caem no traçado **nem nos dois anéis que o `_widen_channel` reclamou**. Um pin que não se moveu duas vezes é número medido, não presunção — o log do rio imprime os 64 hex e casa com o da base no prefixo de 12 que a base imprimia |
+| `BIOME_BASE_TOP_SHA`, `BIOME_BASE_TOP_HIST` | [`tests/smoke_test.gd:50-51`](../../tests/smoke_test.gd#L50-L51) | `2b630c0085cc…` / `1=491 3=6 4=145 5=313 7=69` → `f15ff667ca32…` / `1=478 3=6 4=159 5=313 7=68` → **`46e8dbd528cb2d7c31aa9916be99c7dda365f0cf7eafece07185d9c9045b6fe4`** / **`1=476 3=6 4=161 5=313 7=68`** | o corte altera altura, topo e bioma **dentro do canal**. Estreito: `−13 GRASS, +14 SAND, −1 LEAVES` contra `249/16 384` ≈ **15,5** células amostradas. Largo: o canal cresce **+194** células e o histograma mexe só **2** (`−2 GRASS, +2 SAND`), porque o banco recua **altura, não tipo de bloco** — o leito novo continua neve onde era neve, medido em [`largo26_probe_bed.log`](../evidence/agua-viva-26/largo26_probe_bed.log): `coluna=8,96 rio=true thal=47 wtop=48 biome=0` com `y=47 bloco=5(neve)` sobre `y=46 bloco=2(terra)` e `y=48 bloco=8(agua)`. É por isso que a **contagem** sozinha seria testemunha fraca da largura: quem a decide são os dois SHAs |
+| `BIOME_BASE_FULL_SHA` | [`tests/smoke_test.gd:56`](../../tests/smoke_test.gd#L56) | `75fb058ed409…` → `dc13e4f6203d…` → **`21bc96792b73b75ae774b936222267c4d8ea659b612465c4534d021bdc23d142`** | o byte a byte dos 1 048 576 voxels: é a checagem que a amostra de 4 em 4 já engoliu uma vez (limiar de umidade movido a propósito, `smoke_test.gd:40-43`), e por isso ela é a que manda — nas duas passadas |
+| `tri == 214448` de `agua nao muda a malha` | [`tests/smoke_test.gd:649`](../../tests/smoke_test.gd#L649) e [`tests/af_bakeoff.gd:73`](../../tests/af_bakeoff.gd#L73) | **214 448 → 219 796** (+5 348) → **220 910** (+1 114) | mais água exposta = mais faces: o traçado abriu a lâmina no capim e cada banco recuado abre mais uma face de água no espelho. A linha da suíte dá `espelho=220910 sessao=220910` e os **dois** braços do bake-off dão o **mesmo** `220910/220910` com `triangles_lote=220946` nos quatro logs — o que a checagem paga continua sendo a igualdade `espelho == sessao == referencia`, não o valor |
+| `REF_BODY_SHA` | [`tests/af_bakeoff.gd:97`](../../tests/af_bakeoff.gd#L97) | `619e891c95dc…` → `c81486d5fdb6…` → **`b26e09dd5434…`** (pleno `b26e09dd5434a919773dd94a8494a3a8610098f7d20886a7d2ec0d3aaa998e67`) | o corpo voxel mudou de letra duas vezes, com o mundo. Igual entre os braços A e C nos **quatro** logs da largura (`corpo=b26e09dd5434a919` nas duas linhas `GATE` verdes e nas duas vermelhas), que é o que faz o par ser uma medição e não duas |
 | hashes do `TickJournal` | [`tick_journal.gd:36`](../../src/persistence/tick_journal.gd#L36) carimba `WorldGen.GEN_VERSION` nos metadados | — | **a projeção se move por decisão de versão**, não por vazamento. Aqui nenhuma corrida pareada foi corrida: a simulação ao vivo não é determinística nesta casa (mandato 3), então não existe par "hash igual com e sem rio" para publicar — o que existe é a cláusula de versão, escrita antes do código |
 
 Quatro coisas desta tabela têm de ser ditas como são, e não como se a régua fosse a mesma dos dois lados:
 
 - **O formato impresso mudou nesta árvore.** A base imprimia `full=75fb058ed409  rel16=f1fca48dc6d1`
   (12 hex, sem `top=`); esta imprime os três SHA de 64 hex mais `top=`
-  ([`tests/smoke_test.gd:1635-1637`](../../tests/smoke_test.gd#L1635-L1637)). A comparação é por **valor do
+  ([`tests/smoke_test.gd:1784-1786`](../../tests/smoke_test.gd#L1784-L1786)). A comparação é por **valor do
   hash**, não por substring, e é por isso que os pin passaram a ter os 64 caracteres escritos: um prefixo de
   12 hex na linha de veredito não é conferível contra o arquivo depois ([`readback.md`](../evidence/agua-viva-26/readback.md)
   tem o caso do especificador que imprimiu a própria string de formato).
@@ -1030,7 +1064,7 @@ Quatro coisas desta tabela têm de ser ditas como são, e não como se a régua 
   `_red` / `_testemunha` do lote largo existem por causa disso).
 - **A checagem nomeia quais pinos se moveram, e não só que algum se moveu.** O contador é o próprio
   veredito: `divergentes=k/4` conta rel16, top, hist e full um a um
-  ([`tests/smoke_test.gd:1626-1637`](../../tests/smoke_test.gd#L1626-L1637)). Na árvore do banco largo
+  ([`tests/smoke_test.gd:1775-1786`](../../tests/smoke_test.gd#L1775-L1786)). Na árvore do banco largo
   ele saiu **`divergentes=3/4`** ([`largo26_suite_red.log`](../evidence/agua-viva-26/largo26_suite_red.log):48)
   com o `rel16` de fora — exatamente a linha que a tabela afirma não se mover — e **`divergentes=0/4`**
   no verde do lote ([`largo26_suite.log`](../evidence/agua-viva-26/largo26_suite.log):48). Na passada
@@ -1195,7 +1229,7 @@ arquivo — `inicio`, `args`, `pid`, `fim`, `decorrido_s`, `exit`, `timeout_mort
 ### 7.3 O divisor seco: a cláusula de chuva estava verde por renúncia (**#87**)
 
 `chuva_nao_escreve_o_mundo` — cláusula do §5.1 da perna 23, corpo em
-[`tests/smoke_test.gd:1523-1571`](../../tests/smoke_test.gd#L1523-L1571) — tinha duas metades e a
+[`tests/smoke_test.gd:1672-1720`](../../tests/smoke_test.gd#L1672-L1720) — tinha duas metades e a
 numérica **nunca rodou** na árvore estreita. A asserção era `molhada <= 4,0 * seca` com
 `seca`/`molhada` = `absf()` do Δ de nível do Éter em duas janelas, e ela vinha condicionada a
 `banda_val := edits_na_janela == 0`: com o lobo cavando dentro da janela molhada, `world.edits` crescia,
@@ -1229,7 +1263,7 @@ O conserto troca a régua pela que a cláusula sempre quis dizer — **nenhum ca
 (`cresceram == 0`, tolerância de `1e-6` por canal, com `canais_lidos` conferindo `Channel.COUNT` nos dois
 instantes) — e mantém a renúncia, agora sobre **injetor com nome**: `world.edits` cresceu (o cavar da
 perna 12) **ou** `stats["wolves_felled"]` se moveu — o contador é a testemunha da morte
-([`src/main.gd:1089`](../../src/main.gd#L1089), conectado em `:484`), e o que escreve BLOOD e FEAR no
+([`src/main.gd:1099`](../../src/main.gd#L1099), conectado em `:494`), e o que escreve BLOOD e FEAR no
 campo é o `die()` do lobo ([`src/entities/wolf.gd:1331-1332`](../../src/entities/wolf.gd#L1331-L1332),
 antes do `died.emit` em [`:1334`](../../src/entities/wolf.gd#L1334)). São os dois únicos produtores de
 Éter com dono em `src/`, e a suspensão sai **por motivo impresso**, não em silêncio. A régua abandonada
@@ -1404,13 +1438,13 @@ Três furos novos, cada um com dono escrito antes da linha:
 
 - **#67** — o `COLOR.a` do grupo de água era escrito `1.0` e não tinha comprador no shader. A linha, nas três
   árvores por onde este parágrafo passou: `775-779` na base lida (`36e842c`), `979-983` na `main` pré-merge
-  (`4d1d731`) e [`voxel_world.gd:991-995`](../../src/world/voxel_world.gd#L991-L995) na mergida, onde o `a`
-  sai do [` :995`](../../src/world/voxel_world.gd#L995) e o comentário de
-  [` :987`](../../src/world/voxel_world.gd#L987) nomeia este **#67** como o canal que estava escrito e lido por
+  (`4d1d731`) e [`voxel_world.gd:1678-1682`](../../src/world/voxel_world.gd#L1678-L1682) na mergida, onde o `a`
+  sai do [` :1682`](../../src/world/voxel_world.gd#L1682) e o comentário de
+  [` :1655`](../../src/world/voxel_world.gd#L1655) nomeia este **#67** como o canal que estava escrito e lido por
   ninguém. É o espelho do **#43** do lado da água, aberto pela própria perna 23 ao fechar o outro lado. Dono:
   perna 26 §3.4, **pago por esta perna**: o comprador está em
-  [`water_surface.gd:203`](../../src/world/water_surface.gd#L203) e a checagem que paga o número é
-  `cor_tem_portador` ([`tests/water_world_test.gd:736`](../../tests/water_world_test.gd#L736)).
+  [`water_surface.gd:386`](../../src/world/water_surface.gd#L386) e a checagem que paga o número é
+  `cor_tem_portador` ([`tests/water_world_test.gd:1496`](../../tests/water_world_test.gd#L1496)).
 - **#68** — `generate_mipmaps(false)` ([`voxel_atlas.gd:43`](../../src/world/voxel_atlas.gd#L43); era a `:36`
   da base lida, e foi esta própria perna que a empurrou) sem tratamento de borda, num atlas onde **inserir um
   pintor desloca os tiles de todos os blocos seguintes** (RNG único,
@@ -1419,12 +1453,12 @@ Três furos novos, cada um com dono escrito antes da linha:
   [` :30-32`](../../src/world/voxel_atlas.gd#L30-L32) é a testemunha disso na árvore). Dono: perna 26 §3.7 para
   os tiles do rio;
   o mip *bleed* geral dos tiles existentes continua débito do dono do repositório.
-- **#69** — `_spawn_flatten` ([`world_gen.gd:217-225`](../../src/world/world_gen.gd#L217-L225); na base,
+- **#69** — `_spawn_flatten` ([`world_gen.gd:344-352`](../../src/world/world_gen.gd#L344-L352); na base,
   `36e842c:src/world/world_gen.gd:112-120`) cria um disco de **6 m de raio com altura constante e influência até 16 m** do centro: o
   "vizinho mais baixo" não existe ali e qualquer traçado de descida precisa de regra explícita, senão o
   rio morre no disco ou corta o ponto de nascença do jogador. **Pago pelo §3.2:** `_disc[]` marca as
   células a `d < SPAWN_DISC = 16.0` e `_eligible`
-  ([`:340-342`](../../src/world/world_gen.gd#L340-L342)) recusa nelas tanto a cabeça quanto a boca, então
+  ([`:469-471`](../../src/world/world_gen.gd#L469-L471)) recusa nelas tanto a cabeça quanto a boca, então
   o traçado passa **fora** e não por dentro. Testemunha arquivada, [`rerome26_probe_spawn.log`](../evidence/agua-viva-26/rerome26_probe_spawn.log) linha 13:
   `centro=64,64 celulas_do_rio_no_disco_16m=0 celula_mais_perto=66,44 a 20.1 m` — nenhuma das 249 células
   do canal cai no disco, e a mais perto fica a 20,1 m do centro, fora da plataforma. Dono: perna 26 §3.2,

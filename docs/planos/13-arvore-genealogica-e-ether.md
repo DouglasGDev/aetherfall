@@ -43,28 +43,28 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
 - **Não existe linhagem em lugar nenhum**: `grep -i "parent|filhote|linhagem|offspring"` em `src/`
   devolve só `cubo`. O identificador único é um inteiro solto
   ([`var identity: int = 0`](../../src/entities/wolf.gd#L171)), incrementado pela sessão
-  ([`_next_identity`](../../src/main.gd#L85), em
-  [`_spawn_wolves`](../../src/main.gd#L406-L446)), e a RNG do lobo vem de
+  ([`_next_identity`](../../src/main.gd#L96), em
+  [`_spawn_wolves`](../../src/main.gd#L441-L464)), e a RNG do lobo vem de
   `("wolf:%d:%d" % [world.gen.world_seed, identity]).hash()`
-  ([:311](../../src/entities/wolf.gd#L311)) — pai nenhum entra em nenhuma das duas contas.
+  ([:315](../../src/entities/wolf.gd#L315)) — pai nenhum entra em nenhuma das duas contas.
 - **O pelo é ambiente, não herança**: `FUR_COLORS`
   ([:160-165](../../src/entities/wolf.gd#L160-L165)) indexada pelo bioma do `home`
   ([:309](../../src/entities/wolf.gd#L309)), aplicada em
   [`_build_visual`](../../src/entities/wolf.gd#L1469) e **re-derivada no load**
   ([:1380-1382](../../src/entities/wolf.gd#L1380-L1382)). O par já tem gate da rodada 09 — dois lobos em
   biomas diferentes com cores diferentes, dois no mesmo bioma com a mesma
-  ([aether_reactions_test.gd:1672-1690](../../tests/aether_reactions_test.gd#L1672-L1690)). Herança
+  ([aether_reactions_test.gd:1698-1716](../../tests/aether_reactions_test.gd#L1698-L1716)). Herança
   que mutar o pelo de **fundador** passa por cima de um gate fechado.
 - **Save e projeção.** O lobo persiste oito chaves fechadas
   ([`state_dict`](../../src/entities/wolf.gd#L1376-L1381)), o `load_state` lê com default
   ([`d.get`](../../src/entities/wolf.gd#L1393-L1406)), o precedente aditivo da casa é o `inv`
-  ([main.gd:1181-1190](../../src/main.gd#L1181-L1190)) e [`SCHEMA = 1`](../../src/persistence/save_manager.gd#L8)
+  ([main.gd:1191-1200](../../src/main.gd#L1191-L1200)) e [`SCHEMA = 1`](../../src/persistence/save_manager.gd#L8)
   recusa só schema **mais novo** ([:69-71](../../src/persistence/save_manager.gd#L69-L71)). Na
   leitura deste dossiê o load ainda pareava por índice com teto
   (`mini(saved.size(), wolves.size())`): enquanto a 11 não fechasse, um censo que crescesse
   descartaria filhote em silêncio e a árvore não teria o que gravar. **A 11 já fechou isso** — o
   load pareia por identidade e faz do censo do disco a autoridade
-  ([`main.gd:1210-1246`](../../src/main.gd#L1210-L1246)), e a árvore genealógica passa a ter o que
+  ([`main.gd:1220-1256`](../../src/main.gd#L1220-L1256)), e a árvore genealógica passa a ter o que
   gravar. Na projeção do
   journal, lobos vivos ordenados por `identity` com `mind.identity`, `mind.kind`, `intent` e crenças
   por chave ([tick_journal.gd:26-35](../../src/persistence/tick_journal.gd#L26-L35)): **chave nova de
@@ -75,11 +75,11 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
   [:49-50](../../src/world/aether_field.gd#L49-L50)); a difusão empurra massa sem autoria
   ([:130-142](../../src/world/aether_field.gd#L130-L142)); `total_energy()` soma **todos** os canais
   ([:179-183](../../src/world/aether_field.gd#L179-L183)) e é o `aether_energy` pinado em
-  [README.md:197](../../README.md#L197) (`9,44745890423656`) e em seis notas do status; o F3 imprime
+  [README.md:228](../../README.md#L228) (`9,44745890423656`) e em seis notas do status; o F3 imprime
   três canais por nome fixo ([hud.gd:260-261](../../src/ui/hud.gd#L260-L261)).
 - **Ler os outros já tem precedente sem acoplamento**: o jogador recebe
-  [`entity_provider`](../../src/entities/player.gd#L91) montado pela sessão
-  ([main.gd:189](../../src/main.gd#L189)), e a alcateia entra pelo mesmo caminho (dossiê 10 §3.1). Para
+  [`entity_provider`](../../src/entities/player.gd#L100) montado pela sessão
+  ([main.gd:197](../../src/main.gd#L197)), e a alcateia entra pelo mesmo caminho (dossiê 10 §3.1). Para
   árvore, isso quer dizer **inteiros, nunca referências**.
 - **NPC é `[TARGET]`, não lacuna a preencher**: [docs/design/06:40-41](../design/06-godot-architecture.md#L40-L41)
   descreve NPCs como `RefCounted` no `SimWorld`,
@@ -94,19 +94,19 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
    fundador), `gen: int` (0 = fundador) e `genome: Array` (os três temperamentos-base). Quem escreve
    é a sessão **no ponto onde a 11 cria o filhote**, nunca o próprio lobo. **O que a leitura deste
    dossiê não previa:** `_spawn_wolves` era o único criador. Hoje o caminho único é
-   [`_make_wolf`](../../src/main.gd#L446-L469), que serve ao sorteio
-   ([`_spawn_wolves`](../../src/main.gd#L406-L429)), ao nascimento
-   ([`_born_from`](../../src/main.gd#L519-L552)) e ao disco
-   ([`load_game`](../../src/main.gd#L1142-L1204)) — e a ascendência entra por parâmetro nesse caminho
+   [`_make_wolf`](../../src/main.gd#L481-L505), que serve ao sorteio
+   ([`_spawn_wolves`](../../src/main.gd#L441-L480)), ao nascimento
+   ([`_born_from`](../../src/main.gd#L554-L591)) e ao disco
+   ([`load_game`](../../src/main.gd#L1158-L1280)) — e a ascendência entra por parâmetro nesse caminho
    único, porque os pais são sabidos no nascimento e no disco, e o sorteio não os tem. A "árvore" é
    **derivação
-   sob demanda** do roster ([`wolves_roster`](../../src/main.gd#L892-L893)): nenhum objeto novo,
+   sob demanda** do roster ([`wolves_roster`](../../src/main.gd#L927-L938)): nenhum objeto novo,
    nenhuma travessia por tick, e só um segundo comprador justificaria arquivo próprio (regra da casa:
    generalize no segundo chamador).
 2. **Determinismo sem relógio de parede.** Genoma de um RNG **local** semeado por
    `("lineage:%d:%d:%d:%d" % [world.gen.world_seed, pai, mae, filho]).hash()`, no precedente exato de
    [wolf.gd:311](../../src/entities/wolf.gd#L311). O `_population_rng` da sessão
-   ([main.gd:96](../../src/main.gd#L96), semeado em [:433-434](../../src/main.gd#L433-L434)) não pode
+   ([main.gd:97](../../src/main.gd#L97), semeado em [:443](../../src/main.gd#L443)) não pode
    ser consumido por decisão de acasalamento, e nenhum `Time.get_ticks_*` entra aí. Fundador mantém o
    sorteio atual de `Mind._init` — é o que deixa os gates de 09 e 11 verdes.
 3. **O que o Éter faz com isso — as quatro opções com preço, e uma recomendada.**
@@ -123,8 +123,8 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
      [voxel_config.gd:5-16](../../src/world/voxel_config.gd#L5-L16)); pede quarta linha/coluna em
      `HALF_LIFE`, `DIFFUSE_RATE`, `CHANNEL_NAMES`
      ([:11-15](../../src/world/aether_field.gd#L11-L15)), em `IMPRINT_BIAS`
-     ([world_gen.gd:110-115](../../src/world/world_gen.gd#L110-L115)), na cópia literal pinada
-     `BIAS_MEDIDA` ([aether_reactions_test.gd:69-78](../../tests/aether_reactions_test.gd#L69-L78)) e
+     ([world_gen.gd:227-232](../../src/world/world_gen.gd#L227-L232)), na cópia literal pinada
+     `BIAS_MEDIDA` ([aether_reactions_test.gd:166-171](../../tests/aether_reactions_test.gd#L166-L171)) e
      na cor do viz ([aether_viz.gd:12-16](../../src/rendering/aether_viz.gd#L12-L16)); **e** como
      `Channel.COUNT` está no array hash-eado
      ([tick_journal.gd:38](../../src/persistence/tick_journal.gd#L38)), é subida de `FORMAT_VERSION`,
@@ -151,7 +151,7 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
      ([`to_dict`](../../src/world/aether_field.gd#L212-L217),
      [`from_dict`](../../src/world/aether_field.gd#L220-L229)) — aditivo, sem subida de `SCHEMA`. O
      leitor é o nariz que já existe: nas células que o scan **já visita**
-     ([`_find_scent`](../../src/entities/wolf.gd#L960-L1000)) o lobo consulta o autor, e só quando o
+     ([`_find_scent`](../../src/entities/wolf.gd#L972-L1012)) o lobo consulta o autor, e só quando o
      autor é pai/filho/irmão escreve a crença de (c). Assim o Éter participa de forma observável, o
      BT continua decidido por regra (mandato 2) e `FORMAT_VERSION` fica 1.
    - Pré-condição de (d), na ordem da casa (colheita antes do corte): **nenhum µs de
@@ -177,14 +177,14 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
 ## 4. Custo — as quatro perguntas
 
 - **Roda por frame, por tick ou às vezes?** Ascendência é escrita em **evento** (nascimento pela
-  sessão; [`load_state`](../../src/entities/wolf.gd#L1376-L1443)) e lida na cadência que já existe:
+  sessão; [`load_state`](../../src/entities/wolf.gd#L1392-L1459)) e lida na cadência que já existe:
   `_find_scent` a cada `SCENT_PERIOD = 0,25 s`
   ([:30](../../src/entities/wolf.gd#L30), gated em [:927-928](../../src/entities/wolf.gd#L927-L928))
   — 4×/s por lobo, dentro do passo de 50 ms cronometrado
   ([sim_clock.gd:5-7](../../src/core/sim_clock.gd#L5-L7),
-  [main.gd:346-348](../../src/main.gd#L346-L348)). A propagação de autoria cai na passada de difusão,
-  4×/s ([main.gd:27](../../src/main.gd#L27), [:363-366](../../src/main.gd#L363-L366)), não 20×.
-  **Nada** novo em [`_physics_process`](../../src/entities/wolf.gd#L1203-L1259).
+  [main.gd:356-358](../../src/main.gd#L356-L358)). A propagação de autoria cai na passada de difusão,
+  4×/s ([main.gd:27](../../src/main.gd#L27), [:373-376](../../src/main.gd#L373-L376)), não 20×.
+  **Nada** novo em [`_physics_process`](../../src/entities/wolf.gd#L1215-L1271).
 - **Quantas entidades são alcançadas?** 5 lobos hoje ([`WOLF_COUNT`](../../src/main.gd#L9)), até o
   teto de censo que a 11 escrever (12). A consulta de autoria não visita célula nova: no máximo
   **147 subscriptos de inteiro por scan** (49 da camada própria + 98 das duas vizinhas, a mesma conta
@@ -199,9 +199,9 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
   lista por lobo, usa o buffer único por passo que a 10 §4 mandou — se não couber aí, não entra.
 - **Como sei que ficou melhor, e o log existe em headless?** Não é "melhor", é "a ascendência existe
   e é legível": checagens do §5 no runner que já existe, o rodapé de colheita
-  ([aether_reactions_test.gd:1745-1749](../../tests/aether_reactions_test.gd#L1745-L1749)) e o
+  ([aether_reactions_test.gd:1771-1775](../../tests/aether_reactions_test.gd#L1771-L1775)) e o
   `trips == 0` do `SubtreeGuard` de 400 µs
-  ([wolf.gd:448-449](../../src/entities/wolf.gd#L448-L449)). O HOT agregado dos cinco lobos (04) e os
+  ([wolf.gd:452-453](../../src/entities/wolf.gd#L452-L453)). O HOT agregado dos cinco lobos (04) e os
   µs de difusão (05) seguem sem medição: nada aqui fecha P1, e a checagem 6 é o trip-wire de versão.
 
 ## 5. Gate em headless
@@ -231,7 +231,7 @@ Cenários novos no runner dedicado (`TESTS`, hoje 24,
    filhote tem de igualar o **base** do pai, não o valor vivo. Imprime base, derivado e herdado.
 5. **`eter_devolve_quem_sangrou`** — mordida real, leitura pelo `_find_scent` do filho: a autoria da
    célula escolhida tem de ser a identidade do agressor, e a crença de parentesco cruza a soleira de
-   [`believes()` 0,35``](../../src/ai/mind.gd#L119-L120). Imprime
+   [`believes()` 0,35``](../../src/ai/mind.gd#L150-L151). Imprime
    `fonte_lida=%d esperado=%d confianca=%.2f`. Sem (d) não há o que imprimir: é o número que prova
    que (c) sozinha é enfeite.
 6. **`journal_hash_inalterado_sem_nascimento`** — cenário estreito com o primitivo presente, sem
@@ -242,12 +242,12 @@ Cenários novos no runner dedicado (`TESTS`, hoje 24,
    espelho de `alcateia_nao_consome_rng_da_sessao` (dossiê 10 §5).
 8. **`ascendencia_e_int_nao_referencia`** — o filho lê os próprios pais depois de `free()` do pai
    (padrão dos lobos soltos do runner,
-   [aether_reactions_test.gd:1624-1630](../../tests/aether_reactions_test.gd#L1624-L1630),
-   [:1677-1678](../../tests/aether_reactions_test.gd#L1677-L1678)); imprime `pais=[..] pai_valido=false`.
+   [aether_reactions_test.gd:1650-1656](../../tests/aether_reactions_test.gd#L1650-L1656),
+   [:1703-1704](../../tests/aether_reactions_test.gd#L1703-L1704)); imprime `pais=[..] pai_valido=false`.
 
-`EXPECTED_CHECKS` ([aether_reactions_test.gd:64](../../tests/aether_reactions_test.gd#L64), **119**
+`EXPECTED_CHECKS` ([aether_reactions_test.gd:162](../../tests/aether_reactions_test.gd#L162), **119**
 na leitura desta página) e o rodapé da suíte (**237 checagens / 0 falhas / 35,5 s** na mesma leitura,
-pin [README.md:192](../../README.md#L192)) sobem com o lote e são **re-medidos** no clone limpo com
+pin [README.md:223](../../README.md#L223)) sobem com o lote e são **re-medidos** no clone limpo com
 `--import` frio antes de virar número publicado — nunca herdados.
 
 ## 6. O que NÃO fazer
@@ -293,13 +293,13 @@ vezes árvore variável (13) é espaço de estados maior, e nenhum número daqui
 ## 9. Citações que não conferem (invenções de briefing registradas)
 
 - `world_gen.gd:488` como "IMPRINT_BIAS": a tabela está em
-  [world_gen.gd:110-115](../../src/world/world_gen.gd#L110-L115); `:600-602` é a **leitura** dentro de
+  [world_gen.gd:227-232](../../src/world/world_gen.gd#L227-L232); `:1005-1007` é a **leitura** dentro de
   `imprint_bias()`. O status já cita `:45` certo.
 - `world_gen.gd:477` como `biome_at`: a função abre em
-  [world_gen.gd:589](../../src/world/world_gen.gd#L589) e `:590` é o `return`.
-- `mind.gd:14-17` para `personality` (real: [13-17](../../src/ai/mind.gd#L19-L23)), `_init` em
-  `:23-31` (real: [24-32](../../src/ai/mind.gd#L30-L38)) e `_drift` em linha 47 de lá (real:
-  [50](../../src/ai/mind.gd#L56), doc comment em `:55`).
+  [world_gen.gd:994](../../src/world/world_gen.gd#L994) e `:995` é o `return`.
+- `mind.gd:14-17` para `personality` (real: [31-35](../../src/ai/mind.gd#L31-L35)), `_init` em
+  `:23-31` (real: [61-69](../../src/ai/mind.gd#L61-L69)) e `_drift` em linha 47 de lá (real:
+  [87](../../src/ai/mind.gd#L87), doc comment em `:86`).
 - `EXPECTED_CHECKS` em `aether_reactions_test.gd:25`: na revisão deste briefing a constante era
   linha 17 (linha 16 era o `]` de `TESTS`), valia **119** e `TESTS`
   tinha 24 cenários — não o 109/21 que publicam os dossiês 10 e 11. Na leitura deste dossiê a linha 25 valia **150**, 30 cenários. Na rodada 19 a constante era
@@ -307,21 +307,21 @@ vezes árvore variável (13) é espaço de estados maior, e nenhum número daqui
   [`:64`](../../tests/aether_reactions_test.gd#L64) com 225** (rodada 11).
 - "load com `mini()` em `main.gd:642`": **esse laço não existe mais** — a 11 trocou o pareamento por
   índice pelo pareamento por identidade, e o censo do disco passou a ser a autoridade. O load que o
-  substituiu está em [main.gd:1210-1246](../../src/main.gd#L1210-L1246); `save_game` é [`:1104-1139`](../../src/main.gd#L1104-L1139)
-  e `load_game` [`:1142-1204`](../../src/main.gd#L1142-L1204). O `main.gd:522` da fila caiu em `_reap_corpses` ([`:1002-1022`](../../src/main.gd#L1002-L1022)).
+  substituiu está em [main.gd:1220-1256](../../src/main.gd#L1220-L1256); `save_game` é [`:1114-1149`](../../src/main.gd#L1114-L1149)
+  e `load_game` [`:1158-1280`](../../src/main.gd#L1158-L1280). O `main.gd:522` da fila caiu em `_reap_corpses` ([`:1012-1032`](../../src/main.gd#L1012-L1032)).
 - Deslocamento geral em `wolf.gd`: o briefing media +27 linhas da rodada 09 sobre uma base de
-  780 linhas; hoje são 1 487 e os alvos vieram de releitura por conteúdo, não de translação. As
-  linhas deste parágrafo são as da árvore em que esta página foi re-derivada na rodada 12, conferidas
-  uma a uma pelo nome: o blackboard do BT é o `Dictionary` literal inline do
-  [`sim_step`](../../src/entities/wolf.gd#L875-L904) ([`:911`](../../src/entities/wolf.gd#L911));
-  [`_sense`](../../src/entities/wolf.gd#L916-L953),
-  [`_find_scent`](../../src/entities/wolf.gd#L960-L1000),
-  [`_build_tree`](../../src/entities/wolf.gd#L422-L450) com o guard de 400 µs em
-  [:448-449](../../src/entities/wolf.gd#L448-L449), `debug_line`
-  [:1346-1351](../../src/entities/wolf.gd#L1346-L1351), `_build_visual`
-  [`:1448-1477`](../../src/entities/wolf.gd#L1448-L1477) e `load_state`
-  [`:1376-1443`](../../src/entities/wolf.gd#L1376-L1443); em `main.gd`,
-  [`state_hash`](../../src/main.gd#L1364-L1365). **Os números que esta página listava como os de
+  780 linhas; hoje são 1 503 (`wc -l` nesta passada) e os alvos vieram de releitura por conteúdo, não
+  de translação. As linhas deste parágrafo foram re-derivadas em 2026-12-01 contra a árvore de
+  trabalho, conferidas uma a uma pelo nome: o blackboard do BT é o `Dictionary` literal inline do
+  [`sim_step`](../../src/entities/wolf.gd#L887-L925) ([`:923`](../../src/entities/wolf.gd#L923));
+  [`_sense`](../../src/entities/wolf.gd#L928-L970),
+  [`_find_scent`](../../src/entities/wolf.gd#L972-L1020),
+  [`_build_tree`](../../src/entities/wolf.gd#L426-L455) com o guard de 400 µs em
+  [:452-453](../../src/entities/wolf.gd#L452-L453), `debug_line`
+  [:1362-1370](../../src/entities/wolf.gd#L1362-L1370), `_build_visual`
+  [`:1464-1494`](../../src/entities/wolf.gd#L1464-L1494) e `load_state`
+  [`:1392-1462`](../../src/entities/wolf.gd#L1392-L1462); em `main.gd`,
+  [`state_hash`](../../src/main.gd#L1461-L1463). **Os números que esta página listava como os de
   antes saíram do parágrafo**: nem na base de 780 linhas (`f9b63b3`) nem na de 959 eles batiam com o
   símbolo nomeado — a linha 479 de `f9b63b3` é `_courage = …` e a 455 é `_swim_time = 0,0` —, então
   eram hipótese, não leitura, e a regra da casa é não deixar hipótese vestida de citação.

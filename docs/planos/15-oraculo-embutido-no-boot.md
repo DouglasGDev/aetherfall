@@ -9,6 +9,17 @@ depois... tem que ser algo embutido. depois vemos como fica pra quem nao tem pal
 primeira metade é o pedido e entra como `[DECIDED]`; a segunda adia a máquina sem GPU, e adiado é
 `[OPEN]`, não tarefa. Citações contra a `main` em `4ac5838`.
 
+**Emenda de 2026-12-01, com a árvore na mão.** O §1 e o §2 foram re-derivados contra a **árvore de
+trabalho** — `3faeb30` com o voo ainda não commitado da perna 29 — e são os únicos trechos desta página true dela: o Passo 4 da perna 22 aposentou o
+transporte HTTP,
+então `SERVER_URL`, `server_url`, `REQUEST_TIMEOUT` e `auth_headers()` **não existem mais** em
+`src/ai/mind_oracle.gd` (o gate `transporte_http_zerado` é quem vigia isso). O §3 em diante
+mantém as linhas de `4ac5838` de propósito — ali cada `:NNN` é a base sobre a qual a decisão foi
+tomada, e reescrevê-los apagaria o que a decisão respondeu. Onde este dossiê fala em "esperar o
+`/health`", a peça viva é outra: o portão de prontidão `ready_provider`
+([`mind_oracle.gd:63`](../../src/ai/mind_oracle.gd#L63), consultado antes de qualquer pedido em
+[`:145-149`](../../src/ai/mind_oracle.gd#L145-L149)), dono o `AfMindRuntime` do §6.3 da perna 22.
+
 Posição na fila serializada: **09 → 10 → 15 → 14 → 11 → 12 → 13**. A 15 não depende de nenhuma
 linha do código da matilha — não encosta em `src/entities/wolf.gd`, e em `src/main.gd` só pendura
 um nó novo no boot — e é o caminho do `Rodar.bat`; a 14 depende da ronda por setor que a perna 10
@@ -74,11 +85,11 @@ primeira é a que faz o `--api-key` entrar no desenho (§4.2): se `/health` é p
 1. **Embutido é uma frase observável, e ela é falsificável:** com `Rodar.bat` e **nenhum**
    PowerShell aberto, a linha `ia:` do F3 aparece cheia dentro do prazo da cena de prova. Se a
    frase depende de um passo manual que o dono deu antes, o item não está feito — está
-   documentado. Hoje o passo manual é instrução oficial ([`README.md:572-577`](../../README.md#L572-L577)).
+   documentado. Na árvore de hoje o README já trata o passo manual como opção ([`README.md:644-652`](../../README.md#L644-L652)).
 2. **O boot não espera o modelo.** Nada em `_ready` nem em `_physics_process` bloqueia sobre um
    processo filho: `_ready` já bloqueia a janela com geração e malharia
-   ([`main.gd:157`](../../src/main.gd#L157), [`:160`](../../src/main.gd#L160); ~0,9 s + ~4,3 s
-   publicados em [`README.md:642`](../../README.md#L642)) e é exatamente por isso que o modelo
+   ([`main.gd:168`](../../src/main.gd#L168), [`:171`](../../src/main.gd#L171); **1,09–1,13 s** +
+   **6,50–6,58 s** publicados em [`README.md:720-721`](../../README.md#L720-L721)) e é por isso que o modelo
    **não** entra por essa porta. Vermelho por construção: um `await` síncrono no boot é a
    assinatura do congelamento que a casa já contou no boot do mesher.
 3. **Reusar é diferente de matar.** Um servidor na porta que responde 200 ao `/v1/models` **com a
@@ -89,35 +100,50 @@ primeira é a que faz o `--api-key` entrar no desenho (§4.2): se `/health` é p
    ([`AGENTS.md:35-50`](../../AGENTS.md#L35-L50)) é citação deste dossiê, não paráfrase: "LLM/oráculo
    nunca decide movimento, dano, posição ou estado de mundo". Embutir **processo** não muda
    **autoridade**: a única saída do oráculo continua sendo `_narrations`
-   ([`mind_oracle.gd:47`](../../src/ai/mind_oracle.gd#L47)) lida por `narration_of()`
-   ([`:110-111`](../../src/ai/mind_oracle.gd#L110-L111)) e entregue só ao HUD
-   ([`main.gd:217`](../../src/main.gd#L217) → [`hud.gd:276-279`](../../src/ui/hud.gd#L276-L279)).
+   ([`mind_oracle.gd:86`](../../src/ai/mind_oracle.gd#L86), gravada em [`:196`](../../src/ai/mind_oracle.gd#L196))
+   lida por `narration_of()`
+   ([`:164-165`](../../src/ai/mind_oracle.gd#L164-L165)) e entregue só ao HUD, pela linha do
+   provider no boot ([`main.gd:236`](../../src/main.gd#L236) →
+   [`hud.gd:285-286`](../../src/ui/hud.gd#L285-L286)).
 5. **A suíte não levanta 2,7 GB.** `tests/smoke_test.gd` instancia a sessão real
-   ([`:2`](../../tests/smoke_test.gd#L2), [`:139`](../../tests/smoke_test.gd#L139)), então qualquer
+   ([`:2`](../../tests/smoke_test.gd#L2), [`:151`](../../tests/smoke_test.gd#L151)), então qualquer
    host que `main.gd` subir sem condição de modo põe um modelo de
    [2.740.937.888 B](../../tools/fetch_models.ps1#L111) dentro do rodapé pinado da suíte
-   (35,5 s, [`README.md:192`](../../README.md#L192)). A checagem 8 do
+   (35,5 s, [`README.md:223`](../../README.md#L223)). A checagem 8 do
    §7 é o que impede isso de acontecer por distração.
 
 ## 2. Estado real do código (lido, não medido)
 
-- **O oráculo é um cliente puro: ele não é dono de processo nenhum.** `SERVER_URL` é uma constante
-  de porta ([`mind_oracle.gd:11`](../../src/ai/mind_oracle.gd#L11)), `REQUEST_TIMEOUT` 8,0 s e
-  `RETRY_COOLDOWN` 30,0 s ([`:12-13`](../../src/ai/mind_oracle.gd#L12-L13)); `server_url` é `var`
-  ([`:32`](../../src/ai/mind_oracle.gd#L32)) — ou seja, a porta **já é injetável**, e é por aí que
-  o host passa a chave sem duplicar o `8741`. A sonda de boot usa o mesmo
-  `HTTPRequest` do padrão da casa ([`:75-80`](../../src/ai/mind_oracle.gd#L75-L80),
-  `request()` com headers em [`:136-138`](../../src/ai/mind_oracle.gd#L136-L138) (hoje o
-  `auth_headers()` de `mind_oracle.gd:102-103`); o ciclo de
-  requisição nem roda enquanto `_busy` ou `_server_cd > 0` ([`:89-90`](../../src/ai/mind_oracle.gd#L89-L90)).
-- **A recuo global de 30 s é o que faz a primeira narrativa demorar.** Resposta vazia — servidor
-  ausente, modelo ausente, resposta inútil — dispara `_server_cd = RETRY_COOLDOWN`
-  ([`:176-200`](../../src/ai/mind_oracle.gd#L176-L200)) e o `_process` seguinte não tenta nada por
-  30 s ([`:89`](../../src/ai/mind_oracle.gd#L89)). Numa sessão em que jogo e servidor sobem
-  juntos, o primeiro pedido sai **antes** de o modelo estar pronto, leva 503/`401` ou falha de
-  conexão, e o recuo engole a meia-minuta seguinte. É o defeito que a decisão 4 ataca, e ele já
-  está visível no log do probe atual, que imprime `recuo do servidor=`
-  ([`live_oracle_probe.gd:38`](../../tests/live_oracle_probe.gd#L38)).
+- **O oráculo é um cliente puro: ele não é dono de processo nenhum — e, desde o Passo 4 da
+  perna 22, tampoco é dono de transporte.** O `HTTPRequest` saiu de `src/` e a frase do dono virou
+  gate: `_test_transporte_http_zerado` ([`aether_reactions_test.gd:6472`](../../tests/aether_reactions_test.gd#L6472))
+  imprime a asserção `transporte_http_zerado: grep -rn HTTPRequest src devolve vazio`
+  ([`:6507`](../../tests/aether_reactions_test.gd#L6507)); `tests/` continua podendo usar o nó, e o
+  diz ([`:6058`](../../tests/aether_reactions_test.gd#L6058)). O que o §2.1 da 22 mandava ficar é o
+  que está aqui: agendamento por frame, round-robin, recuo, chave, prompt, `narration_of`
+  ([`mind_oracle.gd:164`](../../src/ai/mind_oracle.gd#L164)) e `narration_ready`
+  ([`:30`](../../src/ai/mind_oracle.gd#L30)). A chave é a do script, lida das MESMAS duas fontes —
+  `KEY_ENV` e `KEY_FILE` ([`:43-44`](../../src/ai/mind_oracle.gd#L43-L44)) — resolvida em
+  `resolve_api_key()` ([`:402`](../../src/ai/mind_oracle.gd#L402)). `SERVER_URL`, `server_url` e
+  `REQUEST_TIMEOUT` **não existem** nesta árvore: o pedido sai pela ponte
+  `AfMindOracle.enqueue` ([`:270`](../../src/ai/mind_oracle.gd#L270)) e o resultado volta por
+  `wait(id, 0)` não bloqueante ([`:288`](../../src/ai/mind_oracle.gd#L288)), com o recuo cheio de
+  30,0 s ainda como `const` ([`:36`](../../src/ai/mind_oracle.gd#L36)).
+- **O recuo global de 30 s é o que faz a primeira narrativa demorar — e o portão da decisão 4 é o
+  que hoje segura o caso pior dele.** O `_process` ([`:123`](../../src/ai/mind_oracle.gd#L123))
+  decai `_server_cd` por frame ([`:124`](../../src/ai/mind_oracle.gd#L124)), só faz poll enquanto há
+  pedido em voo ([`:127-129`](../../src/ai/mind_oracle.gd#L127-L129)) e devolve antes de pedir
+  qualquer coisa com o recuo armado ([`:143`](../../src/ai/mind_oracle.gd#L143)). Quem arma o recuo
+  são três portas, cada uma com o motivo escrito em vez de número solto: a ponte ausente da
+  `ClassDB` ([`:264`](../../src/ai/mind_oracle.gd#L264)), a fila recusando o `enqueue`
+  ([`:279`](../../src/ai/mind_oracle.gd#L279)) e o decode que termina sem texto ou com o slot
+  perdido ([`:309`](../../src/ai/mind_oracle.gd#L309)). Vem antes das três, porém, o portão de
+  prontidão ([`:145-149`](../../src/ai/mind_oracle.gd#L145-L149)): com o dono do pack carregando o
+  modelo no boot, o `ready_provider` retém o pedido em vez de deixar cair na recusa e engolir a
+  meia-minuta seguinte — que é o defeito que a decisão 4 ataca, e o comentário do próprio arquivo
+  aponta para esta página. O recuo CURTO do 503 "carregando" morreu com o transporte
+  ([`:32-35`](../../src/ai/mind_oracle.gd#L32-L35)). A testemunha do recuo continua impressa pela
+  sonda, que lê `_server_cd` ([`live_oracle_probe.gd:38`](../../tests/live_oracle_probe.gd#L38)).
 - **Quem sobe o servidor hoje é um script, e ele é sincero sobre isso.**
   [`run_mind_server.ps1`](../../tools/run_mind_server.ps1): parâmetros `Port 8741`, `Ctx 4096`,
   `GpuLayers 99` ([`:19-21`](../../tools/run_mind_server.ps1#L19-L21)), binário e modelo
@@ -152,19 +178,24 @@ primeira é a que faz o `--api-key` entrar no desenho (§4.2): se `/health` é p
   jogo é `ModelPackFetcher`, que o roadmap deixa em **P4**
   ([`docs/design/08:32`](../../docs/design/08-roadmap-risks-licensing.md#L32)) ao lado de
   `native/af_mind` **embutido** — ver §3, onde a palavra é desambiguada.
-- **A degradação já tem checagem, e ela é a que não pode quebrar.** A suíte aponta uma sonda para
-  a porta 1 de propósito ([`smoke_test.gd:3142-3146`](../../tests/smoke_test.gd#L3142-L3146)),
-  com passo armado em `:108` e verificação em `:109`
-  ([`:3149-3162`](../../tests/smoke_test.gd#L3149-L3162)): narrativa vazia, recuo global > 0 e a
-  mente decidindo sem narrador. O caminho feliz, ele, depende de servidor de fora
+- **A degradação já tem checagem, e ela é a que não pode quebrar.** A suíte arma uma sonda com o
+  roster do jogo (passo [`smoke_test.gd:258`](../../tests/smoke_test.gd#L258), corpo em
+  [`:3376-3380`](../../tests/smoke_test.gd#L3376-L3380)) e a confere 90 passos depois
+  (passo [`:259`](../../tests/smoke_test.gd#L259), corpo em
+  [`:3383-3397`](../../tests/smoke_test.gd#L3383-L3397)): narrativa vazia, recuo global > 0 e a
+  mente decidindo sem narrador. O motivo é outro desde o Passo 4 da 22 — não é mais "porta 1
+  fechada", é a ponte que não está na `ClassDB` do processo de teste
+  ([`mind_oracle.gd:262-264`](../../src/ai/mind_oracle.gd#L262-L264)) — e o nome do passo e o
+  comentário de cima dele ainda dizem "porta fechada": prosa velha de transporte aposentado, não
+  caminho novo. O caminho feliz, ele, depende de servidor de fora
   ([`docs/design/04:209-213`](../../docs/design/04-local-ai-architecture.md#L209-L213)) e é o único
   que este dossiê tenta tirar da mão do humano.
-- **Onde o estado novo mora hoje.** `main.gd` é o objeto deus conhecido: **662 linhas na árvore
+- **Onde o estado novo mora hoje.** `main.gd` é o "objeto deus" conhecido: **662 linhas na árvore
   em que esta linha foi escrita** donas de mundo, relógio, matilha, HUD, oráculo, visualização,
   journal, áudio e o hospedeiro do modelo ([`:9-101`](../../src/main.gd#L9-L101) cobre o bloco de
-  `const` dessas donas na `main` de hoje) — **1 505 linhas** na `main` deste pouso, com
-  `_exit_tree` já existente fechando só o journal
-  ([`:1504-1505`](../../src/main.gd#L1504-L1505)). É o único ponto do boot que hoje tem ciclo de vida
+  `const` dessas donas na `main` de hoje) — **1 505 linhas** em `3faeb30`, a ponta desta folha,
+  com `_exit_tree` já existente fechando só o journal
+  ([`:1514-1515`](../../src/main.gd#L1514-L1515)). É o único ponto do boot que hoje tem ciclo de vida
   de recurso externo — e é o encaixe da decisão 1.
 
 ## 3. O que "embutido" exige — e o que a palavra não é aqui
@@ -226,7 +257,7 @@ com `--api-key` no servidor, todo `/v1/chat/completions` sem o header `Authoriza
 `401` — e `401` cai no `text.is_empty()` de
 [`mind_oracle.gd:176-200`](../../src/ai/mind_oracle.gd#L176-L200), que hoje vira recuo de 30 s em
 silêncio. Desde 2026-11-21 a chave **não mora no repositório**: `resolve_api_key()` lê
-([`KEY_ENV` e `KEY_FILE`](../../src/ai/mind_oracle.gd#L19-L20)) e, sem as duas fontes,
+([`KEY_ENV` e `KEY_FILE`](../../src/ai/mind_oracle.gd#L43-L44)) e, sem as duas fontes,
 sorteia 32 hex e grava o arquivo ([`:265-287`](../../src/ai/mind_oracle.gd#L265-L287));
 o `run_mind_server.ps1` lê as **mesmas duas fontes** e recusa sem nenhuma
 ([`:34-41`](../../tools/run_mind_server.ps1#L34-L41)). O `_request` manda o header pelos
@@ -236,7 +267,7 @@ host lê o valor do oracle em vez de repetir `8741`, que aparece em dois lugares
 ([`mind_oracle.gd:11`](../../src/ai/mind_oracle.gd#L11) e [`ps1:19`](../../tools/run_mind_server.ps1#L19)).
 
 **4.3 — Ciclo de vida nos três pontos de saída, com os nomes certos da API.** No fecho da janela
-e em [`main.gd:_exit_tree`](../../src/main.gd#L1408-L1409) (onde o journal já é fechado — o único
+e em [`main.gd:_exit_tree`](../../src/main.gd#L1418-L1419) (onde o journal já é fechado — o único
 precedente de liberação de recurso externo que existe na casa), `OS.kill(pid)` no filho **que o
 host criou**; `pid = -1` em caso de reuso significa "nada a matar". Morte antecipada se detecta
 com `OS.is_process_running(pid)` em cadência própria, **uma** retentativa por sessão — a segunda
@@ -258,10 +289,10 @@ do §8 decidir; até lá ele é `[OPEN]`, não `120 s` herdado do probe
 **4.5 — Nada disto entra no caminho de simulação, e a citação é do mandato.**
 [`AGENTS.md:35-50`](../../AGENTS.md#L35-L50): *"**A mente propõe, as regras dispõem.**
 LLM/oráculo nunca decide movimento, dano, posição ou estado de mundo"*. O host vive em
-`_process`/timers próprios, **fora** de [`main.gd:_sim_tick`](../../src/main.gd#L325-L376) e fora
+`_process`/timers próprios, **fora** de [`main.gd:_sim_tick`](../../src/main.gd#L335-L386) e fora
 dos 50 ms que o passo divide com os lobos; o `--reasoning off` já é condição do servidor
 ([`run_mind_server.ps1:58`](../../tools/run_mind_server.ps1#L58)) e continua. A saída do oráculo
-não muda de tipo: `_narrations` ([`mind_oracle.gd:47`](../../src/ai/mind_oracle.gd#L47)) →
+não muda de tipo: `_narrations` ([`mind_oracle.gd:86`](../../src/ai/mind_oracle.gd#L86)) →
 `narration_of()` → F3 ([`hud.gd:276-279`](../../src/ui/hud.gd#L276-L279)).
 
 **4.6 — Verificação é headless, e por uma razão que é fato de engine.** `OS.create_process` é
@@ -300,7 +331,7 @@ não em popup.
 
 O último caso é o único com degradação conhecida e aceita: se a janela **dona** do processo fecha
 primeiro, a outra perde o oráculo no meio da partida e cai no caminho já checado pela suíte
-([`smoke_test.gd:3149-3162`](../../tests/smoke_test.gd#L3149-L3162)). Registro aqui, não em
+([`smoke_test.gd:3298-3311`](../../tests/smoke_test.gd#L3298-L3311)). Registro aqui, não em
 surpresa depois: o host mata o que ele subiu, e "não matar o que não é meu" tem este preço.
 
 ## 6. Custo — as quatro perguntas
@@ -308,11 +339,11 @@ surpresa depois: o host mata o que ele subiu, e "não matar o que não é meu" t
 - **Frame, tick ou às vezes?** O host roda **por frame** (`_process`), não por tick: é um nó I/O
   com um `HTTPRequest` em voo, no mesmo padrão do oráculo
   ([`mind_oracle.gd:85-105`](../../src/ai/mind_oracle.gd#L85-L105)), e nada do que ele faz é
-  determinístico nem entra em `state_hash()` ([`main.gd:1364-1365`](../../src/main.gd#L1364-L1365)). Enquanto carrega: uma sonda por cadência
+  determinístico nem entra em `state_hash()` ([`main.gd:1461-1464`](../../src/main.gd#L1461-L1464)). Enquanto carrega: uma sonda por cadência
   curta (~0,2 s, **proposto**, não medido). Depois de pronto: só a verificação de vida por
   cadência de 1 s, seguindo o precedente de [`main.gd:31`](../../src/main.gd#L31). O custo pesado
   (carga do modelo, inferência) é **de outro processo**, fora dos 50 ms do passo
-  ([`main.gd:316-322`](../../src/main.gd#L316-L322)) e fora dos 400 µs do `SubtreeGuard`.
+  ([`main.gd:326-332`](../../src/main.gd#L326-L332)) e fora dos 400 µs do `SubtreeGuard`.
 - **Quantas entidades são alcançadas?** Um processo filho, uma porta TCP local, zero lobos. A
   matilha inteira é alcançada **só** pelo caminho que já existe (o round-robin do oráculo,
   [`:89-105`](../../src/ai/mind_oracle.gd#L89-L105)).
@@ -324,9 +355,9 @@ surpresa depois: o host mata o que ele subiu, e "não matar o que não é meu" t
 - **Como sei que ficou melhor?** Ainda não existe: os dois números do §8 são a resposta, e até
   eles existirem o lote não pode dizer "o boot ficou N s mais caro/barato". O que **dá** para
   afirmar agora, derivado de número publicado e não medido para este fim: subir o servidor no topo
-  do `_ready` ([`main.gd:134`](../../src/main.gd#L134), antes da geração em `:147` e da malharia em
-  `:66`) compra ~5,2 s de sobreposição com os ~0,9 + ~4,3 s de boot de mundo
-  ([`README.md:642`](../../README.md#L642)) — **derivado**, e a checagem 2 imprime o número real.
+  do `_ready` ([`main.gd:155`](../../src/main.gd#L155), antes da geração em `:168` e da malharia em
+  `:171`) compra a sobreposição inteira do boot de mundo publicado — **1,09–1,13 s** + **6,50–6,58 s**
+  ([`README.md:720-721`](../../README.md#L720-L721)) — **derivado**, e a checagem 2 imprime o número real.
 - **Licenças e rede, para fechar o tripé:** nada novo. O runtime e o modelo já são MIT/Apache-2.0
   ([THIRD_PARTY_LICENSES.md:13-14](../../THIRD_PARTY_LICENSES.md#L13-L14)), o `.gguf` continua
   fora do repositório ([`.gitignore:13`](../../.gitignore#L13)) e o tráfego continua
@@ -351,7 +382,7 @@ Cada checagem nomeia a premissa que exige e imprime o número que a decide — r
    `503` vistos, `pid`. Vermelho no prazo; `503` **não** é vermelho (é o "Loading model" do §0).
 2. **`boot_nao_bloqueia_janela`** — *premissa:* nada espera o modelo de forma síncrona. Enquanto o
    host está em `carregando`, a cena conta frames e `clock.tick`
-   ([`main.gd:316-322`](../../src/main.gd#L316-L322)); imprime os dois. Vermelho com `frames == 0`
+   ([`main.gd:326-332`](../../src/main.gd#L326-L332)); imprime os dois. Vermelho com `frames == 0`
    ou `worst_step_ms` fora da banda da revisão.
 3. **`reuso_nao_cria_segundo_processo`** — *premissa:* servidor nosso já na porta ⇒ pid próprio
    `-1`, estado `reusado`, nenhuma narrativa perdida. Feito com a flag **da cena** `--keep` no run
@@ -385,7 +416,7 @@ Cada checagem nomeia a premissa que exige e imprime o número que a decide — r
     `401` tem de ser impresso como `llm: 401`, não como recuo anônimo em
     [`mind_oracle.gd:176-200`](../../src/ai/mind_oracle.gd#L176-L200)); **com** o header ⇒ `200`.
 
-`EXPECTED_CHECKS` (150 na leitura deste dossiê em [`aether_reactions_test.gd:65`](../../tests/aether_reactions_test.gd#L65)),
+`EXPECTED_CHECKS` (150 na leitura deste dossiê em [`aether_reactions_test.gd:162`](../../tests/aether_reactions_test.gd#L162)),
 os censores irmãos (audio 73, simulation_rng 27, journal 128) e o rodapé da suíte **não mudam por
 este lote se as checagens 1-10 viverem na cena de prova** — que é o plano. Se alguma delas entrar
 na suíte, o número vira invariante no mesmo commit, anunciado antes de escrever.
@@ -394,13 +425,13 @@ na suíte, o número vira invariante no mesmo commit, anunciado antes de escreve
 
 Nenhum dos dois existe hoje nesta árvore, e este dossiê não publica estimativa nenhuma. Quem
 implementar mede, com máquina livre — medição de tempo é serial
-([`AGENTS.md:404-406`](../../AGENTS.md#L404-L406)).
+([`AGENTS.md:1700-1702`](../../AGENTS.md#L1700-L1702)).
 
 1. **Tempo até `/health` devolver 200 com `-ngl 99`** na RX 9060 XT: o intervalo entre
    `OS.create_process` voltar com o pid e o primeiro `200`, com a contagem de `503` no meio (a
    checagem 1 do §7 imprime os dois). O número análogo já publicado é o `boot 9,5 s` da tabela
    `[MEASURED]` de [`docs/design/04:225-226`](../../docs/design/04-local-ai-architecture.md#L225-L226)
-   (mesmo valor em [`README.md:579`](../../README.md#L579)), mas **não é esta grandeza**: ele veio
+   (mesmo valor em [`README.md:655`](../../README.md#L655)), mas **não é esta grandeza**: ele veio
    da corrida do probe com o servidor ligado na mão, e não é o que o prazo da decisão 4.4 consome.
    É a única coisa que autoriza escrever o prazo de boot como número, e o valor de hoje do prazo é
    `[OPEN]`.
@@ -417,7 +448,7 @@ implementar mede, com máquina livre — medição de tempo é serial
 ## 9. O que NÃO fazer
 
 - Nenhum `await` síncrono no `_ready`, nenhum laço que trave a janela esperando o modelo. O
-  congelamento de boot já foi contado uma vez nesta casa ([`README.md:642-643`](../../README.md#L642-L643)).
+  congelamento de boot já foi contado uma vez nesta casa ([`README.md:720-721`](../../README.md#L720-L721)).
 - Não matar processo que não foi criado por este host, sob pretexto nenhum — inclusive "era o
   nosso de ontem". Reuso sim, `kill` só em pid próprio.
 - Não baixar modelo nem descompactar runtime dentro do jogo: `fetch_models.ps1` continua sendo o
@@ -431,7 +462,7 @@ implementar mede, com máquina livre — medição de tempo é serial
 - Não deixar o host subir em headless "para testar": a suíte é a corriqueira; o modelo é de 2,7 GB
   e o §7 tem cena própria para isso.
 - Não botar nada disto em `_sim_tick`, em `_physics_process` do lobo, nem no hash do journal
-  ([`main.gd:316-368`](../../src/main.gd#L316-L368), [`:1364-1365`](../../src/main.gd#L1364-L1365)):
+  ([`main.gd:326-378`](../../src/main.gd#L326-L378), [`:1374-1375`](../../src/main.gd#L1374-L1375)):
   processo de oráculo não é estado de mundo.
 - Não propor GDExtension, `native/af_mind`, GBNF, embeddings ou `oracle_cache` "porque já estamos
   mexendo no oráculo": é P4 e está fora do escopo autorizado
@@ -449,7 +480,7 @@ checagens 1 e 3; (b) ciclo de vida — `_exit_tree`, fecho da janela, `is_proces
 retentativa única, com 5 e 6; (c) o lado do oráculo: header de autenticação e o gate de
 prontidão que substitui o recuo cego no boot, com 10 e 9 — **este** é o commit que pode quebrar a
 narrativa que já existe, e por isso ele tem as duas checagens; (d) `Rodar.bat` /
-`run_mind_server.ps1` / texto do [`README.md:552-568`](../../README.md#L552-L568) dizendo que o
+`run_mind_server.ps1` / texto do [`README.md:644-652`](../../README.md#L644-L652) dizendo que o
 servidor agora sobe sozinho e que o passo manual virou opção; (e) as checagens 2, 4, 7 e 8 com os
 fixtures fora de `src/`; (f) medição 1 e 2 do §8, publicadas com log na mesa, e só então o prazo
 de boot vira constante numérica; (g) re-derivação das citações que o lote tornou velhas e o
@@ -484,9 +515,9 @@ de `tools/check_doc_anchors.py` vê. Re-leram-se pela frase uma terceira vez na 
 pouso dessa fase, quando o merge da `main` na branch escreveu nas duas pontas do arquivo — e uma
 sexta na rodada do corte da malha (2026-11-25), que escreveu as seções "Em andamento", "Débitos" e
 Rodada (15) **abaixo** da linha 598 e por isso moveu só o segundo ponteiro; hoje são
-[`:585`](../../docs/melhorias-status.md#L585) e
-[`:3284`](../../docs/melhorias-status.md#L3284); a ordem então vigente está treze linhas abaixo da
-primeira, em [`:598-599`](../../docs/melhorias-status.md#L598-L599). Naquela re-leitura o `:534` da
+[`:587`](../../docs/melhorias-status.md#L587) e
+[`:3388`](../../docs/melhorias-status.md#L3388) (a frase sobreviveu reescrita — "perna que as lê pelo que a linha diz"); a ordem então vigente está quinze linhas abaixo da
+primeira, em [`:599-602`](../../docs/melhorias-status.md#L599-L602). Naquela re-leitura o `:534` da
 linha de cima já não descrevia o alvo — a gateira deu **BRANCO** no `:3059` e **nada** no `:502`,
 porque o número que ela substituiu caiu em prosa de outra exceção, e é exatamente essa face que o
 furo #28 registra. A sexta leitura achou mais que o deslocamento desta passada: contra `git show
@@ -501,18 +532,18 @@ lendo a frase, não transladando a diferença de tamanho do arquivo.
 
 ## 12. Âncoras que não conferem (registradas, não consertadas aqui)
 
-Achados ao ler as duas pontas, todos verificados por conteúdo nesta árvore (`4ac5838`). Nenhuma
+Achados ao ler as duas pontas, cada número contra a árvore que o próprio item nomeia. Nenhuma
 delas muda mandato: é deriva de linha e nome de API.
 
 - **Nomes de API que o briefing trouxe do Godot 3:** `OS.kill_process` e `OS.is_process_valid`
   não existem no motor pinado (0 ocorrências no `.exe`, §0); os nomes são `OS.kill`,
   `OS.is_process_running`, `OS.get_process_exit_code`.
-- [`docs/melhorias-status.md:70`](../../docs/melhorias-status.md#L70) e
-  `:522-523` apontam a degradação do oráculo para
-  `tests/smoke_test.gd:3026-3032`, que é `_check_glide_fall` (planar e queda). Os fatos estão em
-  [`smoke_test.gd:3104-3127`](../../tests/smoke_test.gd#L3104-L3127) (porta 1 armada em `:2739`),
-  com o passo registrado na tabela `_steps` em [`:230`](../../tests/smoke_test.gd#L230)
-(`153-154` era o número de outra árvore).
+- [`docs/melhorias-status.md:70`](../../docs/melhorias-status.md#L70) e o débito que
+  `:522-523` numerava — hoje [`:1083-1085`](../../docs/melhorias-status.md#L1083-L1085) — apontavam a degradação do oráculo para
+  `tests/smoke_test.gd:3175-3181`, que é `_check_glide_fall` (planar e queda). As duas linhas do status
+  foram re-escritas desde então e citam hoje `:3333-3336`, `:3368-3371` e `:3288-3293`, que caem no mesmo
+  bloco do jogador (`_check_glide_fall` abre em `:3287`) — o alvo delas ainda deve re-ancoragem. Os fatos
+  estão em [`smoke_test.gd:3372-3397`](../../tests/smoke_test.gd#L3372-L3397), com a porta 1 em `:3374-3375` e o passo em `_steps` `:258` — os três são números da **árvore de trabalho em voo**, não da base desta seção: no HEAD `3faeb30` os mesmos alvos, lidos por conteúdo, são as linhas 3223-3248, 3225-3226 e 246, e na base `4ac5838` são 2045-2068, 2047-2048 e 104; o voo move **+149** no bloco e **+12** na tabela, hunk a hunk por `git diff -U0 HEAD -- tests/smoke_test.gd`. `242`/`153-154` são de outras árvores.
 - As citações de `main.gd` no contrato estão defasadas **+9** a partir do bloco de diagnóstico —
   conferidas só onde este dossiê encosta: `diagnostics()` é
   `954-965` (o contrato diz `435-446`), o journal em
@@ -521,21 +552,21 @@ delas muda mandato: é deriva de linha e nome de API.
   `1006-1019` (diz `490-498`) e `_exit_tree` em
   `1006-1007` (diz `500-501`). As demais do contrato não foram
   relidas por mim, e é a perna de re-derivação por conteúdo que as alcança.
-- **Estes números são os de `4ac5838` e ficam como foram escritos**: a seção é registro do que
-  estava em pé naquela árvore, e transladá-la apagaria a medição — inclusive o `+9` do parágrafo
-  acima, que é a diferença *daquela* base. Na ponta desta branch, lidos por conteúdo (a fatia de
-  linha confere linha a linha, sem offset adivinhado), os alvos são `diagnostics()`
-  [`:1253-1296`](../../src/main.gd#L1253-L1296), a linha do journal dentro dela
-  [`:1259`](../../src/main.gd#L1259), `state_hash()`
-  [`:1365-1366`](../../src/main.gd#L1365-L1366), a CLI [`:1369-1376`](../../src/main.gd#L1369-L1376) e
-  `_exit_tree` [`:1422-1423`](../../src/main.gd#L1422-L1423); na suíte o passo de planar é
-  [`:2688-2694`](../../tests/smoke_test.gd#L2688-L2694) (+34), o bloco do oráculo
-  [`:2766-2793`](../../tests/smoke_test.gd#L2766-L2793) com a porta 1 armada em
-  [`:2773`](../../tests/smoke_test.gd#L2773), e os dois passos em
-  [`:155-156`](../../tests/smoke_test.gd#L155-L156). Dos dois ponteiros para o status, o [`:82`](../../docs/melhorias-status.md#L70)
-  continua na linha (a tabela de prompts) e já cita `smoke_test.gd:3119-3122`; o `:522-523` era o
-  item de débito do gate do oráculo, que hoje está em
-  [`:1035-1037`](../../docs/melhorias-status.md#L1035-L1037) e com o alvo da degradação já corrigido.
+- **Estes números ficam como foram escritos, mas o rótulo estava errado**: `954`/`1003`/`1006` não
+  são da base `4ac5838` — ali `diagnostics()` abre na linha 444, `state_hash()` na 495 e `_exit_tree()` na 509,
+  e nenhum dos 41 commits alcançáveis que tocam `src/main.gd` tem `func diagnostics()` em 954. No HEAD desta ponta (`3faeb30`), lidos por conteúdo (a
+  fatia de linha confere linha a linha, sem offset adivinhado), os alvos são `diagnostics()`
+  [`:1358-1408`](../../src/main.gd#L1358-L1408), a linha do journal dentro dela
+  [`:1393`](../../src/main.gd#L1393), `state_hash()` [`:1451-1452`](../../src/main.gd#L1451-L1452), a CLI
+  [`:1455-1462`](../../src/main.gd#L1455-L1462) e `_exit_tree` [`:1504-1505`](../../src/main.gd#L1504-L1505); na árvore de trabalho em voo os cinco alvos de `main.gd` caem em 1368-1418, 1403, 1461-1464, 1465-1472 e 1514-1515 — **+10**, todos, porque `src/main.gd` tem **um** hunk contra o HEAD (`@@ -256,0 +257,10 @@ func _ready() -> void:`) e o arquivo vai de 1 505 a 1 515 linhas;
+  na suíte o passo de planar é [`:3138-3176`](../../tests/smoke_test.gd#L3138-L3176), o bloco do
+  oráculo [`:3223-3248`](../../tests/smoke_test.gd#L3223-L3248) com a porta 1 fechada de propósito em
+  [`:3225`](../../tests/smoke_test.gd#L3225), e os dois passos em [`:289`](../../tests/smoke_test.gd#L289)
+  e [`:332`](../../tests/smoke_test.gd#L332) — na árvore de trabalho em voo os cinco caem em 3287-3325, 3372-3397, 3374-3375, 301 e 344 (**+149** no bloco do jogador e do oráculo, **+12** nos dois passos da `MainLoop`), porque ali são **16** hunks contra o HEAD e o arquivo vai de 3 801 a 3 950 linhas. Dos dois ponteiros para o status, o
+  [`:70`](../../docs/melhorias-status.md#L70) continua na linha (a tabela de prompts) e o débito
+  `:522-523` mora hoje em [`:1083-1085`](../../docs/melhorias-status.md#L1083-L1085); os
+  `smoke_test.gd` que as duas citam, porém, caem na árvore de trabalho em fôlego e regeneração do
+  jogador — re-ancorar esse alvo é da passada do próprio status, e fica escrito como débito.
 - `llama-server.exe` **não é** o programa inteiro: 9.728 B de stub com a lógica em DLLs ao lado
   (§0.2). Qualquer texto futuro que proponha "copiar o `.exe`" está errado.
 - O `--timeout` do servidor não é ociosidade, e `--watch-file` não existe no b12499 (§0.1) — as
