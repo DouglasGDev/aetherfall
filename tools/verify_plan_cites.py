@@ -35,7 +35,14 @@ for arg in sys.argv[1:]:
         if arg and rel.startswith("../"):
             # dossie em docs/planos cita por link relativo (../../src/...); resolve
             # a partir do diretorio do documento, senao o verificador nao ve nada.
-            cand_rel = (Path(arg).parent / rel).resolve().relative_to(ROOT).as_posix()
+            try:
+                cand_rel = (Path(arg).parent / rel).resolve().relative_to(ROOT).as_posix()
+            except ValueError:
+                # dois ".." de um documento em docs/planos podem sair da raiz (o alvo
+                # mora fora do repositorio). a varredura refere e conta, nao morre:
+                # registrar como ausente e o veredito honesto para esse ponteiro.
+                missing_file.append((arg, rel))
+                continue
             if not (ROOT / cand_rel).exists():
                 # citacao entre aspas de um snippet de markdown (ex.: `(...)` em um
                 # paragrafo que cita o texto do status): nao e link, cai para raiz.
