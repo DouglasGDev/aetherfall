@@ -1,0 +1,10 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=13:25:27 load=20% ram_livre=11323/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=99% ram=141MB alheias= [QuantumEngine:14228=99%] [Qoder#1:39580=89%]
+AMOSTRA t=13:25:39 load=22% ram_livre=11255/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=103% ram=149MB alheias= [QuantumEngine:14228=98%] [MsMpEng:5568=16%]
+AMOSTRA t=13:25:43 load=16% ram_livre=11264/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=103% ram=151MB alheias= [QuantumEngine:14228=103%] [WmiPrvSE#2:48544=20%]
+AMOSTRA t=13:25:47 load=14% ram_livre=11287/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=97% ram=161MB alheias= [QuantumEngine:14228=92%] [MsMpEng:5568=20%]
+AMOSTRA t=13:25:51 load=17% ram_livre=11292/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=99% ram=167MB alheias= [QuantumEngine:14228=99%] [vmmemWSL:35472=20%]
+AMOSTRA t=13:25:55 load=21% ram_livre=11261/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=93% ram=174MB alheias= [CrossDeviceService:10872=234%] [QuantumEngine:14228=99%]
+AMOSTRA t=13:25:59 load=15% ram_livre=11263/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=101% ram=178MB alheias= [QuantumEngine:14228=101%] [WmiPrvSE#2:48544=10%]
+AMOSTRA t=13:26:03 load=20% ram_livre=11259/32687 MB pid=47896 cpu=0% ram=7MB pid=49460 cpu=100% ram=188MB alheias= [QuantumEngine:14228=94%] [vmmemWSL:35472=21%]
+AMOSTRA t=13:26:07 load=11% ram_livre=11222/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=102%] [WmiPrvSE#2:48544=15%]

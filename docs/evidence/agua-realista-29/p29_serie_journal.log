@@ -1,0 +1,166 @@
+﻿[18:32:05] SERIE w29 comecou (arvore primaria, 13 arquivos sujos = a arvore da perna 29)
+[18:32:05] PASSO agua iniciando (timeout 420s, vigia 10min)
+[18:32:05] PASSO agua amostrador pid=21792
+[18:32:55] RUN agua: MED_RUN inicio=18:32:05 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/water_world_test.gd
+MED_RUN pid=46416
+MED_RUN fim=18:32:55 decorrido_s=49.4 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[18:32:55] VALIDO agua: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:32:55] RODAPE agua: 
+[18:32:55] PASSO suite iniciando (timeout 420s, vigia 10min)
+[18:32:55] PASSO suite amostrador pid=46860
+[18:34:13] RUN suite: MED_RUN inicio=18:32:55 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall tests/smoke_test.tscn
+MED_RUN pid=23112
+MED_RUN fim=18:34:13 decorrido_s=77.7 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=250
+[18:34:13] VALIDO suite: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:34:13] RODAPE suite: 
+[18:34:13] PASSO reacoes iniciando (timeout 480s, vigia 10min)
+[18:34:13] PASSO reacoes amostrador pid=45292
+[18:35:26] RUN reacoes: MED_RUN inicio=18:34:13 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=480
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/aether_reactions_test.gd
+MED_RUN pid=8372
+MED_RUN fim=18:35:26 decorrido_s=72.7 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=255785
+[18:35:26] VALIDO reacoes: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:35:26] RODAPE reacoes: 
+[18:35:26] PASSO blocos iniciando (timeout 420s, vigia 10min)
+[18:35:26] PASSO blocos amostrador pid=45696
+[18:35:57] RUN blocos: MED_RUN inicio=18:35:26 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/block_physics_test.gd
+MED_RUN pid=38728
+MED_RUN fim=18:35:57 decorrido_s=30.9 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[18:35:57] VALIDO blocos: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:35:57] RODAPE blocos: 
+[18:35:57] PASSO bakeoff_A iniciando (timeout 420s, vigia 10min)
+[18:35:58] PASSO bakeoff_A amostrador pid=10444
+[18:36:12] RUN bakeoff_A: MED_RUN inicio=18:35:58 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/af_bakeoff.gd -- --arm=A
+MED_RUN pid=18056
+MED_RUN fim=18:36:12 decorrido_s=14.9 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[18:36:13] VALIDO bakeoff_A: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:36:13] RODAPE bakeoff_A: 
+[18:36:13] PASSO bakeoff_C iniciando (timeout 420s, vigia 10min)
+[18:36:13] PASSO bakeoff_C amostrador pid=36088
+[18:36:28] RUN bakeoff_C: MED_RUN inicio=18:36:13 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/af_bakeoff.gd -- --arm=C
+MED_RUN pid=15204
+MED_RUN fim=18:36:28 decorrido_s=14.9 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[18:36:28] VALIDO bakeoff_C: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:36:28] RODAPE bakeoff_C: 
+[18:36:28] PASSO rng iniciando (timeout 240s, vigia 10min)
+[18:36:28] PASSO rng amostrador pid=16708
+[18:36:32] RUN rng: MED_RUN inicio=18:36:28 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=240
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/simulation_rng_test.gd
+MED_RUN pid=41496
+MED_RUN fim=18:36:32 decorrido_s=4.2 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[18:36:32] VALIDO rng: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:36:32] RODAPE rng: 
+[18:36:32] PASSO journal iniciando (timeout 300s, vigia 10min)
+[18:36:33] PASSO journal amostrador pid=20532
+[18:36:42] RUN journal: MED_RUN inicio=18:36:33 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/tick_journal_test.gd
+MED_RUN pid=34296
+MED_RUN fim=18:36:42 decorrido_s=9.1 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[18:36:42] VALIDO journal: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:36:42] RODAPE journal: 
+[18:36:42] PASSO audio iniciando (timeout 300s, vigia 10min)
+[18:36:42] PASSO audio amostrador pid=28516
+[18:36:52] RUN audio: MED_RUN inicio=18:36:42 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/audio_test.gd
+MED_RUN pid=40784
+MED_RUN fim=18:36:52 decorrido_s=9.7 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=250
+[18:36:52] VALIDO audio: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3faeb30f649917c5a35a890235f1bae591589a78)
+[18:36:52] RODAPE audio: 
+[18:36:52] SERIE w29 terminou
+[09:25:26] SERIE w29 comecou (arvore primaria, 13 arquivos sujos = a arvore da perna 29)
+[09:25:26] PASSO agua iniciando (timeout 420s, vigia 10min)
+[09:25:27] PASSO agua amostrador pid=45000
+[09:26:09] RUN agua: MED_RUN inicio=09:25:27 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/water_world_test.gd
+MED_RUN pid=47896
+MED_RUN fim=09:26:08 decorrido_s=41.9 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[09:26:09] VALIDO agua: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:26:09] RODAPE agua: 
+[09:26:09] PASSO suite iniciando (timeout 420s, vigia 10min)
+[09:26:09] PASSO suite amostrador pid=45256
+[09:27:21] RUN suite: MED_RUN inicio=09:26:09 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall tests/smoke_test.tscn
+MED_RUN pid=38984
+MED_RUN fim=09:27:21 decorrido_s=71.8 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=250
+[09:27:21] VALIDO suite: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:27:21] RODAPE suite: 
+[09:27:21] PASSO reacoes iniciando (timeout 480s, vigia 10min)
+[09:27:21] PASSO reacoes amostrador pid=32572
+[09:28:35] RUN reacoes: MED_RUN inicio=09:27:21 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=480
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/aether_reactions_test.gd
+MED_RUN pid=27156
+MED_RUN fim=09:28:35 decorrido_s=73.4 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=255785
+[09:28:35] VALIDO reacoes: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:28:35] RODAPE reacoes: 
+[09:28:35] PASSO blocos iniciando (timeout 420s, vigia 10min)
+[09:28:35] PASSO blocos amostrador pid=43140
+[09:29:02] RUN blocos: MED_RUN inicio=09:28:35 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/block_physics_test.gd
+MED_RUN pid=49868
+MED_RUN fim=09:29:02 decorrido_s=26.5 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[09:29:02] VALIDO blocos: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:29:02] RODAPE blocos: 
+[09:29:02] PASSO bakeoff_A iniciando (timeout 420s, vigia 10min)
+[09:29:02] PASSO bakeoff_A amostrador pid=45728
+[09:29:15] RUN bakeoff_A: MED_RUN inicio=09:29:02 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/af_bakeoff.gd -- --arm=A
+MED_RUN pid=44880
+MED_RUN fim=09:29:15 decorrido_s=12.9 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[09:29:15] VALIDO bakeoff_A: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:29:15] RODAPE bakeoff_A: 
+[09:29:15] PASSO bakeoff_C iniciando (timeout 420s, vigia 10min)
+[09:29:15] PASSO bakeoff_C amostrador pid=49924
+[09:29:28] RUN bakeoff_C: MED_RUN inicio=09:29:15 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/af_bakeoff.gd -- --arm=C
+MED_RUN pid=44616
+MED_RUN fim=09:29:28 decorrido_s=13.1 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[09:29:29] VALIDO bakeoff_C: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:29:29] RODAPE bakeoff_C: 
+[09:29:29] PASSO rng iniciando (timeout 240s, vigia 10min)
+[09:29:29] PASSO rng amostrador pid=32168
+[09:29:33] RUN rng: MED_RUN inicio=09:29:29 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=240
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/simulation_rng_test.gd
+MED_RUN pid=39764
+MED_RUN fim=09:29:33 decorrido_s=3.9 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[09:29:33] VALIDO rng: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:29:33] RODAPE rng: 
+[09:29:33] PASSO journal iniciando (timeout 300s, vigia 10min)
+[09:29:33] PASSO journal amostrador pid=38928
+[09:29:42] RUN journal: MED_RUN inicio=09:29:33 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/tick_journal_test.gd
+MED_RUN pid=18384
+MED_RUN fim=09:29:42 decorrido_s=8.4 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[09:29:42] VALIDO journal: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:29:42] RODAPE journal: 
+[09:29:42] PASSO audio iniciando (timeout 300s, vigia 10min)
+[09:29:42] PASSO audio amostrador pid=48288
+[09:29:52] RUN audio: MED_RUN inicio=09:29:42 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/audio_test.gd
+MED_RUN pid=21500
+MED_RUN fim=09:29:52 decorrido_s=9.6 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=250
+[09:29:52] VALIDO audio: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=a9d6c629023b310939497a7fd2688b800e164b95)
+[09:29:52] RODAPE audio: 
+[09:29:52] SERIE w29 terminou

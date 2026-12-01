@@ -1,0 +1,17 @@
+﻿TAG=w29_blocos FASE=antes AGORA=2026-12-01 09:28:35
+HEAD=a9d6c629023b310939497a7fd2688b800e164b95
+src_tree=e1b771f49a8ca01b1090c9a55da91c72dfb34e4b tests_tree=9b771c91e3cb21e6dd53670ee2600a22f194bdb2
+porcelain_src_tests=0
+md5=abe2f21ab58cb2849637fb9e88f5f0f8 bytes=30329 mtime=2026-12-01 09:24:38.496 arquivo=src/entities/player.gd
+md5=c1e737a85fc7b1f77eb29d8c6cc7a8c1 bytes=66974 mtime=2026-12-01 09:24:38.498 arquivo=src/main.gd
+md5=741d306485068d0dd04430bc9f0747b7 bytes=27746 mtime=2026-12-01 09:24:38.498 arquivo=src/rendering/water_fx.gd
+md5=f208ae003aab72d2c9bb1be9c9019e6b bytes=15742 mtime=2026-12-01 09:24:38.500 arquivo=src/world/opaque_surface.gd
+md5=a2cf09a79e0f166fae68ff4aae517117 bytes=13173 mtime=2026-12-01 09:24:38.500 arquivo=src/world/voxel_atlas.gd
+md5=a86b0918963297ed9799544b4e4ff26d bytes=78868 mtime=2026-12-01 09:24:38.502 arquivo=src/world/voxel_world.gd
+md5=4ff045bd8ba74238b29e94c845f36685 bytes=61315 mtime=2026-12-01 09:24:38.503 arquivo=src/world/water_sim.gd
+md5=5961e1c84e0a8d180596f897c801df50 bytes=39578 mtime=2026-12-01 09:24:38.504 arquivo=src/world/water_surface.gd
+md5=1bc57b7b67e4bb7656560501f4fa7646 bytes=60612 mtime=2026-12-01 09:24:38.505 arquivo=src/world/world_gen.gd
+md5=b6170f67e37d74ca701bae205457dbd3 bytes=374672 mtime=2026-12-01 09:24:38.509 arquivo=tests/aether_reactions_test.gd
+md5=b51564c0bb4c151a3c0e38b75c723bff bytes=18555 mtime=2026-12-01 09:24:38.511 arquivo=tests/af_bakeoff.gd
+md5=164d41bda309d2caed06f7ac285802ea bytes=181795 mtime=2026-12-01 09:24:38.513 arquivo=tests/smoke_test.gd
+md5=909d7bb6633dfd3a793143f813311372 bytes=160558 mtime=2026-12-01 09:24:38.515 arquivo=tests/water_world_test.gd

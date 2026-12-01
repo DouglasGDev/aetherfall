@@ -1,0 +1,36 @@
+﻿MED_RUN inicio=09:29:15 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall --script res://tests/af_bakeoff.gd -- --arm=C
+MED_RUN pid=44616
+MED_RUN fim=09:29:28 decorrido_s=13.1 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK braco nomeado na CLI                       pedido=C aceitos=A,C
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real malhou todos os chunks           chunks=64 meshes=64 gen_ms=1101.2 mesh_ms=5760.1
+OK motor sem processo automatico              main=true
+OK triangles do boot == referencia            219696/219696
+OBSERVACAO braco=C cenario=voxel_bakeoff gen_ms=1101.188 mesh_ms=5760.051 chunks=64 meshes=64 triangles=219696
+OK o lote editou o mundo inteiro              aceitas=30/esperadas=30 edits_dic=25
+OK fila de malharia drena                     pendentes=0 carimbos_abertos=0
+OK custo de edicao == chunks remalhados       count=52 remeshes=52 fila_ini=0
+OK instrumento vivo (worst e mean > 0)        worst_us=314406 mean_us=144331.3
+OK corte_nao_cobra_latencia_maior_que_o_pico  composta=9576.34 teto=11313.03 mesh_ms=5760.05 mean_build_us=73390.2 span_us=144331.3 esper_max_frames=27/64
+OK corpo do mundo == SHA de referencia        5d23b65ebea293e376d53e0f7b971017
+OBSERVACAO edits_aceitas=30 remeshes=52 fila_inicial=0 esper_max_frames=27 worst_sim_ms=14.331 dropped_ticks=0 tick=460
+OBSERVACAO edit_cost count=52 worst_us=314406 mean_us=144331.3 pending=0
+OBSERVACAO corpo_sha256=5d23b65ebea293e376d53e0f7b9710173568f36981e541a928aa8640cbe67034
+escopo: custo de edicao e do carimbo posto em `_mark` ao fim de `build_chunk_mesh` (src/world/voxel_world.gd), aggregate da SESSAO; load/regenerar fecha os carimbos abertos sem cobra-los
+NAO fecha: gate de fase nenhum (mandato 4), nenhum FPS, nenhuma troca de mesher — a troca e do §6 do dossie e pede > 10% em mesh_ms somado ao custo de edicao
+GATE braco=C gen_ms=1101.188 mesh_ms=5760.051 triangles_boot=219696 edit_count=52 edit_worst_us=314406 edit_mean_us=144331.3 triangles_lote=219732 corpo=5d23b65ebea293e3
+OK runner chegou ao fim do lote               run=true
+OK censo de checagens                         12/12
+12 checagens 0 falhas 12.028 s
+

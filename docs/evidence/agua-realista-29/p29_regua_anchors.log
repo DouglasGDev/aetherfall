@@ -1,0 +1,23 @@
+STAMP_before utc=2026-12-01T15:06:27Z head=a9d6c629023b310939497a7fd2688b800e164b95 src_tree=e1b771f49a8ca01b1090c9a55da91c72dfb34e4b tests_tree=9b771c91e3cb21e6dd53670ee2600a22f194bdb2 porcelain=126 corpus_arquivos=45
+corpus na arvore de trabalho  arquivos: 45  ponteiros conferidos: 5239  rotulos conferidos: 217  links relativos conferidos: 5893
+casos objetivos: 0
+STAMP_after utc=2026-12-01T15:06:29Z head=a9d6c629023b310939497a7fd2688b800e164b95 porcelain=126 exit=0
+--- decomposicao por poda do corpus (mesma arvore, utc=2026-12-01T15:06:29Z) ---
+[44_sem_a_folha_29]
+corpus na arvore de trabalho  arquivos: 44  ponteiros conferidos: 5089  rotulos conferidos: 216  links relativos conferidos: 5759
+casos objetivos: 0
+[43_sem_29_e_sem_status]
+corpus na arvore de trabalho  arquivos: 43  ponteiros conferidos: 4046  rotulos conferidos: 171  links relativos conferidos: 3872
+casos objetivos: 0
+[sozinho: docs/planos/29-lamina-de-agua-continua.md]
+corpus na arvore de trabalho  arquivos: 1  ponteiros conferidos: 150  rotulos conferidos: 1  links relativos conferidos: 134
+casos objetivos: 0
+[sozinho: docs/planos/README.md]
+corpus na arvore de trabalho  arquivos: 1  ponteiros conferidos: 44  rotulos conferidos: 0  links relativos conferidos: 103
+casos objetivos: 0
+[sozinho: README.md]
+corpus na arvore de trabalho  arquivos: 1  ponteiros conferidos: 9  rotulos conferidos: 0  links relativos conferidos: 42
+casos objetivos: 0
+[sozinho: docs/melhorias-status.md]
+corpus na arvore de trabalho  arquivos: 1  ponteiros conferidos: 1043  rotulos conferidos: 45  links relativos conferidos: 1887
+casos objetivos: 0

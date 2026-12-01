@@ -1,0 +1,13 @@
+﻿[09:57:26] VIGILIA reacoes-r1: godot_vivos_na_maquina=0
+[09:57:26] PASSO reacoes-r1 inicio
+[09:58:18]   POUSO arm=reacoes-r1 com_pid=23 cegas=0 tot=23 log=C:\tmp\pin29m\reacoes-r1_runner.log
+[09:58:18] RODAPE reacoes-r1: 
+[09:58:18]   LINHA reacoes-r1: OK dreno_nao_passa_do_teto_com_as_pecas_atomicas: o pior frame do lote cabe no teto mais a varredura e o comitimento, e o teto cabe na janela de travada | worst_frame_ms=10.91 teto_dreno_ms=32.20 budget=8.00 nivel=17.39 scan=5.80 commit=1.01 frames=27/256 janela_hitch=33.30
+[09:58:18]   LINHA reacoes-r1: FALHA nenhum estouro de subtree no budget | trips_solo=0 trips_matilha=1
+[09:58:18] VIGILIA reacoes-r2: godot_vivos_na_maquina=0
+[09:58:18] PASSO reacoes-r2 inicio
+[09:59:09]   POUSO arm=reacoes-r2 com_pid=23 cegas=0 tot=23 log=C:\tmp\pin29m\reacoes-r2_runner.log
+[09:59:09] RODAPE reacoes-r2: 
+[09:59:09]   LINHA reacoes-r2: OK dreno_nao_passa_do_teto_com_as_pecas_atomicas: o pior frame do lote cabe no teto mais a varredura e o comitimento, e o teto cabe na janela de travada | worst_frame_ms=10.43 teto_dreno_ms=29.81 budget=8.00 nivel=14.92 scan=5.82 commit=1.07 frames=27/256 janela_hitch=33.30
+[09:59:09]   LINHA reacoes-r2: OK nenhum estouro de subtree no budget | trips_solo=0 trips_matilha=0
+[09:59:09] PAR pin29 terminou

@@ -1,0 +1,66 @@
+﻿STAMP head=a9d6c629023b310939497a7fd2688b800e164b95
+STAMP branch=main
+STAMP src_tree=e1b771f49a8ca01b1090c9a55da91c72dfb34e4b
+STAMP tests_tree=9b771c91e3cb21e6dd53670ee2600a22f194bdb2
+STAMP porcelain_src_tests=0
+STAMP runner_md5=b6170f67e37d74ca701bae205457dbd3
+STAMP portador=C:\Aetherfall\.qoder\worktrees\fase4b-22\tools\carga_por_janela.ps1
+STAMP portador_md5=c3c6e3eed41e7fa0dda1f620797498e6
+STAMP pids_testemunha=42124,9084,43740,47712
+STAMP dll=ausente (furo #38: bin/ esta no .gitignore)
+STAMP comando=godot --headless --path . --script res://tests/water_world_test.gd  wrapper=C:/Aetherfall/.tools/med_run.ps1  timeout_s=420  motor=w_pouso26.ps1
+STAMP relogio=MED_RUN imprime hora LOCAL; o amostrador imprime UTC -- limite do #58
+STAMP arm=agua  tag=pin29m-a9d6c62  amostras_com_pid=19  amostras_cegas=0  amostras_totais=19
+MED_RUN inicio=09:52:18 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path . --script res://tests/water_world_test.gd
+MED_RUN pid=43740
+MED_RUN fim=09:53:01 decorrido_s=42.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real concluiu lobos=5 fila=0 tick=0
+OK tres mundos de prova da mesma semente gen sem malha  seed=20261116  sim_na_geometria=true  sim_no_escoamento=true  sim_no_custo=true
+OK block_changed ouvido por este runner conexoes=3  consumidores_na_arvore=2
+OK rio_e_canal_continuo nascente=34,99 foz=71,44 celulas=1540 leito=249 saltos=0 alcancadas=249 componentes=1 thalweg_nascente=52 thalweg_foz=21 mar=true sem_fim=false celulas_sem_mar=0 lacos=0 saltos_banco=0
+OK leito_nunca_sobe violacoes=0 passos=1539 celulas=1540 jusante_fora=1
+OK rio_nao_e_cuba cubas=2044 canais_com_foz=1 cubas_com_agua=2044 celulas_de_canal=1540
+OK cor_tem_portador a_rio=0.176 a_lago=0.000 esp_quad=0.000 vertices_no_quad=4 grupos=3 flow_at=0.180 distintos_rio=1 distintos_lago=2 rio=34,99 wy=53 lago=71,50 wy=26 lago_n=4 lago_grupos=114 lago_sem_tinta=440 lago_y=26.88..28.88 lago_vertices=456
+OK agua_entra_na_cava passos=7 fundo=true topo=true fonte=45 events_no_harness=7 fila_final=0 quiet=true cava=[(6, 46, 71), (6, 45, 71)]
+OK agua_nao_sobe subs=1535 nivel=47.969 teto=1536 teto_nivel=48.000 fornecedores=3 acima=0 molhadas=2 fonte=45 borda=46 y0=48 cava=[(6, 46, 71), (6, 45, 71)]
+OK escoamento_paga_o_orcamento worst_frame_ms=17.20 teto_dreno_ms=21.21 budget=8.00 nivel=9.48 scan=2.79 commit=0.94 janela_hitch=33.30 | escritas_pico=4 teto_escritas=24 passos=7 frames_de_malha=60 chunks_malhados=5 quiet=true
+OK quiesce_esgota_a_agua passos=7 fila=0 gatilho=3 ticks=0 agua_viva=3 agua_no_disco=3 agua_pos_load=3 quiet=true slot_ok=true cava=[(6, 46, 71), (6, 45, 71)]
+OK nivelamento_no_tanque derramadas=3 esperado=96 perfil_qtd=96 d_mundo=0 dropped=0 holding=16 transfers=32 recusas=34 | passos=5 quiet=true fila=0 pico=3 molhadas=9 secas=0 espalh=1 banda=2 | perfil=12 11 11 11 11 10 11 10 9  rems=-4 3 3 3 3 2 3 2 1 
+OK controle_de_renorma col=(3, 95) rem_antes=3 apagadas=2 d_dropped=3 d_holding=-3 passos=4 quiet=true fila=0 | d_mundo=-11 rems=1 1 1 1 2 2 2 2 1 
+OK vaso_comunicante pilares=6 derramadas=6 aberta=27 esperado=192 perfil_qtd=192 d_mundo=0 dropped=0 holding=-24 | transfers=45 recusas=41 passos=5 quiet=true fila=0 molhadas=9 secas=0 | espalh=1 banda=2 perfil=23 22 21 22 21 21 21 21 20 
+OK nivel_tem_portador LEVEL_SUBS=32 QUARTERS_PER_BLOCK=4 SUB=8 identidade_unidade=true drop=0.120 colunas=9 molhadas=9 fracionarias=9 com_resto=9 | fora_do_lvlq=0 celulas_tortas=0 resto_fora_da_banda=0 identidade_torta=0 nivel_fora_do_quarto=0 plano_fora_do_nivel=0
+OK superficie_move_vertice colunas_frac_expostas=9 sem_quad_no_canto=0 cantos_tortos=0 grupos_ambiguos=0 quad_no_plano_antigo=0 chunks_malhados=2 sem_grupo=0 recuo=0.120 afastamento_max=0.109 | pior=-
+OK correnteze_medida colunas_lidas=16384 mapa=16384 canal=1540 flow_sem_downstream=0 fora_do_canal_nao_zero=0 direcao_torta=0 desvio_max=0.000000 | cantos=1849 pior_canto=0.00000000 max_abs=1.0000 paradas=0
+OK orcamento_do_nivelamento worst_writes=12 teto_escritas=24 worst_cols=16 teto_colunas=16 pico=12 chaves_faltando=0 passos=9 frames=77 | quiet=true fila=0 perfil_qtd=416 esperado=416 d_mundo=0 recusas=75 retomas=0 | worst_frame_ms=12.87 teto_dreno_ms=18.17 janela_hitch=33.30
+OK fonte_e_sorvedouro alvo_de>=0=0 alvo_de=-1=9 fonte_subs=0 dreno_subs=0 d_mundo=0 transfers=32 recusas=34 molhadas=9 | quiet=true fila=0 esperado=96 perfil_qtd=96
+OK campo_e_projecao chave_faltando=0 ready=true wet_cols=3584 campo=3584 volume_antes=58952 volume_depois=58952 | cols_read=16384->32768 delta_esperado=16384 rebuild_us=66129 medido_us=66132 | desfazadas=0 grid_sem_campo=0 celulas_tortas=0 celulas_do_grid=14738 fracionarias=0 com_resto=0
+OK boca_do_rio_mais_larga secoes=249 conjunto_leito=249 media=9.76 min=1 max=41 | cabeca[0..23] media=1.96 min=1 max=20 fim[225..248] media=13.33 min=2 max=30 | razao=6.81
+OK lamina_sem_parede_interna pares_degrau_no_campo=136 4:136 | no_mesh laterais=73 paredes_internas=0 salto_interno=- paredes_na_borda=73 paredes_na_seca=0 alinhadas_tortas=0 | campo molhadas=3584 terra=970 | chunks=64 sem_malha=0 vertices=14628
+OK canto_com_partilha cantos_no_mesh=4061 com_partilha=3812 max_diferenca_dy=0.000 dy_hist=0:3812 | grupos_topo=3584 laterais=73 vertices=14628
+OK normal_segue_o_declive grupos_topo=3584 normais_tortas=0 inclinados=266 | vertices=14628 chunks=64
+OK perfil_do_canal thalweg=249 colunas_lidas=249 sem_quadro_de_topo=0 cobertas_no_grid=0 | lamina niveis=92 degraus=92/248 maior_salto=0.810 faixa=27.17..53.88 | voxel niveis=28 degraus=27/248 maior_salto=1.000 faixa=26.88..53.88
+OK puxe_da_correnteza drag_lido=1.6 | A col=3,56 wy=40 lam=5 |w|=1.0000 passos=20/molhados=20 tempo=1.00 deriva=0.481 piso_de=0.25 teto=0.90 apoio=0 rel_fim=0.219 y_min=37.72 | B plantado=true apoio=20/20 deriva=0.004 tol=0.072 | C col=99,52 lam=12 deriva=0.000 tol=0.05 | leito agua=249 rasas=67 sem_fundo=0 sem_fluxo=0 lago_ok=1525
+OK queda_do_rio_mexe_o_fx sink=true valid=true objeto=true col=3,56 bot=36 lam=5 q=20 colunas=249 testadas=249 curtas=41 sem_piso=0 motivo= digs=3/3 ticks=1 falls=0->1 delta quedas=4 livre=1 sem_plano=0 salpicos=4 | quedas=8=1+7 pico_coluna=7 sem_vaga=14 col_ultima=3,56 motivo_ultima=1 | vivos salpico=8 anel=9 bolha=4 anis_queda=8 bolhas_nevoa=3 | quadros=4 us_pico=138 QUEDA_SOLTURA=3
+OK cascata_publica_o_evento cascatas=1 livres=0 evt=1 bons=1 falls=0 transfers=7 passos=4 quiet=true fila=0 retomas=0 recusas=21 andaime pilares=9/9 aberta=36/36 fundo=45 vertida=1 receptor=1 | CASCATA=1 QUEDA_LIVRE=0 AER_LEDGE=48 AER_CEIL=255 cx=10 | primeiro_ruim=nenhum
+OK aer_max_sem_fantasma campo=128,128 mundo=128,128 nbytes=16384/16384 max_live=144 max_bytes=144 live=5 nz=5 at=144 pico=144/144 bumps=5 pop=5 pop_pico=5 laterais=4/5 ceil=255 versao=8 evt=1 col=3,95 blocos=3
+OK aeration_chega_ao_material cena_ok=true motivo= tex=true mat=true no_material=true identidade=true aer_tex=true aer_ligado=true envios=2 lida=117 pico_enviado=255 tamanho=(128.0, 128.0) quadros=6
+OK aer_nao_reenvia_sem_versao chao=true (ligado=true envios=2) envios=2->2 lida=117->117 versao_do_sim=117 quadros=7->10 pico_enviado=255 live=10
+OK limpeza somente dos nós deste runner palco_livre=true
+OK todos os testes devolveram true 29/29
+OK censo de checagens 36/36
+36 checagens 0 falhas 29/29 testes concluidos 41.532 s
+

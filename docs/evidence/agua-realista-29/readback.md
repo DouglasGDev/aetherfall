@@ -1353,3 +1353,45 @@ face inversa: um número de *outra* árvore escrito como ponteiro vivo não é c
 fabricado. Que o corpus padrão não veja esta pasta é lido no instrumento: `doc_files` poda o diretório
 `evidence` em `tools/check_doc_anchors.py:89`, e por isso a folha é conferida com o caminho explícito.
 
+## Re-corte do selo depois das duas baterias do pouso (2026-12-01)
+
+A cláusula da seção anterior — "se um dos números discordar do que está escrito acima, a discordância manda
+no texto" — teve do que mexer aqui, e é esta folha quem obedece a si mesma. O corte de **236** arquivos e
+**235** linhas descreve o estado em que a perna fechou a ponta `3465d40`, e continua verdadeiro *daquela*
+árvore; depois do `merge --no-ff` que trouxe o pouso para a `main`, a pasta ganhou as duas baterias do
+pouso e as três réguas, e o número mudou duas vezes.
+
+Medido na árvore de agora, com o mesmo procedimento (corte fora da pasta, `mv` por último, `ls -1A` menos o
+próprio manifesto): a pasta tem **321** entradas e **0** diretórios, o manifesto ficou com **320** linhas,
+`sha256sum -c` devolve **320** `: OK` e **0** `: FAILED`, CR no manifesto **0**, linhas fora do formato
+`<64-hex> *<nome>` **0**, auto-referência **0**, e o vão entre o corte e o arquivo é **0** por contagem
+(**321 − 1 = 320**) e por `comm -3`. A linha **1** continua sendo o `.gdignore` (`9b72880863bf…`), que é a
+prova de que o corte voltou a ser feito com `-A` e não com `ls -1`.
+
+Os **85** nomes novos, pelos dois prefixos que a casa usa para não pisar testemunha (o **#97**, que a folha
+da fila nomeia na linha desta perna): **59** `p29_*` e **26** `pin29m_*` — o clone limpo do merge, com
+`_carga` e `_runner` por braço, o `import`, o par do journal e as duas re-corridas do trips. Os **59** da
+árvore mergida somam exatamente, por nome: **9** pares `.log`/`.err` dos nove gates = **18**, mais **18**
+`_carga`/`_meta`, mais **18** STAMP `antes`/`depois`, mais `p29_serie_journal.log` = **55**, e os **quatro**
+`p29_regua_{anchors,cites,ids}.log` + `p29_regua_cites_TRACEBACK.log` desta fecham os **59**. O quinto
+arquivo não é sobra de contagem: a régua de citações **quebrou** na primeira corrida (`ValueError` em
+`tools/verify_plan_cites.py:38`, com a pilha inteira no `_TRACEBACK.log`) e foi o que fez o `p29_regua_cites.log`
+que ela mesma deveria escrever ficar com a pilha em vez do veredito. O conserto é do instrumento, não do
+corpus, e o log por baixo dele é do **endurecido**.
+A comparação
+dos dois cortes, nome a nome — o corte anterior recuperado do commit **`3465d40`** com
+`git show 3465d40:docs/evidence/agua-realista-29/artifacts.sha256`, **235** linhas — devolve
+**0** nomes perdidos, **85** novos e **1** hash mudado: `readback.md`, que é esta seção escrita depois do
+corte velho. Os **235** nomes continuam todos presentes e **234** deles com o mesmo hash. Então a frase
+honesta é **234 de 235 intocados**, e o `0` do `: FAILED` é propriedade do corte
+**final**, não do acréscimo: selar antes de escrever a folha devolve exatamente **1** `: FAILED` com o nome
+dela, que foi o que aconteceu entre os dois cortes aqui descritos.
+
+Uma linha desta pasta e da folha da fila carregavam o mesmo rodapé no lugar errado, e a correção é dela
+mesma: a bateria da árvore mergida deu, nas reações, `367 checagens 0 falhas 71.442 s` — lido no rodapé de
+`p29_reacoes.log` — e a célula da perna 29 em `docs/planos/README.md` publicava **70,449 s**, que é o
+rodapé da perna **26**, arquivo `merge26_reacoes_m26_runner.log`, linha 679 desta mesma árvore de docs. Os
+dois números são de corridas diferentes da mesma grandeza, e nenhum instrumento da casa vê isso: **70,449**
+não é ponteiro de arquivo, é tempo de rodapé transportado. É o **#28** na face que a régua não alcança, e o
+registro fica aqui porque é desta pasta a testemunha que o desmente.
+

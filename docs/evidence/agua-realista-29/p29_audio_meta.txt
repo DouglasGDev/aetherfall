@@ -1,0 +1,2 @@
+﻿[09:29:42] godot_no_projeto=0 pids=
+[09:29:42] JANELA_LIVRE

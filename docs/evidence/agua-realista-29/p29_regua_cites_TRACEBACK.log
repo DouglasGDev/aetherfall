@@ -1,0 +1,8 @@
+STAMP_before utc=2026-12-01T14:44:54Z head=a9d6c629023b310939497a7fd2688b800e164b95 src_tree=e1b771f49a8ca01b1090c9a55da91c72dfb34e4b tests_tree=9b771c91e3cb21e6dd53670ee2600a22f194bdb2 porcelain=124 corpus_arquivos=45
+Traceback (most recent call last):
+  File "C:\Aetherfall\tools\verify_plan_cites.py", line 38, in <module>
+    cand_rel = (Path(arg).parent / rel).resolve().relative_to(ROOT).as_posix()
+  File "C:\Users\dougl\AppData\Local\Programs\Python\Python310\lib\pathlib.py", line 818, in relative_to
+    raise ValueError("{!r} is not in the subpath of {!r}"
+ValueError: 'C:\\.tools\\_s29_perfil.gd' is not in the subpath of 'C:\\Aetherfall' OR one path is relative and the other is absolute.
+STAMP_after utc=2026-12-01T14:44:57Z head=a9d6c629023b310939497a7fd2688b800e164b95 porcelain=124 corpus_arquivos=45

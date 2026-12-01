@@ -1,0 +1,6 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-29m pids=48592,25296,17056,48248
+AMOSTRA t=13:55:38 load=19% ram_livre=11276/32687 MB pid=17056:pid cpu=0% ram=7MB pid=48248:pid cpu=103% ram=119MB alheias= [QuantumEngine:14228=103%] [vmmemWSL:35472=41%]
+AMOSTRA t=13:55:40 load=38% ram_livre=11191/32687 MB pid=17056:pid cpu=0% ram=7MB pid=48248:pid cpu=103% ram=124MB alheias= [QuantumEngine:14228=103%] [Qoder#1:39580=72%]
+AMOSTRA t=13:55:42 load=37% ram_livre=11130/32687 MB pid=17056:pid cpu=0% ram=7MB pid=48248:pid cpu=96% ram=136MB alheias= [QuantumEngine:14228=106%] [Qoder#1:39580=35%]
+AMOSTRA t=13:55:44 load=23% ram_livre=11195/32687 MB pid=17056:pid cpu=0% ram=7MB pid=48248:pid cpu=102% ram=136MB alheias= [Code#4:43724=112%] [Qoder#1:39580=97%]
+AMOSTRA t=13:55:46 load=30% ram_livre=11154/32687 MB pid=17056:pid cpu=0% ram=7MB pid=48248:pid cpu=103% ram=136MB alheias= [QuantumEngine:14228=98%] [Qoder#1:39580=36%]
