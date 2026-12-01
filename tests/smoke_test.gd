@@ -34,14 +34,26 @@ const ARM_REMEMBER := 2
 # `full` se movem com a faixa de banco — na grade 4x4 duas celulas deixam de ser capim e
 # passam a areia (`1=478->476`, `4=159->161`); `rel16` continua o MESMO hash, e e ela a
 # testemunha de que a largura e local: as 16 colunas fora do traco nao viram nada.
-const BIOME_BASE_REL16_SHA := "f1fca48dc6d1db6e0ce0484ca5b16a8202ccedaafd0a0efcd1fc98d3ee71c9af"
-const BIOME_BASE_TOP_SHA := "46e8dbd528cb2d7c31aa9916be99c7dda365f0cf7eafece07185d9c9045b6fe4"
-const BIOME_BASE_TOP_HIST := "1=476 3=6 4=161 5=313 7=68"
+#
+# Re-pino da perna 29 (`GEN_VERSION` 5 -> 7): aqui a frase de cima **deixou de ser
+# verdade**, e é por isso que ela fica escrita em vez de reescrita. O relevo amostrado
+# das 16 colunas se moveu — `rel16` saiu de `f1fca48d...` — por UMA coluna só: `(44,12)`
+# cai hoje 4 blocos mais baixo (h=34 -> h=30) com o mesmo bloco de topo (id 1, capim),
+# conferido coluna a coluna pelo probe `.tools/_s29_rel16.gd` nos dois lados
+# (`.tools/_s29_rel16_base_075835.log` contra `.tools/_s29_rel16_branch_075835.log`).
+# O `hist` fecha com ela: `7=68 -> 58` copas a menos, `1=476 -> 484` capim a mais e
+# `4=161 -> 163` areia — `+8 +2 = 10 = -10`, sem sobra — e `3=6`/`5=313` nao se movem.
+# Ou seja: `rel16` continua sendo a testemunha de **localidade** (15 das 16 colunas nao
+# viram nada), mas nao mais de imobilidade, e um re-rome que mover duas dessas colunas
+# tem de ser lido como alargamento do corte, não como ruido do rio.
+const BIOME_BASE_REL16_SHA := "250a1d40d542818160a7546f1cc54af7ae2fd3e7d6a57bc35fc97fb6db8aabb7"
+const BIOME_BASE_TOP_SHA := "7225bb3a8d74c0a675ff92880806b14e495177a7bedad4725e9382d1ef0cdbed"
+const BIOME_BASE_TOP_HIST := "1=484 3=6 4=163 5=313 7=58"
 # A grade de cima e uma amostra: com 4 em 4 blocos ela nao viu nenhuma coluna mudar
 # quando o limiar de umidade foi de -0,30 para -0,50 de proposito, e passou verde
 # sobre um terreno trocado. Esta e a premissa inteira, byte por byte, e e ela que
 # morde.
-const BIOME_BASE_FULL_SHA := "21bc96792b73b75ae774b936222267c4d8ea659b612465c4534d021bdc23d142"
+const BIOME_BASE_FULL_SHA := "beee673182fc12328c23e32cacf6104f05cbf363e67a41af1ca8ac5faf48705d"
 
 var main: Node3D = null
 var _steps: Array = []
@@ -456,14 +468,60 @@ func _check_live() -> void:
 	# identidade aritmetica do laco duplo e valia antes com um circulo unico e com
 	# tres tocas -- nao decidia coesao nenhuma, e por isso continua aqui rotulada
 	# como o que e (pares TESTADOS). O que decide passou a ser `grupos`, os
-	# componentes do grafo lido pela propria sessao. `biggest >= 2` fica porque ele
-	# prova outra coisa: que o provedor chegou bindado ate o lobo (furo #16).
+	# componentes do grafo lido pela propria sessao.
+	#
+	# A segunda ponta da cobranca saiu daqui e entrou como MEMBROS de um componente,
+	# e o motivo e medida, nao adjetivo: `biggest >= 2` cobrava dois VIZINHOS lidos,
+	# e com `DEN_COUNT` = 3 tocas sobre `WOLF_COUNT` = 5 bichos a distribuicao do boot
+	# e 2/2/1 -- tres tocas, nenhuma delas com tres membros -- entao o numero pedido
+	# nao existe por construcao. Oito corridas na arvore do rio (as seis do lote da
+	# perna 29 mais tres desta) deram `maior_matilha_lida=1` com `grupos=3` e os
+	# quatro membros dos dois pares lendo cada um: `[lobo0(1) lobo1(1) lobo2(0)
+	# lobo3(1) lobo4(1)]`. O verde anterior vinha de um NASCIMENTO dentro da janela
+	# (a corrida de controle em `6f63a18` tinha `lobos_vivos=6` e `maior_matilha_lida=2`
+	# -- a cria entra na toca da mae e faz o terceiro membro). Cobrar dois vizinhos
+	# era cobrar sorte de parto; o que a premissa do furo #16 pede e que exista uma
+	# ARESTA lida no mundo vivo, e uma aresta existe quando um componente tem dois
+	# membros. O `maior_componente` sai andado do MESMO grafo que a sessao escreveu
+	# (`pack_of`), nao de distancia recalculada no teste; `grupos_lidos` sai do mesmo
+	# caminho e `grupos` continua impresso ao lado como testemunha de que os dois
+	# percorrem a mesma arista.
+	var arestas: Dictionary = {}
+	var tocas := ""
+	for w: Wolf in main.wolves:
+		if not w.alive:
+			continue
+		var lst: Array = []
+		for e: Dictionary in main.pack_of(w.identity):
+			lst.append(int(e["identity"]))
+		arestas[w.identity] = lst
+		tocas += "lobo%d(toca=%s) " % [w.identity, str(w.den)]
+	var vistos: Dictionary = {}
+	var grupos_lidos := 0
+	var maior_componente := 0
+	for id: int in arestas:
+		if vistos.has(id):
+			continue
+		grupos_lidos += 1
+		var pilha: Array = [id]
+		vistos[id] = true
+		var membros := 0
+		while pilha.size() > 0:
+			var atual: int = int(pilha.pop_back())
+			membros += 1
+			var lista: Array = arestas[atual]
+			for v: int in lista:
+				if arestas.has(v) and not vistos.has(v):
+					vistos[v] = true
+					pilha.append(v)
+		maior_componente = maxi(maior_componente, membros)
 	_check("alcateia existe na sessao real",
-			int(d["pack_pairs"]) == esperado and biggest >= 2 and grupos >= 2,
-			"pares_testados=%d  esperado=%d  maior_matilha_lida=%d  grupos=%d  separacao_tocas=%s  lobos_vivos=%d  vizinhos=[%s]" % [
-			int(d["pack_pairs"]), esperado, biggest, grupos,
+			int(d["pack_pairs"]) == esperado and maior_componente >= 2 and grupos_lidos >= 2,
+			"pares_testados=%d  esperado=%d  maior_componente=%d  grupos_lidos=%d  lobos_vivos=%d  vizinhos=[%s]  separacao_tocas=%s  grupos=%d  maior_matilha_lida=%d  tocas=[%s]" % [
+			int(d["pack_pairs"]), esperado, maior_componente, grupos_lidos, n_alive,
+			pack_lines.strip_edges(),
 			"sem_par" if sep_tocas < 0.0 else "%.1f m" % sep_tocas,
-			n_alive, pack_lines.strip_edges()])
+			grupos, biggest, tocas.strip_edges()])
 
 
 ## O gate do movimento, medido em ticks proprios e com a situacao montada. O engine
@@ -567,8 +625,29 @@ func _check_meshing() -> void:
 	# revisto verde na suíte do lote (`largo26_suite.log`). De novo: o rio troca o que o
 	# mundo contem, nao quem malha, e o que a checagem paga e a igualdade
 	# espelho==sessao==referencia.
-	_check("agua nao muda a malha", tri_a == 220910 and tri_b == 220910,
-		"base=220910  espelho=%d  sessao=%d" % [tri_a, tri_b])
+	# Terceiro re-pino, da perna 29 (`GEN_VERSION` 5 -> 7): o numero **desce** 942,
+	# 220.910 -> 219.968, e desce na arvore que mexe no mesher — esta perna escreve
+	# `src/world/voxel_world.gd` — entao ele e re-medido, nao defendido. A testemunha de
+	# que a conta e de mundo e a corrida do mesmo lote: `bioma_nao_altera_terreno` move o
+	# hash dos 1.048.576 voxels junto (log `.tools/_s29_suite_075424.log`,
+	# `espelho=219968  sessao=219968` contra a base `3faeb30` em
+	# `.tools/_s29_base29_suite.log`, `espelho=220910  sessao=220910`). O que a checagem
+	# continua pagando e o par: os dois mundos da mesma revisao tem o MESMO numero.
+	# Quarto re-pino, ainda da perna 29, agora do **corte da lamina** (e nao do mundo):
+	# 219.968 -> 219.696, uma queda de **272** = 136 paredes x 2 triangulos. A testemunha
+	# independente vem do gate da agua na mesma semente: `lamina_sem_parede_interna` mede
+	# os mesmos 136 pares de degrau no campo e conta `paredes_internas: 136 -> 0` com
+	# `vertices: 15172 -> 14628` (−544 = 136 x 4, uma face de cada lado da parede) em
+	# `docs/evidence/agua-realista-29/gate29_lamina_red2.out` e `gate29_lamina_verde2.out`.
+	# Diferente dos tres re-pinos acima, este numero se move **porque o mesher mudou**, nao
+	# porque o mundo mudou — e a prova de que nenhum voxel entra nem sai e a assinatura de
+	# terreno saindo **byte a byte igual** das duas corridas: a do lote anterior
+	# (`.tools/_s29_suite_repin_080135.log`) e a do corte
+	# (`docs/evidence/agua-realista-29/suite29_r2.out`), ambas com
+	# `full=beee673182fc...  rel16=250a1d40d542...  top=7225bb3a8d74...  hist=1=484 3=6 4=163 5=313 7=58`.
+	# O que a checagem paga continua sendo o par espelho==sessao==referencia.
+	_check("agua nao muda a malha", tri_a == 219696 and tri_b == 219696,
+		"base=219696  espelho=%d  sessao=%d" % [tri_a, tri_b])
 	_check_biome_nao_altera_terreno(_scratch)
 
 	var cx := 20
@@ -724,16 +803,31 @@ func _check_water_surface() -> void:
 
 	var topo := float(y) + 1.0 - VoxelWorld.WATER_TOP_DROP
 	var a := _water_attrs(mesh, wi, topo)
+	# O `COLOR.g` deixou de ser "blocos de agua abaixo do vertice" e passou a ser o
+	# **volume da coluna** em quartos sobre 16, que e o numero que o shader divide por
+	# 4 para achar a altura real do fundo (`water_surface.gd`: `COLOR.g * 4.0`). Uma
+	# celula sozinha no ar = 4 quartos = 0,25; o teto da banda sao 4 blocos (16 quartos
+	# = 1,0) porque abaixo disso a coluna ja nao cabe no quad de topo. A banda de 0,02
+	# e o degrau de um byte: o canal e 8 bits **truncados**, entao 0,25 chega 63/255.
+	# O `COLOR.r` do topo, desde a lamina, e `_ws_n/4` — uma celula isolada tem um canto
+	# molhado por vizinhanca, entao 0,25 com o mesmo degrau de byte. A banda e o que da
+	# dente ao `masc`: o valor constante velho (1.0) passa no corte e morre na banda.
 	_check("mascara_de_onda_do_bloco_isolado",
 		a["verts"] == 24 and a["tri"] == 12 and a["masc"] == 12 and a["fora"] == 0
-			and a["wall"] == 16 and a["gmax"] < 0.01,
-		"verts=%d  tri=%d  mascarados=%d  fora_do_plano=%d  verticais=%d  g_max=%.3f"
-			% [a["verts"], a["tri"], a["masc"], a["fora"], a["wall"], a["gmax"]])
+			and a["wall"] == 16 and a["gmax"] > 0.24 and a["gmax"] < 0.26
+			and a["rmin"] > 0.24 and a["rmax"] < 0.26,
+		"verts=%d  tri=%d  mascarados=%d  fora_do_plano=%d  verticais=%d  g_max=%.3f  r=%.3f..%.3f (1 bloco = 4/16, 1 coluna molhada por canto = 1/4)"
+			% [a["verts"], a["tri"], a["masc"], a["fora"], a["wall"], a["gmax"], a["rmin"], a["rmax"]])
 
 	# O segundo bloco em cima do primeiro: o de baixo passa a ter agua no vizinho de
 	# cima, entao a mascara dele e zero e a onda so existe no topo da coluna. Faces:
 	# 5 do de cima (fundo culling contra agua) + 5 do de baixo (topo idem) = 40
-	# vertices, 20 triangulos.
+	# vertices, 20 triangulos. No `COLOR.g` o segundo bloco **dobra** a coluna: 8 quartos
+	# sobre 16 = 0,5 contra os 0,25 de uma celula sozinha, e e o par que a checagem julga
+	# -- a coluna cresce, o canal cresce com ela, a onda continua so no topo (`masc` e
+	# `fora` nao se movem). Sob a definicao antiga (blocos de agua abaixo do vertice) o de
+	# baixo ficava em zero e o de cima em 0,25, e o teto do canal seria o fundo do mundo em
+	# vez do volume que o shader precisa para achar o leito (`COLOR.g * 4.0`).
 	var topo2 := float(y + 1) + 1.0 - VoxelWorld.WATER_TOP_DROP
 	_scratch.set_block(Vector3i(x, y + 1, z), BlockDefs.Block.WATER, false)
 	_scratch.build_chunk_mesh(_scratch.chunk_at(cell))
@@ -741,9 +835,10 @@ func _check_water_surface() -> void:
 	var b := _water_attrs(malha2, _water_surface_index(malha2, mat), topo2)
 	_check("coluna_de_agua_ondula_so_no_topo",
 		b["verts"] == 40 and b["tri"] == 20 and b["masc"] == 12 and b["fora"] == 0
-			and b["gmax"] > 0.15 and b["gmax"] < 0.35,
-		"verts=%d  tri=%d  mascarados=%d  fora_do_plano=%d  g_max=%.3f (1 bloco embaixo = 0,25)"
-			% [b["verts"], b["tri"], b["masc"], b["fora"], b["gmax"]])
+			and b["gmax"] > 0.49 and b["gmax"] < 0.51 and b["gmax"] > a["gmax"]
+			and b["rmin"] > 0.24 and b["rmax"] < 0.26,
+		"verts=%d  tri=%d  mascarados=%d  fora_do_plano=%d  g_max=%.3f  r=%.3f..%.3f (coluna de 2 blocos = 8/16, ainda 1 coluna molhada por canto)"
+			% [b["verts"], b["tri"], b["masc"], b["fora"], b["gmax"], b["rmin"], b["rmax"]])
 	_scratch_root.queue_free()
 	_scratch = null
 
@@ -764,10 +859,11 @@ func _water_surface_index(mesh: Mesh, mat: Material) -> int:
 ## Census do que a malharia escreveu nos tres canais do `COLOR` de um surface de agua.
 ## `topo` e o plano de topo esperado: todo vertice mascarado tem de estar exatamente
 ## nele, porque e o mesmo XZ que o quad de topo divide com as laterais (§3.2). O G e
-## lido com tolerancia: o canal e um byte por componente, entao 1/4 chega como
-## 64/255 = 0,25098.
+## lido com tolerancia porque o canal e um byte por componente **truncado**, nao
+## arredondado: 1/4 chega como 63/255 = 0,24706 (o 64/255 = 0,25098 que esta frase dizia
+## e o valor arredondado, que o mesher nunca escreveu).
 func _water_attrs(mesh: Mesh, wi: int, topo: float) -> Dictionary:
-	var out := {"verts": 0, "tri": 0, "masc": 0, "fora": 0, "wall": 0, "gmax": 0.0}
+	var out := {"verts": 0, "tri": 0, "masc": 0, "fora": 0, "wall": 0, "gmax": 0.0, "rmin": 2.0, "rmax": 0.0}
 	if mesh == null or wi < 0:
 		return out
 	var arr := mesh.surface_get_arrays(wi)
@@ -776,8 +872,19 @@ func _water_attrs(mesh: Mesh, wi: int, topo: float) -> Dictionary:
 	out["verts"] = verts.size()
 	out["tri"] = int(arr[Mesh.ARRAY_INDEX].size()) / 3
 	for k in verts.size():
-		if cols[k].r > 0.5:
+		# `r > 0.0` e a leitura nova; `r > 0.5` era a antiga. A razao nao e gosto: a
+		# perna 29 passou o `COLOR.r` do topo de "1.0 na celula de topo" para
+		# `_ws_n[ci] / 4.0` — quantas das quatro colunas vizinhas daquele canto estao
+		# molhadas, que e o que segura a lamina continua entre quadrados de alturas
+		# diferentes (§3.2 do dossie). Uma celula sozinha no ar vale 1/4 = 0,25, e o
+		# filtro de 0.5 passou a descartar justamente os vertices que a mascara deve
+		# contar. Por isso a checagem nao confia so no corte: cobra tambem a banda de
+		# `r`, que e o degrau de um byte em volta de 0,25. Com o valor constante antigo
+		# (1.0) a banda cai; com o canal nunca escrito (0.0) o `masc` cai.
+		if cols[k].r > 0.0:
 			out["masc"] = int(out["masc"]) + 1
+			out["rmin"] = minf(float(out["rmin"]), cols[k].r)
+			out["rmax"] = maxf(float(out["rmax"]), cols[k].r)
 			if absf(verts[k].y - topo) > 0.001:
 				out["fora"] = int(out["fora"]) + 1
 		if cols[k].b > 0.5:
@@ -1196,6 +1303,24 @@ func _ch_esperada(topo: float, y: float, fall: float) -> float:
 	return clampf(1.0 - (topo - y) / fall, 0.0, 1.0)
 
 
+## O recuo de UV do mesher, em TEXEIS, lido do arquivo em vez de re-digitado nesta folha:
+## `voxel_world.gd` escreve a mesma linha em dois lugares (o quad de face do `_emit_face` e o
+## do box de decoração) e a amostra do shader tem de caber dentro do MENOR dos dois. `sites`
+## vem junto porque recuo que diverge entre os dois é o defeito que esta folha não pode ver
+## por número nenhum — um `min` correto com dois valores diferentes já seria mentira.
+func _ch_inset_texels() -> Dictionary:
+	var out: Dictionary = {"sites": 0, "min": -1.0}
+	var txt: String = FileAccess.get_file_as_string("res://src/world/voxel_world.gd")
+	var re := RegEx.new()
+	re.compile("inset:\\s*float\\s*=\\s*([0-9.]+)\\s*/\\s*float\\(VoxelAtlas\\.GRID\\s*\\*\\s*VoxelAtlas\\.TILE\\)")
+	for m: RegExMatch in re.search_all(txt):
+		var v: float = float(m.get_string(1))
+		out["sites"] = int(out["sites"]) + 1
+		if float(out["min"]) < 0.0 or v < float(out["min"]):
+			out["min"] = v
+	return out
+
+
 func _check_opaque_surface() -> void:
 	_ch_scratch_root = Node3D.new()
 	add_child(_ch_scratch_root)
@@ -1248,6 +1373,30 @@ func _check_opaque_surface() -> void:
 		"verts=%d  rgb_iguais=%d  a_min=%.3f  a_max=%.3f  surface=%d" % [
 			int(_ch_op["verts"]), int(_ch_op["rgb"]), float(_ch_op["a_min"]),
 			float(_ch_op["a_max"]), oi])
+
+	# --- torção de UV da Fase 5, com o teto lido do mesher e não re-digitado aqui.
+	#
+	# A SAMPLE `torc` anda em TEXÉIS do atlas e o recuo do `_emit_face` é o único teto que
+	# existe para ela: amostrar além do slot põe o tile do bloco vizinho dentro do pixel, que
+	# é exatamente a classe de defeito que o atlas já tem em `generate_mipmaps(false)` sem
+	# tratamento de borda (furo #68) — esta perna não acrescenta mip, então o recuo é a
+	# testemunha local. Zerado o ganho a linha volta a ser o UV exato da Fase 2, e quem subir
+	# `torc` acima do recuo vê esta checagem vermelha com os dois números impressos.
+	#
+	# `material_px` entra na conjunção porque sem ele a checagem passaria pelo motivo errado:
+	# o default do uniforme é 128 e `GRID × TILE` é 128, então um `params()` que esquecesse a
+	# chave daria verde por coincidência de número, não por fiação.
+	var ins: Dictionary = _ch_inset_texels()
+	var torc: float = float(_ch_static(scr, "torc_texels"))
+	var px: float = float(VoxelAtlas.GRID * VoxelAtlas.TILE)
+	var mpx: float = -1.0
+	if mat != null and mat is ShaderMaterial:
+		mpx = float((mat as ShaderMaterial).get_shader_parameter("atlas_px"))
+	_check("torcao_de_uv_nao_cruza_o_tile",
+		int(ins["sites"]) >= 1 and float(ins["min"]) > 0.0 and torc > 0.0
+				and torc < float(ins["min"]) and is_equal_approx(mpx, px),
+		"torc=%.3f  inset=%.3f  sites=%d  atlas_px=%.0f  material_px=%.0f" % [
+			torc, float(ins["min"]), int(ins["sites"]), px, mpx])
 
 
 func _check_weather_exposure() -> void:

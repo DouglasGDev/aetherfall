@@ -254,6 +254,16 @@ func _ready() -> void:
 	add_child(water_fx)
 	water_fx.setup(world, player)
 
+	# O escoamento produz e o FX desenha, e os dois se apontam aqui — depois dos dois `setup`,
+	# porque nem o `WaterFx` tem pool antes do boot nem o `WaterSim` tem fila antes do
+	# `setup_world`. `queda_sink` e a porta de ida (a coluna que perdeu água vira salpico, anel e
+	# branco no shader); `flow` é a de volta (o campo de aeração colhido uma vez por quadro).
+	# Numa sessão montada à mão sem `setup_water_flow` o sink fica ausente, que é como o próprio
+	# `WaterSim` já trata a ausência (`stats()["queda_sink"] == false`).
+	if water_sim != null:
+		water_sim.queda_sink = Callable(water_fx, "queda_na_agua")
+		water_fx.flow = water_sim
+
 	# O clima entra aqui porque o sink escreve no material, e o material so existe depois
 	# de `world.setup_world` → `_build_materials`, que rodou la em cima.
 	weather = Weather.new()

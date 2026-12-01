@@ -37,6 +37,15 @@ const AIR_ACCEL: float = 11.0
 const FRICTION: float = 13.0
 const JUMP_SPEED: float = 8.2
 const SWIM_UP_SPEED: float = 3.6
+# Arrasto da agua sobre a velocidade RELATIVA ao fluxo, em 1/s. Tres razoes que ja existem
+# no codigo decidem o numero, nenhuma e gosto: (a) tem de ficar ABAIXO de FRICTION/WALK_SPEED
+# (13/4,3 = 3,02) para o pe no leito continuar mandando -- o atrito do chao atua na ABSOLUTA e
+# por passo derruba 0,65 m/s contra os 0,077 que uma correnteza de 1 m/s reconquista, entao um
+# corpo plantado nao e varrido SEM constante nova de "agarrar no fundo"; (b) tem de ficar
+# ABAIXO do ganho do nadador (AIR_ACCEL/WALK_SPEED = 2,56 /s) para quem rema manter autoridade
+# sobre o proprio corpo; (c) 1/1,6 = 0,63 s de e-fold e o "ser levado" que se ve: em 2 s a
+# relativa cai a 4 % e o corpo anda ~1,4 m por metro de correnteza.
+const WATER_DRAG: float = 1.6
 const COYOTE_TIME: float = 0.12
 const JUMP_BUFFER: float = 0.15
 const ATTACK_DAMAGE: float = 14.0
@@ -390,7 +399,13 @@ func _update_avatar(delta: float) -> void:
 	if fp != avatar.first_person:
 		avatar.set_first_person(fp)
 	viewmodel.visible = fp
-	avatar.walk_speed = Vector3(body.velocity.x, 0.0, body.velocity.z).length()
+	# A passada segue o corpo RELATIVO a agua: ser levado por uma correnteza com o pe fora do
+	# fundo e deslocamento sem passo -- com a absoluta aqui, um corpo arrionado rio abaixo
+	# ganoparia as pernas parado, e o rig de nado e gateado pelo mesmo `walk_speed`.
+	var horiz := Vector3(body.velocity.x, 0.0, body.velocity.z)
+	if body.in_water:
+		horiz -= _water_flow()
+	avatar.walk_speed = horiz.length()
 	avatar.vertical = body.velocity.y
 	avatar.on_ground = body.on_ground
 	avatar.in_water = body.in_water
@@ -432,6 +447,19 @@ func _wish_direction() -> Vector3:
 	return dir
 
 
+## A correnteza onde o corpo esta, em metros por segundo de mundo no plano XZ -- a MESMA
+## grandeza que o shader usa para rolar a textura, nao um numero de render: `water_cell_vel`
+## e `downstream_of` x `flow_at`, 0,18 a 1,0 dentro do canal e 0 fora dele. Lida na CELULA do
+## pe e nao no canto: `water_corner_vel` existe para o advectar do shader ser continuo entre
+## quads vizinhos, nao para suavizar forca -- e um corpo ocupa uma celula por vez.
+func _water_flow() -> Vector3:
+	if world == null:
+		return Vector3.ZERO
+	var c := Coords.to_block(body.feet_pos)
+	var w: Vector2 = world.water_cell_vel(c.x, c.z)
+	return Vector3(w.x, 0.0, w.y)
+
+
 func _apply_horizontal(wish: Vector3, delta: float) -> void:
 	var speed := WALK_SPEED
 	if crouching and body.on_ground:
@@ -439,6 +467,30 @@ func _apply_horizontal(wish: Vector3, delta: float) -> void:
 	elif sprinting and not body.in_water:
 		speed = SPRINT_SPEED
 	var v := body.velocity
+	if body.in_water:
+		# Composicao galileana: `body.velocity` e do corpo no MUNDO, a correnteza e o transporte
+		# da agua, e o arrasto so existe sobre a RELATIVA entre as duas. Somar `flow` a cada
+		# passo seria empurrar sem nunca deixar a agua segurar o corpo -- daqui vem o fluxo de
+		# puxe: quem nada contra sai do lugar rio abaixo, quem se entrega anda com a lamina. O
+		# ramo roda ANTES do `on_ground` de proposito: com o pe no leito o atrito do chao,
+		# aplicado na ABSOLUTA, vence o arrasto por aritmetica. Fora do chao o ramo e o unico
+		# escritor horizontal (o `return` fecha o caminho do ramo do ar, que leraria a ABSOLUTA
+		# e desmarcaria o transporte dois quadros depois de ele aparecer).
+		var flow := _water_flow()
+		var rel := Vector2(v.x - flow.x, v.z - flow.z)
+		if wish == Vector3.ZERO:
+			rel *= exp(-WATER_DRAG * delta)
+		else:
+			# o nadador aponta a RELATIVA para `wish * speed` com o mesmo ganho do ramo do ar:
+			# na agua nao ha chao que empurre, entao o controle dele e a velocidade que a casa
+			# ja usa fora do solo, e a correnteza volta no fim do ramo como transporte
+			var alvo := Vector2(wish.x, wish.z) * speed
+			rel = rel.lerp(alvo, clampf(AIR_ACCEL * delta / speed, 0.0, 1.0))
+		v.x = rel.x + flow.x
+		v.z = rel.y + flow.y
+		if not body.on_ground:
+			body.velocity = v
+			return
 	if body.on_ground:
 		var horiz := Vector3(v.x, 0.0, v.z)
 		if _roll_time > 0.0:
