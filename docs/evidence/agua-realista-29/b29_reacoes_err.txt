@@ -1,0 +1,18 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+   GDScript backtrace (most recent call first):
+       [0] _test_extensao_carrega_classe (res://tests/aether_reactions_test.gd:5864)
+       [1] _run (res://tests/aether_reactions_test.gd:372)
+       [2] _run_all (res://tests/aether_reactions_test.gd:363)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+   GDScript backtrace (most recent call first):
+       [0] _test_extensao_carrega_classe (res://tests/aether_reactions_test.gd:5864)
+       [1] _run (res://tests/aether_reactions_test.gd:372)
+       [2] _run_all (res://tests/aether_reactions_test.gd:363)

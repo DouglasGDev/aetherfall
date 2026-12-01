@@ -1,0 +1,18 @@
+MED_RUN inicio=2026-11-29T17:39:28Z braco=b29_reacoes args=--script tests/aether_reactions_test.gd
+HEAD=3faeb30f649917c5a35a890235f1bae591589a78
+amostrador: proj=C:\Aetherfall (binario mora fora da raiz da worktree)
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+d06db7d1c26242742dec07f8fa8ba367 *src/entities/wolf.gd
+a3b24e02a389d46e3afd60ad639e980b *src/main.gd
+47315fa1d8c3ba11e7b551f442d884e1 *tests/aether_reactions_test.gd
+--- md5 depois ---
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+d06db7d1c26242742dec07f8fa8ba367 *src/entities/wolf.gd
+a3b24e02a389d46e3afd60ad639e980b *src/main.gd
+47315fa1d8c3ba11e7b551f442d884e1 *tests/aether_reactions_test.gd
+REAL_EXIT=1
+MED_RUN fim=2026-11-29T17:43:04Z

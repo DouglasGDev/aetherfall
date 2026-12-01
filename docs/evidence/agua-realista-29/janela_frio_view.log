@@ -1,0 +1,99 @@
+STAMP_before utc=2026-11-29T15:07:33Z head=3faeb30f649917c5a35a890235f1bae591589a78 src_tree=2adb0fe00982f0c84a5a3cf046bb83dbd4fff312 tests_tree=bfd5044bf77b90a7be4ce7af3931d599c9d252ce porcelain=8
+5b3a8fdcc96bbb1e137dcd4d59abe3f4 *.tools/_s29_view.gd
+7190c040caed451cdce44ae0bcede3ab *src/rendering/water_fx.gd
+9bab8c57908345c701dde8c63faf5e1e *src/world/water_surface.gd
+9bab8c57908345c701dde8c63faf5e1e *src/world/water_surface.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+af_mind_runtime  ausente (runtime)  sem runtime do llama em C:/Aetherfall/.qoder/worktrees/agua-realista-29/.tools/llama/runtime
+SONDA tag=frio frames_ate_pronto=1 pending=0
+SONDA tag=frio tronco=250 ultimo=(72,44)
+SONDA tag=frio LUZ energia=1.60 sombras=true rot=(-42.0,55.0,0.0) alcance=80 para_o_sol=(0.61,0.67,0.43)
+SONDA tag=frio LUZ ambiente=3 amb_energia=0.85 tonemap=2 neblina=true dens=0.0060 ceu=sim
+SONDA tag=frio vista=graze k=175/250 c=(30,12) topo=31 leito=26 olho=(28.50,33.20,11.50) mira=(36.50,27.00,14.50) dir=(0.94,0.35)
+SONDA tag=frio vista=graze olho_coluna=(28,11) espelho_olho=31 acima=1.20 bloco_olho=0 submerso=nao
+SONDA tag=frio vista=graze grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=1.20
+SONDA tag=frio vista=graze perfil= (30,12)t26/31 (31,12)t26/31 (32,12)t26/31 (32,13)t26/31 (33,13)t26/31 (34,13)t26/31 (34,14)t26/31 (35,14)t26/31 (36,14)t26/31 (37,14)t26/31
+SONDA tag=frio vista=graze raios=AAAaaAAAaaAAAAaAAAAa agua=20(14 sol/6 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.44 agua_ate_rocha=2.44
+SONDA tag=frio vista=graze niveis=1 degraus=0/103 maior_salto=0.00 secas=24
+SONDA tag=frio vista=graze planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88   -    -   |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88   -   |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -    -    -  31.88 31.88 31.88 31.88 31.88  |  -    -    -    -    -    -    -  31.88 31.88  |  -    -    -    -    -    -    -    -    -   |
+SONDA tag=frio vista=graze CORTE centro=(28,11) fluxo=(0.95,0.32) desloc:topo/leito/agua=
+SONDA tag=frio vista=graze -7:31/-1/-1 -6:31/-1/-1 -5:31/-1/-1 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:32/-1/-1 3:33/-1/-1 4:34/-1/-1 5:35/-1/-1 6:41/-1/-1 7:42/-1/-1
+SONDA tag=frio vista=graze caixa=900x380@180,300 amostras=342000 ge1=211043 ge3=153171 fracao_ge3=0.4479 media=(0.344208,0.491936,0.398310) dt=0.601
+SONDA tag=frio vista=plana k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,32.70,20.50) mira=(56.50,27.00,29.50) dir=(0.22,0.98)
+SONDA tag=frio vista=plana olho_coluna=(54,20) espelho_olho=31 acima=0.70 bloco_olho=0 submerso=nao
+SONDA tag=frio vista=plana grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=0.70
+SONDA tag=frio vista=plana perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=frio vista=plana raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.28 agua_ate_rocha=2.28
+SONDA tag=frio vista=plana niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+SONDA tag=frio vista=plana planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -  31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=frio vista=plana CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=frio vista=plana -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=frio vista=plana caixa=900x380@180,300 amostras=342000 ge1=263955 ge3=235438 fracao_ge3=0.6884 media=(0.583272,0.743489,0.706681) dt=0.594
+SONDA tag=frio vista=boca k=240/250 c=(64,43) topo=28 leito=23 olho=(62.50,33.00,42.50) mira=(71.50,22.00,44.50) dir=(0.98,0.22)
+SONDA tag=frio vista=boca olho_coluna=(62,42) espelho_olho=29 acima=3.00 bloco_olho=0 submerso=nao
+SONDA tag=frio vista=boca grade_topo_agua=29 plano_real=30.00 olho_acima_do_plano=3.00
+SONDA tag=frio vista=boca perfil= (64,43)t23/28 (65,43)t23/28 (66,43)t22/27 (66,44)t22/27 (67,44)t22/27 (68,44)t22/27 (69,44)t22/27 (70,44)t21/26 (71,44)t21/26 (72,44)t-1/26
+SONDA tag=frio vista=boca raios=AAAAAAASASASSSSSSaaS agua=11(9 sol/2 sombra) pedra_sol=9 pedra_sombra=0 ceu=0 lamina_media=1.25 agua_ate_rocha=1.25
+SONDA tag=frio vista=boca niveis=5 degraus=10/100 maior_salto=1.00 secas=22
+SONDA tag=frio vista=boca planos=31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88   -  29.88 30.88   -  30.88 30.88 30.88  |31.88 31.88   -  29.88 29.88 28.88   -    -    -   |31.88 31.88   -    -    -  28.88 28.88 28.88 27.88  |31.88 31.88   -    -    -    -  28.88 28.88 27.88  |31.88 31.88   -    -    -    -  28.88 28.88 28.88  |  -  31.88   -    -    -    -  28.88 28.88 28.88  |
+SONDA tag=frio vista=boca CORTE centro=(62,42) fluxo=(0.71,0.71) desloc:topo/leito/agua=
+SONDA tag=frio vista=boca -7:29/29/31 -6:29/29/31 -5:29/29/31 -4:29/29/31 -3:29/29/31 -2:29/-1/-1 -1:29/-1/-1 0:24/24/30 1:30/-1/-1 2:30/-1/-1 3:31/-1/-1 4:30/30/32 5:32/-1/-1 6:32/-1/-1 7:33/-1/-1
+SONDA tag=frio vista=boca caixa=900x380@180,300 amostras=342000 ge1=110993 ge3=86233 fracao_ge3=0.2521 media=(0.511041,0.650044,0.530079) dt=0.600
+SONDA tag=frio vista=perto k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,33.05,20.50) mira=(56.50,27.00,24.50) dir=(0.45,0.89)
+SONDA tag=frio vista=perto olho_coluna=(54,20) espelho_olho=31 acima=1.05 bloco_olho=0 submerso=nao
+SONDA tag=frio vista=perto grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=1.05
+SONDA tag=frio vista=perto perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=frio vista=perto raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.03 agua_ate_rocha=2.03
+SONDA tag=frio vista=perto niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+SONDA tag=frio vista=perto planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -  31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=frio vista=perto CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=frio vista=perto -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=frio vista=perto caixa=900x380@180,300 amostras=342000 ge1=238011 ge3=174038 fracao_ge3=0.5089 media=(0.386378,0.538454,0.419534) dt=0.600
+SONDA tag=frio vista=pique k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,34.20,20.50) mira=(54.50,27.00,21.50) dir=(0.00,1.00)
+SONDA tag=frio vista=pique olho_coluna=(54,20) espelho_olho=31 acima=2.20 bloco_olho=0 submerso=nao
+SONDA tag=frio vista=pique grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=2.20
+SONDA tag=frio vista=pique perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=frio vista=pique raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+SONDA tag=frio vista=pique niveis=1 degraus=0/155 maior_salto=0.00 secas=2
+SONDA tag=frio vista=pique planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=frio vista=pique CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=frio vista=pique -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=frio vista=pique caixa=900x380@180,300 amostras=342000 ge1=200861 ge3=128932 fracao_ge3=0.3770 media=(0.443423,0.637826,0.468944) dt=0.599
+SONDA tag=frio vista=beira k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,35.50,20.50) mira=(56.50,32.00,27.50) dir=(0.27,0.96)
+SONDA tag=frio vista=beira olho_coluna=(54,20) espelho_olho=31 acima=3.50 bloco_olho=0 submerso=nao
+SONDA tag=frio vista=beira grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=3.50
+SONDA tag=frio vista=beira perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=frio vista=beira raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+SONDA tag=frio vista=beira niveis=1 degraus=0/157 maior_salto=0.00 secas=1
+SONDA tag=frio vista=beira planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=frio vista=beira CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=frio vista=beira -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=frio vista=beira caixa=900x380@180,300 amostras=342000 ge1=230402 ge3=159874 fracao_ge3=0.4675 media=(0.507109,0.683966,0.562893) dt=0.583
+SONDA tag=frio vista=espelho k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,32.45,20.50) mira=(58.50,32.00,35.50) dir=(0.26,0.97)
+SONDA tag=frio vista=espelho olho_coluna=(54,20) espelho_olho=31 acima=0.45 bloco_olho=0 submerso=nao
+SONDA tag=frio vista=espelho grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=0.45
+SONDA tag=frio vista=espelho perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=frio vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+SONDA tag=frio vista=espelho niveis=1 degraus=0/158 maior_salto=0.00 secas=1
+SONDA tag=frio vista=espelho planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=frio vista=espelho CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=frio vista=espelho -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=frio vista=espelho caixa=900x380@180,300 amostras=342000 ge1=248961 ge3=186470 fracao_ge3=0.5452 media=(0.466728,0.617518,0.595834) dt=0.588
+SONDA tag=frio fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+SONDA tag=frio water_flow={ "queued": 0, "events": 6, "reads": 246, "writes_total": 3, "writes_last_tick": 0, "worst_writes": 1, "flow_per_tick": 24, "cols_last_tick": 0, "worst_cols": 14, "max_cols_per_tick": 16, "falls": 0, "spreads": 73, "transfers": 73, "refusals": 54, "overflow": 0, "retomas": 0, "source_subs": 93, "drain_subs": 0, "subs_holding": -3, "subs_dropped": 0, "sub": 8, "min_drop_sub": 2, "level_subs": 32, "alvo_cols": 1540, "step": 124 }
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)

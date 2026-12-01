@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+IMAGEM base=1280x720  lamina=1280x720  caixa=900x380@180,300  limite=12 niveis  run_min=16
+MASCARA colhida no braço precut e aplicada aos dois | pixeis_na_caixa=342000 agua=319696 (0.9348)
+precut | run_ok=862 pares=316640 transicoes=21613 por_linha=25.073 max_por_linha=117 (linha 4) maior_pausa_px=330
+precut | hist_pausa_px(16em) 0:15520 16:3420 32:1322 48:412 64:182 80:91 96:60 112:22 128:28 144:25 160:23 176:12 192:19 208:9 224:9 240:5 256:33 272:24 288:15 320:2 
+corte | run_ok=862 pares=316640 transicoes=22982 por_linha=26.661 max_por_linha=119 (linha 4) maior_pausa_px=330
+corte | hist_pausa_px(16em) 0:16773 16:3563 32:1377 48:365 64:154 80:112 96:82 112:53 128:11 144:4 160:4 176:1 192:15 208:5 224:28 240:6 256:20 272:12 288:15 320:2 

@@ -1,0 +1,8 @@
+MED_RUN inicio=2026-11-29T17:14:49Z braço=suite29_lamina_run1
+HEAD=3faeb30f649917c5a35a890235f1bae591589a78
+binario=/c/Aetherfall/.tools/Godot_v4.7.2-stable_win64_console.exe (FORA da raiz da worktree - proj do amostrador = C:\Aetherfall)
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+d96404295be34eb018b9b24963554cb3 *tests/smoke_test.gd
+5aacbfc46b5ca46dd8924c8e01153d27 *tests/water_world_test.gd

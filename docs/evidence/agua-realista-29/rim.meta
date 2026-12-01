@@ -1,0 +1,10 @@
+STAMP utc=2026-11-29T17:53:15Z head=3faeb30f649917c5a35a890235f1bae591589a78
+32b13be8602d30d5e82cb7a28501311d *src/world/voxel_world.gd
+9bab8c57908345c701dde8c63faf5e1e *src/world/water_surface.gd
+1bc57b7b67e4bb7656560501f4fa7646 *src/world/world_gen.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+a2cf09a79e0f166fae68ff4aae517117 *src/world/voxel_atlas.gd
+a5e720d3788f776884f40d3f7354a092 *.tools/_s29_view.gd
+8
+NOTE head= e igual nas duas arvores (3faeb30); o que distingue o braco e o md5 de voxel_world.gd + water_surface.gd acima. Casca: C:/Aetherfall/.tools/_s29_arm.ps1 -proj C:\Aetherfall (pre-corte). Amostrador compartilha o binario (C:\Aetherfall\.tools) entre os bracos; corridas seriais, entao o pid amostrado e da corrida viva.
+NOTE re-arquivado: o primeiro pick do acha_degrau caiu na borda do mundo (col=(0,15), x=0) e metade do quadro e vazio. As testemunhas _rim continuam validas como numero, mas o par de foto do corte roda com a guarda de borda.

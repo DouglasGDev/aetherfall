@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CAIXA 900x380@180,300 de 1280x720 | limite=12 niveis | alisa=4 (janela 9 px) | fra_costura=0.25
+MASCARA (precut_a, G > R + 6 niveis) | agua=319696/342000 (0.9348 da caixa)
+precut | literal_1quadro_sem_alisar=21794
+precut | H pares=318352 transicoes=1609 por_linha=10.946 linhas=147 max=66(linha 379) maior_pausa_px=285
+precut | hist_pausa_px(16em) 0:1282 16:44 32:80 48:22 64:3 80:5 96:8 112:1 144:5 160:1 192:1 240:7 272:3 
+precut | V pixels_de_borda=27959/318171 linhas_de_costura=2/380
+corte | literal_1quadro_sem_alisar=23178
+corte | H pares=318352 transicoes=1856 por_linha=10.982 linhas=169 max=67(linha 379) maior_pausa_px=390
+corte | hist_pausa_px(16em) 0:1479 16:40 32:77 48:24 64:5 80:7 96:8 112:1 128:2 144:5 160:1 176:12 192:3 208:5 240:9 256:6 304:1 384:2 
+corte | V pixels_de_borda=29472/318171 linhas_de_costura=2/380

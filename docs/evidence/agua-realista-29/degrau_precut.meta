@@ -1,0 +1,25 @@
+STAMP utc=2026-11-29T17:55:51Z head=3faeb30f649917c5a35a890235f1bae591589a78 braco=pre-corte arvore=C:\Aetherfall
+32b13be8602d30d5e82cb7a28501311d *src/world/voxel_world.gd
+9bab8c57908345c701dde8c63faf5e1e *src/world/water_surface.gd
+1bc57b7b67e4bb7656560501f4fa7646 *src/world/world_gen.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+a2cf09a79e0f166fae68ff4aae517117 *src/world/voxel_atlas.gd
+fb2212884faa14f270b2bd17205de7c9 *.tools/_s29_view.gd
+ Casca=C:/Aetherfall/.tools/_s29_arm.ps1 -proj C:\Aetherfall. O que distingue o braco do corte (mesmo head) e o md5 de voxel_world.gd + water_surface.gd. Amostrador filtra por ExecutablePath em C:\Aetherfall\.tools, binario compartilhado; corridas seriais, pid amostrado = corrida viva. Guarda nova no probe: par na casca do mapa e descartado (rim.meta e a testemunha do pick anterior).
+STAMP-2 utc=2026-11-29T17:57:37Z probe=c5d4aa7b437226b89a944cc76a04bdd9 (criterio trocado de maior salto para lamina mais larga; a corrida anterior do mesmo braco esta arquivada como cabeca_view.out, k=2, canal de 1 celula, media=(0.847,0.879,0.921) = pedra nao agua)
+STAMP-3 (pre-corr) 2026-11-29T18:5xZ par degrau com o criterio novo (molhadas no disco de raio 3)
+  probe=c5d4aa7b437226b89a944cc76a04bdd9 (ambas as arvores, --check-only exit 0)
+  ranker=_s29_rank.out: tronco=250 pares=27 na_borda=17 -> k=229 col=(60,36)->(61,36) salto=1.000 faixa=9 molhadas=49/49
+  A pre-cut  C:/Aetherfall            voxel_world=32b13be8602d30d5e82cb7a28501311d water_surface=9bab8c57908345c701dde8c63faf5e1e
+  B corte    worktree agua-realista-29 voxel_world=a86b0918963297ed9799544b4e4ff26d water_surface=4ab1ebd90e71cf7b156866e5586fec49
+  identicos: world_gen=1bc57b7b67e4bb7656560501f4fa7646 water_sim=948fb9e58450a494f102089b13cd56e9
+  guarda: Win32_Process Name LIKE '%odot%' = vazio antes do par
+STAMP-3 (pos-corr) md5 dos quatro arquivos conferidos identicos ao de antes (par nao escreveu arvore):
+  A 32b13be8602d30d5e82cb7a28501311d / 9bab8c57908345c701dde8c63faf5e1e   B a86b0918963297ed9799544b4e4ff26d / 4ab1ebd90e71cf7b156866e5586fec49   probe c5d4aa7b437226b89a944cc76a04bdd9
+  SHADER ERROR=0 SCRIPT ERROR=0 nos quatro out/err dos dois bracos (GPU real ligada)
+  A: DEGRAU k=229/250 pares=27 na_borda=17 descartados=10 | raios=AAAA(20) agua=20(20 sol/0 sombra) pedra_sol=0 ceu=0 | niveis=2 degraus=8/162 maior_salto=1.00 secas=0 | fracao_ge3=0.2776 media=(0.481105,0.669615,0.506470)
+  B: DEGRAU k=229/250 (MESMO k, MESMO perfil, MESMA grade de planos) | raios=AAAA(20) agua=20(20 sol/0 sombra) pedra_sol=0 ceu=0 | niveis=2 degraus=8/162 maior_salto=1.00 secas=0 | fracao_ge3=0.2948 media=(0.471717,0.667456,0.486945)
+  pngs A a=0d7077929abead13d585789fd26f1d17 b=502135c6fd778389fbc23a942ee648d2 | B a=aff2056284436cc82be2417c42191d9f b=cb849b7d4f7b48a9bf128b441acabd79 (quatro hashes distintos: os dois bracos animam e diferem)
+  testemunha de janela PARCIAL, e isso e dito, nao escondido: A=36 amostras/6 com pid (26052 cpu 93-133% ram 440MB = o motor; 44296 = o console launcher), B=45 amostras/5 com pid; o binario mora em C:/Aetherfall/.tools nos dois bracos, entao o filtro -proj e o mesmo e a separacao e SERIAL, nao por caminho (#53, mesma face).
+  concorrente na janela dos dois lados: QuantumEngine (app de audio JBL) em 100+-5% de um nucleo em 26 das 36 amostras de A. Nada aqui e regua de timing, e pixel, entao a fracao_ge3 se compara como ordem de grandeza, nao como veredito.
+  veredito lido nas quatro imagens: em A a lamina tem parede vertical ENTRE colunas molhadas vizinhas (o 'bloco de agua' do print do dono); em B a parede interna sumiu e o degrau virou rampa continua, com o brilho do sol corrido para outro lugar porque a normal agora e a da rampa. O que continua em degrau e a BEIRA (agua x terra seca), onde a parede e a unica face que fecha o volume -- e ela fica por decisao, nao por sobra.

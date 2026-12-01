@@ -1,0 +1,25 @@
+MED_RUN inicio=2026-11-29T14:31:32Z braco=suite29_corte_b cena=smoke_test.tscn
+HEAD=3faeb30f649917c5a35a890235f1bae591589a78
+src_tree=2adb0fe00982f0c84a5a3cf046bb83dbd4fff312 tests_tree=bfd5044bf77b90a7be4ce7af3931d599c9d252ce porcelain=8
+amostrador: proj=C:\Aetherfall (binario mora fora da raiz da worktree - filtragem por ExecutablePath so casa la)
+md5 ja com caminho absoluto (conserto da falha 1 da corrida a); o STAMP ainda sai em hora LOCAL
+vestida de "Z" -- 14:31:32Z contra o amostrador t=18:31:29 da mesma janela. A ponta do FIM
+(linha 42 do wrapper) so foi corrigida depois desta corrida, e a testemunha limpa e a c.
+
+--- md5 antes ---
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+1bc57b7b67e4bb7656560501f4fa7646 *src/world/world_gen.gd
+a2cf09a79e0f166fae68ff4aae517117 *src/world/voxel_atlas.gd
+742d294bc2240a2373f3de50ee8ddb91 *tests/smoke_test.gd
+--- md5 depois (identicos ao antes: nenhum arquivo de codigo se moveu durante a corrida) ---
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+1bc57b7b67e4bb7656560501f4fa7646 *src/world/world_gen.gd
+a2cf09a79e0f166fae68ff4aae517117 *src/world/voxel_atlas.gd
+742d294bc2240a2373f3de50ee8ddb91 *tests/smoke_test.gd
+
+FIM fim=2026-11-29T14:32:45Z exit= (idem a: exit de wrapper nao e exit do programa)
+rodape: == 278 checagens  3 falhas  71.5 s de teste ==

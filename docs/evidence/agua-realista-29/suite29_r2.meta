@@ -1,0 +1,16 @@
+MED_RUN inicio=2026-11-29T17:15:23Z braco=suite29_r2 cena=smoke_test.tscn
+HEAD=3faeb30f649917c5a35a890235f1bae591589a78
+amostrador: proj=C:\Aetherfall (binario mora fora da raiz da worktree - liicao por ExecutablePath so casa la)
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+d96404295be34eb018b9b24963554cb3 *tests/smoke_test.gd
+5aacbfc46b5ca46dd8924c8e01153d27 *tests/water_world_test.gd
+REAL_EXIT=1
+--- md5 depois ---
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+d96404295be34eb018b9b24963554cb3 *tests/smoke_test.gd
+5aacbfc46b5ca46dd8924c8e01153d27 *tests/water_world_test.gd
+MED_RUN fim=2026-11-29T17:16:41Z

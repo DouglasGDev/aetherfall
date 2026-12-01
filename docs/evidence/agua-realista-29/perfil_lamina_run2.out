@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SEED=20261116 GEN_VERSION=7 pronto=true colunas_molhadas=3584
+CAMPO q_mod_4=0:3584 nivel_q=[108..216] em_blocos=[27.0..54.0]
+CAMPO bot=15:46 16:141 17:169 18:185 19:199 20:190 21:185 22:205 23:212 24:197 25:183 26:151 27:142 28:34 29:4 30:67 31:652 32:75 33:5 34:39 35:41 36:35 37:3 38:18 39:5 40:30 41:60 42:2 43:2 44:55 45:2 46:11 47:65 48:145 49:12 50:5 51:4 52:5 53:3
+ADJ tronco=1540 de_3584 pares_molhados=6683
+ADJ d_q_pares_canal 0:2560 4:136
+ADJ d_q_pares_resto 0:3987
+ADJ pior_q=4 em_blocos=1.0 par=1,8(32)->1,9(33)
+ADJ pior_lateral_q=4 em_blocos=1.0 par=1,8(32)->1,9(33) ds=0,8
+CANTO lidos=66564 (129x129) molhados=4061
+CANTO n_molhadas_por_canto 0:12580 1:273 2:402 3:285 4:3101
+CANTO span_q 0:3899 4:147 8:11 12:4 pior_span_q=12
+CANTO com_clamp=4 fracao=0.00098497906919 media_mordida_bloco=0.5
+CANTO mordida_q 2:4 pior=2 em=71,39 n=2 span_q=12 media=29.380 piso=30
+CANTO mordida_bits 9:4
+CANTO mordida_em 71,39(bits=9 n=2 span=12 media=29.38 piso=27..30) 70,40(bits=9 n=2 span=12 media=29.38 piso=27..30) 69,41(bits=9 n=2 span=12 media=29.38 piso=27..30) 68,42(bits=9 n=2 span=12 media=29.38 piso=27..30) 
+PAREDE terra=970 agua_mais_baixa=136 soldavel=136 nao_soldavel=0
+PAREDE salto_q 4:136

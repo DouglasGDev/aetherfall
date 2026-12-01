@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CAIXA 900x380@180,300 de 1280x720 | limite=12 niveis | alisa=4 (janela 9 px) | fra_costura=0.25 cauda=24
+FONTES os quatro PNGs do par degrau, k=229/250 nos dois bracos, raios=AAAA(20), niveis=2 degraus=8/162
+MASCARA (precut_a: G > R + 6 niveis) | agua=319696/342000 (0.9348 da caixa) -> nao restringe nada aqui
+precut_a | H trans=1560 pares=318352 por_linha=11.223 linhas=139 max=66(linha 379) maior_pausa=285
+precut_a | H_tercos(longe/meio/perto)=36/139/1385
+precut_a | C linhas_de_costura=2/380  V pixels_de_borda=28023/318171
+precut_a | T mediana=159 cauda_escura=0.19880 brilho=0.08224 pixels=319696
+precut_a | T_tercos(cauda longe/meio/perto)=16933/13499/33123
+precut_b | H trans=1641 pares=318352 por_linha=10.940 linhas=150 max=67(linha 379) maior_pausa=389
+precut_b | H_tercos(longe/meio/perto)=36/179/1426
+precut_b | C linhas_de_costura=2/380  V pixels_de_borda=28277/318171
+precut_b | T mediana=159 cauda_escura=0.19240 brilho=0.08749 pixels=319696
+precut_b | T_tercos(cauda longe/meio/perto)=17138/12321/32052
+corte_a | H trans=1828 pares=318352 por_linha=10.881 linhas=168 max=67(linha 379) maior_pausa=390
+corte_a | H_tercos(longe/meio/perto)=158/190/1480
+corte_a | C linhas_de_costura=2/380  V pixels_de_borda=29705/318171
+corte_a | T mediana=161 cauda_escura=0.16879 brilho=0.05491 pixels=319696
+corte_a | T_tercos(cauda longe/meio/perto)=9683/11504/32776
+corte_b | H trans=2061 pares=318352 por_linha=11.845 linhas=174 max=67(linha 379) maior_pausa=390
+corte_b | H_tercos(longe/meio/perto)=117/221/1723
+corte_b | C linhas_de_costura=2/380  V pixels_de_borda=29666/318171
+corte_b | T mediana=161 cauda_escura=0.16140 brilho=0.07733 pixels=319696
+corte_b | T_tercos(cauda longe/meio/perto)=9345/10582/31673
+precut_media | H trans=1609 pares=318352 por_linha=10.946 linhas=147 max=66(linha 379) maior_pausa=285
+precut_media | H_tercos(longe/meio/perto)=33/171/1405
+precut_media | C linhas_de_costura=2/380  V pixels_de_borda=27959/318171
+precut_media | T mediana=159 cauda_escura=0.19577 brilho=0.08737 pixels=319696
+precut_media | T_tercos(cauda longe/meio/perto)=16752/12674/33162
+corte_media | H trans=1856 pares=318352 por_linha=10.982 linhas=169 max=67(linha 379) maior_pausa=390
+corte_media | H_tercos(longe/meio/perto)=118/204/1534
+corte_media | C linhas_de_costura=2/380  V pixels_de_borda=29472/318171
+corte_media | T mediana=161 cauda_escura=0.16308 brilho=0.06256 pixels=319696
+corte_media | T_tercos(cauda longe/meio/perto)=9090/10990/32056
+CONTROLE | H dentro-do-braco: precut |a-b|=81  corte |a-b|=233  ||  H entre-bracos (medias)=247
+CONTROLE | T dentro-do-braco: max |a-b|=0.00739  ||  T entre-bracos (medias)=0.03269
+CONTROLE | H discrimina: a diferenca entre bracos excede o espalhamento interno
+CONTROLE | T discrimina: a cauda escura se move mais que o ruído de fase

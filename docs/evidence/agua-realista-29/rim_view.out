@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+SONDA tag=precut vistas=degrau
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+af_mind_runtime  carregando  runtime 5 modulos  gguf C:/Aetherfall/models/qwen3.5-4b-q4_k_m.gguf
+SONDA tag=precut frames_ate_pronto=1 pending=0
+SONDA tag=precut tronco=250 ultimo=(72,44)
+SONDA tag=precut LUZ energia=1.60 sombras=true rot=(-42.0,55.0,0.0) alcance=80 para_o_sol=(0.61,0.67,0.43)
+SONDA tag=precut LUZ ambiente=3 amb_energia=0.85 tonemap=2 neblina=true dens=0.0060 ceu=sim
+SONDA tag=precut DEGRAU k=118/250 pares_no_tronco=27 maior_salto=1.000 col=(0,15)->(0,14)
+SONDA tag=precut vista=degrau k=118/250 c=(0,15) topo=32 leito=27 olho=(0.50,35.40,18.50) mira=(0.50,32.00,11.50) dir=(0.00,-1.00)
+SONDA tag=precut vista=degrau olho_coluna=(0,18) espelho_olho=32 acima=2.40 bloco_olho=0 submerso=nao
+SONDA tag=precut vista=degrau grade_topo_agua=32 plano_real=33.00 olho_acima_do_plano=2.40
+SONDA tag=precut vista=degrau perfil= (0,15)t27/32 (0,14)t26/31 (0,13)t26/31 (0,12)t26/31 (0,11)t26/31 (0,10)t26/31 (0,9)t26/31 (0,8)t26/31 (0,7)t26/31 (0,6)t26/31
+SONDA tag=precut vista=degrau raios=SsaaaSsaaaSSaaaSSAaa agua=12(1 sol/11 sombra) pedra_sol=6 pedra_sombra=2 ceu=0 lamina_media=4.28 agua_ate_rocha=4.28
+SONDA tag=precut vista=degrau niveis=2 degraus=2/86 maior_salto=1.00 secas=36
+SONDA tag=precut vista=degrau planos=  -    -    -    -  31.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |  -    -    -    -  32.88 32.88 32.88 32.88 32.88  |
+SONDA tag=precut vista=degrau CORTE centro=(0,18) fluxo=(0.00,-1.00) desloc:topo/leito/agua=
+SONDA tag=precut vista=degrau -7:63/-1/-1 -6:63/-1/-1 -5:63/-1/-1 -4:63/-1/-1 -3:63/-1/-1 -2:63/-1/-1 -1:63/-1/-1 0:27/27/33 1:31/31/33 2:31/31/33 3:31/31/33 4:31/31/33 5:33/-1/-1 6:42/-1/-1 7:43/-1/-1
+SONDA tag=precut vista=degrau caixa=900x380@180,300 amostras=342000 ge1=105136 ge3=67758 fracao_ge3=0.1981 media=(0.409545,0.541109,0.611985) dt=0.594
+SONDA tag=precut fx=presente salpicos=0 anis=2 bolhas=0 chuva=0.00
+SONDA tag=precut water_flow={ "queued": 0, "events": 0, "reads": 0, "writes_total": 0, "writes_last_tick": 0, "worst_writes": 0, "flow_per_tick": 24, "cols_last_tick": 0, "worst_cols": 0, "max_cols_per_tick": 16, "falls": 0, "spreads": 0, "transfers": 0, "refusals": 0, "overflow": 0, "retomas": 0, "source_subs": 0, "drain_subs": 0, "subs_holding": 0, "subs_dropped": 0, "sub": 8, "min_drop_sub": 2, "level_subs": 32, "alvo_cols": 1540, "step": 18 }
+af_mind_runtime  carregando  pack base aberto (estado 2)

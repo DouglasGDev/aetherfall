@@ -1,0 +1,10 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=17:14:49 load=12% ram_livre=7952/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=99%] [Qoder:15368=42%] [sl-browser-service:5340=10%]
+AMOSTRA t=17:14:59 load=4% ram_livre=7978/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=101%] [WmiPrvSE#2:44004=16%] [Qoder#13:29892=10%]
+AMOSTRA t=17:15:01 load=19% ram_livre=7922/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=95%] [Qoder:15368=58%] [CrossDeviceService:10872=47%]
+AMOSTRA t=17:15:03 load=12% ram_livre=7914/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=93%] [vmmemWSL:35472=31%] [System:4=10%]
+AMOSTRA t=17:15:05 load=17% ram_livre=7941/32687 MB sem-godot-no-projeto alheias= [CrossDeviceService:10872=120%] [QuantumEngine:14228=99%] [svchost#61:2480=84%]
+AMOSTRA t=17:15:07 load=23% ram_livre=7919/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=110%] [chrome#12:33424=31%] [sl-browser-service:5340=15%]
+AMOSTRA t=17:15:09 load=19% ram_livre=7901/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=99%] [MsMpEng:5568=20%] [Qoder:15368=10%]
+AMOSTRA t=17:15:11 load=10% ram_livre=7938/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=102%] [vmmemWSL:35472=77%] [Qoder#4:14584=46%]
+AMOSTRA t=17:15:13 load=27% ram_livre=7717/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=106%] [MsMpEng:5568=90%] [postgres:31620=37%]
