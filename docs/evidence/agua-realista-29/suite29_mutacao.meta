@@ -1,0 +1,7 @@
+MED_RUN inicio=2026-11-29T17:28:54Z braco=suite29_mutacao MUTACAO chan_r=1.0 (nao e arvore do corte)
+HEAD=3faeb30f649917c5a35a890235f1bae591589a78
+sem amostrador: esta corrida nao publica numero de timing, so o veredito das duas checagens de mascara
+0f7a116bb5b40ec41c878317fab5b275 *src/world/voxel_world.gd
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+742d294bc2240a2373f3de50ee8ddb91 *tests/smoke_test.gd
+MED_RUN fim=2026-11-29T17:30:20Z

@@ -1,0 +1,104 @@
+18:49:42 MD5 antes: 13 arquivos
+18:49:42   ABE2F21A 11-30 15:22:09 src\entities\player.gd
+18:49:42   C1E737A8 11-30 16:56:25 src\main.gd
+18:49:42   741D3064 11-30 16:50:13 src\rendering\water_fx.gd
+18:49:42   F208AE00 11-30 15:42:45 src\world\opaque_surface.gd
+18:49:42   A2CF09A7 11-28 19:29:16 src\world\voxel_atlas.gd
+18:49:42   A86B0918 11-29 14:25:37 src\world\voxel_world.gd
+18:49:42   4FF045BD 11-30 16:49:47 src\world\water_sim.gd
+18:49:42   5961E1C8 11-30 16:55:31 src\world\water_surface.gd
+18:49:42   1BC57B7B 11-29 01:17:00 src\world\world_gen.gd
+18:49:42   3B44F251 11-30 16:09:51 tests\aether_reactions_test.gd
+18:49:42   B51564C0 11-29 14:25:37 tests\af_bakeoff.gd
+18:49:42   164D41BD 11-30 15:38:45 tests\smoke_test.gd
+18:49:42   909D7BB6 11-30 18:28:13 tests\water_world_test.gd
+18:49:42 SERIE-B sonda-29 ablagao-estrutural e cascata
+18:49:42 VIGILIA s29casc: godot_vivos=0 []
+18:49:42 BRACO s29casc vistas=cascata;degrau;espelho abla=nada
+18:49:58 ARMA s29casc: SAIU pid=38976 exit=
+18:49:58 CONTAGEM s29casc: shader_error=0 outro_error=0 script_error=0 stdout=63 stderr=1276
+18:49:58 LINHA s29casc: SONDA tag=s29casc vistas=cascata,degrau,espelho
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=espelho niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=espelho caixa=900x380@180,300 amostras=342000 ge1=264411 ge3=221734 fracao_ge3=0.6483 media=(0.464160,0.638065,0.582336) dt=0.607
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=espelho fx_vivos=(s0/a2/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=degrau caixa=900x380@180,300 amostras=342000 ge1=299659 ge3=233421 fracao_ge3=0.6825 media=(0.608806,0.765754,0.628632) dt=0.600
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=degrau fx_vivos=(s0/a0/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:49:58 LINHA s29casc: SONDA tag=s29casc CASCATA SEM_QUEDA quedas=0 col=(-9,-9) sem_plano=0 sem_vaga=0 -> degrau
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata k=229/250 c=(60,36) topo=31 leito=26 olho=(58.50,34.00,35.50) mira=(61.50,31.00,40.50) dir=(0.51,0.86)
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata olho_coluna=(58,35) espelho_olho=31 acima=2.00 bloco_olho=0 submerso=nao
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=2.00
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata perfil= (60,36)t26/31 (61,36)t25/30 (61,37)t25/30 (61,38)t25/30 (61,39)t25/30 (61,40)t25/30 (61,41)t24/29 (61,42)t24/29 (62,42)t24/29 (63,42)t23/28
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.06 agua_ate_rocha=2.06
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata CORTE centro=(58,35) fluxo=(0.71,0.71) desloc:topo/leito/agua=
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata -7:30/30/32 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:30/30/32 6:30/30/32 7:32/-1/-1
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata caixa=900x380@180,300 amostras=342000 ge1=300026 ge3=240120 fracao_ge3=0.7021 media=(0.611840,0.766322,0.640173) dt=2.599
+18:49:58 LINHA s29casc: SONDA tag=s29casc vista=cascata fx_vivos=(s0/a0/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:49:58 LINHA s29casc: SONDA tag=s29casc fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+18:49:58 LINHA s29casc: SONDA tag=s29casc water_fx={ "pool": 24, "salpicos": 0, "anis": 0, "bolhas": 0, "teto_particulas": 364, "salpicos_disparados": 0, "salpicos_jogador": 0, "picos": 0, "jogador_vy": 0.0, "jogador_col": (-1, -1), "jogador_plano": -1.0, "jogador_blocos": 0, "anis_chuva": 0, "anis_recusados": 0, "anis_no_zero": 0, "anis_vivos_chuva": 0, "anis_vivos_corpo": 0, "col_ultima": (-9, -9), "plano_ultima": -99.0, "quedas": 0, "quedas_livre": 0, "quedas_cascata": 0, "quedas_sem_plano": 0, "quedas_sem_vaga": 0, "quedas_pico_coluna": 0, "quedas_col_ultima": (-9, -9), "quedas_motivo_ultima": -1, "anis_vivos_queda": 0, "bolhas_vivas_corpo": 0, "bolhas_vivas_nevoa": 0, "aer_tex": true, "aer_ligado": true, "aer_envios": 1, "aer_lida": 0, "aer_pico_enviado": 0, "quadros": 159, "us_total": 3189, "us_por_quadro": 20.0566037735849, "us_pico": 144 }
+18:49:58 VIGILIA pos-s29casc: godot_vivos=0
+18:49:58 VIGILIA s29some2: godot_vivos=0 []
+18:49:58 BRACO s29some2 vistas=espelho;degrau;cascata abla=agua_some=1
+18:50:13 ARMA s29some2: SAIU pid=44044 exit=
+18:50:13 CONTAGEM s29some2: shader_error=0 outro_error=0 script_error=0 stdout=64 stderr=1276
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vistas=espelho,degrau,cascata
+18:50:13 LINHA s29some2: SONDA tag=s29some2 ABLACAO agua_some aplicada ao shader
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=espelho niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=espelho caixa=900x380@180,300 amostras=342000 ge1=44321 ge3=40872 fracao_ge3=0.1195 media=(0.454131,0.623204,0.447379) dt=0.607
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=espelho fx_vivos=(s0/a2/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=degrau caixa=900x380@180,300 amostras=342000 ge1=0 ge3=0 fracao_ge3=0.0000 media=(0.455460,0.696026,0.387367) dt=0.606
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=degrau fx_vivos=(s0/a0/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:50:13 LINHA s29some2: SONDA tag=s29some2 CASCATA SEM_QUEDA quedas=0 col=(-9,-9) sem_plano=0 sem_vaga=0 -> degrau
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata k=229/250 c=(60,36) topo=31 leito=26 olho=(58.50,34.00,35.50) mira=(61.50,31.00,40.50) dir=(0.51,0.86)
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata olho_coluna=(58,35) espelho_olho=31 acima=2.00 bloco_olho=0 submerso=nao
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=2.00
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata perfil= (60,36)t26/31 (61,36)t25/30 (61,37)t25/30 (61,38)t25/30 (61,39)t25/30 (61,40)t25/30 (61,41)t24/29 (61,42)t24/29 (62,42)t24/29 (63,42)t23/28
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.06 agua_ate_rocha=2.06
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata CORTE centro=(58,35) fluxo=(0.71,0.71) desloc:topo/leito/agua=
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata -7:30/30/32 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:30/30/32 6:30/30/32 7:32/-1/-1
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata caixa=900x380@180,300 amostras=342000 ge1=0 ge3=0 fracao_ge3=0.0000 media=(0.471956,0.711428,0.403547) dt=0.621
+18:50:13 LINHA s29some2: SONDA tag=s29some2 vista=cascata fx_vivos=(s0/a0/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:50:13 LINHA s29some2: SONDA tag=s29some2 fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+18:50:13 LINHA s29some2: SONDA tag=s29some2 water_fx={ "pool": 24, "salpicos": 0, "anis": 0, "bolhas": 0, "teto_particulas": 364, "salpicos_disparados": 0, "salpicos_jogador": 0, "picos": 0, "jogador_vy": 0.0, "jogador_col": (-1, -1), "jogador_plano": -1.0, "jogador_blocos": 0, "anis_chuva": 0, "anis_recusados": 0, "anis_no_zero": 0, "anis_vivos_chuva": 0, "anis_vivos_corpo": 0, "col_ultima": (-9, -9), "plano_ultima": -99.0, "quedas": 0, "quedas_livre": 0, "quedas_cascata": 0, "quedas_sem_plano": 0, "quedas_sem_vaga": 0, "quedas_pico_coluna": 0, "quedas_col_ultima": (-9, -9), "quedas_motivo_ultima": -1, "anis_vivos_queda": 0, "bolhas_vivas_corpo": 0, "bolhas_vivas_nevoa": 0, "aer_tex": true, "aer_ligado": true, "aer_envios": 1, "aer_lida": 0, "aer_pico_enviado": 0, "quadros": 172, "us_total": 3792, "us_por_quadro": 22.046511627907, "us_pico": 396 }
+18:50:13 VIGILIA pos-s29some2: godot_vivos=0
+18:50:13 VIGILIA s29sombr: godot_vivos=0 []
+18:50:13 BRACO s29sombr vistas=espelho;degrau abla=sem_sombra=1
+18:50:26 ARMA s29sombr: SAIU pid=47952 exit=
+18:50:26 CONTAGEM s29sombr: shader_error=0 outro_error=0 script_error=0 stdout=52 stderr=5
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr ABLACAO render_mode agora: render_mode blend_mix, cull_disabled, specular_schlick_ggx, shadows_disabled;
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr ABLACAO sem_sombra aplicada ao shader
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=espelho niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=espelho caixa=900x380@180,300 amostras=342000 ge1=254140 ge3=200667 fracao_ge3=0.5867 media=(0.466806,0.642737,0.588044) dt=0.612
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=espelho fx_vivos=(s0/a2/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=degrau caixa=900x380@180,300 amostras=342000 ge1=298306 ge3=230417 fracao_ge3=0.6737 media=(0.608688,0.766603,0.630880) dt=0.606
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr vista=degrau fx_vivos=(s0/a0/b0) disparados=0 jogador=0 quedas=0 cascata=0 névoa_viva=0 anis_queda=0 teto=364 aer=(tex:true ligado:true envios:1 lida:0 pico:0)
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+18:50:26 LINHA s29sombr: SONDA tag=s29sombr water_fx={ "pool": 24, "salpicos": 0, "anis": 0, "bolhas": 0, "teto_particulas": 364, "salpicos_disparados": 0, "salpicos_jogador": 0, "picos": 0, "jogador_vy": 0.0, "jogador_col": (-1, -1), "jogador_plano": -1.0, "jogador_blocos": 0, "anis_chuva": 0, "anis_recusados": 0, "anis_no_zero": 0, "anis_vivos_chuva": 0, "anis_vivos_corpo": 0, "col_ultima": (-9, -9), "plano_ultima": -99.0, "quedas": 0, "quedas_livre": 0, "quedas_cascata": 0, "quedas_sem_plano": 0, "quedas_sem_vaga": 0, "quedas_pico_coluna": 0, "quedas_col_ultima": (-9, -9), "quedas_motivo_ultima": -1, "anis_vivos_queda": 0, "bolhas_vivas_corpo": 0, "bolhas_vivas_nevoa": 0, "aer_tex": true, "aer_ligado": true, "aer_envios": 1, "aer_lida": 0, "aer_pico_enviado": 0, "quadros": 114, "us_total": 2457, "us_por_quadro": 21.5526315789474, "us_pico": 165 }
+18:50:26 VIGILIA pos-s29sombr: godot_vivos=0
+18:50:26 MD5 depois: 13 arquivos
+18:50:26   ABE2F21A 11-30 15:22:09 src\entities\player.gd
+18:50:26   C1E737A8 11-30 16:56:25 src\main.gd
+18:50:26   741D3064 11-30 16:50:13 src\rendering\water_fx.gd
+18:50:26   F208AE00 11-30 15:42:45 src\world\opaque_surface.gd
+18:50:26   A2CF09A7 11-28 19:29:16 src\world\voxel_atlas.gd
+18:50:26   A86B0918 11-29 14:25:37 src\world\voxel_world.gd
+18:50:26   4FF045BD 11-30 16:49:47 src\world\water_sim.gd
+18:50:26   5961E1C8 11-30 16:55:31 src\world\water_surface.gd
+18:50:26   1BC57B7B 11-29 01:17:00 src\world\world_gen.gd
+18:50:26   3B44F251 11-30 16:09:51 tests\aether_reactions_test.gd
+18:50:26   B51564C0 11-29 14:25:37 tests\af_bakeoff.gd
+18:50:26   164D41BD 11-30 15:38:45 tests\smoke_test.gd
+18:50:26   909D7BB6 11-30 18:28:13 tests\water_world_test.gd
+18:50:26 FIM serie-B

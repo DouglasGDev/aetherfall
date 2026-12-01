@@ -1,0 +1,12 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=22:32:05 load=15% ram_livre=12254/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=99% ram=128MB alheias= [QuantumEngine:14228=99%] [WmiPrvSE#2:22268=10%]
+AMOSTRA t=22:32:16 load=32% ram_livre=12225/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=81% ram=142MB alheias= [QuantumEngine:14228=108%] [CrossDeviceService:10872=97%]
+AMOSTRA t=22:32:20 load=14% ram_livre=12235/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=102% ram=149MB alheias= [QuantumEngine:14228=97%] [svchost#61:2480=21%]
+AMOSTRA t=22:32:24 load=17% ram_livre=12223/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=100% ram=151MB alheias= [QuantumEngine:14228=95%] [com.docker.backend#1:31980=31%]
+AMOSTRA t=22:32:28 load=22% ram_livre=12229/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=100% ram=159MB alheias= [QuantumEngine:14228=100%] [VaultPlugin:22280=10%]
+AMOSTRA t=22:32:32 load=17% ram_livre=12244/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=94% ram=165MB alheias= [QuantumEngine:14228=94%] [vmmemWSL:35472=31%]
+AMOSTRA t=22:32:36 load=12% ram_livre=12236/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=101% ram=170MB alheias= [QuantumEngine:14228=101%] [WmiPrvSE#2:22268=16%]
+AMOSTRA t=22:32:40 load=12% ram_livre=12232/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=100% ram=174MB alheias= [QuantumEngine:14228=100%] [VaultPlugin:22280=15%]
+AMOSTRA t=22:32:44 load=14% ram_livre=12228/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=99% ram=177MB alheias= [QuantumEngine:14228=99%] [vmmemWSL:35472=26%]
+AMOSTRA t=22:32:48 load=33% ram_livre=12204/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=103% ram=186MB alheias= [vmmemWSL:35472=136%] [QuantumEngine:14228=98%]
+AMOSTRA t=22:32:51 load=15% ram_livre=12206/32687 MB pid=46416 cpu=0% ram=7MB pid=31388 cpu=102% ram=194MB alheias= [QuantumEngine:14228=102%] [WmiPrvSE#2:22268=16%]

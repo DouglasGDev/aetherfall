@@ -1,0 +1,714 @@
+extends SceneTree
+## Sonda com janela da perna 29 (dossiê 23 §5.2, o mesmo formato do `rio26_sonda`): fotografa o
+## rio de dentro do jogo e imprime o que decide a foto.
+##
+## Headless não exercita o `RenderingDevice`, então nenhuma corrida da suíte pode dizer que o
+## shader compila nem como a água aparece. Esta sonda é a única testemunha desse pedaço, e é ela
+## que responde a cobrança do dono — "preciso algo realista": a água do jogo é o que o quadro
+## mostra, não o que o campo guarda.
+##
+## O enquadramento é derivado do terreno, não chutado: o caminho é o tronco percorrido célula a
+## célula pelo `downstream_of()` que o gerador já responde, e a altura é o espelho que o gerador
+## escreveu. Não uso índice direto de `river_columns()` porque o array é tronco + anéis de banco
+## costurados: um índice fração do tamanho cai num anel, não no rio. Por isso os dois braços (a
+## `main` limpa e esta árvore) fotografram os MESMOS três cantos do mesmo mundo, e a diferença que
+## sobra é só material.
+##
+## Dois quadros por vista, separados por ~0,6 s de `TIME`: se nada moveu, a superfície é pintura.
+## A fração de pixels que mudou é impressa, e as partículas são conferidas antes de creditar o
+## movimento à água.
+
+const MAIN_SCENE: String = "res://src/main.tscn"
+## Quadro 1280x720: a moldura do dono é 1920x1080, mas a régua aqui é a água, e 720p cabe na
+## janela sem escalar a UI por cima do enquadramento.
+const LARGURA := 1280
+const ALTURA := 720
+## A caixa amostrada para a diferença de quadro: evito o terço de cima (linha do F3, se ligada)
+## e o centro exato (crosshair), porque nenhum dos dois é água.
+const CX0 := 180
+const CY0 := 300
+const CW := 900
+const CH := 380
+
+## As três vistas, cada uma [nome, fração do tronco, metros sobre o espelho da coluna do olho].
+## Os nomes são novos de propósito: `rasante`, `foz` e `montante` já têm PNGs na mesa das rodadas
+## anteriores e uma testemunha não se sobrescreve.
+##
+## "graze" é a que reproduce a foto do dono — deitado sobre a lâmina, duas faces verticais da mesma
+## caixa na linha de visada, que é o enquadramento onde o alfa constante aparecia. "plana" raspa o
+## espelho a ponto de a superfície ocupar o quadro inteiro. "boca" é a jusante, onde a pergunta da
+## largura do escoamento mora.
+##
+## As frações são do terço de jusante porque foi o que a primeira rodada mostrou: a montante o
+## tronco nasce na borda do mapa, e a foto saía com o canto do mundo e céu — nenhuma água na
+## régua. Aqui o rio já cortou o vale.
+const VISTAS: Array = [
+	["graze", 0.70, 1.2, 8, false],
+	["plana", 0.84, 0.7, 8, false],
+	["boca", 0.96, 3.0, 8, false],
+	# A quarta vista existe porque as tres de cima nao resolvem a superficie: a 8 celulas de
+	# mira o quadro e dominado pelo ceu e pela neblina, e o `media=(r,g,b)` das tres saia quase
+	# igual nos dois braços — nenhuma delas pode dizer se o leito aparece. `perto` poe o olho a
+	# 1,05 m do plano e a mira no LEITO a 3 celulas, entao a linha de visada entra na agua a
+	# ~63° e o que chega ao pixel e o fundo visto atraves do volume, que e a conta que o `body`
+	# de Beer-Lambert promete e a queixa do dono julga.
+	["perto", 0.84, 1.05, 3, false],
+	# As duas ultimas vistas existem porque o `verdeto` desmentiu as quatro de cima. Com a paleta
+	# inteira da agua tingida de verde puro, o verde apareceu num cunho de ~15 % do quadro e o
+	# resto continuou azul xadrez: o xadrez azul e a PAREDA DO CANAL — granulado do atlas em pedra
+	# sob a luz ambiente do ceu — e nao a agua. Ou seja, o `media=(r,g,b)` que eu vinha lendo
+	# media rocha, e nenhuma troca de paleta podia mudar o que ele dizia. Instrumento errado nao
+	# e defeito de premissa: e o item 3 do ciclo, reproduzir antes de corrigir.
+	# `pique` cai quase a pino na coluna do olho: a_frente = -2 poe a mira uma celula a jusante do
+	# olho, entao a visada e de ~65° para baixo — profundidade suficiente para o leito encher o
+	# quadro e horizontal o bastante para `look_at` nao degenerar (mira a pino e vetor UP
+	# paralelos e a base de saida fica identidade).
+	["pique", 0.84, 2.2, -2, false],
+	# `beira` e o enquadramento do dono: de pe na margem, 3,5 m acima do espelho, olhando o
+	# proprio espelho a 6 celulas de frente (9 celulas de corrida a partir do olho, visada de
+	# ~21°), que e onde a agua de um rio aparece como superficie e nao como corte transversal.
+	["beira", 0.84, 3.5, 6, true],
+	# `espelho` e a vista que decide a cobranca do dono. As quatro de cima olham o CORTE do canal
+	# (olho alto, mira no leito) e por isso mostram a parede de agua contra a pedra; `pique` mostra
+	# o fundo. Nenhuma delas poe a superficie no quadro — e superficie e o que uma agua parece.
+	# Aqui o olho fica a 0,45 m do plano e a mira no PROPRIO plano a 16 celulas, entao a visada
+	# desce ~1,5°: a lamina ocupa o quadro inteiro ate o horizonte do vale, o `fresnel` sobe, e o
+	# que se julga e o material de superficie, nao o de corte.
+	["espelho", 0.84, 0.45, 16, true],
+	# `degrau` e a unica vista que poe a parede do degrau no enquadro. As sete de cima caem num
+	# trecho em que o campo tem UM nivel so (`niveis=1 degraus=0` impresso em todas), entao nelas
+	# o corte da perna 29 nao tem o que mudar no quadro: a parede suprimida existe onde duas
+	# colunas molhadas tem planos diferentes, e e isso que o `acha_degrau` vai procurar no tronco
+	# em vez de eu chutar uma fracao. A fracao -1 e o sentinela, nunca um indice de lista.
+	["degrau", -1.0, 2.4, 4, true],
+	# `cascata` e a vista da frente "como a agua cai": o olho pousa na coluna que o PROPRIO
+	# escoamento registrou como a ultima queda (`water_fx.diagnostics()["quedas_col_ultima"]`),
+	# entao o enquadro e decidido por um evento do mundo e nao por um indice que eu escolha. Se
+	# o rio nao cavou cascata nenhuma na sessao, a vista cai no degrau e imprime SEM_QUEDA com o
+	# contador na mesa — testemunha de ausencia com numero, que e o que a casa cobra.
+	["cascata", -2.0, 2.0, 5, true],
+]
+
+# O shader do `agua_some`: nada desenhado, nada projetado. Ele existe para a ablação estrutural
+# da `_abla()` e para nenhum outro lugar — um `float` uniforme não apaga a geometria nem a sombra,
+# e é a geometria que está em julgamento.
+const _SHADE_OFF := """shader_type spatial;
+render_mode unshaded, shadows_disabled, blend_mix, depth_draw_never;
+void fragment() {
+	ALPHA = 0.0;
+}
+"""
+
+var _tag: String = "feat"
+var _main: Node = null
+var _cam: Camera3D = null
+var _tronco: Array = []
+var _pausa: int = 0
+var _abl: String = ""
+# A coluna onde a câmera pousou e a direção da correnteza nela: as duas peças da seção transversal.
+var _centro: Vector2i = Vector2i(-1, -1)
+var _fluxo: Vector2 = Vector2.ZERO
+# O indice do tronco onde o campo tem o maior degrau, colhido uma vez (-1 = ainda nao procurado).
+var _degrau_k: int = -1
+# A lista de vistas que este processo roda, do quarto argumento do usuario ("degrau" ou
+# "graze;plana"). Vazia = todas, que e o comportamento das sete testemunhas ja arquivadas.
+var _so_vistas: PackedStringArray = PackedStringArray()
+
+
+## Ablação de material pela API pública, e é por isso que ela mora na sonda: nenhum arquivo de
+## `src/` é editado por ela, um processo roda por configuração, e o que sai é o quadro e a média
+## de canais DECIDIDOS por uma só troca. O terceiro argumento do usuário é a lista, separada por
+## `;` porque a vírgula já separa os componentes de uma cor:
+##   "shallow_color=0,1,0;deep_color=0,1,0;river_color=0,1,0"
+## Nome com `_color` pede `r,g,b`; qualquer outro nome é lido como float.
+##
+## Os dois nomes estruturais abaixo não tocam uniform, trocam o SHADER inteiro, e é por isso que
+## eles separam as duas classes de causa que nenhum `float` separa: `sem_sombra` acrescenta
+## `shadows_disabled` ao `render_mode`, então a água continua desenhada mas para de escurecer o
+## que está atrás dela no mapa de sombra; `agua_some` põe no lugar um shader que não desenha nada
+## e não projeta sombra. O veredito é binário: se a pedra voltar ao cinza com `agua_some`, o
+## escuro vem da água (e `sem_sombra` diz se é sombra ou composição); se continuar azul-escuro, a
+## pedra mudou nela mesma e nenhuma paleta da água a conserta.
+func _abla() -> void:
+	if _abl.is_empty():
+		return
+	var mat: ShaderMaterial = _main.world.water_material()
+	if mat == null:
+		print("SONDA tag=%s ABLACAO SEM_MATERIAL (nada aplicado)" % _tag)
+		return
+	for par in _abl.split(";"):
+		if not "=" in par:
+			continue
+		var nome: String = par.split("=")[0]
+		var alvo: String = par.split("=")[1]
+		if nome == "sem_sombra" or nome == "agua_some":
+			var sh := Shader.new()
+			var base: Shader = mat.shader as Shader
+			if nome == "agua_some":
+				sh.set_code(_SHADE_OFF)
+			elif base != null:
+				var linhas: PackedStringArray = base.get_code().split("\n")
+				for i in linhas.size():
+					if linhas[i].strip_edges().begins_with("render_mode"):
+						linhas[i] = linhas[i].replace(";", ", shadows_disabled;")
+						print("SONDA tag=%s ABLACAO render_mode agora: %s" % [_tag, linhas[i]])
+						break
+				sh.set_code("\n".join(linhas))
+			else:
+				print("SONDA tag=%s ABLACAO %s IGNORADA (sem shader)" % [_tag, nome])
+				continue
+			mat.shader = sh
+			print("SONDA tag=%s ABLACAO %s aplicada ao shader" % [_tag, nome])
+			continue
+		if nome.ends_with("_color"):
+			var p: PackedStringArray = alvo.split(",")
+			if p.size() < 3:
+				print("SONDA tag=%s ABLACAO %s IGNORADA (cor sem r,g,b)" % [_tag, nome])
+				continue
+			mat.set_shader_parameter(nome,
+				Color(float(p[0]), float(p[1]), float(p[2]), 1.0))
+		else:
+			mat.set_shader_parameter(nome, float(alvo))
+		print("SONDA tag=%s ABLACAO %s=%s" % [_tag, nome, alvo])
+
+
+func _initialize() -> void:
+	var u: PackedStringArray = OS.get_cmdline_user_args()
+	if u.size() > 0:
+		_tag = u[0]
+	if u.size() > 1:
+		_pausa = int(u[1])
+	if u.size() > 2:
+		_abl = u[2]
+	if u.size() > 3:
+		# `;` e o separador porque a virgula ja componente de cor e o espaco morre no quoting do
+		# shell. Sem o quarto argumento o processo roda as oito vistas, como nas testemunhas antes.
+		_so_vistas = PackedStringArray(u[3].split(";", false))
+	print("SONDA tag=%s vistas=%s" % [_tag, ",".join(_so_vistas) if _so_vistas.size() > 0 else "todas"])
+	DisplayServer.window_set_size(Vector2i(LARGURA, ALTURA))
+	_corre.call_deferred()
+
+
+func _corre() -> void:
+	await process_frame
+	var ps: PackedScene = load(MAIN_SCENE)
+	_main = ps.instantiate()
+	root.add_child(_main)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# boot: geração + primeira leva de malha. Espero a fila esvaziar, senão a foto é de mundo
+	# pela metade e o quadro b não compara com o a.
+	var espera: int = 0
+	while espera < 1800:
+		await process_frame
+		espera += 1
+		if _main.world != null and _main.world.gen != null \
+				and _main.world.pending_meshes() == 0:
+			break
+	print("SONDA tag=%s frames_ate_pronto=%d pending=%d" % [
+		_tag, espera, _main.world.pending_meshes()])
+	_tronco = _le_tronco()
+	var ultimo: Vector2i = Vector2i(-1, -1)
+	if _tronco.size() > 0:
+		ultimo = _tronco[_tronco.size() - 1]
+	print("SONDA tag=%s tronco=%d ultimo=(%d,%d)" % [_tag, _tronco.size(), ultimo.x, ultimo.y])
+	# Antes da primeira foto: uma configuração por processo, e o quadro que sai é só a diferença
+	# que a lista acima pediu.
+	_abla()
+	_luz()
+	_cam = Camera3D.new()
+	_cam.name = "Mirante29"
+	_cam.fov = 62.0
+	_cam.near = 0.05
+	_cam.far = 260.0
+	_main.add_child(_cam)
+	_cam.current = true
+	# o view model é filho da lente do jogador: dois braços, dois braços com o mesmo braço
+	# desenhado na frente. Desligo o corpo, não a água.
+	for filho in _main.player.camera.get_children():
+		if filho is Node3D:
+			(filho as Node3D).visible = false
+	for v: Array in VISTAS:
+		# O filtro existe porque o par de foto do corte roda em DUAS arvores (a primaria com o
+		# mesher de antes e esta com o de depois) e as outras sete vistas ja tem testemunha
+		# arquivada: rodar de novo as sete e queimar a janela serial por nada.
+		if not _so_vistas.is_empty() and not _so_vistas.has(String(v[0])):
+			continue
+		_aponta(String(v[0]), float(v[1]), float(v[2]), int(v[3]), bool(v[4]))
+		for i in 20:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var a: Image = _foto()
+		var t0: float = Time.get_ticks_msec()
+		await create_timer(0.6).timeout
+		await RenderingServer.frame_post_draw
+		var b: Image = _foto()
+		var dt: float = float(Time.get_ticks_msec() - t0) / 1000.0
+		a.save_png("res://.tools/_s29_view_%s_%s_a.png" % [_tag, String(v[0])])
+		b.save_png("res://.tools/_s29_view_%s_%s_b.png" % [_tag, String(v[0])])
+		_medido(a, b, dt, String(v[0]))
+		_fx_da_vista(String(v[0]))
+	_escreve_estado()
+	if _pausa > 0:
+		await create_timer(float(_pausa)).timeout
+	quit(0)
+
+
+## O tronco, na ordem de jusante: começo na primeira coluna devolvida pelo gerador e desço por
+## `downstream_of()` até não haver para onde. É o caminho real da água, então a fração pedida é
+## fração de rio, não de lista de banco.
+func _le_tronco() -> Array:
+	var out: Array = []
+	var gen = _main.world.gen
+	var rio: Array = gen.river_columns()
+	if rio.size() == 0:
+		return out
+	var cur: Vector2i = rio[0]
+	out.append(cur)
+	for i in 600:
+		var d: Vector2i = gen.downstream_of(cur.x, cur.y)
+		if d.x < 0 or d == cur:
+			break
+		cur = d
+		out.append(cur)
+	return out
+
+
+func _acha_degrau() -> int:
+	if _degrau_k >= 0:
+		return _degrau_k
+	# O criterio nao e o maior salto: todos os degraus deste mundo medem 1,000 (a face vertical vai
+	# de um bloco), entao "maior" decide por ordem de aparecimento e a primeira rodada caiu na casca
+	# do mapa (rim.meta) e a segunda na cabeca do rio, onde o canal tem UMA celula molhada e o
+	# quadro saiu de pedra. O que esta em julgamento e a parede dentro de uma lamina LARGA — a foto
+	# que o dono mandou — entao pontuo o par pela contagem de colunas molhadas num disco de raio 3
+	# em torno dele, e so depois pelo salto. A lista sai impressa ordenada porque a escolha e o
+	# numero que a decide, e eu nao quero que a testemunha conte so o vencedor.
+	var w: int = VoxelConfig.world_size_x()
+	var h: int = VoxelConfig.world_size_z()
+	var candidatos: Array = []
+	var n_pares: int = 0
+	var na_borda: int = 0
+	for i in range(_tronco.size() - 1):
+		var a: Vector2i = _tronco[i]
+		var b: Vector2i = _tronco[i + 1]
+		var ya: float = _main.world.water_surface_y(a.x, a.y)
+		var yb: float = _main.world.water_surface_y(b.x, b.y)
+		if ya < 0.0 or yb < 0.0 or absf(yb - ya) <= 0.01:
+			continue
+		n_pares += 1
+		# A guarda de borda existe porque a primeira corrida escolheu (0,15)->(0,14): x = 0 e a casca
+		# do mapa e o quadro saiu com metade do enquadro em vazio. Um degrau na borda julga o corte
+		# contra o nada, nao contra o vale. O `6` e a mesma banda que `_spawn_point_ok` usa.
+		if _na_borda(a, b, w, h):
+			na_borda += 1
+			continue
+		var molhadas: int = 0
+		for dz in range(-3, 4):
+			for dx in range(-3, 4):
+				if _main.world.water_surface_y(a.x + dx, a.y + dz) >= 0.0:
+					molhadas += 1
+		candidatos.append({"k": i, "salto": absf(yb - ya), "molhadas": molhadas,
+			"col": "%d,%d->%d,%d" % [a.x, a.y, b.x, b.y]})
+	candidatos.sort_custom(_mais_largo)
+	for j in range(mini(6, candidatos.size())):
+		print("SONDA tag=%s DEGRAU#%d k=%d salto=%.3f molhadas=%d col=%s" % [
+			_tag, j, int(candidatos[j]["k"]), float(candidatos[j]["salto"]),
+			int(candidatos[j]["molhadas"]), String(candidatos[j]["col"])])
+	var escolhido: Dictionary = candidatos[0] if candidatos.size() > 0 else {}
+	_degrau_k = int(escolhido.get("k", 0))
+	print("SONDA tag=%s DEGRAU k=%d/%d pares_no_tronco=%d na_borda=%d descartados=%d" % [
+		_tag, _degrau_k, _tronco.size(), n_pares, na_borda, n_pares - na_borda])
+	return _degrau_k
+
+
+## Ordena os candidatos de degrau: primeiro a lamina mais larga, depois o salto. E o comparator
+## do `sort_custom`, entao devolve true quando `p` deve sair antes de `q`.
+func _mais_largo(p: Dictionary, q: Dictionary) -> bool:
+	if int(p["molhadas"]) != int(q["molhadas"]):
+		return int(p["molhadas"]) > int(q["molhadas"])
+	return float(p["salto"]) > float(q["salto"])
+
+
+## Par perto demais da casca do mapa: `6` e a banda que `_spawn_point_ok` ([src/main.gd]) ja usa
+## para nao por lobo no canto, entao a sonda herda a mesma fronteira em vez de inventar uma.
+func _na_borda(a: Vector2i, b: Vector2i, w: int, h: int) -> bool:
+	return a.x < 6 or b.x < 6 or a.y < 6 or b.y < 6 \
+		or a.x >= w - 6 or b.x >= w - 6 or a.y >= h - 6 or b.y >= h - 6
+
+
+## O dicionario do FX lido pela API publica, uma vez por chamada. Devolve vazio quando o node nao
+## existe, e todo leitor trata ausencia como numero (-1 / vazio), nunca como silencio.
+func _fxv() -> Dictionary:
+	var fx = _main.water_fx
+	return fx.diagnostics() if fx != null else {}
+
+
+## A coluna onde o escoamento POUSOU agua em cima de outra — o evento que a frente "como a agua
+## cai" escreve e o `queda_na_agua()` do FX consome. O indice vem do tronco mais proximo dessa
+## coluna, porque a camera tem de estar em cellula de rio por construcao (o comentario de
+## `_aponta`), e o chao nao e: sem queda na sessao, ou sem tronco perto, a vista volta ao degrau e
+## diz isso em numero. Nao chuto coluna: ou o mundo registrou, ou a vista e a do degrau.
+func _acha_cascata() -> int:
+	var d: Dictionary = _fxv()
+	var q: int = int(d.get("quedas", -1))
+	var col: Vector2i = d.get("quedas_col_ultima", Vector2i(-9, -9))
+	if q <= 0 or col.x < 0:
+		print("SONDA tag=%s CASCATA SEM_QUEDA quedas=%d col=(%d,%d) sem_plano=%d sem_vaga=%d -> degrau" % [
+			_tag, q, col.x, col.y, int(d.get("quedas_sem_plano", -1)),
+			int(d.get("quedas_sem_vaga", -1))])
+		return _acha_degrau()
+	var melhor: int = 0
+	var melhor_d: int = 1 << 30
+	for i in _tronco.size():
+		var c: Vector2i = _tronco[i]
+		var dd: int = (c.x - col.x) * (c.x - col.x) + (c.y - col.y) * (c.y - col.y)
+		if dd < melhor_d:
+			melhor_d = dd
+			melhor = i
+	print("SONDA tag=%s CASCATA k=%d/%d quedas=%d cascata=%d livre=%d pico_coluna=%d "
+		% [_tag, melhor, _tronco.size(), q, int(d.get("quedas_cascata", -1)),
+			int(d.get("quedas_livre", -1)), int(d.get("quedas_pico_coluna", -1))]
+		+ "col=(%d,%d) do_tronco=%dm motivo=%d sem_vaga=%d" % [
+			col.x, col.y, int(sqrt(float(melhor_d))), int(d.get("quedas_motivo_ultima", -1)),
+			int(d.get("quedas_sem_vaga", -1))])
+	return melhor
+
+
+## A testemunha de partícula por vista: o pool vivo no instante das duas fotos e os contadores de
+## sessão. Existe porque o rodapé único de `_escreve_estado` é colhido DEPOIS de todas as vistas e
+## um salpico de 1,2 s de vida já era quando ele roda — quadro com partícula e contador zerado
+## seriam lidos como contradição, quando são duas horas diferentes do mesmo processo.
+func _fx_da_vista(nome: String) -> void:
+	var d: Dictionary = _fxv()
+	if d.is_empty():
+		print("SONDA tag=%s vista=%s FX_AUSENTE" % [_tag, nome])
+		return
+	print("SONDA tag=%s vista=%s fx_vivos=(s%d/a%d/b%d) disparados=%d jogador=%d quedas=%d "
+		% [_tag, nome, int(d.get("salpicos", -1)), int(d.get("anis", -1)),
+			int(d.get("bolhas", -1)), int(d.get("salpicos_disparados", -1)),
+			int(d.get("salpicos_jogador", -1)), int(d.get("quedas", -1))]
+		+ "cascata=%d névoa_viva=%d anis_queda=%d teto=%d aer=(tex:%s ligado:%s envios:%d lida:%d pico:%d)" % [
+			int(d.get("quedas_cascata", -1)), int(d.get("bolhas_vivas_nevoa", -1)),
+			int(d.get("anis_vivos_queda", -1)), int(d.get("teto_particulas", -1)),
+			str(d.get("aer_tex", false)), str(d.get("aer_ligado", false)),
+			int(d.get("aer_envios", -1)), int(d.get("aer_lida", -1)),
+			int(d.get("aer_pico_enviado", -1))])
+
+
+func _aponta(nome: String, frac: float, acima: float, a_frente: int, mira_topo: bool) -> void:
+	var gen = _main.world.gen
+	if _tronco.size() == 0:
+		print("SONDA tag=%s vista=%s SEM_RIO" % [_tag, nome])
+		return
+	var k: int = clampi(int(frac * float(_tronco.size())), 0, _tronco.size() - 1)
+	if frac < -1.0:
+		k = _acha_cascata()
+	elif frac < 0.0:
+		k = _acha_degrau()
+	var c: Vector2i = _tronco[k]
+	# Olho e mira ficam os DOIS sobre o tronco. Recuar em metros ao longo da direção jogava a
+	# câmera para dentro da margem — chão 3 m acima do espelho — e o quadro saía de relva, não de
+	# água. Assim a coluna do olho é célula de rio por construção, e o único que muda entre os
+	# braços é o material.
+	var atras: Vector2i = _tronco[maxi(k - 3, 0)]
+	var frente: Vector2i = _tronco[clampi(k + a_frente, 0, _tronco.size() - 1)]
+	var espelho_atras: int = gen.river_water_top(atras.x, atras.y)
+	# `river_water_top` devolve o INDICE do bloco de agua mais alto, e um bloco em y ocupa
+	# [y, y+1): o plano que a camera precisa sobrevoar e topo+1. A primeira rodada usou o indice
+	# cru e a vista "plana" saiu DENTRO da agua — um quadro azul sem nenhum degrau para julgar.
+	var olho := Vector3(float(atras.x) + 0.5, float(espelho_atras + 1) + acima,
+		float(atras.y) + 0.5)
+	# A mira ou e o leito (o que a visada atravessa) ou e o proprio espelho (o que a visada
+	# raspa). `beira` precisa da segunda: olhando o fundo a 21° o quadro e o mesmo corte
+	# transversal das vistas de cima, e a superficie — que e o assunto da queixa — sai do enquadro.
+	var mira_y: float = float(gen.thalweg_at(frente.x, frente.y)) + 1.0
+	if mira_topo:
+		mira_y = float(gen.river_water_top(frente.x, frente.y)) + 1.0
+	var mira := Vector3(float(frente.x) + 0.5, mira_y, float(frente.y) + 0.5)
+	_cam.global_position = olho
+	_cam.look_at(mira, Vector3.UP)
+	# Testemunha de enquadramento: se o olho esta dentro de uma celula de agua, o quadro e visto
+	# ATRAVES do volume e a cor da cena inteira muda — o que pareceria defeito de material.
+	# Le a celula do PROPRIO olho (floor), nao a de cima: com o indice cru eu lia o ar acima da
+	# lamina e declarava "nao submerso" uma camera encharcada.
+	var ex: int = int(floor(olho.x))
+	var ez: int = int(floor(olho.z))
+	var bloco_olho: int = _main.world.get_block_xyz(ex, int(floor(olho.y)), ez)
+	var dir := (mira - olho)
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length_squared() > 0.0 else Vector3.ZERO
+	var topo: int = gen.river_water_top(c.x, c.y)
+	var espelho := "c=(%d,%d) topo=%d leito=%d" % [
+		c.x, c.y, topo, gen.thalweg_at(c.x, c.y)]
+	print("SONDA tag=%s vista=%s k=%d/%d %s olho=(%.2f,%.2f,%.2f) mira=(%.2f,%.2f,%.2f) "
+		% [_tag, nome, k, _tronco.size(), espelho, olho.x, olho.y, olho.z, mira.x, mira.y, mira.z]
+		+ "dir=(%.2f,%.2f)" % [dir.x, dir.z])
+	print("SONDA tag=%s vista=%s olho_coluna=(%d,%d) espelho_olho=%d acima=%.2f bloco_olho=%d submerso=%s" % [
+		_tag, nome, ex, ez, espelho_atras, acima, bloco_olho,
+		"sim" if bloco_olho == BlockDefs.Block.WATER else "nao"])
+	# O bloco de agua mais alto da coluna do olho, colhido na grade e nao no gerador: e a unica
+	# testemunha que distingue os dois bracos sem foto — no tronco o nivel e inteiro, na lamina
+	# viva ele e fracionario, e a diference de um bloco aqui muda o quadro inteiro.
+	var grade: int = _topo_agua(ex, ez, espelho_atras)
+	print("SONDA tag=%s vista=%s grade_topo_agua=%d plano_real=%.2f olho_acima_do_plano=%.2f" % [
+		_tag, nome, grade, float(grade + 1), olho.y - float(grade + 1)])
+	# A escada do espelho rio abaixo, célula a célula: é ela que aparece como degrau no quadro,
+	# e sem imprimir o número a foto não diz se o degrau é de um bloco ou de sete.
+	var linha: String = ""
+	for i in 10:
+		var q: int = mini(k + i, _tronco.size() - 1)
+		var cc: Vector2i = _tronco[q]
+		linha += " (%d,%d)t%d/%d" % [cc.x, cc.y, gen.thalweg_at(cc.x, cc.y),
+			gen.river_water_top(cc.x, cc.y)]
+		if q == _tronco.size() - 1:
+			break
+	print("SONDA tag=%s vista=%s perfil=%s" % [_tag, nome, linha])
+	# A direção da correnteza no pé da câmera, lida no próprio tronco (quatro células a montante
+	# até duas a jusante): a perpendicular dela é a largura que a seção corta.
+	var a0: Vector2i = _tronco[maxi(k - 5, 0)]
+	var a1: Vector2i = _tronco[clampi(k - 1, 0, _tronco.size() - 1)]
+	_fluxo = Vector2(float(a1.x - a0.x), float(a1.y - a0.y))
+	_fluxo = _fluxo.normalized() if _fluxo.length_squared() > 0.0 else Vector2.ZERO
+	_centro = Vector2i(atras.x, atras.y)
+	_raios(nome)
+
+
+## O sol e o Environment, impressos uma vez por processo. `src/main.gd` não é tocado por esta
+## perna, então os dois braços correm o MESMO `_build_environment`: se um quadro chega sem sol,
+## a causa não é a luz escrita e sim o que a luz encontra — e é isso que `_raios` vai medir.
+func _luz() -> void:
+	var sol: DirectionalLight3D = null
+	var we: WorldEnvironment = null
+	for filho in _main.get_children():
+		if sol == null and filho is DirectionalLight3D:
+			sol = filho as DirectionalLight3D
+		if we == null and filho is WorldEnvironment:
+			we = filho as WorldEnvironment
+	if sol == null:
+		print("SONDA tag=%s LUZ sem_sol_no_bloco" % _tag)
+		return
+	var sd: Vector3 = _main._sun_dir
+	print("SONDA tag=%s LUZ energia=%.2f sombras=%s rot=(%.1f,%.1f,%.1f) alcance=%.0f "
+		% [_tag, sol.light_energy, sol.shadow_enabled, sol.rotation_degrees.x,
+			sol.rotation_degrees.y, sol.rotation_degrees.z,
+			sol.directional_shadow_max_distance]
+		+ "para_o_sol=(%.2f,%.2f,%.2f)" % [sd.x, sd.y, sd.z])
+	if we == null or we.environment == null:
+		print("SONDA tag=%s LUZ sem_environment" % _tag)
+		return
+	var env: Environment = we.environment
+	var ceu: String = "sim" if env.sky != null else "nao"
+	print("SONDA tag=%s LUZ ambiente=%d amb_energia=%.2f tonemap=%d neblina=%s dens=%.4f ceu=%s" % [
+		_tag, env.ambient_light_source, env.ambient_light_energy, env.tonemap_mode,
+		env.fog_enabled, env.fog_density, ceu])
+
+
+## O que cada amostra do quadro encontra de fato: céu, lâmina ou rocha, e se a rocha está sob sol.
+## A régua existe porque a média de canais sozinha não separa as duas explicações do quadro escuro
+## — água pintada sobre pedra na sombra versus pedra sem luz nenhuma. Aqui a pedra é consultada
+## pelo `ray_voxel` do próprio mundo e a sombra pela mesma pergunta que o jogo faz ao sol, então o
+## número não depende de nenhum material desta perna.
+func _raios(nome: String) -> void:
+	var mundo = _main.world
+	var sol: Vector3 = _main._sun_dir
+	var n_agua: int = 0
+	var n_agua_sol: int = 0
+	var n_agua_sombra: int = 0
+	var n_sol: int = 0
+	var n_sombra: int = 0
+	var n_ceu: int = 0
+	var soma_lamina: float = 0.0
+	var soma_fundo: float = 0.0
+	var linha: String = ""
+	for iy in 4:
+		for ix in 5:
+			var px := Vector2(float(CX0) + (float(ix) + 0.5) * float(CW) / 5.0,
+				float(CY0) + (float(iy) + 0.5) * float(CH) / 4.0)
+			var o: Vector3 = _cam.project_ray_origin(px)
+			var d: Vector3 = _cam.project_ray_normal(px)
+			var h = mundo.ray_voxel(o, d, 140.0)
+			var teto: float = 140.0 if not h.valid else h.distance
+			var t_agua: float = _cruza_agua(o, d, teto)
+			if t_agua >= 0.0:
+				# A lâmina também é perguntada ao sol: uma superfície na sombra do próprio cânion
+				# não recebe especular nenhum e vira tinta azul opaca, que é a descrição da foto do
+				# dono. Sem essa linha, "a água está escura" não separa material de iluminação.
+				var crua: Vector3 = o + d * t_agua
+				var lamina = mundo.ray_voxel(crua + Vector3.UP * 0.3, sol, 60.0)
+				if lamina.valid:
+					n_agua_sombra += 1
+					linha += "a"
+				else:
+					n_agua_sol += 1
+					linha += "A"
+				n_agua += 1
+				soma_lamina += maxf(teto - t_agua, 0.0)
+				if h.valid:
+					soma_fundo += h.distance - t_agua
+			elif h.valid:
+				# A sombra é perguntada do ponto batido, meio bloco acima da face, na direção do
+				# sol: 60 m chegam para o vale inteiro e um acerto significa parede na frente.
+				var base: Vector3 = h.point + Vector3(h.normal) * 0.6
+				var bloqueio = mundo.ray_voxel(base, sol, 60.0)
+				if bloqueio.valid:
+					n_sombra += 1
+					linha += "s"
+				else:
+					n_sol += 1
+					linha += "S"
+			else:
+				n_ceu += 1
+				linha += "."
+	print("SONDA tag=%s vista=%s raios=%s agua=%d(%d sol/%d sombra) pedra_sol=%d pedra_sombra=%d "
+		% [_tag, nome, linha, n_agua, n_agua_sol, n_agua_sombra, n_sol, n_sombra]
+		+ "ceu=%d lamina_media=%.2f agua_ate_rocha=%.2f" % [
+			n_ceu, soma_lamina / float(maxi(n_agua, 1)), soma_fundo / float(maxi(n_agua, 1))])
+	# O degrau é a caixa: duas colunas vizinhas com planos diferentes desenham uma face vertical,
+	# e é ela que aparece no quadro como parede de tinta. Conto os pares vizinhos que diferem e
+	# quantos níveis distintos existem na janela, lidos no `water_surface_y` do mundo — o plano que
+	# a malharia desta perna usa — e não no espelho inteiro do gerador.
+	var col: Vector2i = Vector2i(int(floor(_cam.global_position.x)), int(floor(_cam.global_position.z)))
+	_degraus(nome, col.x, col.y)
+	_corte(nome)
+
+
+## A seção transversal do vale no pé da câmera, perpendicular à corrente: para cada deslocamento
+## em blocos, o topo SÓLIDO, o leito do talvegue e o plano de água. É o número que decide a
+## queixa — um cânion de 2 por 5 blocos não vê sol a 42° de elevação (tan 42° ≈ 0,9, então
+## profundidade maior que 1,8× a largura sombra o fundo inteiro), e "maior em largura" é
+## exatamente a metade do pedido que se resolve cruzando esta linha.
+func _corte(nome: String) -> void:
+	var mundo = _main.world
+	var gen = mundo.gen
+	var c: Vector2i = _centro
+	var f := _fluxo
+	if f.length_squared() < 1e-6:
+		print("SONDA tag=%s vista=%s CORTE sem_direcao" % [_tag, nome])
+		return
+	var p := Vector2(-f.y, f.x)
+	var linha: String = ""
+	for j in range(-7, 8):
+		var x: int = c.x + int(round(p.x * float(j)))
+		var z: int = c.y + int(round(p.y * float(j)))
+		linha += " %d:%d/%d/%d" % [j, mundo.surface_height(x, z), gen.thalweg_at(x, z),
+			int(round(mundo.water_surface_y(x, z)))]
+	print("SONDA tag=%s vista=%s CORTE centro=(%d,%d) fluxo=(%.2f,%.2f) desloc:topo/leito/agua="
+		% [_tag, nome, c.x, c.y, f.x, f.y])
+	print("SONDA tag=%s vista=%s%s" % [_tag, nome, linha])
+
+
+## A janela de colunas à volta do olho, com o plano de água de cada uma: níveis distintos, degraus
+## entre vizinhas e o maior deles. `-1` (sem água) é contado à parte, porque ausência misturada na
+## média de níveis diria "plano no chão" para uma coluna seca.
+func _degraus(nome: String, cx: int, cz: int) -> void:
+	var mundo = _main.world
+	var niveis: Dictionary = {}
+	var secas: int = 0
+	var degraus: int = 0
+	var vizinhas: int = 0
+	var maior_salto: float = 0.0
+	var topo_da_linha: String = ""
+	for z in range(cz - 4, cz + 5):
+		var linha: String = ""
+		for x in range(cx - 4, cx + 5):
+			var y: float = mundo.water_surface_y(x, z)
+			if y < 0.0:
+				secas += 1
+				linha += "  -  "
+				continue
+			niveis[y] = int(niveis.get(y, 0)) + 1
+			linha += "%5.2f " % y
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var v: float = mundo.water_surface_y(x + d.x, z + d.y)
+				if v < 0.0:
+					continue
+				vizinhas += 1
+				var salto: float = absf(v - y)
+				if salto > 0.01:
+					degraus += 1
+					maior_salto = maxf(maior_salto, salto)
+		topo_da_linha += linha + " |"
+	print("SONDA tag=%s vista=%s niveis=%d degraus=%d/%d maior_salto=%.2f secas=%d" % [
+		_tag, nome, niveis.size(), degraus, maxi(vizinhas, 1), maior_salto, secas])
+	print("SONDA tag=%s vista=%s planos=%s" % [_tag, nome, topo_da_linha])
+
+
+## A distância ao primeiro voxel de água ao longo do raio, ou -1 quando a linha de visada não cruza
+## água antes do `limite`. Passo de 0,2 m porque uma lâmina de 20 cm é exatamente o que está em
+## julgamento: um passo maior atravessaria ela e diria "sem água" numa foto toda azul.
+func _cruza_agua(o: Vector3, d: Vector3, limite: float) -> float:
+	var t: float = 0.4
+	while t < limite:
+		var p: Vector3 = o + d * t
+		if mundo_tem_agua(_main.world, p):
+			return t
+		t += 0.2
+	return -1.0
+
+
+func mundo_tem_agua(mundo, p: Vector3) -> bool:
+	return mundo.is_water_xyz(int(floor(p.x)), int(floor(p.y)), int(floor(p.z)))
+
+
+## O bloco de agua mais alto da coluna, lido na grade e nao no gerador, numa janela de +-8 em
+## torno do espelho que o gerador declara. Devolve -1 quando a coluna nao tem agua nenhuma na
+## janela — e -1 e impresso como tal, porque ausencia lida como zero diria "plano no chao".
+func _topo_agua(x: int, z: int, espelho: int) -> int:
+	for y in range(espelho + 8, espelho - 8, -1):
+		if _main.world.get_block_xyz(x, y, z) == BlockDefs.Block.WATER:
+			return y
+	return -1
+
+
+## Leitura da textura do frame. Quem chama espera `RenderingServer.frame_post_draw` antes: sem
+## isso a textura lida é a do frame anterior, e o par a/b deixaria de medir 0,6 s de `TIME`.
+func _foto() -> Image:
+	return root.get_viewport().get_texture().get_image()
+
+
+func _medido(a: Image, b: Image, dt: float, nome: String) -> void:
+	var w: int = a.get_width()
+	var h: int = a.get_height()
+	var ge1: int = 0
+	var ge3: int = 0
+	var total: int = 0
+	var soma := Vector3.ZERO
+	for y in range(CY0, mini(CY0 + CH, h)):
+		for x in range(CX0, mini(CX0 + CW, w)):
+			var pa: Color = a.get_pixel(x, y)
+			var pb: Color = b.get_pixel(x, y)
+			var d: float = absf(pa.r - pb.r) + absf(pa.g - pb.g) + absf(pa.b - pb.b)
+			if d >= (1.0 / 255.0):
+				ge1 += 1
+			if d >= (3.0 / 255.0):
+				ge3 += 1
+			soma += Vector3(pa.r, pa.g, pa.b)
+			total += 1
+	var media := soma / float(maxi(total, 1))
+	var caixa := "caixa=%dx%d@%d,%d" % [CW, CH, CX0, CY0]
+	var fracao := float(ge3) / float(maxi(total, 1))
+	print("SONDA tag=%s vista=%s %s amostras=%d ge1=%d ge3=%d fracao_ge3=%.4f "
+		% [_tag, nome, caixa, total, ge1, ge3, fracao]
+		+ "media=(%.6f,%.6f,%.6f) dt=%.3f" % [media.x, media.y, media.z, dt])
+
+
+## As duas testemunhas de que o movimento impresso não é de outra coisa: partícula viva e chuva.
+## O dicionário inteiro de `water_flow` sai impresso e não campo a campo: as chaves de fonte e
+## dreno só existem na árvore desta perna, e um `-1` lido por ausência não distinguiria os braços.
+func _escreve_estado() -> void:
+	var fx = _main.water_fx
+	var fxv: Dictionary = fx.diagnostics() if fx != null else {}
+	var diag: Dictionary = _main.diagnostics()
+	var wf: Dictionary = diag.get("water_flow", {})
+	print("SONDA tag=%s fx=%s salpicos=%d anis=%d bolhas=%d chuva=%.2f" % [
+		_tag, "presente" if fx != null else "ausente",
+		int(fxv.get("salpicos", -1)), int(fxv.get("anis", -1)),
+		int(fxv.get("bolhas", -1)),
+		float(_main.weather.chuva) if _main.weather != null else -1.0])
+	print("SONDA tag=%s water_flow=%s" % [_tag, wf])
+	# O dicionario do FX inteiro, e nao so os tres contadores de cima: a pergunta da frente (iv)
+	# e se o escoamento CHEGOU ao emissor na sessao com janela, e isso mora em `quedas`,
+	# `quedas_cascata`, `quedas_sem_vaga` e `aer_envios` — nenhum dos quais aparece na linha de
+	# cima. Sem esta, um `salpicos=0` no rodape seria lido como "o codigo nao roda" quando so
+	# significa "nenhuma particula viva no instante da colheita".
+	print("SONDA tag=%s water_fx=%s" % [_tag, fxv])

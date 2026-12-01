@@ -1,0 +1,93 @@
+# Driver serial da sonda com janela na arvore de embarque da perna 29 (frente iv -- queda,
+# particulas, aeration e fluxo). Cada braco e um processo, corrido depois do anterior sair:
+# timing serial e contrato da casa, e aqui o que se julga e pixel, entao uma janela concorrente
+# invalida a foto.
+#
+# A vigilia imprime quantos processos Godot estao vivos ANTES de cada braco. Um braco aberto com
+# outro rodando nao e medicao: e as duas janelas disputando o RenderingDevice.
+$ErrorActionPreference = "Continue"
+$tools = "C:\Aetherfall\.tools"
+$md5file = "$tools\_cap29_serie29_md5.txt"
+$log = "$tools\_cap29_serie29.log"
+
+function Log([string]$s) {
+  $line = "{0} {1}" -f (Get-Date -Format "HH:mm:ss"), $s
+  Add-Content -LiteralPath $log -Value $line
+  Write-Output $line
+}
+
+function Vigilia([string]$rotulo) {
+  # A contagem sai sozinha: no driver anterior esta funcao chamava Log(), que escreve em stdout,
+  # entao o retorno era @("18:42:39 VIGILIA s29ship: godot_vivos=0", 0). Um Object[] num `-gt 0`
+  # e sempre verdadeiro e os quatro brazos foram pulados com a janela vazia -- instrumento mudo
+  # que parece guarda. Quem imprime a testemunha e o chamador.
+  $vivos = @(Get-CimInstance Win32_Process -Filter "Name like '%Godot%'")
+  return @($vivos.Count, (($vivos | ForEach-Object { $_.ProcessId }) -join ","))
+}
+
+function Md5s([string]$rotulo) {
+  $arquivos = @(
+    "src\entities\player.gd", "src\main.gd", "src\rendering\water_fx.gd",
+    "src\world\opaque_surface.gd", "src\world\voxel_atlas.gd", "src\world\voxel_world.gd",
+    "src\world\water_sim.gd", "src\world\water_surface.gd", "src\world\world_gen.gd",
+    "tests\aether_reactions_test.gd", "tests\af_bakeoff.gd", "tests\smoke_test.gd",
+    "tests\water_world_test.gd"
+  )
+  $out = @()
+  foreach ($f in $arquivos) {
+    $p = "C:\Aetherfall\$f"
+    $h = (Get-FileHash -Algorithm MD5 -LiteralPath $p).Hash.Substring(0, 8)
+    $mt = (Get-Item -LiteralPath $p).LastWriteTime.ToString("MM-dd HH:mm:ss")
+    $out += ("{0} {1} {2}" -f $h, $mt, $f)
+  }
+  $out | Set-Content -LiteralPath $md5file
+  Log ("MD5 {0}: 13 arquivos gravados em _cap29_serie29_md5.txt" -f $rotulo)
+}
+
+if (Test-Path $log) { Remove-Item -LiteralPath $log -Force }
+Md5s "antes"
+Log "SERIE sonda-29 frente-iv"
+
+$bracos = @(
+  # Braco 1: a arvore inteira, sem ablação -- e a unica testemunha de que o shader com o
+  # `sampler2D aeration` e o `textureSize()` compila numa janela real e do que o quadro mostra.
+  @{ tag = "s29ship";  vistas = "graze;plana;boca;perto;pique;beira;espelho;degrau"; abla = "nada" },
+  # Braco 2: a aeration desligada pelos dois uniforms que a consomem. Se o branco da cachoeira
+  # vem do campo advectado, o quadro muda; se não muda, o campo chega ao material mas ninguém lê.
+  @{ tag = "s29aer0";  vistas = "espelho;beira;degrau"; abla = "aer_base=0;aer_streak=0" },
+  # Braco 3: o rolamento do campo parado. O par a/b mede 0,6 s de TIME; se o movimento do quadro
+  # cair com flow_scroll=0, o que movia o pixel era a correnteza e não a ondulação do bloco.
+  @{ tag = "s29flow0"; vistas = "espelho;degrau"; abla = "flow_scroll=0" },
+  # Braco 4: ablação estrutural -- nada da água é desenhado. Distingue "a água escurece a pedra"
+  # de "a pedra mudou nela mesma", que nenhum float separa.
+  @{ tag = "s29some";  vistas = "espelho;degrau"; abla = "agua_some" }
+)
+
+foreach ($b in $bracos) {
+  $v = Vigilia $b.tag
+  Log ("VIGILIA {0}: godot_vivos={1} [{2}]" -f $b.tag, $v[0], $v[1])
+  if ([int]$v[0] -gt 0) { Log ("PULADO {0}: janela ocupada ({1} godot vivos)" -f $b.tag, $v[0]); continue }
+  Log ("BRACO {0} vistas={1} abla={2}" -f $b.tag, $b.vistas, $b.abla)
+  $r = & "C:\Aetherfall\.tools\_cap29_arm.ps1" -tag $b.tag -vistas $b.vistas -abla $b.abla -seg 420
+  Log ("ARMA {0}: {1}" -f $b.tag, ($r -join " | "))
+  $out = "$tools\_cap29_$($b.tag)_view.out"
+  $errf = "$tools\_cap29_$($b.tag)_view.err"
+  $o = @(Get-Content -LiteralPath $out -ErrorAction SilentlyContinue)
+  $e = @(Get-Content -LiteralPath $errf -ErrorAction SilentlyContinue)
+  $sh = @($o + $e | Where-Object { $_ -like "*SHADER ERROR*" }).Count
+  $er = @($o + $e | Where-Object { $_ -like "*ERROR*" -and $_ -notlike "*SHADER*" }).Count
+  $sc = @($o + $e | Where-Object { $_ -like "*SCRIPT ERROR*" }).Count
+  Log ("CONTAGEM {0}: shader_error={1} outro_error={2} script_error={3} stdout={4} stderr={5}" -f `
+    $b.tag, $sh, $er, $sc, $o.Count, $e.Count)
+  foreach ($l in ($o + $e | Where-Object { $_ -like "*fracao_ge3*" -or $_ -like "*DEGRAU k=*" -or
+    $_ -like "*niveis=*" -or $_ -like "*raios=*" -or $_ -like "*fx=*salpicos*" -or
+    $_ -like "*ABLACAO*" -or $_ -like "*frames_ate_pronto*" })) {
+    Log ("LINHA {0}: {1}" -f $b.tag, $l)
+  }
+  $v = Vigilia ("pos-" + $b.tag)
+  if ([int]$v[0] -gt 0) { Log ("ALERTA pos-{0}: {1} godot ainda vivos [{2}]" -f $b.tag, $v[0], $v[1]) }
+  else { Log ("VIGILIA pos-{0}: godot_vivos=0" -f $b.tag) }
+}
+
+Md5s "depois"
+Log "FIM serie sonda-29"

@@ -175,7 +175,11 @@ static func _water(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
 			band = -0.05
 		for x in TILE:
 			var d: float = (rng.randf() - 0.5) * 0.04
-			_px(img, tile, x, y, Color(0.16 + d, 0.38 + d + band, 0.62 + band, 0.72))
+			# Alfa 1,0 e decisão, não descuido: a opacidade da água é a transmitancia do volume
+			# (`body`, em `water_surface.gd`), que muda a cada pixel conforme a coluna e o angulo.
+			# O numero gravado no tile nao podia fazer isso — fazia o pano fino e o fundo do lago
+			# sairem iguais, e as duas faces da mesma caixa se comporem em 0,92 de azul.
+			_px(img, tile, x, y, Color(0.16 + d, 0.38 + d + band, 0.62 + band, 1.0))
 
 
 ## Pedra bruta: a mesma pedra lavada em lascas soltas. A base escura e a argamassa
@@ -257,11 +261,12 @@ static func _bench(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
 		_px(img, tile, 10 + dx, 8, Color(0.20, 0.13, 0.07, 1.0))
 
 
-## Tile de rio (dossie 26 §3.7): a mesma agua do tile 9 em alfa — o que muda de cabeceira a
-## tronco e a leitura de correnteza, nao a opacidade. Os quatro graus vao no eixo medido la
-## (banda de bacia), com a base afundando para o azul-verde e a listra apertando conforme a
-## bacia cresce; a crista clara e o pico na terceira banda porque o que espuma e o corredeira
-## rasa, e o tronco maduro corre fundo e liso.
+## Tile de rio (dossie 26 §3.7): a mesma agua do tile 9 em opacidade — os dois gravam alfa 1,0 e a
+## agua nao le mais o canal, desde que a opacidade passou a ser a transmitancia do volume no shader.
+## O que muda de cabeceira a tronco e a leitura de correnteza, nao a pintura. Os quatro graus vao no
+## eixo medido la (banda de bacia), com a base afundando para o azul-verde e a listra apertando
+## conforme a bacia cresce; a crista clara e o pico na terceira banda porque o que espuma e o
+## corredeira rasa, e o tronco maduro corre fundo e liso.
 ##
 ## A listra nao e horizontal: o deslocamento de uma linha a cada 4 colunas e o que faz o
 ## padrao ler como agua correndo em X. Horizontal puro, a 16 px por celula e um metro, seria
@@ -276,10 +281,10 @@ static func _river(img: Image, tile: int, rng: RandomNumberGenerator,
 			var c := Color(
 				clampf(base.r + d + band * contrast, 0.0, 1.0),
 				clampf(base.g + d * 0.9 + band * contrast * 1.15, 0.0, 1.0),
-				clampf(base.b + d * 0.8 + band * contrast * 0.75, 0.0, 1.0), 0.72)
+				clampf(base.b + d * 0.8 + band * contrast * 0.75, 0.0, 1.0), 1.0)
 			if rng.randf() < crest:
 				c = Color(clampf(c.r + 0.30, 0.0, 1.0), clampf(c.g + 0.30, 0.0, 1.0),
-					clampf(c.b + 0.26, 0.0, 1.0), 0.80)
+					clampf(c.b + 0.26, 0.0, 1.0), 1.0)
 			_px(img, tile, x, y, c)
 	_seal_border(img, tile)
 

@@ -54,9 +54,23 @@ const ARM_C := "C"
 ## prova de que o numero novo foi medido antes de ser escrito. Re-pino feito, os mesmos
 ## dois bracos reviram verdes (`largo26_bakeoff_A.log` 03:21:22, `largo26_bakeoff_C.log`
 ## 03:21:35).
-## O numero e o MESMO da suíte (`agua nao muda a malha base=220910`), e e por isso que as duas
-## pagam juntas: um desvio entre elas seria o mesher lendo o rio por dois caminhos.
-const REF_TRIANGLES := 220910
+## O numero e o MESMO da suíte (hoje `agua nao muda a malha base=219968`), e e por isso que as
+## duas pagam juntas: um desvio entre elas seria o mesher lendo o rio por dois caminhos.
+## Re-pino da perna 29 (`GEN_VERSION` 5 -> 7): **219.968**, medido nos dois bracos da arvore
+## do escoamento vivo (`.tools/_s29_bakeoffA_081313.log` e `_s29_bakeoffC_081327.log`, ambos
+## `triangles=219968` na linha OBSERVACAO, `meshes=64`), com o `REF_TRIANGLES` ainda em
+## 220.910 — os dois vermelhos de `219968/220910` sao a testemunha de que o numero foi medido
+## antes de escrito, como no re-pino do alargamento. Desce **942** e desce na arvore que mexe
+## no mesher (`src/world/voxel_world.gd`), entao e re-medido, nao defendido: a mesma queda
+## aparece na suíte do mesmo lote (`espelho=219968  sessao=219968`), o que e o par que a
+## checagem continua pagando — os dois mundos da mesma revisao no MESMO numero.
+## Quarto re-pino, do corte da lamina (mesma perna 29): **219.696**, −272 = 136 paredes
+## internas x 2 triangulos, medido na suíte do corte (`docs/evidence/agua-realista-29/
+## suite29_r2.out`: `base=219968  espelho=219696  sessao=219696`) e conferido nos dois
+## bracos deste arquivo na corrida deste lote. Aqui a queda e do **mesher**, nao do mundo:
+## a assinatura de terreno da suíte sai byte a byte igual a do lote anterior
+## (`full=beee673182fc...  rel16=250a1d40d542...`), entao nenhum voxel entrou nem saiu.
+const REF_TRIANGLES := 219696
 ## SHA256 dos 64 `data` de chunk concatenados (cz externo, cx interno) depois do lote de
 ## edicoes. Nao depende do caminho de leitura — `A` responde pelo `_flat`, `C` pelo halo
 ## — entao os dois bracos tem de bater no mesmo byte ou a comparacao e fraude.
@@ -73,7 +87,14 @@ const REF_TRIANGLES := 220910
 ## antes deste corte, e nenhum dos tres canais, o FORMAT_VERSION ou a projeção do journal foi
 ## tocado — entao o hash velho deixa de descrever esta arvore por decisao de versao, nao por
 ## deriva. A assercao que sobrevive e a mesma: A == C byte a byte.
-const REF_BODY_SHA := "b26e09dd5434a919773dd94a8494a3a8610098f7d20886a7d2ec0d3aaa998e67"
+## Re-pino da perna 29: `5d23b65e...` e o corpo dos DOIS bracos na arvore do escoamento vivo,
+## sha pleno identico nas duas linhas `corpo_sha256=` dos mesmos logs do re-pino de triangulos
+## (`_s29_bakeoffA_081313.log`, `_s29_bakeoffC_081327.log`), corridos com o `REF_BODY_SHA`
+## ainda em `b26e09dd...` — o vermelho `FALHA corpo do mundo == SHA de referencia` com o
+## numero novo impresso e a testemunha, nao o adjetivo. O que se move e o MUNDO que entra na
+## projecao (`GEN_VERSION` 5 -> 7, `world_gen.gd:26`): `Channel.COUNT` continua 3,
+## `FORMAT_VERSION` continua 1 e nenhuma linha de `src/persistence/` desta perna.
+const REF_BODY_SHA := "5d23b65ebea293e376d53e0f7b9710173568f36981e541a928aa8640cbe67034"
 # Grade 5x5 de colunas mineradas ao redor do spawn + 5 blocos devolvidos ao mundo: o
 # vaivem do jogador normal (cava um pouco, tapa um pouco) = 30 edicoes aceitas.
 const GRID := 5

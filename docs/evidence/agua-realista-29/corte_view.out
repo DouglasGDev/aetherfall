@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+SONDA tag=corte vistas=degrau
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+af_mind_runtime  ausente (runtime)  sem runtime do llama em C:/Aetherfall/.qoder/worktrees/agua-realista-29/.tools/llama/runtime
+SONDA tag=corte frames_ate_pronto=1 pending=0
+SONDA tag=corte tronco=250 ultimo=(72,44)
+SONDA tag=corte LUZ energia=1.60 sombras=true rot=(-42.0,55.0,0.0) alcance=80 para_o_sol=(0.61,0.67,0.43)
+SONDA tag=corte LUZ ambiente=3 amb_energia=0.85 tonemap=2 neblina=true dens=0.0060 ceu=sim
+SONDA tag=corte DEGRAU#0 k=229 salto=1.000 molhadas=49 col=60,36->61,36
+SONDA tag=corte DEGRAU#1 k=234 salto=1.000 molhadas=42 col=61,40->61,41
+SONDA tag=corte DEGRAU#2 k=246 salto=1.000 molhadas=37 col=69,44->70,44
+SONDA tag=corte DEGRAU#3 k=241 salto=1.000 molhadas=36 col=65,43->66,43
+SONDA tag=corte DEGRAU#4 k=237 salto=1.000 molhadas=33 col=62,42->63,42
+SONDA tag=corte DEGRAU#5 k=16 salto=1.000 molhadas=8 col=18,99->17,99
+SONDA tag=corte DEGRAU k=229/250 pares_no_tronco=27 na_borda=17 descartados=10
+SONDA tag=corte vista=degrau k=229/250 c=(60,36) topo=31 leito=26 olho=(58.50,34.40,35.50) mira=(61.50,31.00,39.50) dir=(0.60,0.80)
+SONDA tag=corte vista=degrau olho_coluna=(58,35) espelho_olho=31 acima=2.40 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=degrau grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=2.40
+SONDA tag=corte vista=degrau perfil= (60,36)t26/31 (61,36)t25/30 (61,37)t25/30 (61,38)t25/30 (61,39)t25/30 (61,40)t25/30 (61,41)t24/29 (61,42)t24/29 (62,42)t24/29 (63,42)t23/28
+SONDA tag=corte vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+SONDA tag=corte vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+SONDA tag=corte vista=degrau planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 30.88 30.88  |
+SONDA tag=corte vista=degrau CORTE centro=(58,35) fluxo=(0.71,0.71) desloc:topo/leito/agua=
+SONDA tag=corte vista=degrau -7:30/30/32 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:30/30/32 6:30/30/32 7:32/-1/-1
+SONDA tag=corte vista=degrau caixa=900x380@180,300 amostras=342000 ge1=174030 ge3=100819 fracao_ge3=0.2948 media=(0.471717,0.667456,0.486945) dt=0.607
+SONDA tag=corte fx=presente salpicos=0 anis=2 bolhas=0 chuva=0.00
+SONDA tag=corte water_flow={ "queued": 0, "events": 0, "reads": 0, "writes_total": 0, "writes_last_tick": 0, "worst_writes": 0, "flow_per_tick": 24, "cols_last_tick": 0, "worst_cols": 0, "max_cols_per_tick": 16, "falls": 0, "spreads": 0, "transfers": 0, "refusals": 0, "overflow": 0, "retomas": 0, "source_subs": 0, "drain_subs": 0, "subs_holding": 0, "subs_dropped": 0, "sub": 8, "min_drop_sub": 2, "level_subs": 32, "alvo_cols": 1540, "step": 18 }

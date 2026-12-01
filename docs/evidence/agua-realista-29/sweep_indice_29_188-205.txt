@@ -1,0 +1,39 @@
+# sweep_indice da perna 29 - banda 188-205 (2026-11-29)
+# pergunta: algum id em 188-205 ja existe em refs OU em arvore de trabalho?
+refs_varridos=125
+arvores_de_trabalho=31
+ocorrencias_em_refs=0
+## contagem por arvore de trabalho (grep -rI, so *.md)
+0  C:/Aetherfall
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-5a650dbb
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-838b5618
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-8bf6db13
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-8d02926e
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-a62068ad
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-ccdf2c0b
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-d511bf7a
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-eb573c98
+0  C:/Aetherfall/.qoder/worktrees/agent-general-purpose-ff3ed8a4
+0  C:/Aetherfall/.qoder/worktrees/agua-realista-29
+0  C:/Aetherfall/.qoder/worktrees/agua-viva-26
+0  C:/Aetherfall/.qoder/worktrees/base-62
+0  C:/Aetherfall/.qoder/worktrees/base62-rio
+0  C:/Aetherfall/.qoder/worktrees/blocos-17
+0  C:/Aetherfall/.qoder/worktrees/censo-02-r2
+0  C:/Aetherfall/.qoder/worktrees/elevacao-chuva-23f2
+0  C:/Aetherfall/.qoder/worktrees/fase4b-22
+0  C:/Aetherfall/.qoder/worktrees/fase5-d22-min-2970d527
+0  C:/Aetherfall/.qoder/worktrees/fix-cites-102b
+0  C:/Aetherfall/.qoder/worktrees/fluido-29
+0  C:/Aetherfall/.qoder/worktrees/hot-04-r2
+0  C:/Aetherfall/.qoder/worktrees/isolamento-25
+0  C:/Aetherfall/.qoder/worktrees/leitura-readme-21
+0  C:/Aetherfall/.qoder/worktrees/med24-anchors-base
+0  C:/Aetherfall/.qoder/worktrees/pin-fase4b-22
+0  C:/Aetherfall/.qoder/worktrees/pouso-16
+0  C:/Aetherfall/.qoder/worktrees/ruler-baseline-114bcd2
+0  C:/Aetherfall/.tools/_base_wt
+0  C:/tmp/aetherfall-base29
+0  C:/tmp/aetherfall-pouso-23f2
+arvores_olhadas=31
+arvores_com_hit=0

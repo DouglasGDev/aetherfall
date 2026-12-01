@@ -1,0 +1,88 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+af_mind_runtime  ausente (runtime)  sem runtime do llama em C:/Aetherfall/.qoder/worktrees/agua-realista-29/.tools/llama/runtime
+SONDA tag=corte frames_ate_pronto=1 pending=0
+SONDA tag=corte tronco=250 ultimo=(72,44)
+SONDA tag=corte LUZ energia=1.60 sombras=true rot=(-42.0,55.0,0.0) alcance=80 para_o_sol=(0.61,0.67,0.43)
+SONDA tag=corte LUZ ambiente=3 amb_energia=0.85 tonemap=2 neblina=true dens=0.0060 ceu=sim
+SONDA tag=corte vista=graze k=175/250 c=(30,12) topo=31 leito=26 olho=(28.50,33.20,11.50) mira=(36.50,27.00,14.50) dir=(0.94,0.35)
+SONDA tag=corte vista=graze olho_coluna=(28,11) espelho_olho=31 acima=1.20 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=graze grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=1.20
+SONDA tag=corte vista=graze perfil= (30,12)t26/31 (31,12)t26/31 (32,12)t26/31 (32,13)t26/31 (33,13)t26/31 (34,13)t26/31 (34,14)t26/31 (35,14)t26/31 (36,14)t26/31 (37,14)t26/31
+SONDA tag=corte vista=graze raios=AAAaaAAAaaAAAAaAAAAa agua=20(14 sol/6 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.44 agua_ate_rocha=2.44
+SONDA tag=corte vista=graze niveis=1 degraus=0/103 maior_salto=0.00 secas=24
+SONDA tag=corte vista=graze planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88   -    -   |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88   -   |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -    -    -  31.88 31.88 31.88 31.88 31.88  |  -    -    -    -    -    -    -  31.88 31.88  |  -    -    -    -    -    -    -    -    -   |
+SONDA tag=corte vista=graze CORTE centro=(28,11) fluxo=(0.95,0.32) desloc:topo/leito/agua=
+SONDA tag=corte vista=graze -7:31/-1/-1 -6:31/-1/-1 -5:31/-1/-1 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:32/-1/-1 3:33/-1/-1 4:34/-1/-1 5:35/-1/-1 6:41/-1/-1 7:42/-1/-1
+SONDA tag=corte vista=graze caixa=900x380@180,300 amostras=342000 ge1=197697 ge3=118523 fracao_ge3=0.3466 media=(0.360110,0.502161,0.434057) dt=0.593
+SONDA tag=corte vista=plana k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,32.70,20.50) mira=(56.50,27.00,29.50) dir=(0.22,0.98)
+SONDA tag=corte vista=plana olho_coluna=(54,20) espelho_olho=31 acima=0.70 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=plana grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=0.70
+SONDA tag=corte vista=plana perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=corte vista=plana raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.28 agua_ate_rocha=2.28
+SONDA tag=corte vista=plana niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+SONDA tag=corte vista=plana planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -  31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=corte vista=plana CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=corte vista=plana -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=corte vista=plana caixa=900x380@180,300 amostras=342000 ge1=247560 ge3=213950 fracao_ge3=0.6256 media=(0.543072,0.696371,0.628464) dt=0.606
+SONDA tag=corte vista=boca k=240/250 c=(64,43) topo=28 leito=23 olho=(62.50,33.00,42.50) mira=(71.50,22.00,44.50) dir=(0.98,0.22)
+SONDA tag=corte vista=boca olho_coluna=(62,42) espelho_olho=29 acima=3.00 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=boca grade_topo_agua=29 plano_real=30.00 olho_acima_do_plano=3.00
+SONDA tag=corte vista=boca perfil= (64,43)t23/28 (65,43)t23/28 (66,43)t22/27 (66,44)t22/27 (67,44)t22/27 (68,44)t22/27 (69,44)t22/27 (70,44)t21/26 (71,44)t21/26 (72,44)t-1/26
+SONDA tag=corte vista=boca raios=AAAAAAASASASSSSSSaaS agua=11(9 sol/2 sombra) pedra_sol=9 pedra_sombra=0 ceu=0 lamina_media=1.25 agua_ate_rocha=1.25
+SONDA tag=corte vista=boca niveis=5 degraus=10/100 maior_salto=1.00 secas=22
+SONDA tag=corte vista=boca planos=31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88   -  29.88 30.88   -  30.88 30.88 30.88  |31.88 31.88   -  29.88 29.88 28.88   -    -    -   |31.88 31.88   -    -    -  28.88 28.88 28.88 27.88  |31.88 31.88   -    -    -    -  28.88 28.88 27.88  |31.88 31.88   -    -    -    -  28.88 28.88 28.88  |  -  31.88   -    -    -    -  28.88 28.88 28.88  |
+SONDA tag=corte vista=boca CORTE centro=(62,42) fluxo=(0.71,0.71) desloc:topo/leito/agua=
+SONDA tag=corte vista=boca -7:29/29/31 -6:29/29/31 -5:29/29/31 -4:29/29/31 -3:29/29/31 -2:29/-1/-1 -1:29/-1/-1 0:24/24/30 1:30/-1/-1 2:30/-1/-1 3:31/-1/-1 4:30/30/32 5:32/-1/-1 6:32/-1/-1 7:33/-1/-1
+SONDA tag=corte vista=boca caixa=900x380@180,300 amostras=342000 ge1=130197 ge3=99679 fracao_ge3=0.2915 media=(0.521254,0.660957,0.531137) dt=0.595
+SONDA tag=corte vista=perto k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,33.05,20.50) mira=(56.50,27.00,24.50) dir=(0.45,0.89)
+SONDA tag=corte vista=perto olho_coluna=(54,20) espelho_olho=31 acima=1.05 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=perto grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=1.05
+SONDA tag=corte vista=perto perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=corte vista=perto raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.03 agua_ate_rocha=2.03
+SONDA tag=corte vista=perto niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+SONDA tag=corte vista=perto planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -  31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=corte vista=perto CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=corte vista=perto -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=corte vista=perto caixa=900x380@180,300 amostras=342000 ge1=203103 ge3=143300 fracao_ge3=0.4190 media=(0.428545,0.594840,0.488408) dt=0.624
+SONDA tag=corte vista=pique k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,34.20,20.50) mira=(54.50,27.00,21.50) dir=(0.00,1.00)
+SONDA tag=corte vista=pique olho_coluna=(54,20) espelho_olho=31 acima=2.20 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=pique grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=2.20
+SONDA tag=corte vista=pique perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=corte vista=pique raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+SONDA tag=corte vista=pique niveis=1 degraus=0/157 maior_salto=0.00 secas=1
+SONDA tag=corte vista=pique planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=corte vista=pique CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=corte vista=pique -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=corte vista=pique caixa=900x380@180,300 amostras=342000 ge1=164080 ge3=122114 fracao_ge3=0.3571 media=(0.445583,0.637331,0.473127) dt=0.619
+SONDA tag=corte vista=beira k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,35.50,20.50) mira=(56.50,32.00,27.50) dir=(0.27,0.96)
+SONDA tag=corte vista=beira olho_coluna=(54,20) espelho_olho=31 acima=3.50 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=beira grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=3.50
+SONDA tag=corte vista=beira perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=corte vista=beira raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+SONDA tag=corte vista=beira niveis=1 degraus=0/157 maior_salto=0.00 secas=1
+SONDA tag=corte vista=beira planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=corte vista=beira CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=corte vista=beira -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=corte vista=beira caixa=900x380@180,300 amostras=342000 ge1=224791 ge3=171011 fracao_ge3=0.5000 media=(0.517922,0.687204,0.568060) dt=0.618
+SONDA tag=corte vista=espelho k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,32.45,20.50) mira=(58.50,32.00,35.50) dir=(0.26,0.97)
+SONDA tag=corte vista=espelho olho_coluna=(54,20) espelho_olho=31 acima=0.45 bloco_olho=0 submerso=nao
+SONDA tag=corte vista=espelho grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=0.45
+SONDA tag=corte vista=espelho perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=corte vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+SONDA tag=corte vista=espelho niveis=1 degraus=0/158 maior_salto=0.00 secas=1
+SONDA tag=corte vista=espelho planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=corte vista=espelho CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=corte vista=espelho -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=corte vista=espelho caixa=900x380@180,300 amostras=342000 ge1=241732 ge3=189214 fracao_ge3=0.5533 media=(0.459436,0.612858,0.584896) dt=0.594
+SONDA tag=corte fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+SONDA tag=corte water_flow={ "queued": 0, "events": 6, "reads": 246, "writes_total": 3, "writes_last_tick": 0, "worst_writes": 1, "flow_per_tick": 24, "cols_last_tick": 0, "worst_cols": 14, "max_cols_per_tick": 16, "falls": 0, "spreads": 73, "transfers": 73, "refusals": 54, "overflow": 0, "retomas": 0, "source_subs": 93, "drain_subs": 0, "subs_holding": -3, "subs_dropped": 0, "sub": 8, "min_drop_sub": 2, "level_subs": 32, "alvo_cols": 1540, "step": 128 }

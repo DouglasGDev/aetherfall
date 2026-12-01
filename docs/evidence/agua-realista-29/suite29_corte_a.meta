@@ -1,0 +1,23 @@
+MED_RUN inicio=2026-11-29T14:29:16Z braco=suite29_corte_a cena=smoke_test.tscn
+HEAD=3faeb30f649917c5a35a890235f1bae591589a78
+src_tree=2adb0fe00982f0c84a5a3cf046bb83dbd4fff312 tests_tree=bfd5044bf77b90a7be4ce7af3931d599c9d252ce porcelain=8
+amostrador: proj=C:\Aetherfall (binario mora fora da raiz da worktree - filtragem por ExecutablePath so casa la)
+
+DUAS FALHAS DE INSTRUMENTO DESTA CORRIDA, AMBAS ARQUIVADAS SEM CONSERTO:
+1) o md5 abaixo saiu com o caminho RELATIVO e o wrapper nao herda o -WorkingDirectory do
+   Start-Process, entao os seis hashes vieram "No such file or directory" -- a corrida nao
+   vincula o corte a arquivo nenhum. Corrigido em Join-Path $raiz antes da corrida b.
+2) relogio: STAMP 14:29:16Z contra o amostrador da MESMA janela imprimindo t=18:29:13 --
+   o #58 medido nesta perna, na ponta do "inicio". Corrigido (linha 17 do wrapper) antes da c.
+
+--- md5 antes (literal do log, a falha e a testemunha) ---
+/usr/bin/md5sum: src/world/voxel_world.gd: No such file or directory
+/usr/bin/md5sum: src/world/water_surface.gd: No such file or directory
+/usr/bin/md5sum: src/world/water_sim.gd: No such file or directory
+/usr/bin/md5sum: src/world/world_gen.gd: No such file or directory
+/usr/bin/md5sum: src/world/voxel_atlas.gd: No such file or directory
+/usr/bin/md5sum: tests/smoke_test.gd: No such file or directory
+
+FIM fim=2026-11-29T14:30:28Z exit= (o exit vazio e o Start-Process -PassThru sem -Wait:
+    exit de wrapper nao e exit do programa -- o veredito vem da linha do rodape)
+rodape: == 278 checagens  3 falhas  70.4 s de teste ==

@@ -1,0 +1,14 @@
+param([string]$tag = "cap29", [string]$vistas = "espelho;beira;pique", [int]$seg = 300, [string]$abla = "nada")
+# Casca da sonda com janela para a frente "agua sem grade" (dossiê 23 §5.2, o harness da 29).
+# Escreve em .tools/ (gitignored) e nunca em docs/evidence/: o nome carrega o tag, entao uma
+# corrida nova nao pisa a testemunha de outra perna (#98).
+$exe = "C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe"
+$out = "C:\Aetherfall\.tools\_cap29_" + $tag + "_view.out"
+$err = "C:\Aetherfall\.tools\_cap29_" + $tag + "_view.err"
+$p = Start-Process -FilePath $exe -WorkingDirectory "C:\Aetherfall" `
+  -ArgumentList @("--path", ".", "--script", "res://.tools/_s29_view.gd", "--", $tag, "0", $abla, $vistas) `
+  -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+if (-not $p.WaitForExit($seg * 1000)) {
+  $p.Kill(); Write-Output ("TIMEOUT_KILLED pid=" + $p.Id + " seg=" + $seg); exit 2
+}
+Write-Output ("SAIU pid=" + $p.Id + " exit=" + $p.ExitCode)

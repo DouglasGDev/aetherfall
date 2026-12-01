@@ -202,6 +202,21 @@ var _pack_sim_worst_us: int = 0
 var _pack_bt_us: int = 0
 var _pack_bt_worst_us: int = 0
 var _pack_bt_trips: int = 0
+# Testemunha do estouro, nao checagem: o `SubtreeGuard` mede PAREDE (bt_tree.gd:130-137),
+# entao um `trips` conta tanto a folha que leu mundo demais quanto o processo desmarcado
+# pelo scheduler. As duas causas tem a MESMA magnitude medida na sonda de piso
+# (.tools/probe_bt_tail.gd, duas execucoes): 495-517 us de pico num guard em volta de um
+# corpo de 0,24 us, contra 528-534 us de MEDIA num guard em volta de oito colunas. O que
+# as separa e a vizinhanca: rajada (passo seguinte, ou outro lobo no MESMO passo) e
+# trabalho; isolado e des-agendamento. Estas duas variaveis dao a rajada.
+var _trip_prev_solo: bool = false
+var _trip_prev_pack: bool = false
+# A janela de 200 us (metade do budget) entra na testemunha porque o estouro e raro -- zero
+# em algumas corridas -- e sem ele a linha nao sai nunca, nao se sabendo se o instrumento
+# esta mudo ou a arvore inocente. Limitado a 40 linhas por braco para a corrida nao virar log.
+const TRAIL_US: int = 200
+var _trail_solo: int = 0
+var _trail_pack: int = 0
 # Mordidas colhidas pelo sinal real `bit_player` da sessao, como
 # [tick, identidade, n lido, rank lido, intent, fase]: a contagem por tick e o numero que
 # o escalonamento exige, e o sinal e a unica forma de ver a mordida sem ler um campo
@@ -445,6 +460,17 @@ func _advance(ticks: int, move_body: bool = true) -> void:
 		_bt_us += _wolf._guard.last_us
 		_bt_worst_us = maxi(_bt_worst_us, _wolf._guard.last_us)
 		_bt_trips += _wolf._guard.trips - trips_before
+		if _wolf._guard.last_us >= TRAIL_US and _trail_solo < 40:
+			_trail_solo += 1
+			# `intent` nomeia o ramo: a Selector de [wolf.gd:427-453] so cai em
+			# `patrulhar` -- o ramo com o laco de mundo (`_pick_wander`, oito tentativas
+			# de `_dry_ground` + `surface_height`) -- quando o intent nao e flee/hunt/
+			# investigate. `adj` e o passo anterior ter estourado tambem.
+			print("TRILHA solo passo=%d lobo=%d us=%d budget=%d trip=%s intent=%s alvo=%s adj=%s" % [
+				_clock.tick, _wolf.identity, _wolf._guard.last_us, _wolf._guard.budget_us,
+				str(_wolf._guard.trips > trips_before), str(_wolf.intent),
+				_wolf.target_name(), str(_trip_prev_solo)])
+		_trip_prev_solo = _wolf._guard.trips > trips_before
 		_steps += 1
 		_clock.tick += 1
 		if move_body:
@@ -1992,6 +2018,26 @@ func _advance_pack(ticks: int, move_body: bool = false) -> void:
 			_pack_bt_worst_us = maxi(_pack_bt_worst_us, w._guard.last_us)
 			trips_delta += w._guard.trips
 		_pack_bt_trips += trips_delta
+		if _trail_pack < 40:
+			var quem := ""
+			var n_us := 0
+			var n_trip := 0
+			for w: Wolf in _session.wolves:
+				if w._guard.last_us >= TRAIL_US:
+					n_us += 1
+					quem += "lobo%d=%dus/%s%s " % [w.identity, w._guard.last_us, str(w.intent),
+							"!" if w._guard.last_us > w._guard.budget_us else ""]
+					if w._guard.last_us > w._guard.budget_us:
+						n_trip += 1
+			if n_us > 0:
+				_trail_pack += 1
+				# Dois lobos acima da janela no MESMO passo e des-agendamento: nenhum dos
+				# dois decidiu nada no tick do outro, e a folha de um nao pode custar o
+				# guard do outro. Um lobo sozinho, em passo solteiro, e a propria folha.
+				print("TRILHA matilha passo=%d acima=%d estouraram=%d trip=%d adj=%s lobos=[%s]" % [
+					_session.clock.tick, n_us, n_trip, trips_delta, str(_trip_prev_pack),
+					quem.strip_edges()])
+		_trip_prev_pack = trips_delta > 0
 		_pack_steps += 1
 		if move_body:
 			for w: Wolf in _session.wolves:
@@ -6679,7 +6725,7 @@ func _test_verifier_recusa_id_forjado() -> bool:
 ## cinco bichos, com o `_process` do wrapper DENTRO do bracket do relogio (o poll
 ## nao bloqueia -- `wait(id, 0)`, timeout zero e consulta nao bloqueante -- e o
 ## custo dele e do passo, nao de um frame fora da conta), e o `SubtreeGuard` de
-## 400 us (src/entities/wolf.gd:448-449) sem estouro nenhum. O corte por
+## 400 us (src/entities/wolf.gd:452-453) sem estouro nenhum. O corte por
 ## prioridade, se um dia for preciso, vem DEPOIS do numero, nunca antes: "o numero
 ## primeiro, o orcamento depois". Num clone sem runtime/gguf (gitignored) as
 ## premissas nascem vermelhas com o caminho impresso, e a regua sem decode em voo

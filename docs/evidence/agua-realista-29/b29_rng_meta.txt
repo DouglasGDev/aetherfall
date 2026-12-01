@@ -1,0 +1,22 @@
+MED_RUN inicio=2026-11-29T17:32:51Z braco=b29_rng args=--script tests/simulation_rng_test.gd
+HEAD=3faeb30f649917c5a35a890235f1bae591589a78
+amostrador: proj=C:\Aetherfall (binario mora fora da raiz da worktree)
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+1bc57b7b67e4bb7656560501f4fa7646 *src/world/world_gen.gd
+14a06c9450ffc901605bfb370d0b4c95 *src/world/block_defs.gd
+b51564c0bb4c151a3c0e38b75c723bff *tests/af_bakeoff.gd
+47315fa1d8c3ba11e7b551f442d884e1 *tests/aether_reactions_test.gd
+7f074948f97aaad707d6d12c26db6ec8 *tests/tick_journal_test.gd
+--- md5 depois ---
+a86b0918963297ed9799544b4e4ff26d *src/world/voxel_world.gd
+4ab1ebd90e71cf7b156866e5586fec49 *src/world/water_surface.gd
+948fb9e58450a494f102089b13cd56e9 *src/world/water_sim.gd
+1bc57b7b67e4bb7656560501f4fa7646 *src/world/world_gen.gd
+14a06c9450ffc901605bfb370d0b4c95 *src/world/block_defs.gd
+b51564c0bb4c151a3c0e38b75c723bff *tests/af_bakeoff.gd
+47315fa1d8c3ba11e7b551f442d884e1 *tests/aether_reactions_test.gd
+7f074948f97aaad707d6d12c26db6ec8 *tests/tick_journal_test.gd
+REAL_EXIT=0
+MED_RUN fim=2026-11-29T17:33:51Z

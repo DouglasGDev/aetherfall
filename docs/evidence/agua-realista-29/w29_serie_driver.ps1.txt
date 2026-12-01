@@ -1,0 +1,147 @@
+# SERIE da perna 29 (fix/agua-fluido-realista-29) -- bateria de pouso.
+# Copia o contrato da serie da perna 24 (med51_serie.ps1) e obedece as mesmas regras, todas
+# por escrito nesta casa:
+#  - corridas de tempo sao SERIAIS: nunca duas ao mesmo tempo;
+#  - cada passo e precedido por vigilia de janela livre (Godot do projeto na pista = concorrente);
+#  - cada corrida de janela usa o amostrador do furo #31 em par, filtrando por ExecutablePath
+#    DENTRO do projeto (a regra que o proprio #56 violou);
+#  - carimbo (HEAD + arvores + md5/bytes/mtime dos 13 arquivos medidos) ANTES e DEPOIS: se algum
+#    md5 mexeu no meio do passo, o passo nao vincula nada -> VOID;
+#  - toda corrida passa por med_run.ps1 (timeout externo, saida em arquivo, nenhum pipe);
+#  - os nomes dos logs carregam a label do passo: um nome fixo pisa a testemunha da corrida
+#    anterior, que e exatamente o furo #97.
+$ErrorActionPreference = "Continue"
+$proj   = "C:\Aetherfall"
+$tools  = "C:\Aetherfall\.tools"
+$exe    = "C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe"
+$journal = Join-Path $tools "w29_serie_journal.log"
+
+$medidos = @(
+  "src/entities/player.gd", "src/main.gd", "src/rendering/water_fx.gd",
+  "src/world/opaque_surface.gd", "src/world/voxel_atlas.gd", "src/world/voxel_world.gd",
+  "src/world/water_sim.gd", "src/world/water_surface.gd", "src/world/world_gen.gd",
+  "tests/aether_reactions_test.gd", "tests/af_bakeoff.gd", "tests/smoke_test.gd",
+  "tests/water_world_test.gd"
+)
+
+function Log($line) {
+  $txt = ("[{0}] {1}" -f (Get-Date).ToString("HH:mm:ss"), $line)
+  Write-Output $txt
+  Add-Content -LiteralPath $journal -Value $txt -Encoding UTF8
+}
+
+function Stamp($label, $phase) {
+  $rows = @()
+  $rows += ("TAG=w29_{0} FASE={2} AGORA={1}" -f $label, (Get-Date).ToString("yyyy-MM-dd HH:mm:ss"), $phase)
+  $rows += ("HEAD=" + (& git -C $proj rev-parse HEAD))
+  $rows += ("src_tree=" + (& git -C $proj rev-parse "HEAD:src") + " tests_tree=" + (& git -C $proj rev-parse "HEAD:tests"))
+  $rows += ("porcelain_src_tests=" + (@(& git -C $proj status --porcelain -- src tests)).Count)
+  foreach ($f in $medidos) {
+    $p = Join-Path $proj $f
+    if (Test-Path -LiteralPath $p) {
+      $h = (Get-FileHash -Algorithm MD5 -LiteralPath $p).Hash.ToLower()
+      $i = Get-Item -LiteralPath $p
+      $rows += ("md5={0} bytes={1} mtime={2} arquivo={3}" -f $h, $i.Length, $i.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss.fff"), $f)
+    } else { $rows += ("md5=AUSENTE arquivo={0}" -f $f) }
+  }
+  $out = Join-Path $tools ("w29_stamp_{0}_{1}.log" -f $label, $phase)
+  Set-Content -LiteralPath $out -Value ($rows -join "`r`n") -Encoding UTF8
+  return $out
+}
+
+function HashSet($file) {
+  @(Get-Content -LiteralPath $file | Where-Object { $_ -match "^md5=" } | ForEach-Object { ($_ -split " ")[0] + "|" + (($_ -split "arquivo=")[1]) })
+}
+
+function LinkStamp($label) {
+  $a = Join-Path $tools ("w29_stamp_{0}_antes.log" -f $label)
+  $b = Join-Path $tools ("w29_stamp_{0}_depois.log" -f $label)
+  if (-not (Test-Path $a) -or -not (Test-Path $b)) { Log ("LINK {0}: sem carimbo completo -> VOID" -f $label); return }
+  $ha = HashSet $a
+  $hb = HashSet $b
+  $diff = @($ha | Where-Object { $hb -notcontains $_ }) + @($hb | Where-Object { $ha -notcontains $_ })
+  $headA = (@(Get-Content -LiteralPath $a | Where-Object { $_ -match "^HEAD=" }))[0]
+  $headB = (@(Get-Content -LiteralPath $b | Where-Object { $_ -match "^HEAD=" }))[0]
+  if ($diff.Count -eq 0 -and $headA -eq $headB) {
+    Log ("VALIDO {0}: nada dos 13 arquivos medidos mudou durante a corrida ({1})" -f $label, $headA)
+  } else {
+    Log ("VOID {0}: mudou no meio da corrida. {1} <> {2} ; diffs={3}" -f $label, $headA, $headB, ($diff -join " ;; "))
+  }
+}
+
+function Wait-Free($label, $maxMin, $pollSec) {
+  $rows = @()
+  $deadline = (Get-Date).AddMinutes($maxMin)
+  $free = $false
+  while ((Get-Date) -lt $deadline) {
+    $all = @(Get-CimInstance Win32_Process -Filter "Name like 'Godot%'" |
+      Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($proj) })
+    $ids = ($all | ForEach-Object { $_.ProcessId }) -join ","
+    $rows += ("[{0}] godot_no_projeto={1} pids={2}" -f (Get-Date).ToString("HH:mm:ss"), $all.Count, $ids)
+    if ($all.Count -eq 0) {
+      $rows += ("[{0}] JANELA_LIVRE" -f (Get-Date).ToString("HH:mm:ss"))
+      $free = $true
+      break
+    }
+    Start-Sleep -Seconds $pollSec
+  }
+  if (-not $free) { $rows += ("[{0}] FIM_DO_PRAZO_SEM_JANELA" -f (Get-Date).ToString("HH:mm:ss")) }
+  Set-Content -LiteralPath (Join-Path $tools ("w29_wait_{0}.log" -f $label)) -Value ($rows -join "`r`n") -Encoding UTF8
+  return $free
+}
+
+function Start-Sampler($label, $n, $stepSec) {
+  $o = Join-Path $tools ("w29_carga_{0}.log" -f $label)
+  $e = Join-Path $tools ("w29_carga_{0}_err.log" -f $label)
+  $p = Start-Process -FilePath "powershell.exe" `
+    -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $proj "tools\carga_por_janela.ps1"), "-n", "$n", "-step", "$stepSec", "-proj", $proj) `
+    -RedirectStandardOutput $o -RedirectStandardError $e -PassThru -WindowStyle Hidden
+  return $p
+}
+
+function Stop-Sampler($p) {
+  if ($null -eq $p) { return }
+  try { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } } catch {}
+}
+
+function Step($label, $argstr, $timeoutSec, $sampleN, $sampleStep, $maxFreeMin) {
+  Log ("PASSO {0} iniciando (timeout {1}s, vigia {2}min)" -f $label, $timeoutSec, $maxFreeMin)
+  $free = Wait-Free $label $maxFreeMin 20
+  if (-not $free) {
+    Log ("PASSO {0} NAO-MEDIDO: janela nao abriu em {1} min" -f $label, $maxFreeMin)
+    return
+  }
+  $null = Stamp $label "antes"
+  $sampler = Start-Sampler $label $sampleN $sampleStep
+  Log ("PASSO {0} amostrador pid={1}" -f $label, $sampler.Id)
+  $outLog = Join-Path $tools ("w29_{0}.log" -f $label)
+  $errLog = Join-Path $tools ("w29_{0}.err" -f $label)
+  & (Join-Path $tools "med_run.ps1") -Exe $exe -ArgStr $argstr -TimeoutSec $timeoutSec -Out $outLog -Err $errLog -WorkDir $proj |
+    ForEach-Object { Log ("RUN {0}: {1}" -f $label, $_) }
+  Stop-Sampler $sampler
+  $null = Stamp $label "depois"
+  LinkStamp $label
+  $rodape = ""
+  if (Test-Path $outLog) {
+    $linhas = @(Get-Content -LiteralPath $outLog)
+    $rodape = ($linhas | Select-Object -Last 1)
+  }
+  Log ("RODAPE {0}: {1}" -f $label, $rodape)
+}
+
+$globdeadline = (Get-Date).AddMinutes(90)
+function AindaHaTempo() { return (Get-Date) -lt $globdeadline }
+
+Log "SERIE w29 comecou (arvore primaria, 13 arquivos sujos = a arvore da perna 29)"
+
+Step "agua"      ("--headless --path {0} --script res://tests/water_world_test.gd" -f $proj)                                420 140 3 10
+Step "suite"     ("--headless --path {0} tests/smoke_test.tscn" -f $proj)                                                     420 160 3 10
+Step "reacoes"   ("--headless --path {0} --script res://tests/aether_reactions_test.gd" -f $proj)                            480 160 3 10
+Step "blocos"    ("--headless --path {0} --script res://tests/block_physics_test.gd" -f $proj)                               420 100 3 10
+Step "bakeoff_A" ("--headless --path {0} --script res://tests/af_bakeoff.gd -- --arm=A" -f $proj)                            420 60 3 10
+Step "bakeoff_C" ("--headless --path {0} --script res://tests/af_bakeoff.gd -- --arm=C" -f $proj)                            420 60 3 10
+Step "rng"       ("--headless --path {0} --script res://tests/simulation_rng_test.gd" -f $proj)                              240 40 3 10
+Step "journal"   ("--headless --path {0} --script res://tests/tick_journal_test.gd" -f $proj)                                300 60 3 10
+Step "audio"     ("--headless --path {0} --script res://tests/audio_test.gd" -f $proj)                                       300 60 3 10
+
+Log "SERIE w29 terminou"

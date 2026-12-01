@@ -128,6 +128,449 @@ var _exposure_chunks: int = 0
 var _exposure_cols: int = 0
 var _exposure_faces: int = 0
 
+# --------------------------------------------------------------------- agua viva
+#
+# O campo de nível (dossie 29 §3.1): duas tabelas por **coluna** e não por voxel.
+# `water_bot` é o `y` da célula mais baixa do lençol contíguo que chega à superfície da
+# coluna; `water_q` é o volume desse lençol em quartos de bloco. O campo existe porque um
+# fluido precisa de uma grandeza contínua para igualar — enquanto a água fosse "um conjunto
+# de voxels iguais" a única operação possível seria mover um cubo inteiro, e é exatamente
+# isso que a medição devolve: `TANQUE ... superficie_chata=false desvio_medio_absoluto=6,44`
+# depois de 202 passos de fila, porque um bloco de 1 m não forma lâmina de 20 cm.
+#
+# Quartos e não floats por dois motivos. A aritmética do solver tem de conservar volume
+# **por construção** (`t = dl/2` sobre inteiros não cria nem destrói nada, e um float
+# acumulado em 16 384 colunas criaria água do nada), e `q % 4 == 0` é a testemunha de que o
+# mundo gerado — que preenche células inteiras — continua malhando byte a byte o que malhava
+# antes. É isso que deixa o pin de triângulos e o SHA de corpo do bake-off como controle
+# limpo desta perna: se o nível em repouso mover um triângulo, o movimento é do solver.
+#
+# Mora aqui, no `VoxelWorld`, e não numa classe ao lado, por duas razões lidas: `Packed*Array`
+# é copy-on-write, então um campo fora do mundo custaria um `duplicate()` por tick a quem lê
+# o grid; e duas tabelas descrevendo a mesma coluna em dois lugares é a segunda fonte de
+# verdade. A água continua sendo **uma só** — um `Block.WATER`, um `_mat_water` — e rio, lago
+# e mar são parâmetros e condições de contorno dela, não substâncias diferentes (a cláusula
+# do dono, que a perna 26 já tinha começado a pagar pelo `COLOR.a`).
+
+## Quantos pedaços de 25 cm cabem num bloco. 4 porque o `COLOR.g` do §3.3 da perna 23 já
+## saturava a coluna em quartos e o recuo de topo é de 12 cm: os dois números se lêem na
+## mesma unidade sem conversão nova.
+const QUARTERS_PER_BLOCK: int = 4
+
+var water_bot: PackedInt32Array = PackedInt32Array()
+var water_q: PackedInt32Array = PackedInt32Array()
+# O topo que a **última** projeção escreveu no grid. Ele limita a varredura de apagamento ao
+# trecho que alguém realmente molhou da última vez, e nada mais: para decidir o toque ele é cego
+# justamente ao caso que o comentário da época descrevia, porque `ceil(4/4) == ceil(2/4) == 1`
+# e a coluna que perde meio bloco tem a mesma caixa de voxels e outra imagem.
+var _water_prev_top: PackedInt32Array = PackedInt32Array()
+# O nível em quartos que a **última** projeção desenhou. É este, e não o anterior, que decide o
+# toque: o plano de topo que a malharia emite é `bot + q/4 - WATER_TOP_DROP`, função do nível,
+# então um quarto de bloco que se vai sem trocar voxel muda a imagem sem mudar célula. Sem esta
+# tabela a superfície ficava desenhada no nível velho até algum outro evento sujar o chunk — a
+# água nivelava no campo e não se mexia na tela, que é o "movimento" do pedido no seu caso pior.
+var _water_prev_lvl: PackedInt32Array = PackedInt32Array()
+var water_ready: bool = false
+# Trava da própria projeção: `water_project` escreve pelo `set_block`, que emite
+# `block_changed`, que pede recolecção. Sem isto a projeção se chamaria a si mesma.
+var _water_frozen: bool = false
+# As quatro testemunhas do campo. `_water_rebuild_us` é o custo **medido** da varredura de
+# boot — um campo novo no caminho do boot sem número de custo é a classe do furo #41.
+var _water_rebuild_us: int = 0
+var _water_cols_read: int = 0
+var _water_touches: int = 0
+var _water_cell_writes: int = 0
+
+## A lâmina por **canto de grade** (dossie 29 §3.2): o recuo de topo deixa de ser número da célula e
+## passa a ser número do canto, porque duas células vizinhas com níveis diferentes têm de desenhar o
+## MESMO par de vértices ou a parede suprimida do §3.3 abre janela para dentro do oceano.
+## Um chunk de 16×16 células tem 17×17 cantos, e o canto local `i` é o global `ox + i` — por isso a
+## varredura percorre colunas de `ox-1` a `ox+16` (`LAMINA_SW`) e o canto `i = 16` do chunk A soma as
+## mesmas quatro colunas do `i = 0` do chunk B: a solda atravessa a borda do chunk, que é exatamente
+## onde um cache por célula como o `_ct_top` pararia.
+const LAMINA_W: int = CHUNK_SIZE_X + 1
+const LAMINA_SW: int = CHUNK_SIZE_X + 2
+## Os quatro números que o emissor lê por índice, mais o riscado da varredura: uma entrada por
+## coluna varrida e por grandeza (`nivel em quartos`, `piso`, `quartos`, `correnteza`), com `stride`
+## fixo para não ter quatro arrays crescendo juntos.
+const LAMINA_CORNERS: int = LAMINA_W * LAMINA_W
+const LAMINA_COLS: int = LAMINA_SW * LAMINA_SW * 4
+
+var _ws_y: PackedFloat32Array = PackedFloat32Array()
+var _ws_n: PackedFloat32Array = PackedFloat32Array()
+var _ws_q: PackedFloat32Array = PackedFloat32Array()
+var _ws_f: PackedFloat32Array = PackedFloat32Array()
+var _ws_col: PackedFloat32Array = PackedFloat32Array()
+## As quatro alturas do quad em emissão, no MESMO riscado de membro: a normal analítica do §3.5 é
+## função dos quatro vértices e `_emit_face` escreve um por vez. Array por face é o que o §3.2
+## recusou (alocação no laço emissor, na janela que a perna 24 orçou em tempo).
+var _face_y: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+
+
+## Índice da coluna no plano interno do `_flat`: `x + z * _sx` é exatamente o `i` de
+## `_flat[y * n + i]`, então a mesma conta vale para a tabela de coluna e para a de voxel.
+## O `not water_ready` é guarda de índice, não de semântica: as quatro tabelas são redimensionadas
+## juntas no `water_rebuild`, e perguntar por uma coluna antes dessa passada é ler um array
+## vazio — um erro de runtime que a suíte veria como SCRIPT ERROR e que derrubaria checagens em
+## silêncio (mandato 1).
+func _wcol(x: int, z: int) -> int:
+	if x < 0 or z < 0 or x >= _sx or z >= _sz or not water_ready:
+		return -1
+	return x + z * _sx
+
+
+## O nível em quartos (`bot * 4 + q`), a única forma de comparar duas colunas com inteiros.
+## -1 é "não há fluido ali" — seco ou fora do mapa — e não "mais baixo": quem decide se uma
+## coluna aceitainterface é o `_recv_y`, nunca esta comparação sozinha.
+func water_lvlq(x: int, z: int) -> int:
+	var i: int = _wcol(x, z)
+	if i < 0 or water_q[i] <= 0:
+		return -1
+	return water_bot[i] * QUARTERS_PER_BLOCK + water_q[i]
+
+
+## Altura da superfície da coluna em metros (`bot + q/4`), ou -1 se seca. É o mesmo número que
+## a malharia empurra para baixo com o `WATER_TOP_DROP`, então `water_surface_y`, o shader e o
+## solver nunca discordam sobre onde a água está.
+func water_level_at(x: int, z: int) -> float:
+	var i: int = _wcol(x, z)
+	if i < 0 or water_q[i] <= 0:
+		return -1.0
+	return float(water_bot[i]) + float(water_q[i]) / float(QUARTERS_PER_BLOCK)
+
+
+## Quantos blocos de coluna o lençol ocupa (`ceil(q/4)`) — derivado, nunca guardado, para que
+## uma edição de `q` não possa esquecer de ajustar o `cells` junto.
+func water_cells_at(x: int, z: int) -> int:
+	var i: int = _wcol(x, z)
+	if i < 0 or water_q[i] <= 0:
+		return 0
+	return (water_q[i] + QUARTERS_PER_BLOCK - 1) / QUARTERS_PER_BLOCK
+
+
+func water_bot_at(x: int, z: int) -> int:
+	var i: int = _wcol(x, z)
+	return -1 if i < 0 else water_bot[i]
+
+
+func water_q_at(x: int, z: int) -> int:
+	var i: int = _wcol(x, z)
+	return 0 if i < 0 else water_q[i]
+
+
+## A regra do **topo reservado**, uma só para todo mundo que relê o grid (o `water_recolher` de um
+## toque e o `water_rebuild` de um load): `q_lido` vem de células inteiras e por isso não sabe de
+## resto nenhum, enquanto `q_velho` é o volume que o campo desenhava. Se a célula que era o topo
+## continua dentro da corrida lida, ela continua valendo o resto que valia — o resto é espaço
+## reservado, não fluido. Sem esta função os dois leitores teriam a regra escrita à mão e um deles
+## esqueceria, que é exatamente o que estava acontecendo: o rebuild varria o grid, achava a célula
+## de cima cheia e devolvia volume a mais.
+func _devolver_reserva(q_lido: int, bot: int, q_velho: int, topo_velho: int) -> int:
+	if q_lido <= 0 or q_velho <= 0:
+		return q_lido
+	var topo_lido: int = bot + q_lido / QUARTERS_PER_BLOCK - 1
+	if bot <= topo_velho and topo_velho <= topo_lido:
+		var reserva: int = q_velho % QUARTERS_PER_BLOCK
+		if reserva > 0:
+			return q_lido - (QUARTERS_PER_BLOCK - reserva)
+	return q_lido
+
+
+## Reconstrói o campo a partir do grid: **uma** passada linear no `_flat`, no mesmo índice que
+## a malharia usa, então custa o que custa um `_scan_col_tops` do mundo inteiro em vez de
+## 16 384 chamadas que gastam cada uma em quatro testes de limite. Roda no `generate` e no fim
+## do `apply_edits` — os dois únicos lugares em que o grid muda por fora do `set_block` — e o
+## que ele custa vai publicado no `water_diagnostics()`, porque "o campo é barato" sem clock é
+## hipótese (mandato 3).
+##
+## Escreve **toda** coluna (molhada ou seca) dentro da varredura, e não antes dela, porque o
+## snapshot do volume anterior é o que alimenta a `_devolver_reserva`: um `fill` na frente apagaria
+## o resto que a coluna tinha e o load de um mundo assentado criaria fluido na célula de topo.
+func water_rebuild() -> void:
+	var t0 := Time.get_ticks_usec()
+	var n := _sx * _sz
+	# Só há o que devolver quando existia um campo **deste tamanho**: no boot os arrays recém
+	# criados não descrevem coluna nenhuma, e `havia` é o que impende a correção ali.
+	var havia: bool = water_ready and water_q.size() == n
+	var q_antes: PackedInt32Array = water_q
+	var topo_antes: PackedInt32Array = _water_prev_top
+	water_bot.resize(n)
+	water_q.resize(n)
+	_water_prev_top.resize(n)
+	_water_prev_lvl.resize(n)
+	water_ready = false
+	if not _flat_ready:
+		water_bot.fill(-1)
+		water_q.fill(0)
+		_water_prev_top.fill(-1)
+		_water_prev_lvl.fill(-1)
+		_water_rebuild_us = Time.get_ticks_usec() - t0
+		return
+	var W: int = BlockDefs.Block.WATER
+	for z in _sz:
+		for x in _sx:
+			var i: int = x + z * _sx
+			# Desce do teto até a **primeira** célula de água; o que está acima dela não
+			# importa. A busca não para no primeiro sólido porque copa de árvore (`LEAVES`) e
+			# vidro são `is_solid` no `block_defs` — parar neles marcaria como seca uma coluna
+			# molhada. Daí para baixo conta a corrida contígua; o volume que ficar sob um
+			# bloco no meio da coluna continua no grid, e volta a ser visto quando a queda do
+			# lençol de cima fechar o buraco.
+			var idx: int = (CHUNK_SIZE_Y - 1) * n + i
+			var y := CHUNK_SIZE_Y - 1
+			while y >= 0 and _flat[idx] != W:
+				idx -= n
+				y -= 1
+			var q := 0
+			while y >= 0 and _flat[idx] == W:
+				q += QUARTERS_PER_BLOCK
+				idx -= n
+				y -= 1
+			var bot := y + 1 if q > 0 else -1
+			if q > 0 and havia:
+				q = _devolver_reserva(q, bot, q_antes[i], topo_antes[i])
+			if q > 0:
+				water_bot[i] = bot
+				water_q[i] = q
+				# O grid acabou de ser lido, então ele já está exatamente onde o campo diz: o
+				# topo projetado é o próprio topo da corrida, e a partir daqui qualquer
+				# diferença entre os dois é obra do solver. Vale com resto ou sem: `ceil(q/4)`
+				# é a contagem de células que o grid tem, não a de quartos que o campo cobra.
+				_water_prev_top[i] = bot + (q + QUARTERS_PER_BLOCK - 1) / QUARTERS_PER_BLOCK - 1
+				_water_prev_lvl[i] = bot * QUARTERS_PER_BLOCK + q
+			else:
+				water_bot[i] = -1
+				water_q[i] = 0
+				_water_prev_top[i] = -1
+				_water_prev_lvl[i] = -1
+	_water_cols_read += n
+	water_ready = true
+	_water_rebuild_us = Time.get_ticks_usec() - t0
+
+
+## A recolecção de **uma** coluna: relê o grid e escreve `bot`/`q`. Devolve true quando o campo
+## mudou, que é o que impede o solver de re-enfileirar uma coluna que já estava certa. Existe
+## porque o mundo tem mais de um escritor de voxel (a lavra do jogador, a areia que cai, o
+## cavar do lobo, o `apply_edits` do load) e o campo tem de ser sempre a leitura do grid, nunca
+## uma ordem que o grid esqueceu de obedecer.
+func water_recolher(x: int, z: int) -> bool:
+	var i: int = _wcol(x, z)
+	if i < 0 or not _flat_ready:
+		return false
+	_water_cols_read += 1
+	var n := _sx * _sz
+	var idx: int = (CHUNK_SIZE_Y - 1) * n + i
+	var y := CHUNK_SIZE_Y - 1
+	var W: int = BlockDefs.Block.WATER
+	while y >= 0 and _flat[idx] != W:
+		idx -= n
+		y -= 1
+	var q := 0
+	while y >= 0 and _flat[idx] == W:
+		q += QUARTERS_PER_BLOCK
+		idx -= n
+		y -= 1
+	var bot := y + 1 if q > 0 else -1
+	# A célula do topo de uma coluna fracionária é **espaço reservado**, não volume: `q = 6` ocupa
+	# duas células porque `ceil(6/4) = 2`, e a de cima vale 2 quartos. Reler o grid devolve células
+	# inteiras, então sem esta correção qualquer escrita de fora (a lavra do jogador, a areia que
+	# cai, o cavar do lobo) transformaria o reservado em fluido criado do nada — o leak de volume
+	# medido na sonda do tanque. A regra é a mesma do `water_rebuild` e mora num lugar só: se a
+	# célula que era o topo reservado continua dentro da corrida lida, ela continua valendo o
+	# resto que valia.
+	q = _devolver_reserva(q, bot, water_q[i], _water_prev_top[i])
+	if bot == water_bot[i] and q == water_q[i]:
+		return false
+	water_bot[i] = bot
+	water_q[i] = q
+	# Quem mudou o grid já escreveu a célula que o campo agora conta, então o topo projetado é
+	# o próprio topo da corrida lida: deixar o valor velho aqui faria o `water_project` seguinte
+	# apagar (ou não apagar) uma faixa que ninguém molhou. O nível acompanha pela mesma razão —
+	# ele é a testemunha do toque, e uma recolecção que achou outro nível sem outra célula tem de
+	# poder dizer isso à projeção.
+	_water_prev_top[i] = (bot + (q + QUARTERS_PER_BLOCK - 1) / QUARTERS_PER_BLOCK - 1) if q > 0 else -1
+	_water_prev_lvl[i] = bot * QUARTERS_PER_BLOCK + q if q > 0 else -1
+	return true
+
+
+## Escreve o grid para que ele diga o nível do campo: preenche as AIR do lençol `[bot..top]` e
+## descasca a água que ficou **acima** dele. Devolve quantas células trocaram, que é a grandeza
+## que o teto de escrita do passo cobra: com o nível fracionário uma coluna pode subir um quarto
+## de bloco sem escrever nada, e um budget que conta chamadas em vez de escritas não limitaria o
+## que a malharia paga.
+##
+## Coluna seca (`q == 0`) **entra**: é assim que o solver esvazia uma coluna, e sem este caso a
+## água do lençol antigo ficaria no grid sem que o campo soubesse de nada — volume fantasma
+## desenhado e invisível à física, que é a classe do que o mandato 1 proíbe.
+func water_project(x: int, z: int) -> int:
+	var i: int = _wcol(x, z)
+	if i < 0:
+		return 0
+	var q: int = water_q[i]
+	var bot: int = water_bot[i]
+	var top: int = (bot + (q + QUARTERS_PER_BLOCK - 1) / QUARTERS_PER_BLOCK - 1) if q > 0 else -1
+	var prev: int = _water_prev_top[i]
+	var lv: int = bot * QUARTERS_PER_BLOCK + q if q > 0 else -1
+	var feitas := 0
+	_water_frozen = true
+	for y in range(maxi(bot, 0), top + 1):
+		if get_block_xyz(x, y, z) == BlockDefs.Block.AIR:
+			_escreve_celula_de_agua(Vector3i(x, y, z), true)
+			feitas += 1
+	# O apagamento **desce** do último topo projetado e para no primeiro não-água, em vez de
+	# varrer `[top+1 .. CHUNK_SIZE_Y]`: é a mesma cláusula que o `water_rebuild` escreve sobre o
+	# volume preso sob um bloco — varrer apagando descartaria a coluna d'água que existe embaixo
+	# de uma ponte, e ela volta a ser vista quando o lençol de cima fechar o buraco.
+	var y: int = prev
+	while y > top and y >= 0:
+		if get_block_xyz(x, y, z) != BlockDefs.Block.WATER:
+			break
+		_escreve_celula_de_agua(Vector3i(x, y, z), false)
+		feitas += 1
+		y -= 1
+	_water_frozen = false
+	# Sem mudança de célula não há por que sujar chunk? Há, e é justamente o ponto do campo
+	# fracionário: o recuo de topo é função do volume, então perder um quarto de bloco muda a
+	# imagem sem trocar bloco nenhum. A teste é o nível, não a caixa de voxels: `top != prev` é
+	# cego a este caso porque `ceil(4/4) == ceil(2/4)`, e o que o jogador vê é o plano
+	# `bot + q/4 - WATER_TOP_DROP`, não o índice da célula de topo.
+	if feitas > 0 or lv != _water_prev_lvl[i]:
+		water_touch(x, z)
+	_water_prev_top[i] = top
+	_water_prev_lvl[i] = lv
+	return feitas
+
+
+func _escreve_celula_de_agua(p: Vector3i, to_water: bool) -> void:
+	_water_cell_writes += 1
+	set_block(p, BlockDefs.Block.WATER if to_water else BlockDefs.Block.AIR)
+
+
+## A porta pela qual o solver escreve o campo. Existe para que o `WaterSim` não precise conhecer
+## o índice interno das colunas nem escrever em `water_q` por fora: quem muda o nível muda por
+## aqui, e a coerência campo ↔ grid continua dependendo de uma única chamada (`water_project`).
+func water_set_col(x: int, z: int, bot: int, q: int) -> void:
+	var i: int = _wcol(x, z)
+	if i < 0:
+		return
+	water_bot[i] = bot
+	water_q[i] = q
+
+
+## Suja os chunks da coluna **sem escrever célula nenhuma**: com nível fracionário a superfície
+## sobe 5 cm sem que nenhum voxel troque de bloco, e sem esta linha o campo estaria certo e a
+## imagem velha. Isso alcança os vizinhos cuja face lateral lê o nível desta coluna porque o
+## `_touch_chunks_of` já marca o chunk do lado quando a célula cai na borda, e `_mark` deduplica:
+## as 16 colunas de um tick sujam no máximo os chunks que elas realmente tocam.
+func water_touch(x: int, z: int) -> void:
+	_water_touches += 1
+	_touch_chunks_of(Vector3i(x, 0, z), true)
+
+
+## A célula onde um corpo externo **pode** receber água nesta coluna, descendo de `y_from` até o
+## leito de quem cede (`piso`): a primeira `AIR` que tenha suporte (sólido, água ou borda do mapa
+## embaixo). Uma regra só para quem estava molhado e quem estava seco — é o que faz o terreno virar
+## parede, prateleira e teto sem nenhum caso de borda no solver, e o que faz a cláusula "a água não
+## sobressalta uma soleira" sair do próprio critério em vez de uma lista de exceções.
+##
+## Duas medições, cada uma matando um extremo da varredura, e é por isso que a função tem os dois
+## limites em vez de um.
+##
+## **Sem o teto** (`y_from`), a varredura atravessava rocha e devolvia o piso do vazio oco: leito do
+## rio em `y=45`, `alvo=1472`, `_recv_y` prometendo `28` sob a rocha de `44`. Isso é teletransporte —
+## a lâmina atravessaria a soleira e nasceria no bolso que já existe embaixo de uma ponte — e a regra
+## 1 deste solver o proíbe por escrito.
+##
+## **Sem o piso**, a varredura parava na primeira célula não-`AIR` e o arco deixava de ter boca: a
+## sonda do tanque (`.tools/_s29_tanque_probe_054315.log`) fechou o `vaso` em `passos=1 quiet=true
+## transfers=0 recusas=8` com `perfil=64 64 64 -1 -1 -1 -1 -1 -1` — três colunas cheias, seis secas ao
+## lado, água nenhuma passando **por baixo** do pilar, que é o "não entra onde deveria entrar" na sua
+## forma mais pura. O doador tinha água na própria linha do piso (`fundo`) e a coluna do muro tinha
+## `AIR` apoiado ali embaixo da pedra de `fundo+1`; o corte por sólido via o muro e desistia.
+##
+## Então: desce de `y_from`, devolve o primeiro bolso apoiado, e **para** em `piso` — abaixo do leito
+## de quem cede não há água que empurre, então o bolso continua inacessível. Um arco tem boca; um
+## túnel sob a própria laje não.
+func _recv_y(x: int, z: int, y_from: int, piso: int) -> int:
+	var y: int = mini(y_from, CHUNK_SIZE_Y - 1)
+	while y >= piso:
+		if get_block_xyz(x, y, z) == BlockDefs.Block.AIR \
+				and get_block_xyz(x, y - 1, z) != BlockDefs.Block.AIR:
+			return y
+		y -= 1
+	return -1
+
+
+## Velocidade da correnteza **na célula**, em metros por segundo de mundo no plano XZ: a
+## direção que o §3.4 da perna 26 media a magnitude (`COLOR.a`) e nunca entregou — é por isso
+## que a água da mesa andava sem para lugar nenhum. `downstream_of` já devolve `(-1,-1)` fora
+## do canal, então lago, barranca e mar aberto saem por aqui sem pagar o `log` de `flow_at`:
+## zero neste vetor é o mesmo zero que o `COLOR.a` já carrega, e é o que faz o shader com UV2
+## zero reproduzir exatamente a expressão da perna 26 (o controle de indiferença do gate).
+## Multiplicado pela magnitude: uma cabeça de vale com `RIVER_FLOW_MIN` anda devagar e o tronco
+## com 1,0 anda rápido, que é a única forma de "correnteza" sair do próprio gerador.
+func water_cell_vel(x: int, z: int) -> Vector2:
+	var d: Vector2i = gen.downstream_of(x, z)
+	if d.x < 0:
+		return Vector2.ZERO
+	return Vector2(float(d.x - x), float(d.y - z)).normalized() * gen.flow_at(x, z)
+
+
+## A mesma grandeza lida no **canto** `(cx, cz)` da grade: a média das quatro células que o
+## cercam. Isso não é suavização por gosto, é o que faz o advectar do shader ser contínuo.
+## Todo vértice de água cai num canto inteiro da grade (`FACE_CORNERS` só tem `x`/`z` em
+## {0,1}), e por isso exatamente quatro células compartilham cada vértice -- duas faces vizinhas
+## do mesmo chunk, e também os dois chunks de uma borda. Se o portador fosse o valor **da
+## célula**, a mesma posição receberia números até 0,1905 diferentes e o deslocamento
+## temporal (`-UV2 * flow_scroll * TIME`) abriria uma emenda por quads no meio do canal, que é
+## a classe do furo #68 com prazo: parada, a diferença de 0,19 numa célula de 1 m não se vê;
+## integrada em 10 s de fluxo, são ~1,4 larguras de tile de desencontro entre dois quads
+## vizinhos -- mosaico do tamanho de uma célula.
+##
+## A média sai das tabelas do **gerador**, não do chunk, então o canto da borda de um chunk e o
+## do vizinho respondem o mesmo número sem que um precise do trabalho do outro. Fora do mapa
+## conta zero: o canto de borda do mundo tem 2 ou 3 células dentro e a média divide pelo que
+## existe, senão a última coluna do mapa correria devagar só por falta de vizinho.
+func water_corner_vel(cx: int, cz: int) -> Vector2:
+	var soma := Vector2.ZERO
+	var n := 0
+	for dz in 2:
+		for dx in 2:
+			var x: int = cx - 1 + dx
+			var z: int = cz - 1 + dz
+			if VoxelConfig.in_world_bounds(Vector3i(x, 0, z)):
+				soma += water_cell_vel(x, z)
+				n += 1
+	return soma / float(maxi(n, 1))
+
+
+func water_diagnostics() -> Dictionary:
+	return {
+		"rebuild_us": _water_rebuild_us,
+		"cols_read": _water_cols_read,
+		"touches": _water_touches,
+		"cell_writes": _water_cell_writes,
+		"ready": water_ready,
+		"wet_cols": _wet_cols(),
+		"volume_q": _water_volume(),
+	}
+
+
+func _wet_cols() -> int:
+	var n := 0
+	for i in water_q.size():
+		if water_q[i] > 0:
+			n += 1
+	return n
+
+
+func _water_volume() -> int:
+	var s := 0
+	for i in water_q.size():
+		s += water_q[i]
+	return s
+
+
 static var _ao_offsets: Array = []
 static var _tables_ready: bool = false
 
@@ -206,6 +649,27 @@ func generate(p_seed: int) -> void:
 	for key in chunks:
 		gen.decorate_chunk(chunks[key])
 	_rebuild_flat()
+	# O campo de nível nasce da mesma varredura que a malharia: gerar e depois não ter nível
+	# seria o solver começar de zero e re-escrever o oceano inteiro no primeiro tick.
+	water_rebuild()
+
+
+## A recolecção que o `set_block` chama quando uma escrita de fora pode ter mudado um lençol:
+## `p` está na coluna `(x,z)` e ou é água, ou caiu dentro/até abaixo do topo do lençol dela.
+## Fora desses casos a coluna não tem o que reler, e o solver não é enfileirado à toa.
+func _water_recolher_de(p: Vector3i) -> void:
+	if _water_frozen or not water_ready:
+		return
+	var i: int = _wcol(p.x, p.z)
+	if i < 0:
+		return
+	var cells: int = (water_q[i] + QUARTERS_PER_BLOCK - 1) / QUARTERS_PER_BLOCK
+	var topo_do_lencol: int = (water_bot[i] + cells - 1) if water_q[i] > 0 else -1
+	var mexeu_no_lencol: bool = p.y <= topo_do_lencol + 1
+	if get_block(p) != BlockDefs.Block.WATER and not mexeu_no_lencol:
+		return
+	if water_recolher(p.x, p.z):
+		water_touch(p.x, p.z)
 
 
 ## A malharia e o raycast perguntam pelo vizinho de cada voxel, o que da dezenas
@@ -270,6 +734,11 @@ func apply_edits(source: Dictionary) -> void:
 		edits[pos] = b
 		_write_raw(pos, b)
 		_touch_chunks_of(pos, true)
+	# O `apply_edits` escreve por `_write_raw` e não emite `block_changed` (é a cláusula que a
+	# perna 26 registrou como rejeitada para o rio), então o recolector por evento nunca roda
+	# aqui: o campo do load volta a ser lido do grid numa passada, que é o mesmo preço que o
+	# próprio load já paga por varrer o mundo inteiro.
+	water_rebuild()
 
 
 ## O estado de um chunk em voo (dossie 24 §3.3, braco B): o cursor do nivel `y` e os
@@ -292,6 +761,12 @@ class _MeshSlice:
 	var wv := PackedVector3Array()
 	var wn := PackedVector3Array()
 	var wuv := PackedVector2Array()
+	## A segunda textura do grupo de água (`Mesh.ARRAY_TEX_UV2`): a velocidade da correnteza em
+	## XZ, que é o grau de liberdade que o `COLOR.a` não carrega — a perna 26 media o quanto a
+	## água corre e nunca dizia para onde. É o valor de **canto** (`water_corner_vel`), não o da
+	## célula, e um vetor por **vértice de água, sempre**, inclusive no lago (zero), porque um
+	## formato que existe às vezes é um formato que quebra o surface.
+	var wuv2 := PackedVector2Array()
 	var wc := PackedColorArray()
 	var wi := PackedInt32Array()
 	var gv := PackedVector3Array()
@@ -324,6 +799,7 @@ func process(p_frame_budget: int) -> void:
 			_slice = _MeshSlice.new()
 			_slice.c = _dirty.front()
 			_scan_col_tops(_slice.c)
+			_scan_water_corners(_slice.c)
 			var apos := Time.get_ticks_usec()
 			_mesh_worst_scan_us = maxi(_mesh_worst_scan_us, apos - antes)
 			_slice.us = apos - antes
@@ -387,6 +863,7 @@ func build_chunk_mesh(c: VoxelChunk) -> void:
 	st.c = c
 	var t0 := Time.get_ticks_usec()
 	_scan_col_tops(c)
+	_scan_water_corners(c)
 	# Os dois custos atomicos vao para o MESMO instrumento do caminho fatiado: o pior frame
 	# honesto e budget + nivel + varredura + commit, e se a varredura e o comitimento só
 	# fossem medidos no boot, a composicao publicada viria de outro caminho que nao o do
@@ -418,19 +895,43 @@ func _mesh_level(st: _MeshSlice) -> void:
 				continue
 			var gx: int = ox + x
 			var dr: int = BlockDefs.draw_of(b)
-			# O que o shader precisa saber antes de existir pixel (§3.3): se este
-			# bloco e o topo de uma coluna (vizinho de cima AIR) e quantos blocos
-			# de agua ha embaixo dele, em quartos de 1, saturado em 4. Le-se uma
-			# unica vez por bloco, e so quando a primeira face dele sai: no
-			# interior do oceano todo vizinho e agua, nenhuma face e emitida, e
-			# ler a coluna la seria pagar cinco consultas por voxel para alimentar
-			# triangulo nenhum. O -1 e o "ainda nao lido", nao um valor de canal.
-			var water_flags := Vector3(-1.0, -1.0, -1.0)
+			# O que o shader precisa saber antes de existir pixel (§3.3, refeito pelo dossie
+			# 29 §3.2): o nível da coluna é um número **dela**, lido do campo, e não mais uma
+			# contagem de voxels vizinhos. Por isso o recuo de topo deixou de ser a constante
+			# `WATER_TOP_DROP` em toda célula: ele virou `(células − volume) + 0,12`, que vale
+			# exatamente `0,12` quando o lençol é inteiro (`q % 4 == 0`, o mundo gerado) e até
+			# `0,87` quando falta um quarto de bloco — é assim que uma lâmina de 20 cm aparece
+			# num mundo de cubos de 1 m, que é o que a medição do tanque pedia
+			# (`superficie_chata=false`). O `lido` é o guarda explícito do "ainda não li": com o
+			# recuo podendo ser zero, o `-1,0` velho deixaria de discriminar e releria a coluna
+			# em cada uma das seis faces.
+			var lido := false
+			var flags := Vector3.ZERO
+			var band: int = -1
+			var drop: float = WATER_TOP_DROP
+			# O canto local (0,0) da célula emissora no cache da lâmina, ou (-1,-1) = "não li o
+			# campo desta coluna". É a sentinela que o `-1,0` do recuo era antes: com o recuo
+			# podendo ser zero, só o par de coordenadas discrimina o caminho novo do velho, e o
+			# velho tem de continuar desenhando exatamente o que desenhava (dossie 29 §3.2).
+			var canto0 := Vector2i(-1, -1)
 			for f in 6:
 				var n: Vector3i = FACE_NORMALS[f]
 				var nb: int = get_block_xyz(gx + n.x, y + n.y, gz + n.z)
 				if dr == BlockDefs.Draw.LIQUID:
-					if nb != BlockDefs.Block.AIR:
+					# Parede só onde a água encontra a terra (dossie 29 §3.3): a face horizontal
+					# decide pela **coluna** do vizinho, não pelo voxel dele na altura da célula.
+					# Coluna molhada é fronteira selada pelo pano do §3.1 — as duas células dividem
+					# o mesmo par de cantos, então a igualdade não é esperança, é identidade de
+					# função, e `canto_com_partilha` mede o `max |Δy|`. Sem o muro do degrau o vão
+					# que o comentário antigo temia só existiria se os dois cantos discordassem.
+					# Contra sólido e contra o céu a regra é a de sempre: nenhum muro de água
+					# dentro da terra, nenhuma tampa em coluna coberta.
+					if n.y == 0:
+						if water_lvlq(gx + n.x, gz + n.z) >= 0:
+							continue
+						if nb != BlockDefs.Block.AIR:
+							continue
+					elif nb != BlockDefs.Block.AIR:
 						continue
 				elif dr == BlockDefs.Draw.ALPHA:
 					# panos contra panos nao tem face: a emenda de dois vidros
@@ -440,20 +941,62 @@ func _mesh_level(st: _MeshSlice) -> void:
 				elif BlockDefs.is_opaque(nb):
 					continue
 				if dr == BlockDefs.Draw.LIQUID:
-					if water_flags.x < 0.0:
-						water_flags = Vector3(
-							1.0 if get_block_xyz(gx, y + 1, gz) == BlockDefs.Block.AIR else 0.0,
-							float(_water_blocks_below(gx, y, gz)) / 4.0,
+					if not lido:
+						lido = true
+						var q_c: int = water_q_at(gx, gz)
+						var bot_c: int = water_bot_at(gx, gz)
+						# `coberto` e lido ANTES do fallback abaixo fabricar lençol inteiro: e ele
+						# que diz se o numero que vai para o vertice veio do campo ou da hipotese
+						# preservada. Sem esta variavel, o `q_c <= 0` deixaria de ser ausencia e
+						# viraria altura, e a checagem `campo_cobre_a_agua_do_grid` perderia o
+						# motivo de existir.
+						var coberto: bool = q_c > 0
+						if q_c <= 0:
+							# O campo cobre toda célula de água depois do `water_rebuild`, e a
+							# checagem `campo_cobre_a_agua_do_grid` do gate é quem garante: se
+							# ele não souber da coluna, tratar a célula como lençol inteiro é o
+							# que preserva a geometria anterior em vez de colapsá-la no plano do
+							# chão.
+							q_c = QUARTERS_PER_BLOCK
+							bot_c = y
+						var celulas: int = (q_c + QUARTERS_PER_BLOCK - 1) / QUARTERS_PER_BLOCK
+						var eh_topo: bool = y == bot_c + celulas - 1
+						# Celula do meio do lençol encosta exatamente em y+1: o recuo de
+						# topo era 0,12 em TODA face, o que abria uma fresta horizontal de
+						# 0,12 m entre cada par de quads laterais empilhados. Aqui so o topo
+						# da coluna recua, e o recuo carrega o que falta do ultimo bloco.
+						drop = 0.0 if not eh_topo else (
+							float(celulas) - float(q_c) / float(QUARTERS_PER_BLOCK)
+						) + WATER_TOP_DROP
+						flags = Vector3(
+							1.0 if eh_topo else 0.0,
+							minf(float(q_c), 16.0) / 16.0,
 							gen.flow_at(gx, gz))
-					# A banda de bacia entra aqui, nao no `tile_for(b, face)`, porque o tile
-					# do rio e a unica parte visual desta perna que distingue o tronco da
-					# cabeceira: o `COLOR.a` diz rio-ou-lago e os quatro tiles dizem onde
-					# dentro do rio (dossie 26 §3.7). Leitura de tabela, como o `flow_at`
-					# logo acima, e fora do canal devolve -1 -> tile 9 de sempre.
-					var tile: int = BlockDefs.tile_for(b, FACE_TILE[f], gen.river_band(gx, gz))
+						# O canto so e entregue no TOPO da coluna coberta: a celula do meio
+						# encosta exatamente em y+1 e a altura do plano nao e dela -- e o que
+						# mantém a pilha contra a margem indo do fundo ate a lamina sem emenda
+						# (dossie 29 §3.2, o comentario de `drop` acima e a testemunha).
+						if eh_topo and coberto:
+							canto0 = Vector2i(x, z)
+						# A banda de bacia entra aqui, nao no `tile_for(b, face)`, porque o tile
+						# do rio e a unica parte visual desta perna que distingue o tronco da
+						# cabeceira: o `COLOR.a` diz rio-ou-lago e os quatro tiles dizem onde
+						# dentro do rio (dossie 26 §3.7).
+						band = gen.river_band(gx, gz)
+					var tile: int = BlockDefs.tile_for(b, FACE_TILE[f], band)
 					_emit_face(st.wv, st.wn, st.wuv, st.wc, st.wi, gx, y, gz, f, tile,
 						PackedFloat32Array([1.0, 1.0, 1.0, 1.0]), FACE_TINT[f],
-						WATER_TOP_DROP, water_flags)
+						drop, flags, true, -1, canto0)
+					# A correnteza entra no MESMO indice dos quatro vertices que o `_emit_face`
+					# acabou de escrever, e por **canto**: `water_corner_vel` e funcao do canto da
+					# grade, nao da celula, entao os dois quads que dividem um canto recebem o
+					# mesmo numero -- e o que faz o advectar do shader nao abrir emenda entre eles
+					# (ver `water_corner_vel`). Ler aqui e nao dentro de `_emit_face` continua
+					# sendo o que garante o par de tamanhos: `wuv2` cresce com `wv` por construcao,
+					# nao por assinatura.
+					for k in 4:
+						var canto: Vector3i = FACE_CORNERS[f][k]
+						st.wuv2.append(water_corner_vel(gx + canto.x, gz + canto.z))
 				else:
 					var tile: int = BlockDefs.tile_for(b, FACE_TILE[f])
 					if dr == BlockDefs.Draw.ALPHA:
@@ -463,8 +1006,13 @@ func _mesh_level(st: _MeshSlice) -> void:
 						var ao := _corner_ao_array(gx, y, gz, f)
 						var jitter: float = float(_hash3(gx, y, gz) % 5) * 0.012
 						_exposure_faces += 1
+						# O `false` e posicional e obrigatorio: `liquid` vem antes de `topo` na
+						# assinatura, e omiti-lo fazia o inteiro do topo entrar como o booleano --
+						# a face opaca sai pelo ramo da agua, com o alfa do `water_flags.z`
+						# (zero) e o B=1 das laterais, que e exatamente a assinatura do vermelho
+						# `opaco_preserva_rgb_da_face` (rgb_iguais 1 608 de 4 496, a_max 0,000).
 						_emit_face(st.v, st.nr, st.uv, st.cl, st.ix, gx, y, gz, f, tile, ao,
-							FACE_TINT[f] + jitter, 0.0, Vector3.ZERO,
+							FACE_TINT[f] + jitter, 0.0, Vector3.ZERO, false,
 							_ct_top[z * CHUNK_SIZE_X + x])
 
 
@@ -485,7 +1033,8 @@ func _commit_slice(st: _MeshSlice) -> void:
 		mesh.surface_set_material(s, _mat_opaque)
 		s += 1
 	if not st.wv.is_empty():
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _surface_arrays(st.wv, st.wn, st.wuv, st.wc, st.wi))
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,
+			_surface_arrays(st.wv, st.wn, st.wuv, st.wc, st.wi, st.wuv2))
 		mesh.surface_set_material(s, _mat_water)
 		s += 1
 	if not st.gv.is_empty():
@@ -600,6 +1149,11 @@ func set_block(p: Vector3i, b: int, record: bool = true) -> bool:
 	if record:
 		edits[p] = b
 	_touch_chunks_of(p, true)
+	# A coluna escrita volta a ser lida do grid **antes** do sinal sair, para que quem escuta
+	# (`WaterSim`, `BlockUpdateQueue`) veja o nível já coerente com o voxel que mudou. Sem isto
+	# o campo fica velho em toda lavra, queda e cavar, e um solver velho é pior que nenhum: ele
+	# iguala duas colunas que já não existem.
+	_water_recolher_de(p)
 	block_changed.emit(p, prev, b)
 	return true
 
@@ -825,12 +1379,17 @@ func surface_height(x: int, z: int) -> int:
 	return 0
 
 
-## O plano de agua da coluna (dossie 23 §3.7): o `y` de mundo onde a superficie
-## ondulada daquele ponto esta — topo do bloco de agua mais alto, menos o recuo de
-## topo que a malharia usa — ou `-1,0` quando a coluna nao tem agua nenhuma. Desce
-## do teto e para no primeiro voxel de agua, entao custa no maximo `CHUNK_SIZE_Y`
-## leituras de uma coluna, e isso acontece por evento, nunca por frame.
+## O plano de agua da coluna (dossie 23 §3.7, refeito pelo dossie 29 §3.2): o `y` de mundo
+## onde a superficie ondulada daquele ponto esta — o nivel do campo de altura menos o
+## recuo de topo que a malharia aplica — ou `-1,0` quando a coluna nao tem agua nenhuma.
+## Antes o numero vinha de descer do teto ate o primeiro voxel de agua, o que devolvia o
+## TOPO do ultimo bloco inteiro: com uma lamina de 20 cm desenhada em 21,13 o anel de
+## impacto pousava em 21,88. Com o campo pronto a leitura e O(1) e diz o plano real; sem
+## campo (boot antes do `water_rebuild`) vale a descida velha, que nunca erra por muito.
 func water_surface_y(x: int, z: int) -> float:
+	if water_ready:
+		var lvl: float = water_level_at(x, z)
+		return -1.0 if lvl < 0.0 else lvl - WATER_TOP_DROP
 	var y := CHUNK_SIZE_Y - 1
 	while y >= 0:
 		if is_water_xyz(x, y, z):
@@ -860,16 +1419,6 @@ static func _ensure_tables() -> void:
 			per_corner.append([n + u1, n + u2, n + u1 + u2])
 		_ao_offsets.append(per_corner)
 	_tables_ready = true
-
-
-## Quantos blocos de agua contiguos existem embaixo deste (dossie 23 §3.3, canal G).
-## Saturado em 4 porque o `COLOR` e um byte por canal e 4 ja leva o corpo ao azul
-## fundo: alem dai nao ha mais cor a ganhar, so leituras a perder.
-func _water_blocks_below(x: int, y: int, z: int) -> int:
-	var n := 0
-	while n < 4 and is_water_xyz(x, y - 1 - n, z):
-		n += 1
-	return n
 
 
 ## Varre o topo de cada coluna do chunk, **uma vez por rebuild** (dossie 23 §3.10b).
@@ -907,6 +1456,85 @@ func _scan_col_tops(c: VoxelChunk) -> void:
 	_exposure_chunks += 1
 
 
+## Varre os 289 cantos do chunk **uma vez por rebuild** (dossie 29 §3.2), ao lado do
+## `_scan_col_tops` e dentro da mesma janela de relógio que alimenta `_mesh_worst_scan_us` — o
+## instrumento de custo que a perna 24 deixou é a única testemunha desta casa, e um scan fora dele
+## sai invisível no gate de budget.
+##
+## A unidade é o canto da grade, não a célula: `piso` é o topo da coluna mais alta entre as que
+## tocam o canto e a altura é `maxf(média, piso)` **com o `WATER_TOP_DROP` dentro do valor**, para
+## o recuo de 12 cm ser aplicado uma vez por canto e não uma vez por célula emissora. É esse clamp
+## que fecha a saia: com o canto nunca abaixo do piso de nenhuma das suas colunas, o vértice de
+## cima da parede fica acima da base (`float(gy)`) e o quad não inverte — medido na sonda do §3.1
+## como `soldavel=136 nao_soldavel=0`.
+##
+## Fora do mapa não conta: `water_lvlq` devolve -1 para seco **e** para fora, então uma coluna
+## inexistente não abaixa a média nem o piso de um canto de borda. O divisor é o que contou
+## (`_ws_n`), e a precedente da forma é `water_corner_vel`.
+func _scan_water_corners(c: VoxelChunk) -> void:
+	var ox: int = c.coord.x * CHUNK_SIZE_X
+	var oz: int = c.coord.y * CHUNK_SIZE_Z
+	if _ws_y.size() != LAMINA_CORNERS:
+		_ws_y.resize(LAMINA_CORNERS)
+		_ws_n.resize(LAMINA_CORNERS)
+		_ws_q.resize(LAMINA_CORNERS)
+		_ws_f.resize(LAMINA_CORNERS)
+	if _ws_col.size() != LAMINA_COLS:
+		_ws_col.resize(LAMINA_COLS)
+	# Uma leitura por coluna no intervalo [ox-1, ox+16] × [oz-1, oz+16]. Os quatro números saem do
+	# campo O(1) do próprio mundo, não do `data` do chunk: o canto da borda toca a coluna do chunk
+	# vizinho, e é por isso que este riscado tem 18 e não 16 de lado.
+	for j in LAMINA_SW:
+		var gz: int = oz - 1 + j
+		for i in LAMINA_SW:
+			var gx: int = ox - 1 + i
+			var o: int = (j * LAMINA_SW + i) * 4
+			var lq: int = water_lvlq(gx, gz)
+			if lq < 0:
+				_ws_col[o] = -1.0
+				_ws_col[o + 1] = -1.0
+				_ws_col[o + 2] = 0.0
+				_ws_col[o + 3] = 0.0
+				continue
+			var q: int = water_q_at(gx, gz)
+			_ws_col[o] = float(lq)
+			_ws_col[o + 1] = float(water_bot_at(gx, gz)
+				+ (q + QUARTERS_PER_BLOCK - 1) / QUARTERS_PER_BLOCK - 1)
+			_ws_col[o + 2] = float(q)
+			_ws_col[o + 3] = gen.flow_at(gx, gz)
+	for j in LAMINA_W:
+		for i in LAMINA_W:
+			var soma_y := 0.0
+			var soma_q := 0.0
+			var soma_f := 0.0
+			var piso := -1.0
+			var n := 0
+			for dz in 2:
+				for dx in 2:
+					# O canto local (i, j) é o global (ox+i, oz+j) e toca as colunas
+					# (ox+i-1, oz+j-1) .. (ox+i, oz+j): os quatro índices do riscado acima.
+					var o: int = ((j + dz) * LAMINA_SW + (i + dx)) * 4
+					var lq: float = _ws_col[o]
+					if lq < 0.0:
+						continue
+					soma_y += lq / float(QUARTERS_PER_BLOCK) - WATER_TOP_DROP
+					soma_q += _ws_col[o + 2]
+					soma_f += _ws_col[o + 3]
+					piso = maxf(piso, _ws_col[o + 1])
+					n += 1
+			var ci: int = j * LAMINA_W + i
+			if n == 0:
+				_ws_y[ci] = -1.0
+				_ws_n[ci] = 0.0
+				_ws_q[ci] = 0.0
+				_ws_f[ci] = 0.0
+				continue
+			_ws_y[ci] = maxf(soma_y / float(n), piso)
+			_ws_n[ci] = float(n)
+			_ws_q[ci] = soma_q / float(n)
+			_ws_f[ci] = soma_f / float(n)
+
+
 ## Os tres numeros do §3.10b: quantos chunks foram varridos, quantas colunas isso da e
 ## quantas faces essas colunas emitiram. E a linha que impede a varredura por face de
 ## voltar pela janela -- `col_lidas == chunks_lidos * 256` e aritmetica de uma leitura por
@@ -941,9 +1569,13 @@ func _opaque_at(x: int, y: int, z: int) -> int:
 	return 1 if BlockDefs.is_opaque(get_block_xyz(x, y, z)) else 0
 
 
+## `uvs2` so a agua carrega: e o `Mesh.ARRAY_TEX_UV2` (=6) e o canal por onde a velocidade da
+## correnteza (media das quatro celulas do canto, `water_corner_vel`) chega ao `vertex()` e ao
+## `fragment()`. Os outros dois grupos passam null e o surface deles continua sem UV2 nenhum,
+## que e o que era antes desta perna.
 static func _surface_arrays(
 	verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array,
-	cols: PackedColorArray, idx: PackedInt32Array) -> Array:
+	cols: PackedColorArray, idx: PackedInt32Array, uvs2 = null) -> Array:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = verts
@@ -951,6 +1583,8 @@ static func _surface_arrays(
 	a[Mesh.ARRAY_TEX_UV] = uvs
 	a[Mesh.ARRAY_COLOR] = cols
 	a[Mesh.ARRAY_INDEX] = idx
+	if uvs2 != null:
+		a[Mesh.ARRAY_TEX_UV2] = uvs2
 	return a
 
 
@@ -959,7 +1593,8 @@ func _emit_face(
 	cols: PackedColorArray, idx: PackedInt32Array,
 	gx: int, gy: int, gz: int, f: int, tile: int,
 	ao: PackedFloat32Array, tint: float, top_drop: float,
-	water_flags: Vector3 = Vector3.ZERO, topo: int = -1) -> void:
+	water_flags: Vector3 = Vector3.ZERO, liquid: bool = false, topo: int = -1,
+	canto0: Vector2i = Vector2i(-1, -1)) -> void:
 	var base: int = verts.size()
 	var corners: Array = FACE_CORNERS[f]
 	var face_uvs: Array = FACE_UVS[f]
@@ -968,18 +1603,51 @@ func _emit_face(
 	var tv: float = float(int(tile / VoxelAtlas.GRID)) / VoxelAtlas.GRID
 	var span: float = 1.0 / VoxelAtlas.GRID
 	var inset: float = 0.35 / float(VoxelAtlas.GRID * VoxelAtlas.TILE)
+	# As quatro alturas do quad antes do primeiro vertice (dossie 29 §3.5): a normal
+	# analitica do topo e funcao das quatro, entao ela tem de existir antes do laco que
+	# emite. O cache e de MEMBRO e nao de chamada pelo mesmo motivo do §3.2 -- um array
+	# novo por face dentro do laco que a perna 24 orcou em tempo.
+	var lam: bool = liquid and canto0.x >= 0
+	for k in 4:
+		var c: Vector3i = corners[k]
+		_face_y[k] = float(gy) + float(c.y)
+		if c.y == 1:
+			# O canto do plano leva o recuo de 12 cm DENTRO do numero, aplicado uma vez por
+			# canto (§3.2): duas celulas vizinhas que desenham o mesmo canto leriam dois
+			# numeros se o recuo escalasse no laco. Sem canto lido, o `top_drop` velho faz
+			# exatamente o que fazia -- e ele vale zero na celula do meio, que encosta em y+1.
+			if lam:
+				_face_y[k] = _ws_y[(canto0.y + c.z) * LAMINA_W + (canto0.x + c.x)]
+			elif top_drop > 0.0:
+				_face_y[k] -= top_drop
+	var nrm := Vector3(n)
+	if lam and f == 4:
+		# A normal e do QUAD, nao da face do cubo: `cross(v2 - v0, v3 - v1)` sobre as alturas
+		# que vao ser gravadas, na mesma ordem de `FACE_CORNERS` que o gate recomputa -- as
+		# duas contas tem de ser a mesma conta ou `normal_segue_o_declive` julga o censo, nao
+		# a malha. Numa lamina chata os quatro cantos sao iguais e o produto devolve (0,1,0)
+		# exato, que e o que protege a banda de indiferenca das checagens que ja existiam. Um
+		# muro (f 0..3) conserva a normal do muro: e a clausula do §3.5, nao um acidente do
+		# produto cruzado dar zero.
+		var d1 := Vector3(float(corners[2].x - corners[0].x), _face_y[2] - _face_y[0],
+			float(corners[2].z - corners[0].z))
+		var d2 := Vector3(float(corners[3].x - corners[1].x), _face_y[3] - _face_y[1],
+			float(corners[3].z - corners[1].z))
+		var cr: Vector3 = d1.cross(d2)
+		if cr.length_squared() > 1e-12:
+			nrm = cr.normalized()
+			if nrm.y < 0.0:
+				nrm = -nrm
 	for k in 4:
 		var corner: Vector3i = corners[k]
-		var py: float = float(gy) + float(corner.y)
-		if top_drop > 0.0 and corner.y == 1:
-			py -= top_drop
+		var py: float = _face_y[k]
 		verts.append(Vector3(float(gx) + float(corner.x), py, float(gz) + float(corner.z)))
-		norms.append(Vector3(n))
+		norms.append(nrm)
 		uvs.append(Vector2(
 			tu + inset + face_uvs[k].x * (span - 2.0 * inset),
 			tv + inset + face_uvs[k].y * (span - 2.0 * inset)))
 		var bright: float = clampf(tint * ao[k], 0.05, 1.2)
-		if top_drop > 0.0:
+		if liquid:
 			# Agua: aqui o COLOR nao e cor, e o atributo que o shader lee, e com isto
 			# o furo #43 fecha (o canal era escrito com o tint da face e lido por
 			# ninguem). R vale so no canto de topo de quem nao tem agua em cima, para
@@ -988,11 +1656,30 @@ func _emit_face(
 			# Passa a ser a correnteza do §3.4: 0 no lago e no mar, `RIVER_FLOW_MIN`..1
 			# no canal, e o comprador e o `fragment()` (a clausula do §3.4, medida com
 			# os 442 pares de celulas no mesmo plano).
+			#
+			# O predicado era `top_drop > 0.0` e deixou de servir: com o campo de nivel
+			# uma celula do meio da coluna tem `drop == 0` por construcao (ela encosta
+			# exatamente em y+1), mas ainda e agua e ainda precisa dos quatro canais.
+			var chan_r: float = water_flags.x
+			var chan_g: float = water_flags.y
+			var chan_a: float = water_flags.z
+			if corner.y != 1:
+				chan_r = 0.0
+			elif lam:
+				# Os tres canais do plano vem do MESMO canto que a altura veio (§3.4): r e
+				# quanto do canto e agua (n de 4, e por isso a onda morre na margem em vez
+				# de cortar seco), g e a media dos quartos e a a media da correnteza. Um
+				# canal por celula sobre geometria por canto desenharia mosaico -- e e o
+				# §2.3 na outra ponta do mesmo par de numeros.
+				var ci: int = (canto0.y + corner.z) * LAMINA_W + (canto0.x + corner.x)
+				chan_r = _ws_n[ci] / 4.0
+				chan_g = minf(_ws_q[ci], 16.0) / 16.0
+				chan_a = _ws_f[ci]
 			cols.append(Color(
-				water_flags.x if corner.y == 1 else 0.0,
-				water_flags.y,
+				chan_r,
+				chan_g,
 				0.0 if f == 4 or f == 5 else 1.0,
-				water_flags.z))
+				chan_a))
 		else:
 			# O alfa do grupo opaco era o canal escrito e lido por ninguem (o espelho do
 			# furo #43, do outro lado da mesa): o `StandardMaterial3D` multiplica o RGB no

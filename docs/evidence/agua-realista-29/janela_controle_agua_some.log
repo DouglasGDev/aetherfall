@@ -1,0 +1,99 @@
+STAMP_before utc=2026-11-29T15:13:08Z head=3faeb30f649917c5a35a890235f1bae591589a78 src_tree=2adb0fe00982f0c84a5a3cf046bb83dbd4fff312 tests_tree=bfd5044bf77b90a7be4ce7af3931d599c9d252ce porcelain=8
+7190c040caed451cdce44ae0bcede3ab *src/rendering/water_fx.gd
+9bab8c57908345c701dde8c63faf5e1e *src/world/water_surface.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+af_mind_runtime  ausente (runtime)  sem runtime do llama em C:/Aetherfall/.qoder/worktrees/agua-realista-29/.tools/llama/runtime
+SONDA tag=aguasome frames_ate_pronto=1 pending=0
+SONDA tag=aguasome tronco=250 ultimo=(72,44)
+SONDA tag=aguasome ABLACAO agua_some aplicada ao shader
+SONDA tag=aguasome LUZ energia=1.60 sombras=true rot=(-42.0,55.0,0.0) alcance=80 para_o_sol=(0.61,0.67,0.43)
+SONDA tag=aguasome LUZ ambiente=3 amb_energia=0.85 tonemap=2 neblina=true dens=0.0060 ceu=sim
+SONDA tag=aguasome vista=graze k=175/250 c=(30,12) topo=31 leito=26 olho=(28.50,33.20,11.50) mira=(36.50,27.00,14.50) dir=(0.94,0.35)
+SONDA tag=aguasome vista=graze olho_coluna=(28,11) espelho_olho=31 acima=1.20 bloco_olho=0 submerso=nao
+SONDA tag=aguasome vista=graze grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=1.20
+SONDA tag=aguasome vista=graze perfil= (30,12)t26/31 (31,12)t26/31 (32,12)t26/31 (32,13)t26/31 (33,13)t26/31 (34,13)t26/31 (34,14)t26/31 (35,14)t26/31 (36,14)t26/31 (37,14)t26/31
+SONDA tag=aguasome vista=graze raios=AAAaaAAAaaAAAAaAAAAa agua=20(14 sol/6 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.44 agua_ate_rocha=2.44
+SONDA tag=aguasome vista=graze niveis=1 degraus=0/103 maior_salto=0.00 secas=24
+SONDA tag=aguasome vista=graze planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88   -    -   |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88   -   |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -    -    -  31.88 31.88 31.88 31.88 31.88  |  -    -    -    -    -    -    -  31.88 31.88  |  -    -    -    -    -    -    -    -    -   |
+SONDA tag=aguasome vista=graze CORTE centro=(28,11) fluxo=(0.95,0.32) desloc:topo/leito/agua=
+SONDA tag=aguasome vista=graze -7:31/-1/-1 -6:31/-1/-1 -5:31/-1/-1 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:32/-1/-1 3:33/-1/-1 4:34/-1/-1 5:35/-1/-1 6:41/-1/-1 7:42/-1/-1
+SONDA tag=aguasome vista=graze caixa=900x380@180,300 amostras=342000 ge1=0 ge3=0 fracao_ge3=0.0000 media=(0.342035,0.489116,0.365981) dt=0.595
+SONDA tag=aguasome vista=plana k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,32.70,20.50) mira=(56.50,27.00,29.50) dir=(0.22,0.98)
+SONDA tag=aguasome vista=plana olho_coluna=(54,20) espelho_olho=31 acima=0.70 bloco_olho=0 submerso=nao
+SONDA tag=aguasome vista=plana grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=0.70
+SONDA tag=aguasome vista=plana perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=aguasome vista=plana raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.28 agua_ate_rocha=2.28
+SONDA tag=aguasome vista=plana niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+SONDA tag=aguasome vista=plana planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -  31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=aguasome vista=plana CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=aguasome vista=plana -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=aguasome vista=plana caixa=900x380@180,300 amostras=342000 ge1=0 ge3=0 fracao_ge3=0.0000 media=(0.372839,0.508303,0.367112) dt=0.600
+SONDA tag=aguasome vista=boca k=240/250 c=(64,43) topo=28 leito=23 olho=(62.50,33.00,42.50) mira=(71.50,22.00,44.50) dir=(0.98,0.22)
+SONDA tag=aguasome vista=boca olho_coluna=(62,42) espelho_olho=29 acima=3.00 bloco_olho=0 submerso=nao
+SONDA tag=aguasome vista=boca grade_topo_agua=29 plano_real=30.00 olho_acima_do_plano=3.00
+SONDA tag=aguasome vista=boca perfil= (64,43)t23/28 (65,43)t23/28 (66,43)t22/27 (66,44)t22/27 (67,44)t22/27 (68,44)t22/27 (69,44)t22/27 (70,44)t21/26 (71,44)t21/26 (72,44)t-1/26
+SONDA tag=aguasome vista=boca raios=AAAAAAASASASSSSSSaaS agua=11(9 sol/2 sombra) pedra_sol=9 pedra_sombra=0 ceu=0 lamina_media=1.25 agua_ate_rocha=1.25
+SONDA tag=aguasome vista=boca niveis=5 degraus=10/100 maior_salto=1.00 secas=22
+SONDA tag=aguasome vista=boca planos=31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88 31.88 30.88 30.88 30.88 30.88 30.88 30.88  |31.88 31.88   -  29.88 30.88   -  30.88 30.88 30.88  |31.88 31.88   -  29.88 29.88 28.88   -    -    -   |31.88 31.88   -    -    -  28.88 28.88 28.88 27.88  |31.88 31.88   -    -    -    -  28.88 28.88 27.88  |31.88 31.88   -    -    -    -  28.88 28.88 28.88  |  -  31.88   -    -    -    -  28.88 28.88 28.88  |
+SONDA tag=aguasome vista=boca CORTE centro=(62,42) fluxo=(0.71,0.71) desloc:topo/leito/agua=
+SONDA tag=aguasome vista=boca -7:29/29/31 -6:29/29/31 -5:29/29/31 -4:29/29/31 -3:29/29/31 -2:29/-1/-1 -1:29/-1/-1 0:24/24/30 1:30/-1/-1 2:30/-1/-1 3:31/-1/-1 4:30/30/32 5:32/-1/-1 6:32/-1/-1 7:33/-1/-1
+SONDA tag=aguasome vista=boca caixa=900x380@180,300 amostras=342000 ge1=0 ge3=0 fracao_ge3=0.0000 media=(0.511061,0.646366,0.477563) dt=0.588
+SONDA tag=aguasome vista=perto k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,33.05,20.50) mira=(56.50,27.00,24.50) dir=(0.45,0.89)
+SONDA tag=aguasome vista=perto olho_coluna=(54,20) espelho_olho=31 acima=1.05 bloco_olho=0 submerso=nao
+SONDA tag=aguasome vista=perto grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=1.05
+SONDA tag=aguasome vista=perto perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=aguasome vista=perto raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.03 agua_ate_rocha=2.03
+SONDA tag=aguasome vista=perto niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+SONDA tag=aguasome vista=perto planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -    -  31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=aguasome vista=perto CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=aguasome vista=perto -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=aguasome vista=perto caixa=900x380@180,300 amostras=342000 ge1=0 ge3=0 fracao_ge3=0.0000 media=(0.399303,0.548631,0.393278) dt=0.620
+SONDA tag=aguasome vista=pique k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,34.20,20.50) mira=(54.50,27.00,21.50) dir=(0.00,1.00)
+SONDA tag=aguasome vista=pique olho_coluna=(54,20) espelho_olho=31 acima=2.20 bloco_olho=0 submerso=nao
+SONDA tag=aguasome vista=pique grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=2.20
+SONDA tag=aguasome vista=pique perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=aguasome vista=pique raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+SONDA tag=aguasome vista=pique niveis=1 degraus=0/155 maior_salto=0.00 secas=2
+SONDA tag=aguasome vista=pique planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=aguasome vista=pique CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=aguasome vista=pique -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=aguasome vista=pique caixa=900x380@180,300 amostras=342000 ge1=0 ge3=0 fracao_ge3=0.0000 media=(0.471559,0.661356,0.450452) dt=0.600
+SONDA tag=aguasome vista=beira k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,35.50,20.50) mira=(56.50,32.00,27.50) dir=(0.27,0.96)
+SONDA tag=aguasome vista=beira olho_coluna=(54,20) espelho_olho=31 acima=3.50 bloco_olho=0 submerso=nao
+SONDA tag=aguasome vista=beira grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=3.50
+SONDA tag=aguasome vista=beira perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=aguasome vista=beira raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+SONDA tag=aguasome vista=beira niveis=1 degraus=0/157 maior_salto=0.00 secas=1
+SONDA tag=aguasome vista=beira planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=aguasome vista=beira CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=aguasome vista=beira -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=aguasome vista=beira caixa=900x380@180,300 amostras=342000 ge1=10084 ge3=10061 fracao_ge3=0.0294 media=(0.485219,0.666827,0.476392) dt=0.613
+SONDA tag=aguasome vista=espelho k=210/250 c=(55,22) topo=31 leito=26 olho=(54.50,32.45,20.50) mira=(58.50,32.00,35.50) dir=(0.26,0.97)
+SONDA tag=aguasome vista=espelho olho_coluna=(54,20) espelho_olho=31 acima=0.45 bloco_olho=0 submerso=nao
+SONDA tag=aguasome vista=espelho grade_topo_agua=31 plano_real=32.00 olho_acima_do_plano=0.45
+SONDA tag=aguasome vista=espelho perfil= (55,22)t26/31 (56,22)t26/31 (56,23)t26/31 (56,24)t26/31 (56,25)t26/31 (56,26)t26/31 (56,27)t26/31 (56,28)t26/31 (56,29)t26/31 (56,30)t26/31
+SONDA tag=aguasome vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+SONDA tag=aguasome vista=espelho niveis=1 degraus=0/158 maior_salto=0.00 secas=1
+SONDA tag=aguasome vista=espelho planos=31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |  -  31.88 31.88 31.88 31.88 31.88 31.88 31.88 31.88  |
+SONDA tag=aguasome vista=espelho CORTE centro=(54,20) fluxo=(0.32,0.95) desloc:topo/leito/agua=
+SONDA tag=aguasome vista=espelho -7:32/-1/-1 -6:30/30/32 -5:30/30/32 -4:30/30/32 -3:30/30/32 -2:30/30/32 -1:30/30/32 0:26/26/32 1:30/30/32 2:30/30/32 3:30/30/32 4:30/30/32 5:32/-1/-1 6:30/30/32 7:32/-1/-1
+SONDA tag=aguasome vista=espelho caixa=900x380@180,300 amostras=342000 ge1=1155 ge3=1154 fracao_ge3=0.0034 media=(0.468186,0.612497,0.484806) dt=0.600
+SONDA tag=aguasome fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+SONDA tag=aguasome water_flow={ "queued": 0, "events": 6, "reads": 246, "writes_total": 3, "writes_last_tick": 0, "worst_writes": 1, "flow_per_tick": 24, "cols_last_tick": 0, "worst_cols": 14, "max_cols_per_tick": 16, "falls": 0, "spreads": 73, "transfers": 73, "refusals": 54, "overflow": 0, "retomas": 0, "source_subs": 93, "drain_subs": 0, "subs_holding": -3, "subs_dropped": 0, "sub": 8, "min_drop_sub": 2, "level_subs": 32, "alvo_cols": 1540, "step": 129 }
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+STAMP_after utc=2026-11-29T15:13:24Z porcelain=8

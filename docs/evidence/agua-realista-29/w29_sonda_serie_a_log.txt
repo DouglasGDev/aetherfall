@@ -1,0 +1,88 @@
+18:43:21 MD5 antes: 13 arquivos gravados em _cap29_serie29_md5.txt
+18:43:21 SERIE sonda-29 frente-iv
+18:43:21 VIGILIA s29ship: godot_vivos=0 []
+18:43:21 BRACO s29ship vistas=graze;plana;boca;perto;pique;beira;espelho;degrau abla=nada
+18:43:44 ARMA s29ship: SAIU pid=46936 exit=
+18:43:44 CONTAGEM s29ship: shader_error=0 outro_error=0 script_error=0 stdout=109 stderr=2049
+18:43:45 LINHA s29ship: SONDA tag=s29ship frames_ate_pronto=1 pending=0
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=graze raios=AAAaaAAAaaAAAAaAAAAa agua=20(14 sol/6 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.44 agua_ate_rocha=2.44
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=graze niveis=1 degraus=0/103 maior_salto=0.00 secas=24
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=graze caixa=900x380@180,300 amostras=342000 ge1=297527 ge3=232665 fracao_ge3=0.6803 media=(0.480254,0.619296,0.562724) dt=0.606
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=plana raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.28 agua_ate_rocha=2.28
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=plana niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=plana caixa=900x380@180,300 amostras=342000 ge1=315087 ge3=271817 fracao_ge3=0.7948 media=(0.617714,0.726519,0.647655) dt=0.594
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=boca raios=AAAAAAASASASSSSSSaaS agua=11(9 sol/2 sombra) pedra_sol=9 pedra_sombra=0 ceu=0 lamina_media=1.25 agua_ate_rocha=1.25
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=boca niveis=5 degraus=10/100 maior_salto=1.00 secas=22
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=boca caixa=900x380@180,300 amostras=342000 ge1=147840 ge3=108984 fracao_ge3=0.3187 media=(0.545394,0.700228,0.517246) dt=0.626
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=perto raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=2.03 agua_ate_rocha=2.03
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=perto niveis=1 degraus=0/155 maior_salto=0.00 secas=2
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=perto caixa=900x380@180,300 amostras=342000 ge1=309187 ge3=256531 fracao_ge3=0.7501 media=(0.567331,0.704986,0.600938) dt=0.589
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=pique raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=pique niveis=1 degraus=0/157 maior_salto=0.00 secas=1
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=pique caixa=900x380@180,300 amostras=342000 ge1=290568 ge3=217111 fracao_ge3=0.6348 media=(0.558336,0.737093,0.576902) dt=0.626
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=beira raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=beira niveis=2 degraus=4/158 maior_salto=0.25 secas=1
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=beira caixa=900x380@180,300 amostras=342000 ge1=274696 ge3=192769 fracao_ge3=0.5637 media=(0.618432,0.754425,0.650961) dt=0.618
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=espelho niveis=1 degraus=0/158 maior_salto=0.00 secas=1
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=espelho caixa=900x380@180,300 amostras=342000 ge1=261871 ge3=223023 fracao_ge3=0.6521 media=(0.458334,0.636791,0.575597) dt=0.605
+18:43:45 LINHA s29ship: SONDA tag=s29ship DEGRAU k=229/250 pares_no_tronco=27 na_borda=17 descartados=10
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=degrau k=229/250 c=(60,36) topo=31 leito=26 olho=(58.50,34.40,35.50) mira=(61.50,31.00,39.50) dir=(0.60,0.80)
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:43:45 LINHA s29ship: SONDA tag=s29ship vista=degrau caixa=900x380@180,300 amostras=342000 ge1=283668 ge3=198776 fracao_ge3=0.5812 media=(0.607881,0.765190,0.628732) dt=0.600
+18:43:45 LINHA s29ship: SONDA tag=s29ship fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+18:43:45 VIGILIA pos-s29ship: godot_vivos=0
+18:43:45 VIGILIA s29aer0: godot_vivos=0 []
+18:43:45 BRACO s29aer0 vistas=espelho;beira;degrau abla=aer_base=0;aer_streak=0
+18:44:00 ARMA s29aer0: SAIU pid=43940 exit=
+18:44:00 CONTAGEM s29aer0: shader_error=0 outro_error=0 script_error=0 stdout=60 stderr=1276
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 frames_ate_pronto=1 pending=0
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 ABLACAO aer_base=0
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 ABLACAO aer_streak=0
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=beira raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.90 agua_ate_rocha=1.90
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=beira niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=beira caixa=900x380@180,300 amostras=342000 ge1=292269 ge3=226050 fracao_ge3=0.6610 media=(0.623217,0.760219,0.656158) dt=0.595
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=espelho niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=espelho caixa=900x380@180,300 amostras=342000 ge1=256004 ge3=209874 fracao_ge3=0.6137 media=(0.466163,0.640969,0.581910) dt=0.607
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 DEGRAU k=229/250 pares_no_tronco=27 na_borda=17 descartados=10
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=degrau k=229/250 c=(60,36) topo=31 leito=26 olho=(58.50,34.40,35.50) mira=(61.50,31.00,39.50) dir=(0.60,0.80)
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 vista=degrau caixa=900x380@180,300 amostras=342000 ge1=293280 ge3=223561 fracao_ge3=0.6537 media=(0.607630,0.765960,0.629512) dt=0.631
+18:44:00 LINHA s29aer0: SONDA tag=s29aer0 fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+18:44:01 VIGILIA pos-s29aer0: godot_vivos=0
+18:44:01 VIGILIA s29flow0: godot_vivos=0 []
+18:44:01 BRACO s29flow0 vistas=espelho;degrau abla=flow_scroll=0
+18:44:12 ARMA s29flow0: SAIU pid=31224 exit=
+18:44:12 CONTAGEM s29flow0: shader_error=0 outro_error=0 script_error=0 stdout=48 stderr=5
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 frames_ate_pronto=1 pending=0
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 ABLACAO flow_scroll=0
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 vista=espelho niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 vista=espelho caixa=900x380@180,300 amostras=342000 ge1=273291 ge3=254707 fracao_ge3=0.7448 media=(0.536286,0.679341,0.649430) dt=0.606
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 DEGRAU k=229/250 pares_no_tronco=27 na_borda=17 descartados=10
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 vista=degrau k=229/250 c=(60,36) topo=31 leito=26 olho=(58.50,34.40,35.50) mira=(61.50,31.00,39.50) dir=(0.60,0.80)
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 vista=degrau caixa=900x380@180,300 amostras=342000 ge1=301039 ge3=229373 fracao_ge3=0.6707 media=(0.606746,0.765212,0.627877) dt=0.588
+18:44:12 LINHA s29flow0: SONDA tag=s29flow0 fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+18:44:12 VIGILIA pos-s29flow0: godot_vivos=0
+18:44:12 VIGILIA s29some: godot_vivos=0 []
+18:44:12 BRACO s29some vistas=espelho;degrau abla=agua_some
+18:44:24 ARMA s29some: SAIU pid=38040 exit=
+18:44:24 CONTAGEM s29some: shader_error=0 outro_error=0 script_error=0 stdout=47 stderr=5
+18:44:24 LINHA s29some: SONDA tag=s29some frames_ate_pronto=1 pending=0
+18:44:24 LINHA s29some: SONDA tag=s29some vista=espelho raios=sssSSAAAAAAAAAAAAAAA agua=15(15 sol/0 sombra) pedra_sol=2 pedra_sombra=3 ceu=0 lamina_media=4.19 agua_ate_rocha=4.19
+18:44:24 LINHA s29some: SONDA tag=s29some vista=espelho niveis=1 degraus=0/153 maior_salto=0.00 secas=3
+18:44:24 LINHA s29some: SONDA tag=s29some vista=espelho caixa=900x380@180,300 amostras=342000 ge1=260148 ge3=209158 fracao_ge3=0.6116 media=(0.464635,0.638512,0.582342) dt=0.606
+18:44:24 LINHA s29some: SONDA tag=s29some DEGRAU k=229/250 pares_no_tronco=27 na_borda=17 descartados=10
+18:44:24 LINHA s29some: SONDA tag=s29some vista=degrau k=229/250 c=(60,36) topo=31 leito=26 olho=(58.50,34.40,35.50) mira=(61.50,31.00,39.50) dir=(0.60,0.80)
+18:44:24 LINHA s29some: SONDA tag=s29some vista=degrau raios=AAAAAAAAAAAAAAAAAAAA agua=20(20 sol/0 sombra) pedra_sol=0 pedra_sombra=0 ceu=0 lamina_media=1.94 agua_ate_rocha=1.94
+18:44:24 LINHA s29some: SONDA tag=s29some vista=degrau niveis=2 degraus=8/162 maior_salto=1.00 secas=0
+18:44:24 LINHA s29some: SONDA tag=s29some vista=degrau caixa=900x380@180,300 amostras=342000 ge1=298511 ge3=233639 fracao_ge3=0.6832 media=(0.609297,0.765963,0.628841) dt=0.606
+18:44:24 LINHA s29some: SONDA tag=s29some fx=presente salpicos=0 anis=0 bolhas=0 chuva=0.00
+18:44:24 VIGILIA pos-s29some: godot_vivos=0
+18:44:24 MD5 depois: 13 arquivos gravados em _cap29_serie29_md5.txt
+18:44:24 FIM serie sonda-29
