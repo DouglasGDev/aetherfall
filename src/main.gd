@@ -77,6 +77,13 @@ var block_spawner: FallingBlockSpawner = null
 ## e o `BlockUpdateQueue` com uma regra a mais: as duas físicas passariam a dividir um orcamento,
 ## que e exatamente o fork que o §3.5 rejeitou. `setup_water_flow` e o unico lugar onde ela nasce.
 var water_sim: WaterSim = null
+## A vegetacao (dossie 30 §2): o estado e um `RefCounted` de arrays por coluna e o corpo visual e um
+## no com quatro `MultiMeshInstance3D`. O campo assina `world.block_changed` no proprio `setup()`
+## (vegetation.gd:281) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
+## escoamento, perturbacao do campo. Ele nao escreve voxel: planta nao e bloco, e coluna desenhada, e
+## por isso esta perna nao gasta id em `block_defs.gd` e nao mexe no custo de malha do dossie 24.
+var vegetation: Vegetation = null
+var vegetation_fx: VegetationFx = null
 var wolves: Array = []
 var elapsed: float = 0.0
 var stats := {"mined": 0, "placed": 0, "wolves_felled": 0, "deaths": 0}
@@ -181,6 +188,12 @@ func _ready() -> void:
 	# mesma porta, depois da geracao. O rio ja veio do `generate`; o que entra aqui e a coluna que
 	# se move quando o jogador abre uma celula na barranca.
 	setup_water_flow()
+	# Dossie 30 §2: o campo de vegetacao e a TERCEIRA leitora de `world.block_changed` e nasce pela mesma
+	# porta das outras duas -- depois da geracao, porque o plantio le o relevo ja gravado no grid, e
+	# antes do jogador nascer, porque quem chega no vale tem de achar mato plantado e nao esperar dois
+	# minutos de sorteio. Metodo e nao linha solta aqui pela razao declarada em `setup_block_physics`:
+	# os harnesses de sessao montada a mao nunca passam pelo `_ready`.
+	setup_vegetacao()
 
 	aether = AetherField.new()
 	aether.setup(world)
@@ -219,6 +232,9 @@ func _ready() -> void:
 	hud.stats_provider = Callable(self, "stats_line")
 	hud.wolf_provider = Callable(self, "targets_under_crosshair")
 	hud.block_provider = Callable(self, "block_stats")
+	# Dossie 30 §3: o F3 le o metodo, nao o no -- por isso a ligacao pode vir antes do desenhador
+	# existir na arvore: o Callable so roda no quadro em que o F3 esta aberto, e ai os dois ja nasceram.
+	hud.veg_provider = Callable(self, "vegetation_stats")
 	add_child(hud)
 	hud.build_hotbar()
 	hud.show_message("vale reconstruido  seed %d" % SEED, 3.4)
@@ -278,6 +294,16 @@ func _ready() -> void:
 	rain_fx.ring_sink = Callable(water_fx, "ring_at")
 	add_child(rain_fx)
 	rain_fx.setup(world, weather, player)
+
+	# O desenhador entra depois dos tres FX porque nao aponta para nenhum deles: o unico lado que ele
+	# conhece e o estado (`Vegetation`, `RefCounted`), e e por nao ter referencia a mundo, Eter ou
+	# jogador que a clausula "o desenhador nao escreve o mundo" fica verificavel em vez de declarada.
+	# O primeiro quadro dele drena a lista de sujo que o `plantar_boot()` ja encheu -- ate 2 500 colunas,
+	# dentro do `SUJO_MAX` de 4 096 -- e nao varre o banco: a varredura em fatia e caminho do load.
+	vegetation_fx = VegetationFx.new()
+	vegetation_fx.name = "VegetationFx"
+	add_child(vegetation_fx)
+	vegetation_fx.setup(vegetation)
 
 	_spawn_wolves(WOLF_COUNT)
 	_start_journal_from_args()
@@ -369,6 +395,14 @@ func _sim_tick() -> void:
 	# perna 17 mediu em 11.693 chamadas.
 	if water_sim != null:
 		water_sim.step(dt)
+	# Dossie 30 §2/§4: o campo anda depois do escoamento porque a umidade que ele le vem do grid, e o
+	# escoamento acabou de escrever nele -- uma samambaia julgada antes do nivelamento leria a coluna de
+	# um fluido que ja nao esta la. E anda DENTRO do cronometro do passo porque o custo dele e do passo:
+	# 96 amostras (`AMOSTRAS_POR_PASSO`) e no maximo 12 mudancas (`MUDANCAS_POR_PASSO`), nenhuma escrita
+	# de voxel, entao ele pesa em `worst_step_ms` e nao em `mesh_frame_worst()`. O guard e o mesmo do
+	# Nil que a perna 17 mediu: os harnesses de sessao montada a mao nao tem campo.
+	if vegetation != null:
+		vegetation.step(dt)
 	block_spawner.step(dt)
 	_aether_cd -= dt
 	if _aether_cd <= 0.0:
@@ -1193,6 +1227,14 @@ func load_game() -> void:
 	# escorreria sobre um grid restaurado, escrevendo agua que o disco nao gravou.
 	if water_sim != null:
 		water_sim.clear()
+	# Dossie 30 §4: o mesmo portao, pelo mesmo motivo e com a mesma razao de ser: o disco guarda celulas
+	# de mundo e NAO guarda vegetacao (decisao da pauta, nao esquecimento -- nao ha chave "vegetacao" no
+	# save). Uma planta da sessao anterior sobre o grid restaurado flutuaria ou enterraria, porque
+	# `apply_edits` move o cho sem emitir sinal. O `clear()` devolve o campo ao zero e pede a re-sincronia
+	# em fatia; o `plantar_boot()` replanta pela semente do mundo, que e o caminho honesto.
+	if vegetation != null:
+		vegetation.clear()
+		vegetation.plantar_boot()
 	var p: Dictionary = d.get("player", {})
 	player.feet_to_spawn(Vector3(float(p["feet"][0]), float(p["feet"][1]), float(p["feet"][2])))
 	player.yaw = float(p.get("yaw", 0.0))
@@ -1324,6 +1366,21 @@ func setup_water_flow() -> void:
 	water_sim.setup(world)
 
 
+## Monta o campo de vegetacao sobre o mesmo `world`. Metodo, e nao linha solta dentro do `_ready`, pela
+## mesma razao de `setup_water_flow`: os tres harnesses que chamam `setup_block_physics` escrevem os
+## campos na mao e nunca passam pelo `_ready` (`aether_reactions_test.gd:358`, `:1960`, `:3343`), entao
+## a ausencia e tratada como ausencia -- o tick protege de Nil e o `diagnostics()` devolve campo vazio.
+## O plantio do boot roda AQUI e nao no `_ready` do desenhador porque e estado de mundo: quem monta
+## sessao a mao tem de poder plantar ou nao, sem depender de um quadro de render acontecer -- e sao os
+## unicos `BOOT_VARRIDURAS` (8 192) sorteios da sessao, porque o resto do campo anda por amostra. O
+## campo nao entra em `_settled()`: nao escreve voxel, entao nao ha pendencia dele que um save pudesse
+## perder, e quiesce e conta de fila.
+func setup_vegetacao() -> void:
+	vegetation = Vegetation.new()
+	vegetation.setup(world)
+	vegetation.plantar_boot()
+
+
 ## Os numeros da queda de bloco, num lugar so: o F3, o `diagnostics()` e a suíte (dossie 17
 ## §3.6) leem a mesma tabela. `reads` e `events` sao os dois lados da promessa de que a fila
 ## nao varre -- sem eles "a fila e barata" seria adjetivo.
@@ -1332,6 +1389,21 @@ func block_stats() -> Dictionary:
 	var sp: Dictionary = block_spawner.stats()
 	for k: String in sp:
 		s[k] = sp[k]
+	return s
+
+
+## Os numeros do campo e do desenhador num lugar so, pelo desenho de `block_stats()` acima: o F3, o
+## `diagnostics()` e o gate da perna (dossie 30 §3) leem a mesma tabela, e uma regua que le um objeto
+## enquanto o jogador ve outro e a regua que mente. O `if not s.has(k)` nao e cerimonia: o estado fala
+## `resync` (o pedido) e o desenhador `resyncs` (a contagem), e se amanha uma chave colidir a tabela do
+## campo nao pode ser reescrita pela do corpo visual em silencio.
+func vegetation_stats() -> Dictionary:
+	var s: Dictionary = vegetation.stats() if vegetation != null else {}
+	if vegetation_fx != null:
+		var fx: Dictionary = vegetation_fx.diagnostics()
+		for k: String in fx:
+			if not s.has(k):
+				s[k] = fx[k]
 	return s
 
 
@@ -1399,6 +1471,13 @@ func diagnostics() -> Dictionary:
 		# quantas celulas aguardam, quantas escritas o ultimo passo custou, e o teto que decide as
 		# duas perguntas. Sem esta chave "o escoamento tem orcamento proprio" seria adjetivo.
 		"water_flow": water_sim.stats() if water_sim != null else {},
+		# Dossie 30 §2/§3: o campo e o desenhador saem na mesma tabela, pelo mesmo desenho de
+		# `block_stats()` (fila + spawner): o estado publica quanto foi olhado e recusado (`due`/`sujo`,
+		# `pior_amostras`/`pior_mudancas` e os tetos que decidem as duas perguntas, mais as quatro chaves
+		# de especie que a pauta 31 le como pasto) e o desenhador publica os microsegundos que nenhuma
+		# outra regua da casa ve -- `triangle_count()` e `mesh_frame_worst()` seguem cegos a instancia
+		# (#204), entao `pior_us` e `alem_teto` moram aqui ou nao moram em lugar nenhum.
+		"vegetation": vegetation_stats(),
 		"on_ground": player.body.on_ground, "feet": player.body.feet_pos,
 		"journal": tick_journal.diagnostics(),
 		# Dossie 23 §3.6: o teto do FX e aritmética dos `amount` declarados e os

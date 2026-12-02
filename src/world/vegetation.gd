@@ -298,6 +298,12 @@ func clear() -> void:
 	_sujo_len = 0
 	_vivas = 0
 	_resync = true
+	# A semente volta ao valor do mundo, e nao avanca de onde parou: é isto que torna verdade a frase do
+	# docstring acima. Sem re-semear, o replantio depois de um load dependia de quantos passos o jogador
+	# deu antes de gravar, e "limpar e replantar pela semente" seria um plantio diferente a cada sessao
+	# com o mesmo disco -- o que a casa so aceita publicar como numero se for medido, nao adivinhado.
+	if world != null:
+		_rng.seed = world.gen.world_seed
 
 
 ## O plantio do boot: varre um subconjunto determinístico de colunas e planta adulta/jovem onde o
