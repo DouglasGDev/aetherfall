@@ -1764,9 +1764,11 @@ parado. As duas árvores eram `docs/pauta-vegetacao-30` (a desta mão, ponta `d5
 
 Prova de que nada disto é código: `git diff --name-only ce29250...HEAD -- src tests` devolve **0** arquivos,
 `git status --porcelain -- src tests` devolve vazio, e os **onze** arquivos tocados desde a `main` são sete
-em `docs/evidence/vegetacao-habitat-30/`, três em `docs/planos/` e esta folha. `git rev-list --count
-main..HEAD` = **11** — **9** até o `f96401a`, mais o registro acima e mais o fecho do **#216** com o fim da
-sonda na mesa. Nenhuma engine foi rodada nesta passada e nenhum número publicado foi re-medido por ela
+em `docs/evidence/vegetacao-habitat-30/`, três em `docs/planos/` e esta folha. Sobre os commits, a folha
+conta só o que é medido numa árvore fixa: `git rev-list --count main..HEAD` = **9** em `f96401a`, e depois
+dele vêm os commits deste registro — o pouso da união com as réguas, o fecho do **#216** com o fim da sonda
+na mesa e esta prova —, porque um total que inclui o commit que o escreve não converge (face do **#202**).
+Nenhuma engine foi rodada nesta passada e nenhum número publicado foi re-medido por ela
 (item 6 do ciclo);
 o `src/world/vegetation.gd` e o `.uid` que outra mão tem soltos na primária **não** entraram nem foram
 tocados, e o §10 da página 30 continua com os três destinos (a)/(b)/(c) **sem decisão**.
