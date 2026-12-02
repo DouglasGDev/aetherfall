@@ -1,0 +1,4 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=07:19:01 load=38% ram_livre=11698/32687 MB pid=55700 cpu=0% ram=7MB pid=49192 cpu=92% ram=113MB alheias= [QuantumEngine:14228=102%] [vmmemWSL:35472=25%]
+AMOSTRA t=07:19:05 load=13% ram_livre=11648/32687 MB pid=55700 cpu=0% ram=7MB pid=49192 cpu=99% ram=122MB alheias= [QuantumEngine:14228=99%] [vmmemWSL:35472=20%]
+AMOSTRA t=07:19:09 load=12% ram_livre=11646/32687 MB pid=55700 cpu=0% ram=7MB pid=49192 cpu=100% ram=139MB alheias= [QuantumEngine:14228=100%] [WmiPrvSE#2:57312=10%]

@@ -1,0 +1,5 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=07:18:11 load=29% ram_livre=11731/32687 MB pid=56264 cpu=0% ram=7MB pid=51652 cpu=100% ram=113MB alheias= [Qoder#1:39580=105%] [QuantumEngine:14228=105%]
+AMOSTRA t=07:18:15 load=40% ram_livre=11628/32687 MB pid=56264 cpu=0% ram=7MB pid=51652 cpu=97% ram=122MB alheias= [QuantumEngine:14228=102%] [Qoder#1:39580=92%]
+AMOSTRA t=07:18:19 load=31% ram_livre=11454/32687 MB pid=56264 cpu=0% ram=7MB pid=51652 cpu=100% ram=138MB alheias= [Qoder#6:45760=100%] [python#1:52740=95%]
+AMOSTRA t=07:18:23 load=30% ram_livre=10516/32687 MB pid=56264 cpu=0% ram=7MB pid=51652 cpu=104% ram=138MB alheias= [python#1:52740=99%] [QuantumEngine:14228=94%]

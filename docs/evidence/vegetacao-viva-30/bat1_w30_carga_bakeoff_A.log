@@ -1,0 +1,5 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=07:09:40 load=48% ram_livre=11425/32687 MB pid=54964 cpu=0% ram=7MB pid=55928 cpu=89% ram=112MB alheias= [QuantumEngine:14228=99%] [Qoder#1:39580=94%]
+AMOSTRA t=07:09:44 load=25% ram_livre=11416/32687 MB pid=54964 cpu=0% ram=7MB pid=55928 cpu=103% ram=122MB alheias= [CrossDeviceService:10872=129%] [Qoder#1:39580=98%]
+AMOSTRA t=07:09:48 load=21% ram_livre=11319/32687 MB pid=54964 cpu=0% ram=7MB pid=55928 cpu=101% ram=138MB alheias= [Qoder#6:45760=101%] [QuantumEngine:14228=101%]
+AMOSTRA t=07:09:52 load=21% ram_livre=11297/32687 MB pid=54964 cpu=0% ram=7MB pid=55928 cpu=99% ram=138MB alheias= [QuantumEngine:14228=99%] [Qoder#6:45760=26%]

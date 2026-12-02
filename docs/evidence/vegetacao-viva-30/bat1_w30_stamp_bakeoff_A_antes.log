@@ -1,0 +1,17 @@
+﻿TAG=w30_bakeoff_A FASE=antes AGORA=2026-12-02 03:09:39
+HEAD=7454200a49e9c95f284e1da0dfba870ed895bde2
+src_tree=c5e01466472d4e2dff6660a389ec9f1476983744 tests_tree=ead8f1cb70e56e9c446e0e80cb910b76d045f8af
+porcelain_src_tests=0
+md5=f55b686d85856f07b11c7ddc2183d2c3 bytes=72428 mtime=2026-12-02 02:11:26.456 arquivo=src/main.gd
+md5=903d29e9411be073d58bb3194d9bfe80 bytes=23061 mtime=2026-12-02 02:11:20.010 arquivo=src/ui/hud.gd
+md5=b4f505b21784552109813cdaa72a8193 bytes=37877 mtime=2026-12-02 02:18:55.611 arquivo=src/world/vegetation.gd
+md5=c03f6f91688d809245cbd7c867246f0d bytes=17074 mtime=2026-12-02 02:57:47.734 arquivo=src/rendering/vegetation_fx.gd
+md5=a86b0918963297ed9799544b4e4ff26d bytes=78868 mtime=2026-12-01 20:24:15.291 arquivo=src/world/voxel_world.gd
+md5=4ff045bd8ba74238b29e94c845f36685 bytes=61315 mtime=2026-12-01 20:24:15.293 arquivo=src/world/water_sim.gd
+md5=1bc57b7b67e4bb7656560501f4fa7646 bytes=60612 mtime=2026-12-01 20:24:15.297 arquivo=src/world/world_gen.gd
+md5=164d41bda309d2caed06f7ac285802ea bytes=181795 mtime=2026-12-01 20:24:15.321 arquivo=tests/smoke_test.gd
+md5=b6170f67e37d74ca701bae205457dbd3 bytes=374672 mtime=2026-12-01 20:24:15.301 arquivo=tests/aether_reactions_test.gd
+md5=b51564c0bb4c151a3c0e38b75c723bff bytes=18555 mtime=2026-12-01 20:24:15.304 arquivo=tests/af_bakeoff.gd
+md5=909d7bb6633dfd3a793143f813311372 bytes=160558 mtime=2026-12-01 20:24:15.326 arquivo=tests/water_world_test.gd
+md5=ad1a06fd43fa05f9966a593448d280c1 bytes=42735 mtime=2026-12-02 02:54:16.615 arquivo=tests/vegetation_world_test.gd
+md5=7b2fdb04957901d3ca87a536b8beb24d bytes=41217 mtime=2026-12-01 20:24:15.312 arquivo=tests/block_physics_test.gd
