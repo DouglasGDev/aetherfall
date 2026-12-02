@@ -1870,8 +1870,8 @@ Por dependência, não por preferência (cada item aberto tem um dossiê de leit
 40. **#219 — o `MED_RUN head=` de uma corrida é foto do *ref*, não dos bytes: duas corridas com carimbo
     idêntico e vereditos opostos.** `gate_r1` e `gate_r2` carregam `head=9fee893 src_tree=36a45b83
     tests_tree=9b771c91` e devolvem `2 falhas` e `0 falhas`; o conserto que decide o par
-    (`mm.instances = 0` → `mm.instance_count = 0`, hoje em
-    [`vegetation_fx.gd:126`](../src/rendering/vegetation_fx.gd#L126)) virou commit `6605f82` às **03:01:48** —
+    (`mm.instances = 0` → `mm.instance_count = 0`, na linha `126` daquela revisão
+    `6605f82:src/rendering/vegetation_fx.gd:126`) virou commit `6605f82` às **03:01:48** —
     três minutos **depois** da corrida verde — e o runner de 20 checagens só entrou no ref em `7454200`. As
     duas descrevem uma revisão que **não contém a coisa corrida**. **Quem quita o débito:** o pin em clone
     limpo do merge, com `porcelain_src_tests=0` **e** as árvores da ponta no carimbo
@@ -12671,7 +12671,7 @@ imprime [`AMOSTRAS_POR_PASSO=96` `:50`](../src/world/vegetation.gd#L50),
 nomeia toda amostra buckets=40/40 motivos_com_testemunha=8/8 somatorio=25982 amostradas=19200 vazias=15810`.
 `COLHER_SRC_FAUNA = 1` está reservado e **vazio** nesta árvore: `grep -rn "colher(" src` devolve só o miolo do
 próprio estado, e a única chamada externa é o gate
-([`tests/vegetation_world_test.gd:442`](../tests/vegetation_world_test.gd#L442)). Porta sem comprador é
+([`tests/vegetation_world_test.gd:452`](../tests/vegetation_world_test.gd#L452)). Porta sem comprador é
 débito registrado, não feito — é o lugar onde a 31 pluga o pastejo.
 
 **O desenhador teve vermelho, e o vermelho tem aritmética.** A primeira versão escrevia `mm.instances = n`; em
@@ -12682,8 +12682,10 @@ Godot 4 a propriedade é `instance_count`, e o `FALHA` veio com a assinatura da 
 'MultiMesh'` — 2 553 + 12 + 1 = **2 566**, e 2 553 é exatamente a população (`capim=669 samambaia=5 junco=884
 musso=995`). A checagem colheu `escritos=0` contra `instancias=2553/2553` e o custo degradado:
 `pior_us=4673337 us_por_quadro=399006.2` — o motor pagando 2 566 erros por frame dentro do próprio laço. O
-conserto (`6605f82`, hoje [`vegetation_fx.gd:126`](../src/rendering/vegetation_fx.gd#L126)
-`mm.instance_count = 0`) devolve `escritos=2553`, `pior_us=7750`, `us_por_quadro=670,2` no `gate_r2_green` e
+conserto (`6605f82`, `mm.instance_count = 0` na linha `126` daquela revisão
+`6605f82:src/rendering/vegetation_fx.gd:126` — a perna 30b aposenta esse zero em
+[`vegetation_fx.gd:153`](../src/rendering/vegetation_fx.gd#L153)) devolve `escritos=2553`,
+`pior_us=7750`, `us_por_quadro=670,2` no `gate_r2_green` e
 `5945 / 512,6` no `gate_r3_green_pin`, ambos `20 checagens 0 falhas 13/13 testes concluidos` com **0**
 `SCRIPT ERROR`. O `pior_us=4673337` fica publicado: é o preço de um campo que não existe, medido.
 
@@ -12963,4 +12965,196 @@ das duas folhas de pauta fixou. Continua **22 (Fase 4b → Fase 5) → 27 → 18
 comprador, e **18** re-rome o gate nesta árvore (item 5 de "Branches") — o teto de 8 000 µs agora drena uma
 malha que tem campo vivo por cima. `push` continua palavra do dono, e a prova dele é
 `git ls-remote --heads origin`.
+
+## O pouso da perna 30b na `main` (2026-12-02, merge **`4f11241`**)
+
+**A queixa, nas palavras dele.** *"ta com popins, bug visual depois que foi mexido nisso , tem que arrumar e
+reaplciar na main..."*, com um quadro em que uma lâmina verde-clara do tamanho de um prédio corta o céu;
+depois da primeira tentativa, *"ainda nao resolveu"*, com lâminas de relva enormes e uma folha escura de
+arestas retas. A perna é de **defeito sobre peça já pousada** — como a 19 foi — e por isso a fila serializada
+**não** ganha elo. Nada aqui é exceção de ordem nem gate de fase (mandato 4): o `merge` é o `--no-ff` das
+rodadas anteriores e **não houve `push`**, que continua palavra do dono com prova em
+`git ls-remote --heads origin`.
+
+**O mecanismo, lido no código e confirmado em pixels.** A régua que separa "a escrita nunca chegou ao buffer"
+de "chegou e o buffer perdeu" é `cheios` — vagas cujo transform lido de volta tem escala **ou** posição. Na
+árvore com o defeito, de **737** vagas vivas **2** têm transform lido (`sonda_pre_fix_pop30pre.log:63`:
+`cheios=[2 5 3 1]`); na consertada, **743 de 743** (`sonda_pos_fix_pop30g.log:2109`: `count=[4096 4096 4096
+4096] cheios=[743 5 993 1029]`) com o **mesmo** volume escrito (`escritos_acum` 2 758 contra 2 770,
+`pend=[0 0 0 0]` nos dois). A causa é uma linha: `7df37d5:src/rendering/vegetation_fx.gd:224-226` escrevia
+`if mm.instance_count != _vivo[k]: mm.instance_count = _vivo[k]` **antes** do laço de transform, e escrever
+`instance_count` é um `resize()` que re-aloca o `PackedFloat32Array` e zero-preenche — todo quadro em que a
+população mudou (e ela muda quase todos) descartava o que os quadros anteriores escreveram. O conserto muda
+a **grandeza variável**, não o volume de escrita: a capacidade nasce uma vez em
+[`src/rendering/vegetation_fx.gd:153`](../src/rendering/vegetation_fx.gd#L153)
+(`mm.instance_count = TETO_POR_ESPECIE`, `TETO_POR_ESPECIE = 4096` em [`:30`](../src/rendering/vegetation_fx.gd#L30))
+e nunca é reescrita; o que passa a variar por quadro é `visible_instance_count`, escrito **depois** dos
+transform em [`:284`](../src/rendering/vegetation_fx.gd#L284), com a guarda de derivação em
+[` :286`](../src/rendering/vegetation_fx.gd#L286) ("alguém voltou a mexer na capacidade → re-sincroniza em
+fatias de [`:34`](../src/rendering/vegetation_fx.gd#L34) `RESYNC_FATIA = 2048"). As duas grandezas são
+independentes e isso foi medido antes de escrito: encolher a capacidade **não** corta a contagem desenhada
+(`.tools/_mm_headless_probe.gd`, `P6 apos_encolher_2 cap=2 visible=4`), e o default de `visible` é `-1`
+(tudo) — por isso ele nasce `0` ([`:157`](../src/rendering/vegetation_fx.gd#L157)). Pool cheio sem nada
+desenhado é o estado do boot, não um número solto. Preço fixo e declarado: 4 × 4 096 × 48 B = **786 KiB**
+CPU-side, uma vez.
+
+**Os pixels, no mesmo instrumento e na mesma semente.** `pop30pre` = `7df37d5` com o defeito
+(120 linhas, `SCRIPT ERROR` **0**, `SHADER ERROR` **0**) contra `pop30g` = `d8cdf7b` sem ele (2 174 linhas,
+idem), semente única `20261116`, olho do jogador, passeio de 8 guinadas, GPU real ligada: `frac_mudou`
+**0,1063** → **0,0110** (×9,7 em janelas de 0,63 s e 0,61 s), e o marcador do pior quadro troca de natureza
+— `MARCADOR_612=0.0000=0.0000 bbox=VAZIO` (verde-escuro `(0.157,0.408,0.282)` que existe num quadro e não
+existe 0,6 s depois) contra `MARCADOR_1990=0.0648 bbox=0..1278 x 394..622 (100 % x 37 %)` (o verde-claro da
+relva, estável nos dois instantes e nos oito ângulos). A testemunha completa — incluindo o terceiro log
+desqualificado (`pop30f`, 5 `SCRIPT ERROR` de `global_aabb` que **silenciaram** a leitura de vizinhança) e
+os quatro buracos de instrumento desta mesa — está em
+[`docs/evidence/flora-popin-30b/readback.md`](../docs/evidence/flora-popin-30b/readback.md).
+
+**A checagem nova, com o par vermelho↔verde e a mutação.** O gate passou de 20 para **21** checagens
+([`tests/vegetation_world_test.gd:90`](../tests/vegetation_world_test.gd#L90) `EXPECTED_CHECKS = 21`), e a
+entra é `quadro de realocacao reescreve o pool`. Vermelho (`bateria-gate/_pop30_gate_red.log`, mtime 14:26,
+`21 checagens 2 falhas 13/14 43.381 s`, `SCRIPT ERROR` **0** nas 20 448 linhas):
+
+```
+FALHA quadro de realocacao reescreve o pool pools=4 janela=40 | realocacoes=160 riscados=111319 reescritos=306
+  deficit_pior_quadro=111013 | escritos=306 quadros_com_escrita=39 vivos=2553->2851
+  | cap=[0, 0, 0, 0] des=[-1, -1, -1, -1] teto=4096 chaves=true
+```
+
+e o mesmo braço lido na segunda passada do instrumento consertado
+(`_pop30_gate_red2.log`, 14:42): `realocacoes=80 riscados=73090 deficit_pior_quadro=2817
+deficit_da_janela=2817` com `cap=[779, 5, 1024, 1043] des=[-1, -1, -1, -1]` — a capacidade **encolhida** pelo
+`_grava` velho e `visible` **nunca publicado** (`-1` = default = tudo). Verde, nas duas baterias:
+
+```
+OK quadro de realocacao reescreve o pool pools=4 janela=40 | realocacoes=0 riscados=0 reescritos=0
+  deficit_pior_quadro=0 deficit_da_janela=0 | escritos=306 quadros_com_escrita=39 vivos=2553->2851
+  | cap=[4096, 4096, 4096, 4096] des=[779, 5, 1024, 1043] teto=4096 chaves=true
+```
+
+A prova de que a checagem pode falhar pelo motivo certo é uma mutação: tirando só a linha
+`mm.visible_instance_count = _vivo[k]` (`bateria-gate/_pop30_gate_mutanteB2.log`, 14:51), a mesma linha sai
+`realocacoes=0 riscados=0 deficit=0` **e mesmo assim vermelha** com `des=[0, 0, 0, 0]` contra
+`vivos=2553->2851` — `cap_ok`, `re == 0` e `dessinc == 0` mordem três coisas diferentes, e a cena muda tem
+testemunha nomeada no runner em [`tests/vegetation_world_test.gd:642`](../tests/vegetation_world_test.gd#L642).
+A primeira tentativa de mutação (`_pop30_gate_mutanteB.log`, 14:50) ficou **verde** e não provava nada — o
+corte não tinha remédio naquele ponto; fica arquivada como testemunha do instrumento, não do código.
+
+**A forma dos commits e do merge.** `15017ab` (14:46, gate nascendo vermelho com o instrumento consertado:
+`vi.get("global_aabb")` com verificação de tipo no lugar da propriedade que derrubava o script, o
+`Parse Error: String(Vector3)` removido, `ClassDB.has_property` → `ClassDB.get_parent_class`) → `d8cdf7b`
+(14:53, o conserto: **47/−18** em `vegetation_fx.gd`, **+6** no runner) → `9865675` (15:48, as testemunhas:
+`readback.md`, os vinte PNGs do par e o `_pop30_view.gd`) → `git merge --no-ff fix/flora-pop-in-multimesh-30b`
+= **`4f11241d525a49e7fedbff7a3085351ad7dba601`** (15:49), pais **`1f8d8a2`** e **`9865675`**, **28 arquivos,
++6 608/−9**, dos quais **2** de código — `src/rendering/vegetation_fx.gd` e `tests/vegetation_world_test.gd`;
+o resto é `docs/evidence/flora-popin-30b`. `git diff --name-only d8cdf7b 4f11241 -- src tests` devolve
+**vazio**: o merge não acrescenta nada sobre o que foi medido na branch. As árvores do pouso são
+`:src` = **`5b622c04dab4eb9dcca4794e81cf09eeea78df64`** e `:tests` = **`46be2bcfc028e9507e7948058703b27a024c3479`**.
+
+**As duas baterias, em série, com amostrador ligado.** Árvore mergida (tag `mergetree-4f11241`, primária,
+`head=4f11241…`, `src_tree`/`tests_tree` **iguais** aos do clone, **`porcelain_src_tests=4`**, dll
+`8a45ca3a6f50…`, portador md5 `c3c6e3eed41e7fa0dda1f620797498e6`, 15:50:27→15:56:08,
+`SCRIPT ERROR` **0** nos dez logs, **145** amostras com `pid` e **1** cega):
+
+| braço | rodapé | composta / pico |
+| --- | --- | --- |
+| vegetação | `21 checagens 0 falhas 14/14 testes concluidos 28.992 s` | `pior_us=9653  us_por_quadro=835.3` |
+| suíte | `== 279 checagens  0 falhas  77.7 s de teste ==` | `pior passo=19.60 ms (regua 25)  perdidos=0` |
+| reações | `367 checagens 3 falhas 72.627 s` | ver atribuição abaixo |
+| água | `38 checagens 0 falhas 31/31 testes concluidos 48.547 s` | **(a sujeira alheia — #245)** |
+| blocos | `16 checagens 0 falhas 9/9 testes concluidos 34.910 s` | — |
+| bake-off A | `12 checagens 0 falhas 15.286 s` | `composta=11302.07` (teto 11313.03) |
+| bake-off C | `12 checagens 1 falhas 15.766 s` | `composta=11608.14` |
+| RNG / journal / áudio | `27 / 0 / 3.192 s` · `128 / 0 / 7/7 / 8.380 s` · `84 / 0 / 8.678 s` | — |
+
+**O número pineado é o do clone limpo do merge** (`C:/tmp/aetherfall-pin-30bm`, `HEAD` = `4f11241…`, tag
+`pin30bm-4f11241`, `--import` frio com `[ DONE ] reimport` e rodapé mudo, `porcelain_src_tests=0`,
+`src_tree=5b622c04…` / `tests_tree=46be2bcf…` **iguais** aos do HEAD, `dll=ausente (furo #38: bin/ esta no
+.gitignore)`, portador md5 o mesmo, 15:56:48→16:02:35, `SCRIPT ERROR` **0** nos onze logs, **147** amostras
+com `pid`, **2** cegas, `rng` honestamente vazio 0/0):
+
+| braço | rodapé | amostras com `pid` | cegas |
+| --- | --- | --- | --- |
+| import | *(mudo — **#220**)* | 7 | 0 |
+| vegetação | `21 checagens 0 falhas 14/14 testes concluidos 28.908 s` | 14 | 0 |
+| suíte | `== 279 checagens  2 falhas  79.9 s de teste ==` | 39 | 0 |
+| reações | `330 checagens 10 falhas 57.001 s` | 27 | 1 |
+| água | `36 checagens 0 falhas 29/29 testes concluidos 50.071 s` | 24 | 0 |
+| blocos | `16 checagens 0 falhas 9/9 testes concluidos 35.736 s` | 17 | 0 |
+| bake-off A | `12 checagens 1 falhas 15.520 s` | 7 | 0 |
+| bake-off C | `12 checagens 0 falhas 15.113 s` | 6 | 1 |
+| RNG | `27 checagens 0 falhas 3.228 s` | **0** | 0 |
+| journal | `128 checagens 0 falhas 7/7 testes concluidos 8.625 s` | 3 | 0 |
+| áudio | `84 checagens  0 falhas  8.785 s` | 3 | 0 |
+
+No pin, a checagem nova fecha com a **mesma aritmética** da mergida (`realocacoes=0 riscados=0 reescritos=0
+deficit_pior_quadro=0 deficit_da_janela=0`, `cap=[4096 × 4]`, `des=[779, 5, 1024, 1043]`, `escritos=306`,
+`vivos=2553->2851`) e o censo `21/21`; `instancias tem teto e numero` sai
+`pior_us=5806 us_por_quadro=510.3 janela_us=33300 (colhido, nao asserido)`; as três cláusulas de não-escrita
+batem nos dois lados — `desenhador nao escreve o mundo edits=0->0 pending_meshes=0->0 triangles=219696->219696`,
+`vegetacao nao escreve o mundo ... canais=3`, `block_changed tem o campo como terceira leitora conexoes=4
+na_vegetacao=1`.
+
+**Nenhum vermelho é desta perna, e cada um tem nome.** Dos **12** do pin: **11** são o **#38** (a `.dll` de
+`native/` coberta pelo `bin/` do `.gitignore`) — as duas `[FAIL]` da suíte são
+`portao aberto volta a pedir` e `recusa da fila nomeia o motivo`, ambas com
+`motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore`, e os oito nomes das reações são
+`extensao_carrega_classe` ×4, `extensao_pack_no_processo`, `contrato_igal_ao_http`,
+`af_cache_determina_replay`, `budget_do_oraculo` — mais o `FALHA censo de checagens | 330/367`, que é
+consequência deles; e **1** é a família **#60**/**#62**, `corte_nao_cobra_latencia_maior_que_o_pico` com
+`composta=11498.00 teto=11313.03 mesh_ms=6963.66 mean_build_us=87198.9 span_us=205217.8
+esper_max_frames=30/64`. As três famílias velhas continuam aproximadas por dentro desta árvore, com as linhas
+literais: **#20** (`nenhum estouro de subtree no budget | trips_solo=1 trips_matilha=0` no pin,
+`trips_solo=4 trips_matilha=0` + `budget_do_oraculo | trips_antes=0 trips_depois=1 narradas=5` na mergida);
+**#194** (mergida `dreno_nao_passa_do_teto_com_as_pecas_atomicas | worst_frame_ms=15.12 teto_dreno_ms=33.87
+budget=8.00 nivel=19.32 scan=5.53 commit=1.03 frames=34/256 janela_hitch=33.30` — o frame **cabe**, o teto
+não; no pin a mesma checagem sai **verde** com `worst_frame_ms=13.66 teto_dreno_ms=31.46 nivel=17.13`);
+**#60**/**#62** (as quatro compostas desta revisão — **11302.07** / **11608.14** / **11498.00** /
+**11102.92** — têm dispersão de **505,22 ms** contra a folga do critério de **210,11 ms**, e os vereditos
+A↔C **se invertem** entre a mergida e o pin com o mesmo SHA de código: a checagem não decide sozinha, e o
+teto não foi movido por causa disso). O piso do quadro medido aqui: `espalhamento_nao_estoura_o_passo` **verde
+nos dois lados** — pin `worst_sim_ms=14.94 ms` sobre 1 400 passos, mergida `15.17 ms` — e a suíte com
+`perdidos=0` e `pior passo=19.30 ms` no pin contra `19.60 ms` na mergida, ambos dentro da régua de 25 ms.
+
+**Erratum do commit `d8cdf7b`, com o log na mesa.** A mensagem dele escreve `21 checagens / 0 falhas /
+14-14 testes / 29,268 s`; o log selado diz `21 checagens 0 falhas 14/14 testes concluidos 29.266 s`
+([`bateria-gate/_pop30_gate_green3.log`](../docs/evidence/flora-popin-30b/bateria-gate/_pop30_gate_green3.log),
+mtime 14:53:39 — **11 s antes** do commit que ele justifica, e os outros quatro verdes/mutantes ficam na
+mesma janela 14:49–14:52). São 2 ms, nenhum veredito muda, e o commit já está na `main`: a correção vive
+aqui, não no histórico (regra da casa — não se reescreve published history). O número pineado para a
+publicação é o do clone limpo: **28.908 s**.
+
+**Cinco furos novos, todos com dono escrito antes do commit.** **#241** — a régua de volume é **vazia** para
+`MultiMeshInstance3D`: o corte que ela queria fazer ("um corpo com caixa de 178 551 m³ é o suspeito")
+inverte-se com a árvore boa na mesa (`VIZINHO_base#0 vol=444253` no lado consertado contra `178551` no
+defeito), porque um MultiMesh espalhado de forma saudável tem caixa do tamanho do mapa **sempre** — a régua
+acusaria mais forte o quadro bom; o que decide é o par `count`/`vis` por pool. Dono: a passada que re-derivar
+o instrumento de vizinhança. **#242** — um braço que `frame()` re-escreve é **transitório**: `publica_teto`
+zera `visible_instance_count` para perguntar "a folha vem do `visible`?", mas o `_grava()` republica o valor
+em um ou dois quadros, então as duas fotos do braço podem ter sido tiradas depois da publicação; o negativo
+dele é mais fraco do que a mesa dizia e fica registrado como tal. Dono: a perna que escrever o próximo braço
+de janela. **#243** — a testemunha de uma corrida mora na árvore onde ela correu e `.tools/` é gitignored:
+os vinte PNGs de `pop30pre` nasceram em `.qoder/worktrees/pre-fix-30/.tools/`, e os sete logs do gate só
+viraram arquivo porque foram copiados para `docs/evidence/flora-popin-30b/bateria-gate/` nesta passada.
+Dono: o costume da casa, já cumprido aqui e **não** generalizado em regra. **#244** — `global_aabb` **não** é
+acessível por propriedade em `MultiMeshInstance3D` embora a classe seja `GeometryInstance3D`:
+`vi.global_aabb` derruba o script com 5 `SCRIPT ERROR` e silencia a testemunha inteira (foi o `pop30f`);
+a forma que funciona é `vi.get("global_aabb")` com verificação de tipo. Dono: quem escrever o próximo
+instrumento de caixa. **#245** — um censo de runner pode andar **sem commit**: a bateria da primária imprimiu
+`agua 38 checagens ... 31/31` onde o HEAD tem **36**/**29**, e a prova é a própria folha —
+`git show HEAD:tests/water_world_test.gd` tem `const EXPECTED_CHECKS: int = 36` na linha **94** e a árvore de
+trabalho tem **38** na linha **106**, com **+597** linhas não commitadas de outra frente nos quatro arquivos
+sujos (`src/entities/player.gd`, `src/rendering/water_fx.gd`, `src/world/voxel_world.gd`,
+`tests/water_world_test.gd` — que esta perna **não** tocou nem comitou). É a face do **#223** no rodapé de um
+gate, e o remédio é o mesmo: número publicado ou vem do **HEAD** ou vem com a árvore ao lado. Dono: arrumação
+da régua, com **#223**. **#221**/**#222** continuam abertos com seus donos (o `runner_md5` do motor carrega o
+md5 do runner de reações nos onze braços, `b6170f67…`), **#194**/**#20**/**#38**/**#60**/**#62** idem, e o
+**#216** segue prendendo a sonda da pauta 30.
+
+**Fila e autorização.** A serializada **não** ganha elo — defeito sobre peça pousada, como a 19: continua
+**22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 31 → 28 → 13**, com a 30 ✅ já cumprida na frente da 31. A 18
+re-rome o gate nesta árvore (item 5 de "Branches"), e a régua contra a qual o crescimento dela se mede é o
+`teto_dreno_ms` acima. `Channel.COUNT` continua **3**, `FORMAT_VERSION` **1**, `GEN_VERSION` intocado e a
+projeção do `TickJournal` não foi tocada — `git diff --name-only 1f8d8a2 4f11241 -- src/persistence
+src/world/aether_field.gd` devolve **vazio**. Nenhum gate de fase se fecha aqui (mandato 4), e `push`
+continua palavra do dono com `git ls-remote --heads origin` como única prova.
 

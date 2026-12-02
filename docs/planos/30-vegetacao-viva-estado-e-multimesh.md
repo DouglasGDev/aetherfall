@@ -442,8 +442,8 @@ Fechamento: `censo de checagens`, `todos os testes devolveram true`, `limpeza so
 `13/13` e `20/20`.
 
 **Censo: 20 medido.** A aritmética da casa é abertura + gate + fechamento: **5 + 12 + 3 = 20**, com
-`EXPECTED_CHECKS = 20` em [`tests/vegetation_world_test.gd:84`](../../tests/vegetation_world_test.gd#L84)
-e `TESTS.size() == 13` (o bloco de abertura é **uma** função, cinco checagens — a forma em
+`EXPECTED_CHECKS = 20` em `7df37d5:tests/vegetation_world_test.gd:84` (a perna 30b leva o censo a **21**,
+agora na linha **90**) e `TESTS.size() == 13` (o bloco de abertura é **uma** função, cinco checagens — a forma em
 [`water_world_test.gd:63-91`](../../tests/water_world_test.gd#L63-L91)). A página propunha **19** — **5 +
 11 + 3** — e o um a mais não é remanejamento: é o item 12, que o §5 já obrigava por nome e a lista do gate
 não tinha contado. O `13/13` da linha de fechamento é a testemunha de que as 13 funções correram, e o
@@ -478,10 +478,11 @@ SCRIPT ERROR: Invalid assignment of property or key 'instances' with value of ty
 
 `MultiMesh.instances` é nome de Godot 3; em 4 é `instance_count` — e o `setup()` morreu na primeira
 iteração do laço de pools, antes dos três `append`, deixando `_mm`, `_mmi` e `_pend_list` **vazios**. O nó
-continua em `_physics_process` ([`:144`](../../src/rendering/vegetation_fx.gd#L144)) marcando coluna, e cada
+continua em `_physics_process` (à época `9fee893:src/rendering/vegetation_fx.gd:144`) marcando coluna, e cada
 marca estoura o array vazio. As **2 565** linhas de `Out of bounds` seguintes são consequência, com o
-histograma lido do arquivo e não da memória: **2 553** em `_marcar` (`vegetation_fx.gd:287`,
-`_pend_list[k]`, base `Array[Array]`) e **12** em `_grava` (`:222`, `_mm[0]`, base `Array[MultiMesh]` —
+histograma lido do arquivo e não da memória: **2 553** em `_marcar`
+(`9fee893:src/rendering/vegetation_fx.gd:287`, `_pend_list[k]`, base `Array[Array]`) e **12** em `_grava`
+(`9fee893:src/rendering/vegetation_fx.gd:222`, `_mm[0]`, base `Array[MultiMesh]` —
 `FRAMES_FX` vezes um, o que fecha a conta em 2 565 e, com a linha de causa, nas **2 566** de
 `SCRIPT ERROR`). O histograma do índice é a própria população: **`0` 669**, **`1` 5**, **`2` 884**,
 **`3` 995** — os quatro números que a corrida verde imprime como `capim=669 samambaia=5 junco=884
@@ -492,13 +493,18 @@ comandos, um por número, estão no §6 da folha de evidência. Contar `index '0
 **681**, porque as doze de `_grava` também são índice `0`, de outra base — é a face do **#214** dentro da
 própria folha, e a primeira versão deste parágrafo contava assim.
 
-A correção é uma linha por sítio, em `6605f82` (`mm.instances = 0` → `mm.instance_count = 0` em
-[`src/rendering/vegetation_fx.gd:126`](../../src/rendering/vegetation_fx.gd#L126), e o par
+A correção é uma linha por sítio, em `6605f82` (`mm.instances = 0` → `mm.instance_count = 0` na linha
+`126` daquela revisão — `6605f82:src/rendering/vegetation_fx.gd:126` — e o par
 `if mm.instance_count != _vivo[k]` / `mm.instance_count = _vivo[k]` em `_grava`), com os dois comentários
-que chamavam a grandeza de `instances` reescritos na mesma passagem. O par vermelho↔verde é o que a
-checagem 9 compra: a coluna movida entra na fila de escrita porque a **contagem** precisa subir antes do
-`set_instance_transform`, e um `instances` mudo desenharia transform velho sem que nenhum outro número da
-casa visse o problema — `triangles` não vê instância (**#204**), e `alem_teto=0` era verdade nos dois
+que chamavam a grandeza de `instances` reescritos na mesma passagem. **Aquela forma durou três dias e
+morreu de medida, não de gosto:** a sonda em janela da perna 30b mostrou que escrever `instance_count` é
+um `resize()` que risca os transform já gravados, então o par saiu — a capacidade nasce no teto uma vez em
+[`vegetation_fx.gd:153`](../../src/rendering/vegetation_fx.gd#L153) e o que muda por quadro é
+`visible_instance_count`, escrito **depois** das transform em
+[`vegetation_fx.gd:284`](../../src/rendering/vegetation_fx.gd#L284). O par vermelho↔verde é o que a
+checagem 9 compra: a coluna movida entra na fila de escrita porque a **contagem desenhada** tem de mudar
+na janela em que os transform mudam, e um `instances` mudo desenharia transform velho sem que nenhum outro
+número da casa visse o problema — `triangles` não vê instância (**#204**), e `alem_teto=0` era verdade nos dois
 braços. Não se silenciou nada: as 2 565 linhas ficaram no log, o log está arquivado, e o `pior_us` do
 vermelho (**4 673 337 µs** — **140× a janela de travada** de 33 300 µs e **603× o `pior_us` do verde** da
 mesma casca, `7750`) é o preço de o engine imprimir o próprio erro — número

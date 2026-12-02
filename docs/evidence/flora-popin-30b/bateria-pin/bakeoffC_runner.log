@@ -1,0 +1,49 @@
+﻿STAMP head=4f11241d525a49e7fedbff7a3085351ad7dba601
+STAMP branch=HEAD
+STAMP src_tree=5b622c04dab4eb9dcca4794e81cf09eeea78df64
+STAMP tests_tree=46be2bcfc028e9507e7948058703b27a024c3479
+STAMP porcelain_src_tests=0
+STAMP runner_md5=b6170f67e37d74ca701bae205457dbd3
+STAMP portador=C:\Aetherfall\.qoder\worktrees\fase4b-22\tools\carga_por_janela.ps1
+STAMP portador_md5=c3c6e3eed41e7fa0dda1f620797498e6
+STAMP pids_testemunha=50760,49664,54588,42228
+STAMP dll=ausente (furo #38: bin/ esta no .gitignore)
+STAMP comando=godot --headless --path . --script res://tests/af_bakeoff.gd -- --arm=C  wrapper=C:/Aetherfall/.tools/med_run.ps1  timeout_s=420  motor=w_pouso26.ps1
+STAMP relogio=MED_RUN imprime hora LOCAL; o amostrador imprime UTC -- limite do #58
+STAMP arm=bakeoffC  tag=pin30bm-4f11241  amostras_com_pid=6  amostras_cegas=1  amostras_totais=7
+MED_RUN inicio=16:01:50 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path . --script res://tests/af_bakeoff.gd -- --arm=C
+MED_RUN pid=54588
+MED_RUN fim=16:02:06 decorrido_s=16.1 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK braco nomeado na CLI                       pedido=C aceitos=A,C
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real malhou todos os chunks           chunks=64 meshes=64 gen_ms=1126.6 mesh_ms=6601.4
+OK motor sem processo automatico              main=true
+OK triangles do boot == referencia            219696/219696
+OBSERVACAO braco=C cenario=voxel_bakeoff gen_ms=1126.639 mesh_ms=6601.393 chunks=64 meshes=64 triangles=219696
+OK o lote editou o mundo inteiro              aceitas=30/esperadas=30 edits_dic=25
+OK fila de malharia drena                     pendentes=0 carimbos_abertos=0
+OK custo de edicao == chunks remalhados       count=52 remeshes=52 fila_ini=0
+OK instrumento vivo (worst e mean > 0)        worst_us=418497 mean_us=202158.8
+OK corte_nao_cobra_latencia_maior_que_o_pico  composta=11102.92 teto=11313.03 mesh_ms=6601.39 mean_build_us=86567.7 span_us=202158.8 esper_max_frames=29/64
+OK corpo do mundo == SHA de referencia        5d23b65ebea293e376d53e0f7b971017
+OBSERVACAO edits_aceitas=30 remeshes=52 fila_inicial=0 esper_max_frames=29 worst_sim_ms=16.990 dropped_ticks=0 tick=524
+OBSERVACAO edit_cost count=52 worst_us=418497 mean_us=202158.8 pending=0
+OBSERVACAO corpo_sha256=5d23b65ebea293e376d53e0f7b9710173568f36981e541a928aa8640cbe67034
+escopo: custo de edicao e do carimbo posto em `_mark` ao fim de `build_chunk_mesh` (src/world/voxel_world.gd), aggregate da SESSAO; load/regenerar fecha os carimbos abertos sem cobra-los
+NAO fecha: gate de fase nenhum (mandato 4), nenhum FPS, nenhuma troca de mesher — a troca e do §6 do dossie e pede > 10% em mesh_ms somado ao custo de edicao
+GATE braco=C gen_ms=1126.639 mesh_ms=6601.393 triangles_boot=219696 edit_count=52 edit_worst_us=418497 edit_mean_us=202158.8 triangles_lote=219732 corpo=5d23b65ebea293e3
+OK runner chegou ao fim do lote               run=true
+OK censo de checagens                         12/12
+12 checagens 0 falhas 15.113 s
+

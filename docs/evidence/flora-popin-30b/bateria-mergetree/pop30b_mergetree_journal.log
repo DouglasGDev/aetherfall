@@ -1,0 +1,32 @@
+﻿[15:50:27] SERIE mergetree comecou -- main 4f11241 (merge da feat/flora-pop-in-multimesh-30b)
+[15:50:27] PASSO vegetacao inicio (timeout 420s, amostras 160)
+[15:50:59]   POUSO arm=vegetacao com_pid=10 cegas=0 tot=10 log=C:\tmp\pop30b_mergetree\vegetacao_runner.log
+[15:50:59] RODAPE vegetacao: 21 checagens 0 falhas 14/14 testes concluidos 28.992 s
+[15:50:59] PASSO suite inicio (timeout 480s, amostras 160)
+[15:52:19]   POUSO arm=suite com_pid=38 cegas=0 tot=38 log=C:\tmp\pop30b_mergetree\suite_runner.log
+[15:52:19] RODAPE suite: == 279 checagens  0 falhas  77.7 s de teste ==
+[15:52:19] PASSO reacoes inicio (timeout 540s, amostras 160)
+[15:53:35]   POUSO arm=reacoes com_pid=36 cegas=1 tot=37 log=C:\tmp\pop30b_mergetree\reacoes_runner.log
+[15:53:35] RODAPE reacoes: 367 checagens 3 falhas 72.627 s
+[15:53:35] PASSO agua inicio (timeout 420s, amostras 140)
+[15:54:26]   POUSO arm=agua com_pid=24 cegas=0 tot=24 log=C:\tmp\pop30b_mergetree\agua_runner.log
+[15:54:26] RODAPE agua: 38 checagens 0 falhas 31/31 testes concluidos 48.547 s
+[15:54:26] PASSO blocos inicio (timeout 420s, amostras 100)
+[15:55:04]   POUSO arm=blocos com_pid=17 cegas=0 tot=17 log=C:\tmp\pop30b_mergetree\blocos_runner.log
+[15:55:04] RODAPE blocos: 16 checagens 0 falhas 9/9 testes concluidos 34.910 s
+[15:55:04] PASSO bakeoffA inicio (timeout 420s, amostras 60)
+[15:55:22]   POUSO arm=bakeoffA com_pid=7 cegas=0 tot=7 log=C:\tmp\pop30b_mergetree\bakeoffA_runner.log
+[15:55:22] RODAPE bakeoffA: 12 checagens 0 falhas 15.286 s
+[15:55:22] PASSO bakeoffC inicio (timeout 420s, amostras 60)
+[15:55:40]   POUSO arm=bakeoffC com_pid=7 cegas=0 tot=7 log=C:\tmp\pop30b_mergetree\bakeoffC_runner.log
+[15:55:40] RODAPE bakeoffC: 12 checagens 1 falhas 15.766 s
+[15:55:40] PASSO rng inicio (timeout 300s, amostras 40)
+[15:55:46]   POUSO arm=rng com_pid=0 cegas=0 tot=0 log=C:\tmp\pop30b_mergetree\rng_runner.log
+[15:55:46] RODAPE rng: 27 checagens 0 falhas 3.192 s
+[15:55:46] PASSO journal inicio (timeout 360s, amostras 60)
+[15:55:57]   POUSO arm=journal com_pid=3 cegas=0 tot=3 log=C:\tmp\pop30b_mergetree\journal_runner.log
+[15:55:57] RODAPE journal: 128 checagens 0 falhas 7/7 testes concluidos 8.380 s
+[15:55:57] PASSO audio inicio (timeout 360s, amostras 60)
+[15:56:08]   POUSO arm=audio com_pid=3 cegas=0 tot=3 log=C:\tmp\pop30b_mergetree\audio_runner.log
+[15:56:08] RODAPE audio: 84 checagens  0 falhas  8.678 s
+[15:56:08] SERIE mergetree terminou

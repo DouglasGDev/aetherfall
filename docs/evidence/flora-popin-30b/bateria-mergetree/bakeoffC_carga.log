@@ -1,0 +1,8 @@
+AMOSTRA t=- proj=C:\Aetherfall pids=39636,21736,22064,56424
+AMOSTRA t=19:55:25 load=14% ram_livre=15177/32687 MB pid=22064:pid cpu=0% ram=7MB pid=56424:pid cpu=92% ram=121MB alheias= [QuantumEngine:14228=102%] [runtime-info:55532=81%]
+AMOSTRA t=19:55:27 load=21% ram_livre=15140/32687 MB pid=22064:pid cpu=0% ram=7MB pid=56424:pid cpu=99% ram=124MB alheias= [QuantumEngine:14228=99%] [WmiPrvSE#2:37028=15%]
+AMOSTRA t=19:55:29 load=20% ram_livre=15143/32687 MB pid=22064:pid cpu=0% ram=7MB pid=56424:pid cpu=95% ram=128MB alheias= [QuantumEngine:14228=106%] [audiodg:4116=15%]
+AMOSTRA t=19:55:31 load=23% ram_livre=15192/32687 MB pid=22064:pid cpu=0% ram=7MB pid=56424:pid cpu=98% ram=138MB alheias= [QuantumEngine:14228=98%] [sl-browser-service:5340=10%]
+AMOSTRA t=19:55:33 load=13% ram_livre=15147/32687 MB pid=22064:pid cpu=0% ram=7MB pid=56424:pid cpu=100% ram=138MB alheias= [QuantumEngine:14228=100%] [MsMpEng:5568=36%]
+AMOSTRA t=19:55:35 load=10% ram_livre=15159/32687 MB pid=22064:pid cpu=0% ram=7MB pid=56424:pid cpu=103% ram=138MB alheias= [QuantumEngine:14228=108%] [WmiPrvSE#2:37028=10%]
+AMOSTRA t=19:55:37 load=14% ram_livre=15159/32687 MB pid=22064:pid cpu=0% ram=7MB pid=56424:pid cpu=97% ram=138MB alheias= [QuantumEngine:14228=91%] [MsMpEng:5568=32%]

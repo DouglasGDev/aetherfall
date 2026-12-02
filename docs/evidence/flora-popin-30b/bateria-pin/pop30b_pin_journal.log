@@ -1,0 +1,35 @@
+﻿[15:56:48] SERIE pin30bm comecou -- clone limpo de 4f11241 (merge da feat/flora-pop-in-multimesh-30b)
+[15:56:48] PASSO import inicio (timeout 420s, amostras 60)
+[15:57:07]   POUSO arm=import com_pid=7 cegas=0 tot=7 log=C:\tmp\pop30b_pin\import_runner.log
+[15:57:07] RODAPE import: [0m
+[15:57:07] PASSO vegetacao inicio (timeout 420s, amostras 160)
+[15:57:39]   POUSO arm=vegetacao com_pid=14 cegas=0 tot=14 log=C:\tmp\pop30b_pin\vegetacao_runner.log
+[15:57:39] RODAPE vegetacao: 21 checagens 0 falhas 14/14 testes concluidos 28.908 s
+[15:57:39] PASSO suite inicio (timeout 480s, amostras 160)
+[15:59:01]   POUSO arm=suite com_pid=39 cegas=0 tot=39 log=C:\tmp\pop30b_pin\suite_runner.log
+[15:59:01] RODAPE suite: == 279 checagens  2 falhas  79.9 s de teste ==
+[15:59:01] PASSO reacoes inicio (timeout 540s, amostras 160)
+[16:00:01]   POUSO arm=reacoes com_pid=27 cegas=1 tot=28 log=C:\tmp\pop30b_pin\reacoes_runner.log
+[16:00:01] RODAPE reacoes: 330 checagens 10 falhas 57.001 s
+[16:00:01] PASSO agua inicio (timeout 420s, amostras 140)
+[16:00:53]   POUSO arm=agua com_pid=24 cegas=0 tot=24 log=C:\tmp\pop30b_pin\agua_runner.log
+[16:00:53] RODAPE agua: 36 checagens 0 falhas 29/29 testes concluidos 50.071 s
+[16:00:53] PASSO blocos inicio (timeout 420s, amostras 100)
+[16:01:32]   POUSO arm=blocos com_pid=17 cegas=0 tot=17 log=C:\tmp\pop30b_pin\blocos_runner.log
+[16:01:32] RODAPE blocos: 16 checagens 0 falhas 9/9 testes concluidos 35.736 s
+[16:01:32] PASSO bakeoffA inicio (timeout 420s, amostras 60)
+[16:01:50]   POUSO arm=bakeoffA com_pid=7 cegas=0 tot=7 log=C:\tmp\pop30b_pin\bakeoffA_runner.log
+[16:01:50] RODAPE bakeoffA: 12 checagens 1 falhas 15.520 s
+[16:01:50] PASSO bakeoffC inicio (timeout 420s, amostras 60)
+[16:02:07]   POUSO arm=bakeoffC com_pid=6 cegas=1 tot=7 log=C:\tmp\pop30b_pin\bakeoffC_runner.log
+[16:02:07] RODAPE bakeoffC: 12 checagens 0 falhas 15.113 s
+[16:02:07] PASSO rng inicio (timeout 300s, amostras 40)
+[16:02:13]   POUSO arm=rng com_pid=0 cegas=0 tot=0 log=C:\tmp\pop30b_pin\rng_runner.log
+[16:02:13] RODAPE rng: 27 checagens 0 falhas 3.228 s
+[16:02:13] PASSO journal inicio (timeout 360s, amostras 60)
+[16:02:24]   POUSO arm=journal com_pid=3 cegas=0 tot=3 log=C:\tmp\pop30b_pin\journal_runner.log
+[16:02:24] RODAPE journal: 128 checagens 0 falhas 7/7 testes concluidos 8.625 s
+[16:02:24] PASSO audio inicio (timeout 360s, amostras 60)
+[16:02:35]   POUSO arm=audio com_pid=3 cegas=0 tot=3 log=C:\tmp\pop30b_pin\audio_runner.log
+[16:02:35] RODAPE audio: 84 checagens  0 falhas  8.785 s
+[16:02:36] SERIE pin30bm terminou

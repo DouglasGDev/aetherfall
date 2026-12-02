@@ -1,0 +1,4 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-30bm pids=10224,47652,37736,45232
+AMOSTRA t=20:02:17 load=9% ram_livre=15063/32687 MB pid=37736:pid cpu=0% ram=7MB pid=45232:pid cpu=101% ram=121MB alheias= [QuantumEngine:14228=90%] [CrossDeviceService:10872=64%]
+AMOSTRA t=20:02:19 load=13% ram_livre=15038/32687 MB pid=37736:pid cpu=0% ram=7MB pid=45232:pid cpu=103% ram=124MB alheias= [QuantumEngine:14228=103%] [sl-browser-service:5340=16%]
+AMOSTRA t=20:02:21 load=10% ram_livre=15026/32687 MB pid=37736:pid cpu=0% ram=7MB pid=45232:pid cpu=101% ram=127MB alheias= [QuantumEngine:14228=101%] [VaultPlugin:22280=15%]

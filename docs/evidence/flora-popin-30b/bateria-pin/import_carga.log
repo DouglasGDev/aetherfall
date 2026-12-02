@@ -1,0 +1,8 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-30bm pids=44436,53980,40004,5500
+AMOSTRA t=19:56:52 load=28% ram_livre=14361/32687 MB pid=40004:pid cpu=0% ram=7MB pid=5500:pid cpu=76% ram=698MB alheias= [MsMpEng:5568=125%] [QuantumEngine:14228=98%]
+AMOSTRA t=19:56:54 load=39% ram_livre=14374/32687 MB pid=40004:pid cpu=0% ram=7MB pid=5500:pid cpu=72% ram=698MB alheias= [QuantumEngine:14228=103%] [MsMpEng:5568=36%]
+AMOSTRA t=19:56:56 load=34% ram_livre=14474/32687 MB pid=40004:pid cpu=0% ram=7MB pid=5500:pid cpu=72% ram=698MB alheias= [QuantumEngine:14228=103%] [Qoder#5:44456=36%]
+AMOSTRA t=19:56:58 load=33% ram_livre=14484/32687 MB pid=40004:pid cpu=0% ram=7MB pid=5500:pid cpu=53% ram=698MB alheias= [QuantumEngine:14228=96%] [CrossDeviceService:10872=80%]
+AMOSTRA t=19:57:00 load=15% ram_livre=14472/32687 MB pid=40004:pid cpu=0% ram=7MB pid=5500:pid cpu=64% ram=698MB alheias= [QuantumEngine:14228=96%] [MsMpEng:5568=43%]
+AMOSTRA t=19:57:02 load=99% ram_livre=14025/32687 MB pid=40004:pid cpu=0% ram=7MB pid=5500:pid cpu=182% ram=728MB alheias= [VaultPlugin:22280=107%] [QuantumEngine:14228=102%]
+AMOSTRA t=19:57:04 load=17% ram_livre=14431/32687 MB pid=40004:pid cpu=0% ram=7MB pid=5500:pid cpu=95% ram=742MB alheias= [QuantumEngine:14228=101%] [CrossDeviceService:10872=74%]
