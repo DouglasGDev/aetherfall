@@ -56,7 +56,7 @@ void fragment() {
 const BRAS: Array = [
 	"nada", "fx_off", "campo_off", "terreno_off", "agua_some",
 	"so_1", "so_2", "so_3", "so_4", "congela",
-	"publica_teto", "sombras_on", "reabre_cap",
+	"publica_teto", "sombras_on", "reabre_cap", "loadflora",
 ]
 
 
@@ -265,6 +265,11 @@ func _corre() -> void:
 			continue
 		_contabil(b + "_antes")
 		_braco(b)
+		# O braco do load e o unico que julga a **reconstrucao em fatias**, entao a regua tem de rodar
+		# dentro dela: esperar os 20 quadros de sempre e medir depois e medir o mundo ja re-plantado, que
+		# e justamente o estado em que o pop-in nao existe. O que a queixa do dono aponta e o intervalo.
+		if b == "loadflora":
+			await _vigia_resync()
 		_aponta(_pior_yaw)
 		for i in 20:
 			await process_frame
@@ -458,6 +463,100 @@ func _encaixe(lst: Array, dist: float, vaga: int) -> void:
 	lst.insert(i, [dist, vaga])
 	if lst.size() > 3:
 		lst.resize(3)
+
+
+## A vigilia da reconstrucao, **uma fatia por amostra**: o braco do load congela a cadencia do desenhador
+## e este laço conduz `frame()` chamando uma vez por leitura, colher as vagas desenhadas depois de cada
+## fatia. E o intervalo que a queixa do dono nomeia — "depois que carrega" — e na arvore do conserto a
+## capacidade do pool e fixa, entao o que pode virar corpo na tela e a vaga DENTRO da contagem desenhada
+## que ninguém escreveu.
+func _vigia_resync() -> void:
+	var fx: VegetationFx = _main.vegetation_fx
+	if fx == null:
+		print("SONDA tag=%s VIGIA sem_desenhador" % _tag)
+		return
+	# A amostra zero e o quadro do load em si: o campo ja foi desmontado e replantado, o `visible` dos
+	# quatro pools ainda e o da sessao anterior e nenhuma fatia correu. Se existe corpo na tela por
+	# contagem desenhada acima de transform escrita, e aqui que ele mora.
+	_pegada_desenhada("q0")
+	# Conduzo o `frame()` a mao, uma fatia por amostra, porque o braco congelou a cadencia do node: sem
+	# isso as 8 fatias correm entre dois `process_frame` e a vigilia julga o mundo ja reconstruido.
+	var q: int = 0
+	while q < 16:
+		var e: int = fx.frame()
+		q += 1
+		_pegada_desenhada("s%d_e%d" % [q, e])
+		if fx._resync_ate < 0:
+			break
+	var drenado: int = 0
+	for i: int in 3:
+		await process_frame
+		drenado += fx.frame()
+	print("SONDA tag=%s VIGIA fatias=%d resync_ate=%d resyncs=%d escritos_acum=%d drenagem_extra=%d" % [
+		_tag, q, fx._resync_ate, fx._resyncs, fx._transform_escritos, drenado])
+	_pegada_desenhada("fim")
+	fx.set_physics_process(true)
+
+
+## A `_pegada` recortada no que o engine desenha. A regua de cima percorre `instance_count` inteiro,
+## que na arvore consertada e sempre 4 096 — os `nulos` de la sao o teto do pool, nao corpo na tela, e
+## usar aquele numero aqui acusaria o quadro bom. Aqui so entram as vagas `< visible_instance_count`,
+## e a saida e sentinela: `CORPO_SEM_TRANSFORM` so aparece se o desenhador desenhou o que nao escreveu.
+func _pegada_desenhada(quem: String) -> void:
+	var fx: VegetationFx = _main.vegetation_fx
+	if fx == null:
+		return
+	for k: int in fx._mmi.size():
+		var mmi: MultiMeshInstance3D = fx._mmi[k]
+		var mm: MultiMesh = mmi.multimesh
+		if mm == null or mm.mesh == null:
+			continue
+		var des: int = mm.visible_instance_count
+		var des_lida: String = str(des)
+		if des < 0:
+			# -1 e o default do engine e quer dizer "todas". Impresso como tal: capacidade desenhada sem
+			# publicacao e exatamente o estado do boot antes do primeiro `_grava()`.
+			des = mm.instance_count
+			des_lida = "TODAS(-1)"
+		var nulos: int = 0
+		var tortos: int = 0
+		var bons: int = 0
+		var ymax_esc: float = 0.0
+		var zmax_esc: float = 0.0
+		var dmax: float = 0.0
+		var vaga_max: int = -1
+		var dt := Transform3D()
+		var bb: AABB = mm.mesh.get_aabb()
+		for s: int in des:
+			var t: Transform3D = mm.get_instance_transform(s)
+			var ex: float = t.basis.x.length()
+			var ey: float = t.basis.y.length()
+			var ez: float = t.basis.z.length()
+			ymax_esc = maxf(ymax_esc, ey)
+			zmax_esc = maxf(zmax_esc, ez)
+			if ex == 0.0 and ey == 0.0 and ez == 0.0 and t.origin == Vector3.ZERO:
+				nulos += 1
+				continue
+			if ex == 0.0 or ey == 0.0 or ez == 0.0:
+				tortos += 1
+			else:
+				bons += 1
+			var d: float = _diagonal(bb, t)
+			if d > dmax:
+				dmax = d
+				vaga_max = s
+				dt = t
+		print("SONDA tag=%s DESENHADO%s pool=%s cap=%d desenhadas=%s bons=%d nulos=%d tortos=%d "
+			% [_tag, quem, String(mmi.name), mm.instance_count, des_lida, bons, nulos, tortos]
+			+ "maior=%.2fm vaga=%d esc=(%.3f,%.3f,%.3f) o=(%.2f,%.2f,%.2f) vivo=%d" % [
+			dmax, vaga_max, dt.basis.x.length(), dt.basis.y.length(), dt.basis.z.length(),
+			dt.origin.x, dt.origin.y, dt.origin.z, int(fx._vivo[k])])
+		if nulos > 0 or tortos > 0:
+			print("SONDA tag=%s DESENHADO%s CORPO_SEM_TRANSFORM nulos=%d tortos=%d (desenhada acima da escrita)" % [
+				_tag, quem, nulos, tortos])
+		if dmax > 4.0 or ymax_esc > 2.0 or zmax_esc > 2.0:
+			print("SONDA tag=%s DESENHADO%s CORPO_GIGANTE max_y=%.3f max_z=%.3f corpo=%.2fm" % [
+				_tag, quem, ymax_esc, zmax_esc, dmax])
 
 
 ## A maior distancia entre as oito esquinas da caixa da malha ja transformada: o corpo em metros,
@@ -869,6 +968,29 @@ func _braco(nome: String) -> void:
 		fx2._limpar_pool()
 		fx2._resync_ate = 0
 		print("SONDA tag=%s BRACO=ressinc pool esvaziado e reconstrucao forcada (TERMINAL)" % _tag)
+		return
+	if nome == "loadflora":
+		var veg2: Vegetation = _main.vegetation
+		var fx3: VegetationFx = _main.vegetation_fx
+		# Congelo a cadencia do desenhador e conduzo o `frame()` a mao a partir daqui. Nao e atalho: a
+		# corrida anterior (pop30h) mostrou que entre o `clear()` e o meu primeiro `await process_frame`
+		# as 8 fatias ja tinham corrido, entao a vigilia julgava o mundo re-plantado e nao a reconstrucao
+		# -- que e justamente o intervalo da queixa. `frame()` e publico exatamente porque o gate entra
+		# por ele; aqui entra a sonda.
+		fx3.set_physics_process(false)
+		var antes: Array[int] = veg2.census()
+		var vivas_antes: int = int(veg2.stats().get("vivas", -1))
+		var seed_antes: int = int(veg2._rng.seed)
+		# As duas linhas exatas de `src/main.gd:1235-1237`. Nao e o `ressinc` da corrida 4, que esvaziava
+		# o pool e punha `_resync_ate` a mao: esse salta o `clear()` do estado -- que e quem pede a
+		# re-sincronia (:305) e re-semeia o RNG (:316) -- e o `plantar_boot()` que replanta. Sem elas a
+		# sonda julgaria a reconstrucao de um campo que nunca foi desmontado.
+		veg2.clear()
+		veg2.plantar_boot()
+		print("SONDA tag=%s BRACO=loadflora census_antes=%s census_depois=%s vivas=%d->%d "
+			% [_tag, str(antes), str(veg2.census()), vivas_antes, int(veg2.stats().get("vivas", -1))]
+			+ "resync_pedido_pelo_campo=%s seed=%d->%d (TERMINAL)" % [
+			str(veg2.resync_needed()), seed_antes, int(veg2._rng.seed)])
 		return
 	print("SONDA tag=%s BRACO=%s DESCONHECIDO (nada aplicado)" % [_tag, nome])
 

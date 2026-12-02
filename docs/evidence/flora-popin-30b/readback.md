@@ -146,3 +146,110 @@ Não roda gate, não mede tempo e não publica número de `worst_sim_ms`. As qua
 desta perna são a bateria do pouso, serial, com amostrador. Aqui só se responde uma pergunta: **de
 qual corpo vem a folha** — e a resposta medida é: do `MultiMesh` da flora, pela via da re-alocação
 por quadro de `instance_count`, com o conserto visível no mesmo enquadramento da mesma semente.
+
+## 6. O braço do load: a clause do dono que as cinco seções acima não mediam
+
+Depois do pouso, o dono acrescentou a letra que estreita o caso: *"os bugs acontecem depois que o
+jogo abre e carrega algo, depois que carrega, que da isso"*. As mesas de §1 a §4 julgam o **boot** —
+o caminho em que o pool nasce e é preenchido uma vez. O caminho do load é outro e tem uma fase que o
+boot não tem: `clear()` derruba o pool e a reconstrução entra em **fatias**. Foi isso que se correu,
+na árvore do conserto (`4f11241`, `src/rendering/vegetation_fx.gd` com a capacidade nascendo em
+[:153](../../src/rendering/vegetation_fx.gd#L153) e o `visible` saindo em
+[:284](../../src/rendering/vegetation_fx.gd#L284)).
+
+| braço | o que é | arquivo de log |
+| --- | --- | --- |
+| `pop30h` | a **régua chegando tarde**: vigia por quadro desenhado, e as 8 fatias já rodaram dentro do braço | `sonda_load_pop30h_vigia_tardia.log` (2 195 linhas, `SCRIPT ERROR` **0**, `SHADER ERROR` **0**) |
+| `pop30i` | a régua **dentro da reconstrução**: `frame()` conduzido à mão, uma amostra por fatia | `sonda_load_pop30i.log` (2 215 linhas, `SCRIPT ERROR` **0**, `SHADER ERROR` **0**) |
+
+O braço `loadflora` executa as duas linhas do load do jogo — [`main.gd:1236-1237`](../../src/main.gd#L1236-L1237)
+são `vegetation.clear()` e `vegetation.plantar_boot()` — e nada mais:
+
+```
+SONDA tag=pop30i BRACO=loadflora census_antes=[13609, 744, 5, 995, 1031] census_depois=[13884, 645, 5, 864, 986] vivas=2775->2500 resync_pedido_pelo_campo=true seed=20261116->20261116 (TERMINAL)
+```
+
+`vivas=2775->2500` é o `BOOT_PLANTAS` do estado chegando de novo, e `seed=20261116->20261116` é o
+`clear()` re-seando com a semente do mundo ([`vegetation.gd:311`](../../src/world/vegetation.gd#L311))
+— o load replanta por semente, não por disco.
+
+**A régua que precisou ser desenterrada.** Na primeira corrida ela mediu o mundo errado, e o
+instrumento conta isso antes do resultado: `sonda_load_pop30h_vigia_tardia.log:2111` já imprime, na
+**primeira** amostra, `DESENHADOq0 pool=vegetacao_1 desenhadas=645 bons=645 ... vivo=645` — os `645`
+são a contagem **final** do pool, e a linha `:2131` fecha `VIGIA resync_concluido_em_quadros=5
+resyncs=1`. Entre o `clear()` do braço e a primeira amostra da vigia, o `_physics_process` do próprio
+desenhador ([`vegetation_fx.gd:175`](../../src/rendering/vegetation_fx.gd#L175)) já tinha conduzido a
+reconstrução inteira — a vigia chegou num mundo onde o resync **acabou**. Não se publica aqui quantos
+quadros foram: `resync_concluido_em_quadros=5` conta os que a vigia dirigiu, a cadência de física é do
+engine e as duas grandezas não se somam. Julgar esse intervalo é medir o mundo em que o defeito não
+existe — exatamente o que o §1 desta folha fez com a árvore velha.
+
+O conserto é conduzir a cadência: o braço chama `fx3.set_physics_process(false)` e a vigia chama
+`fx.frame()` uma vez por amostra. Ela devolve `fatias=8`, que é `RESYNC_FATIA = 2048` sobre
+16 384 colunas (`128 × 128`):
+
+```
+SONDA tag=pop30i VIGIA fatias=8 resync_ate=-1 resyncs=1 escritos_acum=7786 drenagem_extra=2511
+```
+
+**O que a amostra olha, e por que não é a régua velha.** `_pegada_desenhada()` percorre só as vagas
+`< visible_instance_count` — a janela que o engine desenha — e não o `instance_count` inteiro, que
+nesta árvore é sempre 4 096: os `nulos` daquele teto são o pool vazio, não corpo na tela, e usá-los
+acusaria o quadro bom. É o **#241** pago dentro do instrumento. A sentinela do estado não-publicado
+(`TODAS(-1)`) aparece **0** vezes no log, ou seja, `visible` estava publicado em toda amostra e a
+grandeza que a régua leu é a que o engine usou.
+
+**O resultado, fatia a fatia.** Nos quatro pools, das 8 fatias + o quadro zero + a drenagem,
+`desenhadas == bons` em toda linha impressa, com `nulos=0` e `tortos=0`:
+
+```
+SONDA tag=pop30i DESENHADOq0 pool=vegetacao_1 cap=4096 desenhadas=744 bons=744 nulos=0 tortos=0 maior=0.59m vaga=176 esc=(1.000,1.000,1.000) o=(79.50,37.00,31.50) vivo=744
+SONDA tag=pop30i DESENHADOs1_e295 pool=vegetacao_1 cap=4096 desenhadas=115 bons=115 nulos=0 tortos=0 maior=0.59m vaga=7 esc=(1.000,1.000,1.000) o=(63.50,39.00,0.50) vivo=115
+SONDA tag=pop30i DESENHADOs8_e219 pool=vegetacao_1 cap=4096 desenhadas=645 bons=645 nulos=0 tortos=0 maior=0.59m vaga=151 esc=(1.000,1.000,1.000) o=(67.50,39.00,23.50) vivo=645
+SONDA tag=pop30i DESENHADOfim pool=vegetacao_1 cap=4096 desenhadas=647 bons=647 nulos=0 tortos=0 maior=0.59m vaga=151 esc=(1.000,1.000,1.000) o=(67.50,39.00,23.50) vivo=647
+```
+
+A fatia 1 cai a `115` porque `_limpar_pool()` corre **uma** vez, no quadro em que o campo pede resync
+([`vegetation_fx.gd:194`](../../src/rendering/vegetation_fx.gd#L194)), e a partir daí o pool só recebe as
+colunas já varridas — `RESYNC_FATIA = 2048` sobre o banco de colunas do mundo, que a própria vigia mede em
+**8** fatias (`VIGIA fatias=8`, logo 16 384 colunas, 1/8 por quadro). A contagem desenhada **acompanha** a
+escrita em vez de adiantar-se a ela, que é o que a cláusula `dessinc == 0` do gate protege: nas **60**
+amostras `DESENHADO*` dos dois logs, `desenhadas == vivo` e `bons == desenhadas`, com `nulos` e `tortos`
+somando **0**. As duas sentinelas do defeito não aparecem em nenhum dos dois logs:
+
+```
+grep -c "CORPO_SEM_TRANSFORM\|CORPO_GIGANTE" sonda_load_pop30i.log            -> 0
+grep -c "CORPO_SEM_TRANSFORM\|CORPO_GIGANTE" sonda_load_pop30h_vigia_tardia.log -> 0
+```
+
+E os pixels do par de instantes do load, no mesmo enquadramento, 0,63 s apartados:
+
+```
+SONDA tag=pop30i BRACO=loadflora frac_mudou=0.0103 fracao_ge3=0.0058 dt=0.63 media_a=(0.525,0.637,0.559) media_b=(0.525,0.637,0.559)
+SONDA tag=pop30i BRACO=loadflora MARCADOR_1990=0.0649=0.0649 bbox=0..1278 x 394..622 (100% x 37%)
+```
+
+`MARCADOR_1990=0.0649=0.0649` é a relva do balde verde com a mesma fração nos dois instantes — o
+`MARCADOR_612=0.0000 bbox=VAZIO` da árvore do defeito era a folha que existia num quadro e não
+existia dois quadros depois. Os arquivos são `load_a.png` e `load_b.png`.
+
+**Veredito da cláusula, com o que ela não cobre.** Depois do load, na árvore pousada, a reconstrução
+em fatias não desenha corpo sem transform escrito nem corpo grande: o pop-in não tem testemunha
+nesse caminho. O que a corrida **não** exercita é o disco — ela roda as duas linhas de flora do
+`load_game()`, não o `load_game()` inteiro, porque o slot é `user://saves/alpha` e escrevê-lo seria
+pisar o save do dono. Fica como **#247**, com o que ele deixa de fora nomeado: `world.edits` lidos do
+arquivo e a recusa por `GEN_VERSION` continuam sem testemunha desta folha (o teste de recusa é a
+checagem da suíte, não uma sonda em janela).
+
+## 7. Buracos que a seção 6 abriu
+
+1. **#246 — uma régua de caminho fatiado tem de correr dentro do fatiamento.** Medido, não advertido:
+   a vigia que amostra por quadro desenhado chegou depois das 8 fatias (`pop30h:2111` com o censo
+   final na primeira amostra, `resyncs=1`) e o veredito dela seria verdade sobre outro intervalo.
+   Consequência operacional para a casa: todo braço que julga um `RESYNC_FATIA`, um `FLOW_PER_TICK`
+   ou um dreno de fila tem de **conduzir** a unidade fatiada (`set_physics_process(false)` + chamada
+   à mão), porque entre o gatilho e o primeiro `await` o mundo já passou pelo estado que se queria
+   ver. **Dono:** a perna que re-derivar este instrumento; o `loadflora` de `pop30i` é a forma certa.
+2. **#247 — o load medido vai do `clear()` para frente, e o disco fica fora.** A razão é uma
+   restrição, não um esquecimento: `SLOT := "alpha"` é o save do dono. **Dono:** o instrumento que
+   rodar um load com slot de teste próprio (caminho novo, nunca `save_game()` no `alpha`).
