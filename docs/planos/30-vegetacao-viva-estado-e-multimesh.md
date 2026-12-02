@@ -779,6 +779,16 @@ escreva a sentinela **no começo** e um leitor de mtime de log, não de `pid`. *
 derrubar uma corrida de 4 h 49 min é irreversível do lado do dono e a palavra é dele — a folha registra o
 estado e adia com número.
 
+A corrida **fechou sozinha** às **01:32:44** de 2026-12-02, **5 h 01 min 33 s** depois de aberta, e o que
+ela devolveu é a testemunha de que não devolveu nada: o terminal da tarefa imprime exit **0** e os dois
+arquivos abertos às **20:31** seguem em **75** bytes com o mtime de **20:31:00** e **20:31:01** — o banner
+do engine é a última coisa escrita, e o mais novo `.log` de `.tools/` na primária continua sendo um deles.
+O exit é do invólucro, não da sonda, e é exatamente a distinção que o **#216** cobra: sem sentinela no
+início da corrida, um arquivo de 75 bytes com exit 0 e um `pid` vivo têm a mesma cara. A janela está livre
+(zeram as instâncias do engine na máquina), e as duas passadas adiadas — a re-corrida da forma **755** e a
+sonda **em janela** do **#204** — continuam adiadas por decisão, não por bloqueio: nenhuma das duas foi
+re-corrida nesta rodada.
+
 ## 12. A medição: o que a sonda de habitat devolveu e o que ela mudou nesta folha
 
 A pauta foi escrita **sem** estes números e os pedia. Eles existem agora, em corrida real, com log
