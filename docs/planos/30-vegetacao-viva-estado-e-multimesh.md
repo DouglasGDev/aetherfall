@@ -554,7 +554,10 @@ verdadeira para a irmã — **#209–#211** seguem em **nenhum** ref, só na ár
 verdadeira para esta mão: **comitar cura a cegueira do ref sobre a própria folha**. O **#215**, aberto
 nesta mesma passada depois do `0488422`, é a foto repetindo: ele está na folha, no readback e no índice da
 árvore de trabalho e em **nenhum** ref até o commit que fecha esta folha, que é exatamente a assimetria que
-o **#202** existe para punir. A foto acrescenta ainda
+o **#202** existe para punir. O commit fechou, e a cura tem número: re-corrido nele, o `git grep` por ref
+devolve **3** arquivos carregando o índice e a contagem de commits da branch sobre a `main` passa de **1**
+para **2** — a face publicada do parágrafo acima vale para o `0488422`, e esta linha é a testemunha de que
+ela envelheceu na hora, que é o que o **#202** diz que acontece com foto de índice. A foto acrescenta ainda
 uma face para o **#202**, e ela é nova: `#207`, `#208`, `#212` e `#213` aparecem no scan por ref **porque esta
 página os cita** no parágrafo acima, não porque a dona os comitou — o hit não distingue quem **abre** o
 número de quem o **menciona**, então a varredura por ref vê como ocupado um índice que não existe em
