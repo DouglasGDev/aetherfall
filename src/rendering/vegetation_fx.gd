@@ -1,0 +1,428 @@
+class_name VegetationFx
+extends Node3D
+## O desenhador do campo (dossie 30 §2, §3): **um** nó novo, com **quatro** `MultiMeshInstance3D` — um por
+## espécie desenhável, porque `V_NADA` não tem forma. O estado é do `Vegetation` (`RefCounted`, sem corpo
+## visual); este nó só lê o campo e escreve transform de instância.
+##
+## O que ele **não** faz, e é o contrato que a perna assina: não chama `set_block`, não suja chunk, não
+## entra em `_dirty`, não toca em `AetherField`, `Player` nem em RNG da simulação — e não segura referência a
+## nenhum dos três. Por isso o teto dele não é o da malharia: `MESH_FRAME_BUDGET_US`
+## ([`voxel_world.gd:55`](../world/voxel_world.gd#L55)) é perguntado dentro de `build_chunk_mesh` e nada aqui
+## passa por lá. É o **#204** nomeado: `triangle_count()` e `mesh_frame_worst()` seguem cegos a instância, e a
+## régua desta peça é a colheita abaixo (`pior_us`, `transform_escritos`), escrita **antes** de qualquer teto
+## de tempo seu. O precedente de colheita é o `RainFx`, que já publica `us_total`, `us_por_quadro` e
+## `us_pico` ([`rain_fx.gd:95-141`](rain_fx.gd#L95-L141)).
+##
+## Nenhum `new()` dentro de frame: pool, malhas e materiais nascem no `setup()`, pelo mesmo motivo declarado
+## pelo `WaterFx` no topo do arquivo dele (§2 da pauta 23) — a casa não tem colheita de alocação no caminho
+## quente, então não se abre fonte nova dela sem instrumento.
+
+## As quatro espécies que têm corpo. `V_NADA` fica fora de propósito: desenhar coluna vazia seria pagar
+## 16 384 transform por quadro para não mostrar nada. Os ids são lidos do **estado**, não copiados para cá:
+## espécie desenhada com id diferente do campo é planta invisível com o censo dizendo o contrário.
+const ESP_DECEN: Array[int] = [
+	Vegetation.V_CAPIM, Vegetation.V_SAMAMBAIA, Vegetation.V_JUNCO, Vegetation.V_MUSSO,
+]
+## A cota por espécie tem aritmética, não gosto: o banco é 128 × 128 = 16 384 colunas e são quatro
+## espécies, então **4 × 4 096 = o número de colunas** — uma espécie não come a vaga da outra, e a
+## palavra sobre a cota é o contador `alem_teto`, não o silêncio. O `SUJO_MAX` do estado é o mesmo
+## número por acaso de potência; o que decide aqui é a divisão do banco.
+const TETO_POR_ESPECIE: int = 4096
+## Colunas re-sincronizadas por quadro no caminho do load. Varrer 16 384 colunas num quadro só é o custo que
+## o `SUJO_MAX` do estado existe para impedir numa cascata de `block_changed` (§4 da pauta), e o load faz
+## exatamente isso com a porta de trás.
+const RESYNC_FATIA: int = 2048
+## Escala por estágio (`Vegetation.ESTAGIOS = 3` no estado): o broto nasce visível e pequeno, não ausente.
+const TINTA: Array[float] = [0.45, 0.75, 1.0]
+## Geometria por espécie desenhável, alinhada com `ESP_DECEN`. As malhas nascem de código — sem asset e
+## sem `.tres`, pela mesma razão de [`falling_block.gd:92`](../entities/falling_block.gd#L92): uma malha com
+## o atlas precisaria de UV por face, e aqui não há face que queira textura.
+const ABAS: Array[int] = [3, 4, 2, 1]
+const ALTURA: Array[float] = [0.55, 0.9, 1.5, 0.1]
+const LARGURA: Array[float] = [0.16, 0.36, 0.11, 0.92]
+## Musso é o **plão deitado** sobre o solo — a única forma que não some quando vista de cima — e os 2 cm do
+## plão são o que separa o quad da face de topo do bloco sem virar z-fighting.
+const DEITADA: Array[bool] = [false, false, false, true]
+const ALTURA_PLANO: float = 0.02
+## Cor por espécie, vindo do **material** e não da instância. O `set_instance_color` está fora de propósito
+## (§3 da pauta): `aether_viz.gd:3-5` recusou MultiMesh por "semântica de cor instanciada duvidosa" e o
+## número que reabre aquela recusa é esta perna precisar de tint por instância — ela não precisa, porque
+## estágio entra por **escala** e espécie por **material**.
+const COR: Array[Color] = [
+	Color(0.34, 0.62, 0.24),
+	Color(0.21, 0.5, 0.28),
+	Color(0.46, 0.66, 0.4),
+	Color(0.28, 0.56, 0.42),
+]
+const NOMES: PackedStringArray = ["nada", "capim", "samambaia", "junco", "musso"]
+
+
+var veg: Vegetation = null
+
+var _mm: Array[MultiMesh] = []
+var _mmi: Array[MultiMeshInstance3D] = []
+## Espécie desenhável de cada coluna do estado (`-1` para `V_NADA` e para espécie sem corpo).
+var _k_de := PackedInt32Array()
+## Coluna → vaga no pool, e coluna → **qual** pool. Os dois juntos porque a vaga sozinha não diz de onde
+## sair: se o campo troca a espécie de uma coluna entre dois quadros, a vaga antiga é do pool velho, e
+## devolvê-la no pool novo furaria o pool.
+var _slot_de := PackedInt32Array()
+var _pk_de := PackedInt32Array()
+## Pool → coluna, plano em `k * TETO_POR_ESPECIE + vaga`. Plano, e não `Array[PackedInt32Array]`, de
+## propósito: `Packed*Array` guardado dentro de `Array` é copia-quando-modifica, então `arr[k][s] = i` não
+## escreve no elemento guardado. Nenhum vetor mutável deste nó vive dentro de Array de packed.
+var _col_de := PackedInt32Array()
+var _vivo := PackedInt32Array()
+## Coluna → 1 quando o transform dela vence neste quadro, mais a fila por pool das colunas marcadas. A fila
+## é o que evita varrer as 16 384 colunas por quadro: varredura de banco é o caminho do load, não o quente.
+var _pende := PackedByteArray()
+var _pend_list: Array[Array] = []
+
+## `-1` = nenhuma reconstrução em andamento; senão, a coluna onde termina a última fatia corrida.
+var _resync_ate: int = -1
+
+## Contadores da colheita (§3, último parágrafo) — nenhum deles é asserção de teto na primeira passada.
+var _frames: int = 0
+var _transform_escritos: int = 0
+var _relocalizadas: int = 0
+var _alem_teto: int = 0
+var _resyncs: int = 0
+var _us_pico: int = 0
+var _us_total: int = 0
+
+
+## Monta os quatro corpos e os índices do pool. Não recebe `world`: tudo que o desenhador precisa saber de
+## geometria (`ground_at`, `stage_at`, `species_at`) o estado já leu do mundo para si, e a ausência de
+## referência a `VoxelWorld` é o que torna a cláusula "o desenhador não escreve o mundo" verificável em vez
+## de declarada.
+func setup(p_veg: Vegetation) -> void:
+	veg = p_veg
+	var n: int = p_veg.grid_w() * p_veg.grid_h()
+	var np: int = ESP_DECEN.size()
+	_k_de.resize(Vegetation.SP_COUNT)
+	_k_de.fill(-1)
+	for k: int in np:
+		_k_de[ESP_DECEN[k]] = k
+	_slot_de.resize(n)
+	_slot_de.fill(-1)
+	_pk_de.resize(n)
+	_pk_de.fill(-1)
+	_pende.resize(n)
+	_pende.fill(0)
+	_col_de.resize(np * TETO_POR_ESPECIE)
+	_col_de.fill(-1)
+	_vivo.resize(np)
+	_vivo.fill(0)
+	_pend_list.clear()
+	_mm.clear()
+	_mmi.clear()
+	for k: int in np:
+		var sp: int = ESP_DECEN[k]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = false
+		mm.use_custom_data = false
+		mm.mesh = _malha(sp)
+		mm.instances = 0
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "vegetacao_%d" % sp
+		mi.multimesh = mm
+		mi.material_override = _material(sp)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		_mm.append(mm)
+		_mmi.append(mi)
+		_pend_list.append([])
+	# O caminho do boot e do load é o mesmo: nenhuma coluna tem vaga ainda. Quem decide o que aparece é a
+	# fatia de reconstrução, não o `dirty_clear` — o `clear()` do estado derruba a lista de sujo dele.
+	_resync_ate = -1
+	_limpar_pool()
+
+
+## O nó se dirige sozinho, no mesmo padrão de `WaterFx` e `RainFx`: quem tem corpo de render não espera
+## chamada do `Main`. `frame()` continua público porque é por ele que o gate entra.
+func _physics_process(_delta: float) -> void:
+	if veg != null:
+		frame()
+
+
+## Um quadro de desenho. Devolve quantos transform foram escritos — a unidade que o gate confere contra o
+## `MUDANCAS_POR_PASSO` do estado e contra o `SUJO_MAX`, e que nenhuma outra régua da casa vê.
+func frame() -> int:
+	if veg == null:
+		return 0
+	# Ablação de runtime pela porta do estado: com o campo desligado o nó some e não escreve nada, que é o
+	# braço "desligado" do par ligado/desligado declarado no `ativo` do `Vegetation`.
+	if not veg.ativo:
+		visible = false
+		return 0
+	visible = true
+	var t0: int = Time.get_ticks_usec()
+	var escritos: int
+	if _resync_ate < 0 and veg.resync_needed():
+		_limpar_pool()
+		_resync_ate = 0
+		_resyncs += 1
+	if _resync_ate >= 0:
+		escritos = _fatia_resync()
+	else:
+		escritos = _passo_sujo()
+	var gasto: int = Time.get_ticks_usec() - t0
+	_frames += 1
+	_us_total += gasto
+	_us_pico = maxi(_us_pico, gasto)
+	return escritos
+
+
+## Reconstrução a partir do zero, em fatias de `RESYNC_FATIA` colunas por quadro. Vem primeiro porque depois
+## de um load ninguém tem vaga, e varrer o banco inteiro num quadro é o custo que o teto de sujo existe para
+## não pagar. A lista de sujo **não** é limpa aqui: o que o sim mudou durante a reconstrução continua na
+## fila e é drenado no primeiro quadro normal — perder mudança é o defeito que a casa chama de mudo.
+func _fatia_resync() -> int:
+	var n: int = _slot_de.size()
+	var ate: int = mini(n, _resync_ate + RESYNC_FATIA)
+	for i: int in range(_resync_ate, ate):
+		var k: int = _k_de[veg.species_at(i)]
+		if k >= 0:
+			_põe(i, k)
+	_resync_ate = ate
+	if ate >= n:
+		_resync_ate = -1
+		veg.resync_done()
+	return _grava()
+
+
+## O caminho normal: a lista de sujo do estado, que é o contrato entre as duas peças (§3 da pauta — "cada
+## mudança é um `set_instance_transform`"). A coluna sai do pool e re-entra só quando a **espécie** mudou;
+## quando é a mesma, o que vence é o transform. Devolver a vaga a cada muda de folha empurraria
+## `relocalizadas` junto com cada crescimento, e o contador deixaria de dizer o que é troca de corpo.
+func _passo_sujo() -> int:
+	for d: int in veg.dirty_count():
+		var i: int = veg.dirty_at(d)
+		if i < 0 or i >= _slot_de.size():
+			continue
+		var k: int = _k_de[veg.species_at(i)]
+		var pk: int = _pk_de[i]
+		if pk != k:
+			if pk >= 0:
+				_retira(i)
+			if k >= 0:
+				_põe(i, k)
+		elif k >= 0:
+			_marcar(i, k)
+	veg.dirty_clear()
+	return _grava()
+
+
+## Aplica as contagens de vaga e escreve o que vence. As duas coisas num laço só porque `instances` precisa
+## subir **antes** do `set_instance_transform` do recém-posto: índice acima do tamanho não existe.
+func _grava() -> int:
+	var escritos: int = 0
+	for k: int in ESP_DECEN.size():
+		var mm: MultiMesh = _mm[k]
+		if mm.instances != _vivo[k]:
+			# Uma realocação por espécie por quadro, não por coluna.
+			mm.instances = _vivo[k]
+		var sp: int = ESP_DECEN[k]
+		var lista: Array = _pend_list[k]
+		for e: int in lista:
+			var i: int = e
+			# As duas guardas são o preço de a fila ser por **coluna**: entre marcar e escrever a planta pode
+			# ter morrido, trocado de espécie ou sido relocalizada pelo swap, e escrever no pool errado
+			# desenharia a samambaia com o transform do capim.
+			if _pk_de[i] != k:
+				continue
+			var s: int = _slot_de[i]
+			if s < 0 or _col_de[k * TETO_POR_ESPECIE + s] != i:
+				continue
+			mm.set_instance_transform(s, _transforme(i, sp))
+			_pende[i] = 0
+			escritos += 1
+		lista.clear()
+	if escritos > 0:
+		_transform_escritos += escritos
+	return escritos
+
+
+func _põe(i: int, k: int) -> void:
+	if _vivo[k] >= TETO_POR_ESPECIE:
+		# Cota batida, contada: a planta existe no campo e não tem corpo. Sem este contador a cena ficaria
+		# muda exatamente no caso em que ela mais importa (o campo cresceu além do previsto).
+		_alem_teto += 1
+		return
+	var s: int = _vivo[k]
+	_vivo[k] = s + 1
+	_col_de[k * TETO_POR_ESPECIE + s] = i
+	_slot_de[i] = s
+	_pk_de[i] = k
+	_marcar(i, k)
+
+
+## Devolve a vaga da coluna ao pool fechando o buraco com a **última** vaga (swap-last). Vaga vazia no meio
+## do `instances` desenharia transform velho, e é por isso que a coluna movida entra na fila de escrita.
+func _retira(i: int) -> void:
+	var k: int = _pk_de[i]
+	if k < 0:
+		return
+	var s: int = _slot_de[i]
+	var base: int = k * TETO_POR_ESPECIE
+	var ultimo: int = _vivo[k] - 1
+	_slot_de[i] = -1
+	_pk_de[i] = -1
+	_pende[i] = 0
+	_col_de[base + s] = -1
+	if ultimo != s:
+		var movido: int = _col_de[base + ultimo]
+		_col_de[base + ultimo] = -1
+		_col_de[base + s] = movido
+		_slot_de[movido] = s
+		_marcar(movido, k)
+		_relocalizadas += 1
+	_vivo[k] = ultimo
+
+
+func _marcar(i: int, k: int) -> void:
+	if _pende[i] == 0:
+		_pende[i] = 1
+		_pend_list[k].append(i)
+
+
+func _limpar_pool() -> void:
+	_slot_de.fill(-1)
+	_pk_de.fill(-1)
+	_pende.fill(0)
+	_col_de.fill(-1)
+	_vivo.fill(0)
+	for k: int in _pend_list.size():
+		_pend_list[k].clear()
+
+
+## O transform de uma coluna: centro da célula, base no **topo do bloco de chão** (`ground_at` é o Y do
+## solo gravado no nascimento — reler `surface_height` aqui plantaria a samambaia em cima da folha, o
+## defeito que o comentário de `Vegetation.ground_at` nomeia), e escala pelo estágio. O giro vem do
+## índice, não de RNG: duas corridas do mesmo mundo têm de desenhar o mesmo capim, e o `i % 7` com
+## `TAU/7` faz isso sem estado.
+func _transforme(i: int, sp: int) -> Transform3D:
+	var x: int = i % veg.grid_w()
+	var z: int = i / veg.grid_w()
+	var e: float = TINTA[clampi(veg.stage_at(i), 0, TINTA.size() - 1)]
+	var base := Vector3(float(x) + 0.5, float(veg.ground_at(i)) + 1.0, float(z) + 0.5)
+	var yaw: float = float(i % 7) * (TAU / 7.0)
+	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(e, e, e)), base)
+
+
+func species_of(k: int) -> int:
+	return ESP_DECEN[k]
+
+
+func instances_of(k: int) -> int:
+	return _vivo[k]
+
+
+func teto_por_especie() -> int:
+	return TETO_POR_ESPECIE
+
+
+func instancias_totais() -> int:
+	var t: int = 0
+	for k: int in _vivo.size():
+		t += _vivo[k]
+	return t
+
+
+func resync_em_andamento() -> bool:
+	return _resync_ate >= 0
+
+
+## Malha da espécie: `ABAS` lâminas verticais cruzadas em torno de Y, ou um plão deitado para o musso. O
+## normal é o do **plano da lâmina**, não o do céu: sem textura e sem tint por instância, a luz direcional da
+## cena é a única coisa que separa uma aba da outra, e normal vertical pintaria as quatro espécies com a
+## mesma claridade.
+func _malha(sp: int) -> ArrayMesh:
+	var k: int = _k_de[sp]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if DEITADA[k]:
+		var w: float = LARGURA[k] * 0.5
+		st.set_normal(Vector3.UP)
+		_quad(st,
+			Vector3(-w, ALTURA_PLANO, -w),
+			Vector3(w, ALTURA_PLANO, -w),
+			Vector3(w, ALTURA_PLANO, w),
+			Vector3(-w, ALTURA_PLANO, w))
+	else:
+		var n_abas: int = maxi(ABAS[k], 1)
+		var alt: float = ALTURA[k]
+		var lar: float = LARGURA[k] * 0.5
+		for a: int in n_abas:
+			var ang: float = PI * float(a) / float(n_abas)
+			var dx: float = cos(ang) * lar
+			var dz: float = sin(ang) * lar
+			st.set_normal(Vector3(-sin(ang), 0.0, cos(ang)))
+			_quad(st,
+				Vector3(-dx, 0.0, -dz),
+				Vector3(dx, 0.0, dz),
+				Vector3(dx, alt, dz),
+				Vector3(-dx, alt, -dz))
+	var mesh: ArrayMesh = st.commit()
+	return mesh
+
+
+## Os quatro vértices de um quad com UV próprio. `SurfaceTool` em `TRIANGLES` sem índice: 6 vértices por
+## quad, dois triângulos, sem `add_index` — o que a malharia do voxel também não precisa para o grupo opaco.
+func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	st.set_uv(Vector2(0, 0)); st.add_vertex(a)
+	st.set_uv(Vector2(1, 0)); st.add_vertex(b)
+	st.set_uv(Vector2(1, 1)); st.add_vertex(c)
+	st.set_uv(Vector2(0, 0)); st.add_vertex(a)
+	st.set_uv(Vector2(1, 1)); st.add_vertex(c)
+	st.set_uv(Vector2(0, 1)); st.add_vertex(d)
+
+
+## Material por espécie: cor no albedo, **dupla-face** (lâmina sem `CULL_DISABLED` desaparece de costas) e
+## sem textura — o atlas exige UV por face de bloco, e a tuifa não é bloco.
+func _material(sp: int) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = COR[_k_de[sp]]
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = false
+	m.roughness = 0.85
+	m.metallic = 0.0
+	return m
+
+
+## As três chaves `tem_*` são a **afirmação** que o gate confere, não uma pergunta feita ao nó: este arquivo
+## não declara `VoxelWorld`, `AetherField` nem `Player` em lugar nenhum. O que decide a cláusula em execução
+## é `desenhador_nao_escreve_o_mundo`, que escreve e remove blocos sob as plantas e confere `world.edits`,
+## `pending_meshes()` e `triangle_count()` do outro lado.
+func diagnostics() -> Dictionary:
+	var out: Dictionary = {
+		"nodes": _mmi.size(),
+		"instancias": instancias_totais(),
+		"teto_por_especie": TETO_POR_ESPECIE,
+		"alem_teto": _alem_teto,
+		"frames": _frames,
+		"transform_escritos": _transform_escritos,
+		"relocalizadas": _relocalizadas,
+		"resyncs": _resyncs,
+		"resync_fatia": RESYNC_FATIA,
+		"resync_andamento": resync_em_andamento(),
+		"pior_us": _us_pico,
+		"us_total": _us_total,
+		"us_por_quadro": float(_us_total) / float(maxi(_frames, 1)),
+		"malha_de_codigo": true,
+		"cor_no_material": true,
+		"tem_mundo": false,
+		"tem_eter": false,
+		"tem_jogador": false,
+	}
+	for k: int in ESP_DECEN.size():
+		out["instancias_" + _nome(ESP_DECEN[k])] = _vivo[k]
+	return out
+
+
+func _nome(sp: int) -> String:
+	if sp >= 0 and sp < NOMES.size():
+		return NOMES[sp]
+	return "sp%d" % sp
