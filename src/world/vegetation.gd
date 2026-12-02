@@ -217,11 +217,21 @@ var _amostradas: int = 0
 var _nascidas: int = 0
 var _crescidas: int = 0
 var _espalhadas: int = 0
-var _mortas: Array[int] = [0, 0, 0]
+var _mortas: Array[int] = [0, 0, 0, 0]
 var _podadas: int = 0
 var _transbordos: int = 0
 var _leituras: int = 0
-var _recusas: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
+## **#205**: o vetor é `REC_COUNT × SP_COUNT`, não `REC_COUNT`. Na forma agregada a sonda achou
+## `samambaia=0` no boot **e** depois de 60 s com `vivas=6 220` e a linha de recusas não respondeu de qual
+## espécie veio o zero — duas das quatro espécies aceitam copa e as duas branches de `COPA_OK` ficam
+## simultaneamente vivas na shape deste arquivo, então o bucket global é ambíguo por construção. A dimensão
+## custa 32 inteiros e é o que permite ao gate dizer "espécie em zero **com a causa nomeada**".
+var _recusas: Array[int] = []
+## Colheitas por origem (`COLHER_SRC_*`), o total, e as recusas por origem fora da tabela. Os três saem em
+## `stats()` porque a régua da casa é "todo teto publicado" — e é `stats()` o que o `diagnostics()` devolve.
+var _colher: PackedInt32Array = []
+var _colhidas: int = 0
+var _colher_fora: int = 0
 var _pior_mudancas: int = 0
 var _pior_amostadas: int = 0
 var _mut_last: int = 0
@@ -229,6 +239,21 @@ var _sort_last: int = 0
 const MORTE_IDADE: int = 0
 const MORTE_SECA: int = 1
 const MORTE_DISTURBIO: int = 2
+## Morte por dente, não por clima nem por lavra: é o quarto motivo porque o contador é um array indexado
+## pelo `porque` (`_mortas[porque] += 1`), e esquecer o slot é um `IndexError` em runtime, não um erro de
+## compilação.
+const MORTE_PASTO: int = 3
+## Origem da colheita, contada (§5 da pauta 30): o `quem` entra pelo mesmo motivo que `RING_SRC_*` entrou no
+## anel da chuva ([`water_fx.gd:29-40`](../../src/rendering/water_fx.gd#L29-L40)) — sem origem, o número de
+## colheitas não diz **quem** o gastou. As duas letras são as que existem hoje: a suíte, que exerce a porta,
+## e a fauna herbívora que a perna 31b promete. A boca da toca **não** é cliente: o §3.5 da pauta 27 fecha a
+## lista em `DIG_MATERIALS` ([`wolf.gd:110-115`](../../src/entities/wolf.gd#L110-L115)), que tem o GRASS como
+## bloco de solo e nenhuma planta. Um `quem` fora da tabela é recusado e contado à parte, porque colheita
+## registrada em bucket alheio é a testemunha-constante do **#44** com número.
+const COLHER_SRC_SONDA: int = 0
+const COLHER_SRC_FAUNA: int = 1
+const COLHER_SRC_COUNT: int = 2
+const COLHER_SRCOS: PackedStringArray = ["sonda", "fauna"]
 
 
 ## Monta os arrays do grid e assina o `block_changed`. Terceira leitora do sinal em `src/` — as outras
@@ -250,6 +275,8 @@ func setup(p_world: VoxelWorld) -> void:
 	_sujo_flag.resize(n)
 	_due.resize(DISTURBIOS_MAX)
 	_sujo.resize(SUJO_MAX)
+	_recusas.resize(REC_COUNT * SP_COUNT)
+	_colher.resize(COLHER_SRC_COUNT)
 	_rng.seed = p_world.gen.world_seed
 	p_world.block_changed.connect(_on_block)
 
@@ -391,7 +418,10 @@ func _amostrar(i: int) -> void:
 	if sp == V_NADA:
 		var seed_sp: int = _vizinho_adulto(i)
 		if seed_sp == V_NADA:
-			_recusas[REC_SEM_PAI] += 1
+			# A recusa é "nenhum adulto de nenhuma espécie ao lado", então a espécie da coluna é `V_NADA`
+			# de propósito: inventar aqui uma espécie seria atribuir a causa do zero de uma delas a um
+			# motivo que não olhou para ela.
+			_marca_recusa(REC_SEM_PAI, V_NADA)
 			return
 		_ler_ambiente(i % _w, i / _w)
 		if _aptidao_de(i, seed_sp) != seed_sp:
@@ -519,9 +549,16 @@ func _aptidao_de(i: int, sp: int) -> int:
 		return V_NADA
 	var motivo: int = _recusa_motivo(i, sp)
 	if motivo != REC_OK:
-		_recusas[motivo] += 1
+		_marca_recusa(motivo, sp)
 		return V_NADA
 	return sp
+
+
+## A recusa cai no bucket **motivo × espécie** (`#205`). A multiplicação mora aqui, e não nos dois chamadores,
+## porque a segunda forma é o jeito de um deles esquecer o `sp` e voltar ao agregado que a sonda não soube
+## ler.
+func _marca_recusa(motivo: int, sp: int) -> void:
+	_recusas[motivo * SP_COUNT + sp] += 1
 
 
 func _recusa_motivo(i: int, sp: int) -> int:
@@ -647,6 +684,36 @@ func in_bounds(x: int, z: int) -> bool:
 	return x >= 0 and z >= 0 and x < _w and z < _h
 
 
+# ------------------------------------------------------------------ a porta de quem come
+
+## A **única** porta de entrada de um ser vivo no campo: a colheita. Devolve a espécie colhida, ou
+## `V_NADA` se a coluna não tem planta — o chamador precisa do "o quê" para baixar a fome certa, e a 31b
+## herbívora vai ler o valor em vez de varrer o grid atrás dele.
+##
+## O corpo é o caminho que já existe para a morte, e é por isso que a porta é barata: `_matar` decreta
+## `_vivas`, carimba o motivo no contador e **chama `_marcar_sujo`**, então o desenhador vê a colheita no
+## frame seguinte sem caminho visual novo. Não há teto aqui — a colheita é uma escrita por chamada de fora
+## do sorteio, e quem limita a cadência é o tick de quem colhe, não o campo.
+##
+## **Quem compra hoje: ninguém.** A boca da toca (§3.5 da pauta 27) remove `DIG_MATERIALS`, que contém o
+## GRASS bloco de solo e nenhuma planta, e a fauna herbívora é a perna 31b — o vendedor antes do comprador.
+## A checagem que a perna assina nasce **vazia com dono**, não verde por omissão.
+func colher(x: int, z: int, quem: int) -> int:
+	if quem < 0 or quem >= COLHER_SRC_COUNT:
+		_colher_fora += 1
+		return V_NADA
+	if not in_bounds(x, z):
+		return V_NADA
+	var i: int = x + z * _w
+	var sp: int = _sp[i]
+	if sp == V_NADA:
+		return V_NADA
+	_matar(i, MORTE_PASTO)
+	_colher[quem] += 1
+	_colhidas += 1
+	return sp
+
+
 # ------------------------------------------------------------------ leitura do desenhador e da suíte
 
 func grid_w() -> int:
@@ -726,7 +793,8 @@ func stats() -> Dictionary:
 		"amostradas": _amostradas, "leituras": _leituras,
 		"nascidas": _nascidas, "crescidas": _crescidas, "espalhadas": _espalhadas,
 		"mortas_idade": _mortas[MORTE_IDADE], "mortas_seca": _mortas[MORTE_SECA],
-		"mortas_disturbio": _mortas[MORTE_DISTURBIO],
+		"mortas_disturbio": _mortas[MORTE_DISTURBIO], "mortas_pastos": _mortas[MORTE_PASTO],
+		"colhidas": _colhidas, "colher_fora_de_faixa": _colher_fora,
 		"podadas": _podadas, "transbordos": _transbordos,
 		"amostras_por_passo": AMOSTRAS_POR_PASSO, "pior_amostras": _pior_amostadas,
 		"mudancas_por_passo": MUDANCAS_POR_PASSO, "pior_mudancas": _pior_mudancas,
@@ -735,16 +803,39 @@ func stats() -> Dictionary:
 		"capim": _census_of(V_CAPIM), "samambaia": _census_of(V_SAMAMBAIA),
 		"junco": _census_of(V_JUNCO), "musso": _census_of(V_MUSSO),
 	}
+	for k: int in COLHER_SRC_COUNT:
+		out["colher_" + COLHER_SRCOS[k]] = _colher[k]
+	# As oito chaves agregadas continuam aqui (**#205** mudou o vetor, não o contrato de leitura): a
+	# suíte antiga e o F3 somam por motivo, e a dimensão de espécie é a `recusas()` de baixo.
 	for k: int in REC_COUNT:
-		out["recusa_" + MOTIVOS[k]] = _recusas[k]
+		var soma: int = 0
+		for sp: int in SP_COUNT:
+			soma += _recusas[k * SP_COUNT + sp]
+		out["recusa_" + MOTIVOS[k]] = soma
 	return out
 
 
-## As recusas por nome de regra, na forma que a checagem imprime: `solo=12 bioma=0 copa=3 ...`. A soma
-## delas é o censo de **quanto o campo foi olhado e recusado**, que é o que distingue "não nasceu porque
-## a regra não deixa" de "não nasceu porque o sorteio não caiu ali".
+## As recusas por **motivo × espécie** (`#205`), no índice `motivo * SP_COUNT + espécie`, com os nomes das
+## regras em `MOTIVOS`. A soma das oitos faixas agregadas de `stats()` é o censo de **quanto o campo foi
+## olhado e recusado**; esta forma é a que responde **de qual espécie** veio o zero — pergunta que a sonda
+## não conseguiu responder com o vetor de oito slots.
 func recusas() -> Array[int]:
 	return _recusas.duplicate()
+
+
+## A recusa líder de uma espécie, como `[motivo, contagem]`. É a leitura que o gate imprime ao lado do
+## censo (`lider_samambaia=%s=%d`): espécie em zero **com a causa nomeada** é instrumento funcionando,
+## espécie em zero sem causa legível é o vermelho que esta casa chama de testemunha-constante (**#44**).
+## Espécie nunca recusada devolve motivo vazio e contagem zero — ausência lida como ausência.
+func recusa_lider(sp: int) -> Array:
+	var melhor: int = -1
+	var valor: int = 0
+	for k: int in REC_COUNT:
+		var v: int = _recusas[k * SP_COUNT + sp]
+		if v > valor:
+			valor = v
+			melhor = k
+	return [MOTIVOS[melhor] if melhor >= 0 else "", valor]
 
 
 func _census_of(sp: int) -> int:
