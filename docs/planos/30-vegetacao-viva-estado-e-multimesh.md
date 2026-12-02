@@ -142,7 +142,7 @@ e cinco pernas querendo escrever nele (§9). Um nó-gerente não reduz isso, aum
 **Nome é contrato, e o nome está tomado.** `class_name Vegetation` é global na ClassDB: se esta perna
 nascesse com a própria classe homônima, o projeto teria duas declarações do mesmo nome e o motor recusa.
 Portanto a perna **não pode** ser implementada sem decidir o destino do rascunho — ver §10. Isso é a regra
-"um escritor por arquivo por branch" ([`AGENTS.md:1806`](../../AGENTS.md#L1806), o incidente do dossiê 03)
+"um escritor por arquivo por branch" ([`AGENTS.md:1881`](../../AGENTS.md#L1881), o incidente do dossiê 03)
 aplicada a um arquivo que ainda não está no histórico.
 
 ## 3. MultiMesh: quantas instâncias, de onde vem a malha, e o que o teto de 8 000 µs **não** vê
@@ -327,7 +327,7 @@ capim **não tem id**. O que verificaria isso é uma corrida que chame `add` com
 - **O que NÃO fazer no hash, com o motivo medido**: esta página **não** promete "hash igual com e sem
   vegetação". A emenda de 2026-11-25 do registro da 23 está na `main`: a simulação ao vivo não é
   determinística, então não existe par que valide hash, e nenhum foi corrido
-  ([`AGENTS.md:1752`](../../AGENTS.md#L1752) é a regra de re-medição; o `SEED := 20261116`
+  ([`AGENTS.md:1827`](../../AGENTS.md#L1827) é a regra de re-medição; o `SEED := 20261116`
   ([`smoke_test.gd:10`](../../tests/smoke_test.gd#L10)) decide **geração**, não **vida**). O que se afirma é
   o antecedente estrutural, que é o que ela consegue falsificar: edits, emissões e canais.
 - **Quiesce: a fila da vegetação NÃO entra em `_settled()`.** A função
@@ -346,7 +346,7 @@ Runner novo **`tests/vegetation_world_test.gd`**, no precedente da própria 26 �
 "[e]xatamente porque a 24 e a 22 Fase 4 estão ambas escrevendo `tests/aether_reactions_test.gd`"
 ([`AGENTS.md:1372`](../../AGENTS.md#L1372)), razão que continua de pé: a 22 Fase 4b/5 está viva nesse arquivo
 e na frente da fila (§9). Cada checagem nomeia a premissa e imprime o número que a decide (ciclo de
-trabalho item 4, [`AGENTS.md:1748`](../../AGENTS.md#L1748) na régua da casa):
+trabalho item 4, [`AGENTS.md:1823`](../../AGENTS.md#L1823) na régua da casa):
 
 1. `setup_tem_peca_e_nome` — as consts do estado existem **por nome**, lidas da classe, com a sentinela `-1`
    para ausente: `AMOSTRAS_POR_PASSO`, `MUDANCAS_POR_PASSO`, `DISTURBIOS_MAX`, `SUJO_MAX`, `BOOT_PLANTAS`,
@@ -462,7 +462,7 @@ decidir se existe item de fibra. Por que **antes** da 20: a 20 é a tabela de es
 e o vendedor tem de existir antes do comprador — a mesma razão pela qual a 26 pousou com o escoamento antes
 de a fauna morder.
 
-**Preço aceito, escrito antes do código (item 5 de "Branches", [`AGENTS.md:1803`](../../AGENTS.md#L1803)):**
+**Preço aceito, escrito antes do código (item 5 de "Branches", [`AGENTS.md:1878`](../../AGENTS.md#L1878)):**
 
 1. **re-rome do gate** na árvore resultante de **cada** um dos cinco choques de `main.gd` acima, com o censo
    do runner novo re-medido lá, não aqui — e o número deste §7 é `[TARGET]` exatamente por isso;
@@ -471,7 +471,7 @@ de a fauna morder.
    18 — [`README.md:130`](README.md#L130), "a 18 passa a drenar contra o teto de escoamento desta perna");
 3. **a 23 Fase 3 escreve o nó desta perna** — é o único choque **de conteúdo** do lote, e não tem merge que
    o resolva: se o dono quiser vento, a folha `src/rendering/vegetation_fx.gd` é a mesma dos dois lados. A
-   casa tem uma régua exata para este caso, e ela não é "ver depois": [`AGENTS.md:1806`](../../AGENTS.md#L1806)
+   casa tem uma régua exata para este caso, e ela não é "ver depois": [`AGENTS.md:1881`](../../AGENTS.md#L1881)
    exige ordem decidida **antes** de abrir a segunda. A ordem que esta página propõe é **30 pousa, 23 Fase 3
    escreve por cima com gate próprio**, e fica registrado que a 23 **não** deve abrir o nó antes disso.
 
@@ -574,6 +574,12 @@ filtra pelo arquivo que o abre** (`**#NN — ` em prosa), não por qualquer ocor
 são cadência do lobo, taxa de desvio, dono de carcaça, regex de crença, gate de uivo, mais a cegueira da
 varredura; os sete daqui são régua de índice, número de dossiê, réguas de malha que não veem instância,
 recusa sem espécie, predicado de copa lido na altura errada, testemunha recortada e bucket congelado.
+**Foto 5, a da união** (*"faz a união das duas árvores de pauta"*, 2026-12-02): as duas folhas passam a
+morar no mesmo ref, o total vai a **132** refs (**41** locais), o scan por ref vai a **#215** e o por
+arquivo também, e **#216** devolve hit **0** nos dois — os números desta folha deixam de ser foto de uma
+só mão: `#202`=**2**, `#203`=**2**, `#204`=**3**, `#205`=**2**, `#206`=**4**, `#214`=**3**, `#215`=**4**
+refs, com `arquivos-com-hit` **3** para `#202`/`#214` e **4** para `#206`/`#215`. O oitavo número desta
+folha é a ficha no fim do §11, e ele nasce dessa janela que a união consultou.
 
 **Uma divergência de índice medida entre as duas árvores, e ela não é defeito de nenhuma:** o
 `docs/planos/README.md` desta árvore tem as linhas **30** e **31** (e a frase da linha 3 contando **28**
@@ -584,7 +590,13 @@ primeiro leva o seu, e o outro **re-derive a linha do índice no re-rome** (item
 **#203** no objeto, não no índice: o número do dossiê já foi resolvido, o *arquivo* do índice não tem dono
 declarado. Dono desta folha, e o remédio é de fila, não de texto: as duas pautas escrevem no mesmo
 `docs/planos/README.md` e isso é item 6 de "Branches" — um escritor por arquivo por branch — com a ordem
-decidida **antes** do pouso de qualquer uma.
+decidida **antes** do pouso de qualquer uma. **Depois da união a divergência medida acima não existe mais
+nesta árvore**, e por um caminho que nenhuma das duas folhas previa: `842c607` trouxe o `f0f7263` para
+dentro, `33b1ad6` trouxe a ponta suja e `a8a8402` reconciliou o arquivo — a linha 3 hoje conta **29**
+arquivos e **30** linhas, a 31 tem linha própria (`README.md:97`), e o ref da irmã continua em `f0f7263`
+carregando a numeração velha, dito isso na própria linha. O que continua aberto é a **falta de régua**:
+nada no corpus confere que o índice tem uma versão só — face do **#213** da irmã, que é a varredura cega à
+folha não rastreada.
 
 | | |
 | --- | --- |
@@ -751,6 +763,22 @@ o selo sustenta, conferido linha a linha nesta passada: as **16** linhas `SONDA3
 próprio artefato (`_veg_import.log`, **336** linhas, `SCRIPT ERROR` **0**, `ERROR` **4**, terminando em
 `[ DONE ] loading_editor_layout`) — testemunha de arquivo no lugar da asserção de console.
 
+**#216 — uma corrida que não imprime não tem testemunha de que correu, e um `pid` vivo não é essa
+testemunha.** Medido às **01:20** de 2026-12-02, sobre a janela que a união consultou: `51528` (console)
+criado em 2026-12-01 **20:31:11**, filho `50384` (engine) no mesmo instante, ambos
+`res://.tools/_veg_habitat_probe.gd`, pai `bash` **42296** ainda vivo, **3 940 s** de CPU no filho e **0**
+no pai de console. Nenhum `.log` em `.tools/` da primária tem mtime depois de **20:42**, e os dois arquivos
+abertos às **20:31** (`_cg1.log`, `_cg2.log`) têm **75** bytes cada — só a linha do banner. São **4 h 49
+min** sem uma linha de saída, sem `SONDA30` e sem veredito, e nada na casa distingue "ainda rodando" de
+"travou": o `pid` diz que existe, o mtime diz que parou, o exit do pai não diz nada. É a mesma família do
+**#44** e do **#215** — testemunha que vira constante — com a diferença de que aqui a constante é a
+**ausência**. A consequência é de conduta, não de curiosidade: é esta janela que prende as duas passadas que
+faltam na máquina do dono, a re-corrida da forma **755** (condição de reabertura do **#206**, item (a)
+acima) e a sonda **em janela** do **#204**. Dono: perna 30, instrumento; a régua que falta é uma sonda que
+escreva a sentinela **no começo** e um leitor de mtime de log, não de `pid`. **Nenhum processo foi morto**:
+derrubar uma corrida de 4 h 49 min é irreversível do lado do dono e a palavra é dele — a folha registra o
+estado e adia com número.
+
 ## 12. A medição: o que a sonda de habitat devolveu e o que ela mudou nesta folha
 
 A pauta foi escrita **sem** estes números e os pedia. Eles existem agora, em corrida real, com log
@@ -827,6 +855,23 @@ com a linha que desceu; e ids **155/67** nesta folha contra **123/42** na dela, 
 como o único nome que a 31 cita e a 30 não. A face do **#203** que media "duas versões vivas do índice"
 fecha aqui; o que continua aberto é a **régua** — **#202** e **#213**, que pedem varredura por sistema de
 arquivos, e nenhuma das duas ferramentas da casa faz isso hoje.
+
+**Com o nome da árvore em cada par**, porque um número de régua só vale para uma revisão (mandato 3, item 6
+do ciclo): o quarteto **47 · 5 694 · 235 · 6 353**, os cites **5 242 / 157 / 0** e os ids **155/67** e
+**123/42** são do `f96401a` — a união com o índice reconciliado e as duas folhas fechadas, **sem** o
+registro desta passada. O par da **árvore final**, medido com o registro do pouso já escrito em
+`AGENTS.md`, é **47** arquivos · **5 696** ponteiros · **235** rótulos · **6 355** links com os **mesmos 6**
+casos objetivos (as duas linhas a mais em ponteiro e link são ponteiros que o registro usa; nenhum caso é
+novo), cites **5 246 / 160 / 0**, ids **159/70** nesta folha e **123/42** na dela. Os **3** ausentes a mais
+na contagem de arquivos citados são `AGENTS.md → .tools/_veg_habitat_probe.gd` e `AGENTS.md →
+src/world/vegetation.gd` — o instrumento, que mora selado nesta pasta e não na raiz, e o rascunho **não
+rastreado** da primária, que esta folha declara intocado — e o par desta folha com o primeiro dos dois, que
+foi escrito **por esta frase**. Os **3** a mais nos ids dela são `a8a8402`, `f96401a` e `bash`: dois SHAs de
+commit da união e a casca que segurava o processo do **#216**. Sete nomes, nenhum de código, e a régua de
+números fora do arquivo continua em **0** nas duas árvores. É também o motivo declarado do **#202**: uma
+folha que publica a régua da própria árvore move o número da régua ao publicá-la, e o que converte é a
+segunda corrida — re-correr depois de escrito, com os dígitos trocados no lugar, e conferir que a terceira
+corrida devolve os mesmos **5 246 / 160 / 0** e os mesmos **159/70**.
 
 **O selo.** `docs/evidence/vegetacao-habitat-30/artifacts.sha256` tem **6** linhas — `.gdignore` contado
 (o **#162**), o instrumento `_veg_habitat_probe.gd`, a importação a frio `_veg_import.log`, os dois logs da
