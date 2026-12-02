@@ -244,7 +244,7 @@ coluna não a matou em um passo. Duas leituras cabem aí e esta página não esc
 handler exige outra condição que a sonda não deu, ou a conexão declarada no `setup()` não produz o efeito do
 comentário. O que muda aqui é a **cobrança**: o item 5 do §1 dizia que uma terceira conexão não acende
 vermelho em gate pousado — verdadeiro — e a sonda acrescenta que ela também **não tem testemunha de
-efeito**. A perna de código nasce com `disturbio_mat_a_coluna` como checagem obrigatória (braço: lavra do
+efeito**. A perna de código nasce com `disturbio_mata_a_coluna` como checagem obrigatória (braço: lavra do
 jogador no topo de coluna viva) e o vermelho dela é o vermelho da pauta, não do rascunho.
 
 A assinatura que a página propõe, casada com o que o arquivo já tem:

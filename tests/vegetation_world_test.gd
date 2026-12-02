@@ -73,11 +73,11 @@ const TESTS: Array[StringName] = [
 	&"_test_instancias_tem_teto",
 	&"_test_censo_por_especie",
 	&"_test_morrer_tem_testemunha",
-	&"_test_disturbio_mat_a_coluna",
+	&"_test_disturbio_mata_a_coluna",
 ]
 # 5 abertura + 12 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
-# A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mat_a_coluna` é a
+# A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
 # sonda de habitat deixou sem testemunha de efeito — `especie_antes=3 depois=3 mortas_disturbio=0`.
 # O censo sobe de 19 para 20 por item que a própria folha cobra, não por gosto.
@@ -559,7 +559,7 @@ func _test_morrer_tem_testemunha() -> bool:
 ## lavra do jogador — o voxel **onde a planta pisa**, lido de `ground_at()` e não de `surface_height()`
 ## — e a linha imprime a testemunha inteira (o y cavado, as duas alturas, a fila) para o vermelho se
 ## atribuir sozinho, que é o que a sonda não pôde fazer com `especie_antes=3 depois=3`.
-func _test_disturbio_mat_a_coluna() -> bool:
+func _test_disturbio_mata_a_coluna() -> bool:
 	var h: Dictionary = _campo("vida")
 	if h.is_empty():
 		return _check(false, "disturbio mata a coluna", _signature("campo de prova ausente"))
