@@ -356,12 +356,19 @@ trabalho item 4, [`AGENTS.md:1748`](../../AGENTS.md#L1748) na régua da casa):
    pela semente do mundo, não por `randi()`. Imprime `semente=%d censo_a=%s censo_b=%d divergentes=%d`.
 3. `boot_planta_por_cota_e_nao_varre` — `plantar_boot()` devolve `{varridas, postas, teto}` com
    `varridas <= BOOT_VARRIDURAS` e `postas <= BOOT_PLANTAS`, **e** o contador de leituras do passo prova que
-   nenhuma varredura de 16 384 colunas ocorreu no `step`. Imprime as três chaves + `leituras_por_passo`.
+   nenhuma varredura de 16 384 colunas ocorreu no `step`. Imprime as três chaves + `leituras_por_passo`. A
+   régua do número é o **pior por coluna** (`17` consultas: `9 + k` com `k = 8`, o pilar da árvore mais alta
+   — §11 **#206**), não a média: a corrida selada dá **9,34** de média e a shape nova a rebaixa, porque tira
+   as duas consultas cegas `h+1`/`h+2` de cada coluna seca.
 4. `aptidao_le_o_ambiente_da_coluna` — a premissa que o autor do rascunho escreveu no comentário de
    `_aptidao`: julgar uma coluna exige tê-la lido. O braço que a decide é um par de colunas com habitat
    **oposto** (uma no canal com `river_band >= 0`, uma seca longe de água) e a asserção de que as recusas
    **diferem por motivo**, não por acaso: imprime `recusa_a=%s recusa_b=%s motivos_unicos=%d`. Com a regra
-   zerizada esta checagem era verde-por-constante — que é o **#44** da família.
+   zerizada esta checagem era verde-por-constante — que é o **#44** da família. **A altura lida é a
+   autoridade nomeada no #206**: o chão **descido** do pilar (`_e_topo` depois do laço), com a coluna de copa
+   entrando como o terceiro braço do par — `chao_descido=%d surface_height=%d delta=%d` — porque a checagem
+   verde contra `surface_height` deixaria a samambaia plantada em cima da folha, que é exatamente o defeito
+   que o rascunho descreve no comentário das linhas 185-188.
 5. `recusa_nomeia_toda_amostra` — `sum(recusas()) == amostradas ± nascidas/crescidas/mortas` no passo
    fechado, com os **oito** buckets impressos; um bucket que nunca incrementa é o mesmo defeito da
    testemunha-constante.
@@ -517,7 +524,7 @@ são citados **como declaração de código não versionado** — `[MEDIDO EM OU
 ## 11. Índice de furo aberto por esta folha
 
 A varredura que a casa manda correr ([`AGENTS.md:1465-1471`](../../AGENTS.md#L1465-L1471), regra 1: índice é
-namespace móvel, conferir em **todas** as refs e pelo **verbo**) foi corrida **três vezes** nesta folha, e a
+namespace móvel, conferir em **todas** as refs e pelo **verbo**) foi corrida **quatro vezes** nesta folha, e a
 diferença entre as corridas é justamente o preço que a regra existe para pagar. **Foto 1, ~20:45
 local**: o scan pelo verbo para em **#147**, o nu vai a **#195**, e `#196`–`#199` devolvem
 `refs-com-hit=0` — foi aí que esta folha escreveu os seus números. **Foto 2, ~20:53**: o mesmo corpus, agora
@@ -536,12 +543,27 @@ sobe para **#207–#213**, declarando **#212** como folga nova e deixando o **#2
 correção é o **#213** da irmã, e ele é a mesma família deste **#202**: a régua é foto, e a foto de uma branch
 é cega à folha não rastreada da outra. Re-corrida **agora**, com o sexto escrito: o scan por ref ainda para em
 **#201** sobre os **131** refs vivos, o por arquivo vai a **#214** — e `grep -rl "#214" --include=*.md` devolve
-**3** arquivos, os três desta perna (a folha, o readback e o índice). A simetria é o achado, não o número: os sete da
-irmã (`#207`–`#213`) e o sexto desta (`#214`) estão **todos** em árvore de trabalho e em **nenhum** ref, porque
-a renumeração da 31 é posterior ao commit `f0f7263` e esta página continua `??`. Os temas não se tocam: os cinco furos da 31
+**3** arquivos, os três desta perna (a folha, o readback e o índice). A simetria é o achado, não o número: os
+sete números da irmã (`#207`–`#213`, seis furos e a folga que ela declarou) e o sexto desta (`#214`) estão
+**todos** em árvore de trabalho e em **nenhum** ref, porque
+a renumeração da 31 é posterior ao commit `f0f7263` e esta página continua `??`. **Foto 4, depois do commit
+que fecha esta folha**: **132** refs vivos, `git rev-list --count main..docs/pauta-vegetacao-30` = **1**,
+`git status --porcelain -- docs/planos docs/evidence` **vazio**, e o scan por ref devolve `refs-com-hit=1`
+para **#202–#206** e **#214**, todos em `refs/heads/docs/pauta-vegetacao-30`. A face publicada continua
+verdadeira para a irmã — **#209–#211** seguem em **nenhum** ref, só na árvore dela — e deixa de ser
+verdadeira para esta mão: **comitar cura a cegueira do ref sobre a própria folha**. O **#215**, aberto
+nesta mesma passada depois do `0488422`, é a foto repetindo: ele está na folha, no readback e no índice da
+árvore de trabalho e em **nenhum** ref até o commit que fecha esta folha, que é exatamente a assimetria que
+o **#202** existe para punir. A foto acrescenta ainda
+uma face para o **#202**, e ela é nova: `#207`, `#208`, `#212` e `#213` aparecem no scan por ref **porque esta
+página os cita** no parágrafo acima, não porque a dona os comitou — o hit não distingue quem **abre** o
+número de quem o **menciona**, então a varredura por ref vê como ocupado um índice que não existe em
+nenhum arquivo de origem, e vê como ausente o índice da própria folha enquanto ela não comita. Dono: o mesmo
+do **#202** (arrumação da régua), com a conduta escrita antes do próximo uso: **quem declara um índice livre
+filtra pelo arquivo que o abre** (`**#NN — ` em prosa), não por qualquer ocorrência do número. Os temas não se tocam: os cinco furos da 31
 são cadência do lobo, taxa de desvio, dono de carcaça, regex de crença, gate de uivo, mais a cegueira da
-varredura; os seis daqui são régua de índice, número de dossiê, réguas de malha que não veem instância,
-recusa sem espécie, predicado de copa divergente e testemunha recortada.
+varredura; os sete daqui são régua de índice, número de dossiê, réguas de malha que não veem instância,
+recusa sem espécie, predicado de copa lido na altura errada, testemunha recortada e bucket congelado.
 
 **Uma divergência de índice medida entre as duas árvores, e ela não é defeito de nenhuma:** o
 `docs/planos/README.md` desta árvore tem as linhas **30** e **31** (e a frase da linha 3 contando **28**
@@ -572,7 +594,9 @@ mesma classe do **#190**, **#191** e **#195**, todos "furo da régua"); esta fol
 Regra de conduta que sai daqui, com o custo medido nesta própria folha: **o scan que declara furo livre é o
 nu, conferido contra o do verbo, e ele é foto — a foto vence em minutos.** Esta página escreveu em
 `#196`–`#200` com `refs-com-hit=0` às 20:45 e encontrou os seis tomados às 20:53. A varredura tem de ser
-**re-corrida no minuto do commit**, não no minuto da redação.
+**re-corrida no minuto do commit**, não no minuto da redação. A **foto 4** do topo desta seção acrescenta a
+segunda face do mesmo defeito: o scan conta **menção**, não **abertura** — quatro ids citados por esta folha
+aparecem como hit de ref sem que a dona deles tenha comitado nada.
 
 **#203 — o número de dossiê é um namespace sem nenhuma régua, e ele já colidiu duas vezes na mesma hora.**
 Medido às 20:45: `git branch --list "*30*" "*31*"` devolve `docs/medicao-habitat-30`,
@@ -626,16 +650,64 @@ umidade < 235) e a samambaia — testada depois — nunca ganhava uma célula" (
 árvore); no rascunho de **755** linhas, hoje na primária, o comentário de `_ler_ambiente` diz que a
 samambaia "nasceu zero plantas em 9 005 (`samambaia=0`, veg_probe run 3)" e descreve o pilar descido
 (linhas **452-457**, lidas com `sed`, não com `git show`: **nenhuma das duas versões está em ref**). As duas
-falam do mesmo zero, e **o zero continua nesta semente**. Dono: esta perna, com o §7
-item 10 pagando o número. Custo de quem chega depois: zero — a régua é uma linha em `stats()`.
+falam do mesmo zero, e **o zero continua nesta semente**. A causa só pôde ser deduzida (**#206**) porque
+esta sonda **também** varreu o relevo e publicou `copas=0` na linha anterior — duas leituras que o runner
+não terá: quem corre só o campo vê `copa=%d` e não pode dizer de qual espécie nem de qual branch veio. A
+dedução, além disso, vale **só para a shape de 717**: nela `_e_copa` é falso em todo voxel do mapa, então a
+branch `COPA_OK==2` nunca dispara e o bucket é unívoco por azar de geometria. Na shape do rascunho de **755**
+as duas branches ficam simultaneamente vivas e o agregado passa a ser ambíguo de verdade. Dono: esta perna,
+com o §7 item 10 pagando o número. Custo de quem chega depois: zero — a régua é uma linha em `stats()`.
 
-**#206 — a varredura de relevo e o estado divergem no predicado de copa, e nada na árvore diz qual é a
-autoridade.** Medido na mesma corrida: minha varredura acha **`copas=0`** colunas com `LEAVES`/`WOOD` em
-`surface_height+1..+2`; o contador do rascunho registra **`copa=1261`** recusas, que só incrementam onde o
-`_e_copa` dele é verdadeiro. Dois leitores, duas janelas de altura, zero verificador — é o **#43** no lado do
-predicado (canal escrito e lido por ninguém, aqui: voxels lidos por duas alturas que não casam). Dono: esta
-folha, §7 item 4, que precisa nomear **um** dos dois como portador antes de escrever a checagem. Consequência
-se não nomeado: `aptidao_le_o_ambiente_da_coluna` fica verde contra a régua errada.
+**#206 — a divergência que esta folha publicou era do seu próprio predicado: `surface_height` devolve o
+topo da copa, e a autoridade do gate é o chão descido.** A versão anterior deste bloco afirmava que as
+**`copa=1261`** recusas do rascunho "só incrementam onde o `_e_copa` dele é verdadeiro". **Falso por leitura
+do arquivo selado**, e a correção cabe na mesma linha que o desmentiu: `REC_COPA` tem **duas** branches
+excludentes — `COPA_OK[sp] == 1 and not _e_copa` e `COPA_OK[sp] == 2 and _e_copa`, linhas **512-515** da
+versão de 717, forma idêntica às **538-541** do rascunho de 755 (as duas lidas com `sed`: nenhuma das duas
+versões está em ref) — e `COPA_OK = [0, 2, 1, 0, 0]` dá `1` **só** à samambaia e `2` **só** ao capim. Como a
+minha varredura devolve **`copas=0`** sobre as **16 384** colunas, `_e_copa` era falso em todas as **4 980**
+varridas, a branch `==2` jamais disparou, e os **1 261 são todos samambaia recusando por falta de copa**. E o
+que desfaz a "divergência" está **uma linha acima** da que eu li no mesmo log: `topo 1=7960 3=60 4=2522
+5=4913 7=929` — **929 colunas (5,67 %) têm `LEAVES` como próprio topo**, nenhuma tem `WOOD`. Não há dois
+leitores do mesmo voxel discordando: a janela `+1..+2` está fadada a devolver zero num mundo onde a folha **é**
+o retorno da função. O rascunho de **755** mede a mesma grandeza por conta própria — "466 de 8 192 com topo
+`LEAVES`", **5,69 %**, no comentário de `_ler_ambiente` — e
+[`world_gen.gd:1124`](../../src/world/world_gen.gd#L1124) é quem gera o tronco de 4 a 6 que
+faz o pilar. Duas árvores, duas amostras, mesma razão, **nenhuma cópia da outra** — o que transforma o achado
+de "contradição entre estado e pauta" em "a pauta mediu a janela errada e o log tinha a resposta".
+
+**O que o gate nomeia**, e é o que o §7 item 4 passa a exigir: a autoridade é o **chão descido** — `_e_topo`
+depois do laço do pilar — porque é a altura em que a planta tem solo debaixo de si, e o rascunho já carimbou
+a consequência para o desenhador no comentário das linhas **185-188**: "o chão de uma coluna sob folhagem é
+**3 a 8 voxéis** abaixo do `surface_height` daquela coluna, e o desenhador que chamasse `surface_height` de
+novo plantaria a samambaia **em cima da folha**". `surface_height` continua a autoridade do **topo** para
+locomoção, rastro e spawn — o papel que a 27 e a 28 lhe dão — e as duas alturas passam a ter nomes
+diferentes no estado (`_e_topo` descido × `surface_height` do mundo), que é a asserção que a checagem tem de
+fazer, não uma escolha de gosto. **Custo, com a régua que muda**: a shape de 717 custa 11 consultas à coluna
+seca e 7 à molhada (`boot_leituras=46512` / `varridas=4980` = **9,34** de média, linhas 17 e 15 do log); a
+shape de 755 custa `9 + k` à seca e `5 + k` à molhada, `k` = profundidade do pilar (`0` em 94,33 % das
+colunas, `3…8` nas de copa). Ou seja: **a média cai** (menos duas consultas cegas por coluna) e **o pior por
+coluna sobe a 17** — e o que o §7 item 3 tem de carregar em `leituras_por_passo` é o **pior**, não a média que
+a sonda já publicou. Reabre, com número: a corrida do rascunho de 755 nesta semente tem de devolver
+**`samambaia > 0`** nas duas janelas; enquanto ela não rodar, o zero continua o fato publicado (§12) e a
+causa continua deduzida, não medida. A corrida está bloqueada pela janela ocupada — dois processos Godot
+vivos na mesa no minuto desta passada, e a regra de medição serial da casa vale antes do desejo de fechar a
+asserção.
+
+**#215 — um bucket de recusa que para de se mover é testemunha-constante dentro do contador**, e a casa só
+tem régua para a testemunha no arquivo. Medido nas duas linhas do mesmo log: `copa=1261` no boot e
+**`copa=1261`** depois de 60 s, enquanto os outros **seis** buckets andam — `sem adulto vizinho` 0 →
+**66 527**, `solo` 2 448 → 3 426, `bioma` 4 548 → 4 581, `umidade abaixo do piso` 2 868 → 3 853, `umidade
+acima do teto` 31 → 299, `junco fora do canal` 1 270 → 1 481, `coluna molhada e a especie nao e junco` 601 →
+1 019. Aqui o congelamento tem causa (a branch `==2` nunca dispara e a `==1` esvazia: samambaia não planta —
+**#206**), mas **número que não muda é indistinguível de número que nunca é escrito**, e é o **#44** com outra
+pele: lá a chave errada virava constante no `diagnostics()` de outro processo; aqui um bucket do `stats()`
+congela por um motivo que só a leitura de duas linhas vizinhas do mesmo arquivo desfaz. Dono: §7 item 5
+(`recusa_nomeia_toda_amostra`), que passa a exigir que **todo bucket que pode disparar se mova** entre dois
+instantes em que a espécie que o dispara também se move — asserção que só fica expressável dentro do runner
+com a dimensão motivo × espécie do item 10, e não com o agregado de hoje. Reabre, com número: a shape de 755
+tem as duas branches de `REC_COPA` simultaneamente vivas (929 colunas de copa existem), então `copa` parado
+entre dois snapshots naquela árvore **não** tem explicação geométrica.
 
 **#214 — a testemunha de uma corrida pode ser **encolhida** no arquivo, e a prosa continua publicando o
 número do arquivo grande.** Medido ao selar a pasta: o `sonda_vermelho_instrucao.log` que entra no
@@ -675,7 +747,7 @@ arquivado: [`docs/evidence/vegetacao-habitat-30/readback.md`](../evidence/vegeta
 **0** nas **24** linhas do log selado — o exit code **não** tem linha no arquivo, face (a) do **#214**, o rascunho na primária já estava em **755** / `e74686d4…` quando esta seção foi
 escrita — nenhum número daqui vale para ele sem re-corrida).
 
-Cinco coisas desta página mudaram de status por causa da corrida, e uma mudou de valor:
+Seis coisas desta página mudaram de status por causa da corrida, e uma mudou de valor:
 
 1. **A cláusula de versão do §6 passou de argumento a medida** — `iguais=16384/16384`, mesma assinatura
    `224975818`. O fork persistência (chave no disco × `SCHEMA 1 → 2`) tem agora o número que a dispensa.
@@ -691,6 +763,14 @@ Cinco coisas desta página mudaram de status por causa da corrida, e uma mudou d
    bloco sobre a umidade **lida** do `_ler_ambiente`, as colunas aptas caem `capim 3779→2128`,
    `musso 7147→2578` (−64 %) e **5 572** colunas (34 % do mapa) perdem todas as espécies. O planalto está
    `>16` blocos acima do mar em **8 078** de 16 384 — a penalidade de altura é o filtro dominante.
+6. **Uma afirmação desta folha estava errada, e a resposta estava no mesmo log uma linha acima da que foi
+   lida**: o **#206** publicava `copas=0` contra `copa=1261` como divergência entre dois leitores do voxel,
+   com a inferência de que o bucket só cresce onde `_e_copa` é verdadeiro. A linha de histograma do topo
+   (`7=929`) e as duas branches de `REC_COPA` na versão selada (**512-515**) desfazem as duas coisas — a
+   folha **é** o topo devolvido, e os 1 261 são todos a branch da **falta** de copa. A folha passa a nomear o
+   **chão descido** como autoridade do gate (§7 item 4) e o **pior por coluna (17)** como a grandeza do teto
+   (§7 item 3), e o **#215** (bucket congelado) sai do mesmo par de linhas. Corrigido **aqui**, não no commit
+   histórico — o `0488422` continua dizendo o que dizia, e é a razão do terceiro corte do selo.
 
 Duas concordâncias de instrumento, que valem como testemunha de que a sonda não está sozinha:
 **`banda=1540`** casa exatamente com `celulas=1540` do `rio_e_canal_continuo` pousado da perna 29, lido por
@@ -702,10 +782,10 @@ O que a medição **não** compra: nenhum pixel — o `VegetationFx` não existe
 
 **As três réguas, cada uma corrida na árvore da própria folha.** Em `docs/pauta-vegetacao-30` (corpus explícito
 de **46** arquivos: `git ls-files '*.md'` menos `docs/evidence/` e `THIRD_PARTY`, mais as não rastreadas):
-`check_doc_anchors.py` **46** arquivos · **5 384** ponteiros · **234** rótulos · **6 061** links com **6**
+`check_doc_anchors.py` **46** arquivos · **5 385** ponteiros · **234** rótulos · **6 062** links com **6**
 casos objetivos, e os **6** são `../.tools/_chk_labels.py`, `../.tools/_p12_load_sampler.ps1` ×2,
 `../.tools/_carga_por_janela.py` ×2 e `../../.tools/_s29_view.gd` — gitignored, todos anteriores a esta folha,
-**nenhum** dela; `verify_plan_cites.py` **4 980** citações conferidas, **156** arquivos citados inexistentes,
+**nenhum** dela; `verify_plan_cites.py` **4 981** citações conferidas, **156** arquivos citados inexistentes,
 **0** números fora do arquivo, e a 30 responde por **6** dos 156 — `.tools/veg_probe2.log` (o instrumento
 alheio da face (b) do **#214**), `.tools/_s29_view.gd` (o visor da 29: mora na primária — **34 658** bytes,
 mtime 2026-11-30 18:48 — e é coberto por `.gitignore:5`, então falta nas duas árvores de worktree),
@@ -714,13 +794,19 @@ mtime 2026-11-30 18:48 — e é coberto por `.gitignore:5`, então falta nas dua
 face de instrumento que a régua de âncoras não devolve: dos **6** casos dela, **cinco** são `.py` e `.ps1`,
 extensões que o padrão desta segunda régua não varre — `../*.py` é invisível para ela e `../*.gd` não, o
 que faz o `_s29_view.gd` aparecer como ausente **aqui** e como link quebrado **lá**, sendo a mesma linha.
-`verify_plan_ids.py` fecha **149** identificadores com **64** ausentes, cada um da mesma classe — nome de
-checagem proposta, constante proposta, SHA, md5, sentinela de log (`SONDA30`, `veg_probe`) e o `INSTENCIAS`
-da linha 227 desta folha, escrito ausente de propósito porque a régua que o decidiria ainda não existe. Em
+`verify_plan_ids.py` fecha **155** identificadores com **67** ausentes, cada um da mesma classe — nome de
+checagem proposta, constante proposta, SHA, md5, sentinela de log (`SONDA30`, `veg_probe`, e o `FAILED`
+da linha do `sha256sum -c`) e o `INSTENCIAS` da linha 227 desta folha, escrito ausente de propósito porque a
+régua que o decidiria ainda não existe. Os três que esta passada acrescentou são do mesmo motivo:
+`REC_COPA` e `_e_topo` moram no rascunho de **755** da primária — arquivo **não rastreado** e fora desta
+árvore, lido aqui só para a correção do **#206** — e o `FAILED` é a sentinela do veredito do selo, que
+nenhum código escreve. Em
 `docs/pauta-fauna-31` as mesmas três dão **46** · **5 549** · **218** · **6 178** com os **mesmos 6** casos
 (nenhuma das duas folhas acrescenta caso), cites **5 091 / 150 / 0** e ids da 31 com **123** identificadores
 e **42** ausentes — os mesmos motivos: `AnimalBase`, `SpeciesDef`, `DropItem`, `Timer`, `NavigationAgent3D`,
-os nomes de checagem proposta e os dois SHAs.
+os nomes de checagem proposta e os dois SHAs. Os números da irmã são **re-corridos** nesta passada, na
+árvore dela, com a folha `M` em `git status --porcelain -- docs src tests` — leitura, nenhuma escrita, porque
+a união das duas árvores é palavra do dono: o **#203** continua em aberto exatamente por isso.
 
 **O selo.** `docs/evidence/vegetacao-habitat-30/artifacts.sha256` tem **6** linhas — `.gdignore` contado
 (o **#162**), o instrumento `_veg_habitat_probe.gd`, a importação a frio `_veg_import.log`, os dois logs da
@@ -728,10 +814,13 @@ sonda (`sonda_ce29250_717.log`, `sonda_vermelho_instrucao.log`) e a folha da evi
 cortado `ls -1A` menos ele próprio, **por último e de fora da pasta**, com a lista capturada antes do `rm`,
 e `sha256sum -c` devolve **6** `: OK` e **0** `: FAILED` com exit **0**. O CR **0** é o do manifesto: os
 logs selados são stdout do console de Windows e carregam **24** `\r` nas **24** linhas de
-`sonda_ce29250_717.log` — o selo confere bytes, não codificação de linha. O corte é o segundo, e o primeiro
-tem testemunha: com a folha de evidência ainda em edição, `sha256sum -c` do corte velho devolvia **5** `: OK`
-e **1** `: FAILED` no `readback.md` — a regra de cortar por último existe para esse FAILED não virar número
-publicado. Ficam fora do selo, por decisão e não por esquecimento: o instantâneo
+`sonda_ce29250_717.log` — o selo confere bytes, não codificação de linha. O corte é o **terceiro**, e os
+dois anteriores têm testemunha com número: o primeiro selava o `readback.md` `5de33ea9…` e o segundo
+`d3ee486f…`, e **cada um** dos dois fechou com **5** `: OK` e **1** `: FAILED` no próprio `readback.md` —
+a folha reescrita depois de selada, duas vezes, a segunda dela pela correção do **#206** escrita nesta
+passada. A regra de cortar por último existe precisamente para esse `FAILED` não virar número publicado, e
+ela falhou duas vezes porque a **leitura** do arquivo veio depois do selo: a casa corta por último, mas o
+que decide o corte é o conteúdo, e conteúdo muda. Ficam fora do selo, por decisão e não por esquecimento: o instantâneo
 de entrada da sonda (`src/world/vegetation.gd` de **717** linhas, `94bd4793…`) e o rascunho vivo da primária
 (**755**, `e74686d4…`), porque copiar qualquer um dos dois para cá **é** exercer a opção (a) do §10 — palavra
 do dono, não desta folha.

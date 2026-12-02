@@ -122,16 +122,29 @@ tem linha em `BIOMAS_OK`, e **não planta uma coluna** nem no boot (`samambaia=0
 de campo crescendo (`samambaia=0`, com `nascidas=2776` no total). `COPA_OK = [0, 2, 1, 0, 0]` faz
 dela a **única** espécie que exige copa. O comentário do autor em `:455-456` conta que ele já tinha
 visto o zero — "nasceu zero plantas em 9 005" — e consertou o pilar do solo. **O zero continua.**
-A causa não é legível: `recusas()` agrega por **motivo** sobre todas as espécies (`_recusas` são 8
-slots de motivo, nenhum de espécie), então a coluna que diria "samambaia recusou 4 548× por bioma"
-não existe. Isto é o **#205** abaixo.
+A causa não é legível **pelo instrumento**: `recusas()` agrega por **motivo** sobre todas as espécies
+(`_recusas` são 8 slots de motivo, nenhum de espécie), então a coluna que diria "samambaia recusou 4 548×
+por bioma" não existe. Ela pôde ser reconstruída aqui por cruzamento de duas linhas (**item 4**), que é o
+jeito lento e não-repeatível de ler o mesmo fato — um runner não cruza nada. Isto é o **#205** abaixo.
 
-**4. A divergência de copa é do instrumento, e fica declarada.** Minha varredura de relevo acha
-**`copas=0`** colunas com `LEAVES`/`WOOD` em `surface_height+1..+2`; o contador do rascunho registra
-**`copa=1261`** recusas, que só incrementam se o `_e_copa` dele for verdadeiro em alguma coluna. Os
-dois predicados divergem — a janela de altura um do outro não é a do outro — e por isso `copas=0`
-**não** prova "não há copa no mundo", só prova que a régua da pauta e a do estado não olham o mesmo
-voxel. A checagem de gate precisa nomear **qual** das duas é a autoridade.
+**4. O predicado de copa foi lido na altura errada — por esta folha, e a resposta estava no mesmo
+arquivo.** A versão anterior deste item publicava as **`copa=1261`** recusas como prova de que `_e_copa`
+era verdadeiro em alguma coluna, contra o meu **`copas=0`**. É falso, e desfaz-se com duas linhas do log
+selado. (a) `REC_COPA` tem **duas** branches excludentes na versão de 717 — `COPA_OK[sp] == 1 and not
+_e_copa` (**512-515**) e `COPA_OK[sp] == 2 and _e_copa` — e `COPA_OK = [0, 2, 1, 0, 0]` dá `1` só à
+samambaia, `2` só ao capim: com `copas=0` sobre as 16 384 colunas, `_e_copa` era falso em **todas** as
+4 980 varridas, logo os 1 261 são **todos** samambaia recusando por **falta** de copa. (b) A linha do
+histograma de topo, uma acima da que foi lida, diz `topo 1=7960 3=60 4=2522 5=4913 7=929` — **929 colunas
+(5,67 %) têm `LEAVES` como próprio topo**, e nenhuma tem `WOOD`. Não há dois leitores discordando do mesmo
+voxel: `surface_height()` **devolve a copa**, então uma janela em `+1..+2` é fadada a zero num mundo onde a
+folha é o retorno. O rascunho de **755** mede a mesma razão sozinho ("466 de 8 192 com topo `LEAVES`" =
+5,69 %, comentário de `_ler_ambiente`) e desce o pilar por causa disso, com o chão "**3 a 8 voxéis** abaixo"
+e a nota de que um desenhador que chamasse `surface_height` de novo "plantaria a samambaia em cima da
+folha". Duas árvores, duas amostras, mesma razão, nenhuma cópia da outra. **Consequência para o gate**: a
+autoridade é o **chão descido** (`_e_topo` depois do laço), não o topo devolvido, e o custo por coluna muda
+de forma — a shape de 717 gasta 11 consultas na coluna seca e 7 na molhada (média medida **9,34** =
+`boot_leituras=46512` / `varridas=4980`); a de 755 gasta `9 + k` / `5 + k`, então a **média cai** e o **pior
+sobe a 17**. `leituras_por_passo` do gate carrega o pior.
 
 **5. O custo por passo cabe, e a unidade que morde é a mudança, não a amostra.** Sobre 1 200 passos
 de 0,05 s: `media_us=1515.9` (**3,0 %** dos 50 ms do `SimClock`), `pior_us=4231`, `total_ms=1823.9`.
@@ -193,20 +206,35 @@ checagem de censo
 **por espécie** no `recusas()` (motivo × espécie) pagando o número. Reabre sem custo para quem chegar
 depois: a régua é uma linha em `stats()`.
 
-**#206 — a sonda de habitat e o estado divergem no predicado de copa e nada na árvore decide qual é
-a autoridade.** Medido: `copas=0` na varredura `surface_height+1..+2` contra `copa=1261` no contador
-do rascunho sobre o mesmo mundo e a mesma semente. As duas leituras não são comparáveis e nenhuma
-checagem pousada as confronta. Dono: a pauta 30 §7, que precisa nomear **um** dos dois como
-portador antes de escrever `aptidao_le_o_ambiente_da_coluna`. É a mesma classe do **#43** (canal
-escrito e lido por ninguém) no lado do predicado: dois leitores, duas janelas, zero verificador.
+**#206 — a pauta mediu a janela do próprio instrumento e publicou o número como se fosse do mundo.** A
+primeira versão deste readback, e a folha 30 §11 com ela, liam `copas=0` (varredura `surface_height+1..+2`)
+contra `copa=1261` (contador do rascunho) como **divergência entre dois leitores do mesmo voxel**, e
+inferiam que o bucket só cresce onde `_e_copa` é verdadeiro. As duas coisas são falsas (**item 4**): a
+folha **é** o topo que `surface_height` devolve em 929 colunas, e `REC_COPA` dispara em duas branches
+opostas, então os 1 261 vieram todos da branch "falta copa". O número descrevia a janela da régua, não o
+relevo. Dono: a pauta 30 §7 item 4, que nomeia o **chão descido** como autoridade e o **pior por coluna
+(17 consultas)** como a grandeza do teto. Reabre, com número: a corrida do rascunho de 755 nesta semente tem
+de devolver `samambaia > 0` nas duas janelas — o zero de hoje é consequência do predicado antigo, e enquanto
+a shape nova não rodar a causa fica **deduzida**, não medida.
+
+**#215 — um bucket de recusa que para de se mover é indistinguível de um bucket que nunca é escrito.**
+Medido nas duas linhas de recusa do mesmo log: `copa=1261` no boot e **`copa=1261`** depois de 60 s, com os
+outros seis buckets andando (`sem adulto vizinho` 0 → 66 527, `solo` 2 448 → 3 426, `bioma` 4 548 → 4 581,
+`umidade abaixo do piso` 2 868 → 3 853, `acima do teto` 31 → 299, `junco fora do canal` 1 270 → 1 481,
+`coluna molhada…` 601 → 1 019). Aqui a causa é geométrica (**#206**), mas o instrumento não a mostra: uma
+régua que só olha o valor final de um contador vê nele a mesma coisa que veria num bug de escrita. É a
+família do **#44** dentro do `stats()`. Dono: a pauta 30 §7 item 5, com o item 10 (motivo × espécie) como
+pré-condição para a asserção ser expressável.
 
 ## O que esta folha **não** afirma
 
 - Não há **nenhum** pixel medido aqui: a sonda é `--headless`, não exercita `RenderingDevice`, e o
   `VegetationFx` **não existe** — o custo de desenho (§3 e §7 item 9 da pauta) continua sem número,
   e é o **#204**.
-- Não há gate: nenhuma linha desta folha é asserção. `EXPECTED_CHECKS` do runner proposto continua
-  `[TARGET] = 17`.
+- Não há gate: nenhuma linha desta folha é asserção. `EXPECTED_CHECKS` do runner proposto é
+  `[TARGET] = 19` (`5` de abertura + `11` de gate + `3` de fechamento, pauta §7) — eram `17` quando esta
+  folha foi escrita, e os dois a mais são exatamente os itens pagos por medição aqui: o censo por espécie
+  (**#205**) e o `mortas_* = 0` das três causas.
 - Os três censo pousados (reações **367**, bake-off **12**, áudio **84**) não se movem, porque nada
   aqui escreve `tests/`.
 - Nenhum número desta folha vale para o rascunho de **755** linhas. A sonda precisa ser re-corrida
@@ -245,10 +273,11 @@ gravado **de fora** da pasta, com a lista de arquivos capturada **antes** do `rm
 `sonda_vermelho_instrucao.log` — com `sha256sum -c` devolvendo **6** `: OK`, **0** `: FAILED` (exit **0**) e
 CR **0** no arquivo do selo. O CR é do manifesto, não da pasta: os dois logs selados são stdout do console
 de Windows e carregam CRLF — **24** `\r` nas **24** linhas de `sonda_ce29250_717.log` — e o selo confere
-bytes, não codificação de linha. Este corte substitui um anterior, e a substituição tem testemunha: o
-`readback.md` selado era `5de33ea9…`, `sha256sum -c` do corte velho devolvia **5** `: OK` e **1** `: FAILED`
-no `readback.md`, e o `FAILED` era exatamente a folha ter sido reescrita depois de selada — é por isso que a
-regra é cortar **por último**. As **16** linhas `SONDA30` transcritas em "As linhas literais" acima
+bytes, não codificação de linha. Este é o **terceiro** corte, e os dois anteriores têm testemunha com
+número: o `readback.md` selado no primeiro era `5de33ea9…` e o `sha256sum -c` daquele corte devolvia **5**
+`: OK` / **1** `: FAILED`; o do segundo era `d3ee486f…` e a **mesma** dupla (`5 OK` / `1 FAILED`) voltou
+quando esta folha foi reescrita para corrigir o **#206** — os dois `FAILED` são a mesma coisa, a folha
+mudou depois de selada, e é por isso que a regra é cortar **por último** e re-cortar a cada edição. As **16** linhas `SONDA30` transcritas em "As linhas literais" acima
 foram conferidas contra o arquivo selado: `diff` entre o bloco e `grep '^SONDA30' sonda_ce29250_717.log`
 devolve **vazio** (descontado o espaço final que o log escreve em cada linha), que é exatamente o que o
 **#214** exige — número que cabe no arquivo. A re-corrida que poria a linha de exit dentro do log **não**
