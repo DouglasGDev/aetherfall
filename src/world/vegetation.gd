@@ -214,6 +214,11 @@ var _resync: bool = false
 var _rng := RandomNumberGenerator.new()
 var _passos: int = 0
 var _amostradas: int = 0
+## Amostras que caíram numa coluna **sem** planta. É o termo que fecha a conta da checagem 5 do gate: cada
+## uma dessas amostras ou nasce ou sai recusada, e sem ele o total de recusas não tem com o que se comparar
+## — a régua viraria "há muitas recusas", que é adjetivo. A outra metade (`_amostradas - _vazias`) é o teto
+## das recusas que vêm do `espalhar`, porque só uma amostra com planta chama `_espalhar`.
+var _vazias: int = 0
 var _nascidas: int = 0
 var _crescidas: int = 0
 var _espalhadas: int = 0
@@ -422,6 +427,7 @@ func _on_block(pos: Vector3i, _prev: int, _now: int) -> void:
 func _amostrar(i: int) -> void:
 	var sp: int = _sp[i]
 	if sp == V_NADA:
+		_vazias += 1
 		var seed_sp: int = _vizinho_adulto(i)
 		if seed_sp == V_NADA:
 			# A recusa é "nenhum adulto de nenhuma espécie ao lado", então a espécie da coluna é `V_NADA`
@@ -758,6 +764,35 @@ func umidade_at(x: int, z: int) -> int:
 	return _e_umid
 
 
+## A sonda de coluna que o gate lê (§7 checagem 4 da pauta 30). "Julgar uma coluna exige tê-la lido" só é
+## falsificável se alguém puder perguntar **o que** foi lido e **por qual regra** cada espécie recusou — sem
+## este leitor o runner chamaria `_recusa_motivo` por `call()`, que é a régua depender de um nome que o
+## estado não promete. Fora do banco devolve `{}`, e o gate lê `{}` como ausência, nunca como zero.
+##
+## Três coisas são escolha, não acidente:
+## - o chão devolvido é `_e_topo`, o **descido** do pilar de copa, porque é essa a autoridade nomeada no
+##   **#206**: `surface_height` sozinho devolve a folha, e uma checagem verde contra ele deixaria a
+##   samambaia plantada em cima do `LEAVES` — o defeito que `_ler_ambiente` descreve no próprio comentário;
+## - o motivo sai **por nome** (`MOTIVOS`), porque re-implentar a tabela em número no runner é o que faria
+##   o verde sobreviver a uma mudança de regra (a pena do **#44**);
+## - ela **não** incrementa contador nenhum: quem conta é `_aptidao_de`, e uma sonda que mexesse na própria
+##   régua quebraria a conta da checagem 5. Ler sem participar é o que permite chamar isto 4 000 vezes num
+##   passo de teste e continuar medindo o campo.
+func sonda(x: int, z: int) -> Dictionary:
+	if not in_bounds(x, z):
+		return {}
+	var i: int = x + z * _w
+	_ler_ambiente(x, z)
+	var por_que: Dictionary = {}
+	for sp: int in range(V_CAPIM, SP_COUNT):
+		var m: int = _recusa_motivo(i, sp)
+		por_que[SP_NOMES[sp]] = MOTIVOS[m] if m >= 0 else ""
+	return {
+		"chao": _e_topo, "solo": _e_solo, "copa": _e_copa, "umid": _e_umid,
+		"bioma": _e_bioma, "banda": _e_banda, "molhada": _e_molhada, "recusas": por_que,
+	}
+
+
 func live_total() -> int:
 	return _vivas
 
@@ -796,7 +831,7 @@ func census() -> Array[int]:
 func stats() -> Dictionary:
 	var out: Dictionary = {
 		"ativo": ativo, "passos": _passos, "vivas": _vivas,
-		"amostradas": _amostradas, "leituras": _leituras,
+		"amostradas": _amostradas, "amostras_vazias": _vazias, "leituras": _leituras,
 		"nascidas": _nascidas, "crescidas": _crescidas, "espalhadas": _espalhadas,
 		"mortas_idade": _mortas[MORTE_IDADE], "mortas_seca": _mortas[MORTE_SECA],
 		"mortas_disturbio": _mortas[MORTE_DISTURBIO], "mortas_pastos": _mortas[MORTE_PASTO],
