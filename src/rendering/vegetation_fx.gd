@@ -123,7 +123,7 @@ func setup(p_veg: Vegetation) -> void:
 		mm.use_colors = false
 		mm.use_custom_data = false
 		mm.mesh = _malha(sp)
-		mm.instances = 0
+		mm.instance_count = 0
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "vegetacao_%d" % sp
 		mi.multimesh = mm
@@ -214,15 +214,16 @@ func _passo_sujo() -> int:
 	return _grava()
 
 
-## Aplica as contagens de vaga e escreve o que vence. As duas coisas num laço só porque `instances` precisa
-## subir **antes** do `set_instance_transform` do recém-posto: índice acima do tamanho não existe.
+## Aplica as contagens de vaga e escreve o que vence. As duas coisas num laço só porque a contagem de
+## instâncias precisa subir **antes** do `set_instance_transform` do recém-posto: índice acima do tamanho
+## não existe.
 func _grava() -> int:
 	var escritos: int = 0
 	for k: int in ESP_DECEN.size():
 		var mm: MultiMesh = _mm[k]
-		if mm.instances != _vivo[k]:
+		if mm.instance_count != _vivo[k]:
 			# Uma realocação por espécie por quadro, não por coluna.
-			mm.instances = _vivo[k]
+			mm.instance_count = _vivo[k]
 		var sp: int = ESP_DECEN[k]
 		var lista: Array = _pend_list[k]
 		for e: int in lista:
@@ -259,7 +260,7 @@ func _põe(i: int, k: int) -> void:
 
 
 ## Devolve a vaga da coluna ao pool fechando o buraco com a **última** vaga (swap-last). Vaga vazia no meio
-## do `instances` desenharia transform velho, e é por isso que a coluna movida entra na fila de escrita.
+## do `instance_count` desenharia transform velho, e é por isso que a coluna movida entra na fila de escrita.
 func _retira(i: int) -> void:
 	var k: int = _pk_de[i]
 	if k < 0:
