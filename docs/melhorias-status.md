@@ -13150,6 +13150,31 @@ da régua, com **#223**. **#221**/**#222** continuam abertos com seus donos (o `
 md5 do runner de reações nos onze braços, `b6170f67…`), **#194**/**#20**/**#38**/**#60**/**#62** idem, e o
 **#216** segue prendendo a sonda da pauta 30.
 
+**A cláusula do load, medida depois do pouso.** O dono estreitou a queixa: *"os bugs acontecem depois que o
+jogo abre e carrega algo, depois que carrega, que da isso"* — e as mesas acima julgam o **boot**, não a
+reconstrução em fatias que só o load provoca. O braço `loadflora` da sonda em janela roda as duas linhas do
+[`main.gd:1236-1237`](../src/main.gd#L1236-L1237) (`vegetation.clear()` + `vegetation.plantar_boot()`) na
+árvore pousada e imprime `vivas=2775->2500 resync_pedido_pelo_campo=true seed=20261116->20261116`; a vigia
+conduz `fx.frame()` à mão e devolve **`fatias=8`** (`RESYNC_FATIA = 2048` sobre 16 384 colunas), com
+`desenhadas == bons`, `nulos=0` e `tortos=0` em **toda** amostra dos quatro pools — **60** amostras contadas
+nos dois logs, e as três igualdades sem exceção nelas, porque `desenhadas == vivo` também: a contagem do
+desenhador cai com o resync (pool 1: `vivo=744` no quadro zero, `115` na fatia 1, `645` na 8, que é o censo
+depois do boot) e a régua percorre vaga por vaga enquanto ela sobe (`DESENHADOs8_e219 ... desenhadas=645
+bons=645`) — e as duas sentinelas (`CORPO_SEM_TRANSFORM`, `CORPO_GIGANTE`) em **0** ocorrências nos dois logs, `SCRIPT ERROR` **0**,
+`SHADER ERROR` **0**, `frac_mudou=0.0103` e `MARCADOR_1990=0.0649=0.0649` no par de instantes. A régua leu só
+as vagas `< visible_instance_count` (o **#241** aplicado ao instrumento) e a sentinela `TODAS(-1)` saiu **0**
+vezes, ou seja, `visible` estava publicado em toda amostra. **Veredito: o load não tem pop-in nesta árvore.**
+Testemunha em §6 e §7 de [`docs/evidence/flora-popin-30b/readback.md`](../docs/evidence/flora-popin-30b/readback.md)
+(`sonda_load_pop30i.log`, 2 215 linhas, e `sonda_load_pop30h_vigia_tardia.log`, 2 195, com `load_a.png` /
+`load_b.png`), selo re-cortado com **81** entradas e **81** `OK`. Dois furos saem daí: **#246** — uma régua de
+caminho **fatiado** tem de correr dentro do fatiamento: a primeira vigia amostrou por quadro desenhado e
+chegou depois das 8 fatias (`pop30h:2111` já com o censo final `desenhadas=645` na primeira amostra,
+`:2131` com `resyncs=1`), então mediu o mundo em que o defeito não existe; vale para todo `RESYNC_FATIA`,
+`FLOW_PER_TICK` ou dreno de fila. Dono: a passada que re-derivar este instrumento. **#247** — o load medido vai
+do `clear()` para frente e **o disco fica fora**, porque `SLOT := "alpha"` é o save do dono e nenhum instrumento
+desta casa escreve nele; `world.edits` lidos do arquivo e a recusa por `GEN_VERSION` continuam sem testemunha
+de janela. Dono: o instrumento que rodar load com slot de teste próprio.
+
 **Fila e autorização.** A serializada **não** ganha elo — defeito sobre peça pousada, como a 19: continua
 **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 31 → 28 → 13**, com a 30 ✅ já cumprida na frente da 31. A 18
 re-rome o gate nesta árvore (item 5 de "Branches"), e a régua contra a qual o crescimento dela se mede é o

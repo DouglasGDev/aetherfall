@@ -1938,7 +1938,13 @@ linhas com **0** rejeições. O selo de evidência saiu por último, de fora do 
 `push`**: a autorização é o pedido do dono — *"ta com popins, bug visual depois que foi mexido nisso , tem que
 arrumar e reaplciar na main..."*, com uma lâmina verde-clara do tamanho de um prédio cortando o céu — e a
 segunda palavra dele depois da primeira tentativa, *"ainda nao resolveu"*, com lâminas de relva enormes e uma
-folha escura de arestas retas, é o que obrigou o **mecanismo**, não o adjetivo. A perna é de defeito sobre
+folha escura de arestas retas, é o que obrigou o **mecanismo**, não o adjetivo. **Emenda do mesmo registro,
+com a mesa na mão:** aquele "não houve `push`" é a leitura do pouso local e foi superada pela palavra seguinte
+dele — *"terminando e testando, pode colocar na main por favor"* — que publicou: `git ls-remote --heads origin
+main` devolve **`9e60ff894b45de4209e3cf5ea020ed1f1e37835d`**, `git rev-parse refs/heads/main` devolve o
+**mesmo** SHA (gap **zero**), e as árvores `:src` / `:tests` de `9e60ff8` são as do pin `4f11241`, então os
+números desta folha descrevem a `main` publicada **por identidade de árvore**, não por corrida nova.
+A perna é de defeito sobre
 peça já pousada, como a 19 e a 29: **nenhuma posição de fila se move**. A cadeia é `15017ab` (14:46, o gate
 nascendo vermelho com o instrumento consertado) → `d8cdf7b` (14:53, o conserto: **47/−18** em
 `src/rendering/vegetation_fx.gd`, **+6** no runner) → `9865675` (15:48, as testemunhas) → `git merge --no-ff
@@ -2025,6 +2031,30 @@ trabalho tem **38** na **106**), face do **#223** no rodapé de um gate. Dono de
 #241–#244: a passada que re-derivar o instrumento de janela; **#245** com o **#223**. **#221**/**#222**,
 **#194**, **#20**, **#38**, **#60**/**#62** e o **#216** seguem abertos com seus donos.
 
+**A cláusula do load, medida depois do pouso (2026-12-02).** O dono estreitou a queixa — *"os bugs acontecem
+depois que o jogo abre e carrega algo, depois que carrega, que da isso"* — e as mesas acima julgam o **boot**:
+o caminho do load é o único que tem **reconstrução em fatias**, que é justamente onde o `visible` adiantado
+criaria corpo no ar. O braço `loadflora` da sonda em janela roda as duas linhas de flora do
+[`main.gd:1236-1237`](src/main.gd#L1236-L1237) na árvore pousada (`vivas=2775->2500`,
+`resync_pedido_pelo_campo=true`, `seed=20261116->20261116`) e conduz `fx.frame()` à mão, uma amostra por
+fatia: `VIGIA fatias=8`, com `desenhadas == bons`, `nulos=0` e `tortos=0` em **toda** amostra dos quatro
+pools — **60** amostras contadas nos dois logs, e nelas `desenhadas == vivo` também, as três igualdades sem
+exceção: a contagem do desenhador **cai** com o resync (pool 1: `vivo=744` no quadro zero, `115` na fatia 1,
+`645` na 8, que é o censo depois do boot) e sobe fatia a fatia enquanto a régua acompanha vaga por vaga,
+**zero** `CORPO_SEM_TRANSFORM`, **zero** `CORPO_GIGANTE`,
+`SCRIPT ERROR` **0**, `SHADER ERROR` **0**, `frac_mudou=0.0103` e `MARCADOR_1990=0.0649=0.0649` no par de
+instantes. A régua percorre só as vagas `< visible_instance_count` (o **#241** aplicado ao instrumento) e a
+sentinela `TODAS(-1)` sai **0** vezes, então o que ela leu é a contagem que o engine usou. **O load não tem
+pop-in nesta árvore** — o que não quer dizer que o quadro que o dono viu seja flora: as duas testemunhas
+desta folha têm nome e a mesa dele não é esta árvore (§6/§7 do readback, `sonda_load_pop30i.log`). Dois furos
+saem daí, com dono: **#246** — régua de caminho **fatiado** tem de correr **dentro** do fatiamento; a primeira
+vigia amostrou por quadro desenhado, chegou depois das 8 fatias (`resyncs=1` já na primeira amostra) e mediu
+o mundo em que o defeito não existe — vale para `RESYNC_FATIA`, `FLOW_PER_TICK` e todo dreno de fila; dono: a
+passada que re-derivar o instrumento de janela. **#247** — o load medido vai do `clear()` para frente e **o
+disco fica fora**, porque `SLOT := "alpha"` é o save do dono e instrumento nenhum desta casa escreve nele;
+`world.edits` do arquivo e a recusa por `GEN_VERSION` seguem sem testemunha de janela — dono: o instrumento
+que rodar load com slot de teste próprio.
+
 **Fila e autorização.** A serializada continua **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 31 → 28 → 13** — a
 30 ✅ cumpriu a posição dela na frente da 31, e esta perna não adiciona elo. A 18 **re-rome o gate** nesta
 árvore (item 5 de "Branches") e a régua contra a qual o crescimento dela se mede é o `teto_dreno_ms` acima.
@@ -2063,6 +2093,40 @@ distinto, lida no status em
 cai em linha não-branca e por isso não abre caso. A terceira corrida, depois de escrita esta sentença,
 devolveu exatamente os números publicados: é o **#202** medido em vez de alegado.
 A folha de números está na seção "O pouso da perna 30b na `main`" do status.
+
+**As mesmas três réguas, re-corridas na árvore do fecho do load (2026-12-02)**, com o mesmo corpus nomeado
+(**47** folhas) e a **base conferida antes da comparação**: o `9e60ff8` — a folha do pouso da 30b — foi
+exportado para fora do repositório (`git archive 9e60ff8 AGENTS.md docs src tests native README.md | tar -x`)
+e a régua de ids corrida ali devolve **47** folhas · **44** com ausência · **5 428** citados · **1 268**
+ausências · **741** distintos, exatamente os números da folha do pouso. É a identidade dos dois lados que
+autoriza dizer que a diferença do disco é do fecho e não do instrumento. No disco de hoje: âncoras **47**
+arquivos · **5 810** ponteiros · **237** rótulos · **6 466** links e **61** casos objetivos, com a mesma
+divisão conferida contra o conteúdo de HEAD — **57** em `src/world/voxel_world.gd`, **4** em
+`src/entities/player.gd`, os arquivos sujos da outra frente — e **nenhum caso novo** aberto pelas duas
+folhas; cites **5 386** conferidas · **56** arquivos inexistentes · **0** números fora; ids **5 443**
+citados · **1 281** ausências em **44** folhas · **751** tokens distintos. Os **10** tokens novos da régua
+de ids, lidos no diff dos dois conjuntos e não de cabeça, são `loadflora`, `CORPO_SEM_TRANSFORM`,
+`CORPO_GIGANTE`, `escrita_vs_desenhada`, `publicada_adiantada`, `vagas_fantasmas`, `drenagem_extra`,
+`resync_concluido_em_quadros`, `replanta_por_semente` — sentinela ou campo que a sonda imprime, ausente de
+`src/` por construção — **e um décimo que não deveria existir**: `b0f165a`, um SHA que a primeira versão
+desta folha escreveu sem ter medido e a régua leu como nome de peça. Mandato 1 com o rosto de uma folha:
+um número digitado entra no corpus como se fosse código. A afirmação saiu — o SHA não é commit de nada, e
+o que está no git é `9e60ff8` — mas o token fica, porque a folha que corrige precisa nomear o que corrigiu.
+A re-corrida das três réguas depois de escrita esta sentença é o **#202** pago: os números deste parágrafo
+são os da árvore que os escreve.
+
+O selo re-cortado com o braço do load devolve **81** entradas com **81** `OK`, **0** `FAILED`, **0** CR,
+exit 0, `sha256sum -c` rodado **de dentro** de `docs/evidence/flora-popin-30b/`. Comparado lista a lista
+contra o selo do pouso, que está no git: **4** entradas novas — `sonda_load_pop30i.log`,
+`sonda_load_pop30h_vigia_tardia.log`, `load_a.png`, `load_b.png` — **0** perdidas e **2** com valor movido
+por trabalho real, `_pop30_view.gd` (o braço `loadflora` e a `_vigia_resync()` entraram nele) e
+`readback.md` (§6 e §7). Os outros **75** estão byte a byte como no pouso. Isso corrige o que a primeira
+versão deste parágrafo afirmava: dizia "**o re-corte sobrescreveu o selo de 77 entradas**, que era a
+testemunha do pouso" e "**os 22 arquivos novos do fecho tinham hash conferido um a um antes do corte, com
+os 59 antigos inalterados" — as duas frases estavam erradas **e eram conferíveis**: o manifesto velho é
+arquivo rastreado (`git show 9e60ff8:docs/evidence/flora-popin-30b/artifacts.sha256`, **77** linhas), então
+o **#243** não morde aqui como mordeu na véspera, e a aritmética do delta é 4, não 22, porque a régua conta
+entradas e a passada acrescentou quatro arquivos.
 
 ## Ciclo de trabalho
 
