@@ -86,15 +86,15 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
 - **O que uma célula que muda custa.** Cada conversão é um `set_block` → `edits[p] = b`
   ([voxel_world.gd:1150](../../src/world/voxel_world.gd#L1150)) + chunk sujo
   ([`:1180-1191`](../../src/world/voxel_world.gd#L1180-L1191)) remalhado a **2 chunks por frame**
-  ([main.gd:28](../../src/main.gd#L28), [`:416`](../../src/main.gd#L416)) ≈ 102 ms de
+  ([main.gd:28](../../src/main.gd#L28), [`:450`](../../src/main.gd#L450)) ≈ 102 ms de
   boot por chunk nas medidas do contrato ([README.md:720-721](../../README.md#L720-L721)).
   O `edits` **não tem teto** ([`:62`](../../src/world/voxel_world.gd#L62) é um `Dictionary`
-  puro, serializado inteiro em [main.gd:1090](../../src/main.gd#L1090)); hoje cresce
+  puro, serializado inteiro em [main.gd:1124](../../src/main.gd#L1124)); hoje cresce
   1 chave por ação do jogador, e um ecossistema que cresce sozinho o faria crescer por tempo de
   sessão, não por trabalho do jogador. Isso é o débito real desta linha, declarado antes.
 - **RNG: há um riacho por dono e a suíte bate nele.** A sessão tem
-  `_population_rng` ([main.gd:97](../../src/main.gd#L97), semeado por
-  `("population:%d" % world_seed).hash()` em [`:443`](../../src/main.gd#L443) na perna 11) e
+  `_population_rng` ([main.gd:104](../../src/main.gd#L104), semeado por
+  `("population:%d" % world_seed).hash()` em [`:477`](../../src/main.gd#L477) na perna 11) e
   cada lobo tem o `_rng` próprio. Uma propagação que sortear célula **comendo o riacho da
   população** muda a ordem de spawns e derruba a suíte de RNG isolada
   (`tests/simulation_rng_test.gd`) sem mudar uma linha de comportamento. O lote abre riacho
@@ -153,7 +153,7 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
    **um campo, um comprador**, e o comprador é a colocação do jogador. Não é refatoração
    opcional: sem isso o mato é um obstáculo invisível que come o clique do jogador.
 6. **Observabilidade antes de orgulho**: `diagnostics()`
-   ([main.gd:1262-1305](../../src/main.gd#L1262-L1305)) ganha `growth_queued`, `growth_converted`
+   ([main.gd:1304-1347](../../src/main.gd#L1304-L1347)) ganha `growth_queued`, `growth_converted`
    e `edits.size()` já está lá (`:721`) — o par `edits` × tempo de sessão é o que mede se a
    linha é ecologia ou vazamento de disco.
 
@@ -162,7 +162,7 @@ checável por captura — e captura é janela, o que este lote **não** roda sem
 - **Roda por frame, por tick ou às vezes?** A fila de crescimento: **dentro do tick de 20 Hz**,
   mas com reavaliação a cada `GROW_PERIOD` segundos de simulação; a conversão: no máximo
   1 por tick. A malha resultante: `_process`, fora do budget do passo
-  ([main.gd:391](../../src/main.gd#L391)).
+  ([main.gd:425](../../src/main.gd#L425)).
 - **Quantas entidades são alcançadas?** Nenhum bicho. Células: 1 evento de bloco candidata
   **5** (ela + 4 vizinhas), e cada reavaliação custa 6 `get_block` (1 própria + 1 acima + 1
   abaixo + 4 vizinhas, menos as sobrepostas). Com `GROW_MAX_PER_TICK = 1`, o teto por segundo

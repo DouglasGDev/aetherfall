@@ -113,23 +113,23 @@ O precedente não é inventado, é a perna 26 escrita no código:
 ([`:222`](../../src/world/water_sim.gd#L222)) que termina conectando o sinal
 ([`:232`](../../src/world/water_sim.gd#L232)); `clear()` em [`:240`](../../src/world/water_sim.gd#L240). O
 método que monta a peça em `main.gd` declara por que não há nó:
-[`setup_water_flow`](../../src/main.gd#L1322) com a docstring
-[`"nao poe node no ar"`](../../src/main.gd#L1320), porque o escoamento escreve pelo `set_block` do mundo e
+[`setup_water_flow`](../../src/main.gd#L1364) com a docstring
+[`"nao poe node no ar"`](../../src/main.gd#L1362), porque o escoamento escreve pelo `set_block` do mundo e
 não tem corpo visual. A vegetação é o caso **espelhado com uma diferença**: ela não escreve no mundo e tem,
 sim, corpo visual. Daí o corte em duas peças.
 
 | peça | o que é | precedente na árvore | o que custa em `main.gd` |
 | --- | --- | --- | --- |
 | `Vegetation` (`RefCounted`) | o campo por coluna: espécie, estágio, idade, vigor, umidade lida, fila de distúrbio, lista de sujo | [`WaterSim`](../../src/world/water_sim.gd#L1), com o banco plano por coluna `_aer` montado no `setup` (`:229-231`) | **quatro** pontos: `var vegetation: Vegetation = null`, a chamada `setup_vegetacao()` no boot, o passo dentro do cronômetro, a chave no `diagnostics()` |
-| `VegetationFx` (`extends Node3D`) | **o único nó novo**: um `MultiMeshInstance3D` por espécie, pool criado no boot, transform reescrito só para coluna suja | [`WaterFx`](../../src/rendering/water_fx.gd#L2) (`Node3D`, pool no boot, docstring `:3-7` "Nenhum `new()` dentro de frame ou tick"), [`RainFx`](../../src/rendering/rain_fx.gd#L2), [`AetherViz`](../../src/rendering/aether_viz.gd#L2) | **um** ponto: instantiate no bloco de render [`main.gd:249-280`](../../src/main.gd#L249-L280) |
+| `VegetationFx` (`extends Node3D`) | **o único nó novo**: um `MultiMeshInstance3D` por espécie, pool criado no boot, transform reescrito só para coluna suja | [`WaterFx`](../../src/rendering/water_fx.gd#L2) (`Node3D`, pool no boot, docstring `:3-7` "Nenhum `new()` dentro de frame ou tick"), [`RainFx`](../../src/rendering/rain_fx.gd#L2), [`AetherViz`](../../src/rendering/aether_viz.gd#L2) | **um** ponto: instantiate no bloco de render [`main.gd:265-296`](../../src/main.gd#L265-L296) |
 
 Os cinco pontos de `main.gd` são os cinco que a 26 abriu, na mesma ordem da casa: a `var` no bloco de donos
 ([`:79`](../../src/main.gd#L79) para o sim), o `setup` no `_ready`
-([`main.gd:183`](../../src/main.gd#L183), a chamada de `setup_water_flow()` no `_ready`), o passo **dentro** de
-[`_sim_tick`](../../src/main.gd#L355) logo depois do [`block_updates.flush(clock.tick)`](../../src/main.gd#L362)
-e antes do [`block_spawner.step(dt)`](../../src/main.gd#L372), o `clear()` no load
-([`:1194-1195`](../../src/main.gd#L1194-L1195)) e a chave no
-[`diagnostics()`](../../src/main.gd#L1401). Nada de nó no meio do tick, nada de `new()` por frame.
+([`main.gd:190`](../../src/main.gd#L190), a chamada de `setup_water_flow()` no `_ready`), o passo **dentro** de
+[`_sim_tick`](../../src/main.gd#L381) logo depois do [`block_updates.flush(clock.tick)`](../../src/main.gd#L388)
+e antes do [`block_spawner.step(dt)`](../../src/main.gd#L406), o `clear()` no load
+([`:1228-1229`](../../src/main.gd#L1228-L1229)) e a chave no
+[`diagnostics()`](../../src/main.gd#L1473). Nada de nó no meio do tick, nada de `new()` por frame.
 
 **Recusado: `VegetationManager.gd` como dono.** A pauta oferecia esse nome. Ele custaria duas coisas que a
 casa cobra caro: (1) `main.gd` é o objeto deus **registrado como débito**, não licença para crescer
@@ -175,7 +175,7 @@ O que a perna carrega, em números da árvore × números do rascunho:
 **O que não existe, e é o custo real da perna:** nenhuma das réguas de geometria e de tempo da casa enxerga
 um `MultiMeshInstance3D`. [`triangle_count()`](../../src/world/voxel_world.gd#L1097) percorre `chunks` e
 some índices dos `mesh_instance` do **voxel**; é essa função que
-[`diagnostics()["triangles"]`](../../src/main.gd#L1381) publica, e é esse número que
+[`diagnostics()["triangles"]`](../../src/main.gd#L1453) publica, e é esse número que
 [`REF_TRIANGLES := 219696`](../../tests/af_bakeoff.gd#L73) pineia e que
 [`"agua nao muda a malha"`](../../tests/smoke_test.gd#L649) compara `tri_a == 219696 and tri_b == 219696`.
 Uma tuifa de três quads × 2 500 instâncias ≈ 15 000 triângulos que **as duas réguas continuam vendo
@@ -211,7 +211,7 @@ perna 23 (o `COLOR` do grupo opaco já está cheio desde a Fase 2) — não com 
 
 | Peça | Teto hoje | Onde mora | Decisão desta perna |
 | --- | --- | --- | --- |
-| Passo de simulação | 50 ms (20 Hz), ≤ 5 passos/frame | [`sim_clock.gd:5-7`](../../src/core/sim_clock.gd#L5-L7) | não se move; o `step` da vegetação entra **dentro** da janela medida por `begin_step`/`end_step` ([`main.gd:350-352`](../../src/main.gd#L350-L352)) |
+| Passo de simulação | 50 ms (20 Hz), ≤ 5 passos/frame | [`sim_clock.gd:5-7`](../../src/core/sim_clock.gd#L5-L7) | não se move; o `step` da vegetação entra **dentro** da janela medida por `begin_step`/`end_step` ([`main.gd:376-378`](../../src/main.gd#L376-L378)) |
 | Malharia (tempo) | **8 000 µs**, duas guardas | [`voxel_world.gd:55`](../../src/world/voxel_world.gd#L55), [`:797`](../../src/world/voxel_world.gd#L797), [`:812`](../../src/world/voxel_world.gd#L812) | não se move e **não cobre** a perna (§3): nenhuma escrita, nenhum remalha |
 | Malharia (itens) | `MESH_BUDGET := 2` chunks/frame | [`main.gd:28`](../../src/main.gd#L28) | **intocável** — quatro dossiês já o proíbem; o de 18 está em [`docs/planos/18-mundo-vivo-grama-e-mato.md`](18-mundo-vivo-grama-e-mato.md) §6 |
 | Decisão do lobo | 400 µs no `SubtreeGuard` | [`bt_tree.gd:117-137`](../../src/ai/behavior/bt_tree.gd#L117-L137) | não se move: a porta do pastagem é chamada pela mente pelo mesmo caminho que o `feed`, fora da árvore nova |
@@ -304,7 +304,7 @@ capim **não tem id**. O que verificaria isso é uma corrida que chame `add` com
 - **`GEN_VERSION` não se move**: continua [`7`](../../src/world/world_gen.gd#L26). O campo nasce da
   `world_seed` ([`:235`](../../src/world/world_gen.gd#L235)) no boot, exatamente como o rio é projeção e não
   estado ([`:51`](../../src/world/world_gen.gd#L51)), então save velho abre igual — e a recusa de save velho
-  ([`main.gd:1164`](../../src/main.gd#L1164)) não é tocada. **Corrido, não deduzido**: dois campos novos
+  ([`main.gd:1198`](../../src/main.gd#L1198)) não é tocada. **Corrido, não deduzido**: dois campos novos
   sobre o mesmo mundo, mesmo `plantar_boot()` e 400 passos cada, devolvem **`iguais=16384/16384`** com a
   mesma assinatura `224975818` — §12 e o [`readback`](../evidence/vegetacao-habitat-30/readback.md).
 - **`Channel.COUNT` continua 3** ([`aether_field.gd:9`](../../src/world/aether_field.gd#L9)) e
@@ -318,7 +318,7 @@ capim **não tem id**. O que verificaria isso é uma corrida que chame `add` com
   porque não há id.
 - **A projeção do `TickJournal` não conhece a vegetação, e é isso que torna a cláusula de versão
   falsificável.** `record(clock.tick, world, aether, wolves)`
-  ([`main.gd:407-412`](../../src/main.gd#L407-L412)) recebe três objetos; um campo novo do campo de capim não
+  ([`main.gd:441-446`](../../src/main.gd#L441-L446)) recebe três objetos; um campo novo do campo de capim não
   entra no hash **por construção**, não por omissão. Consequência operacional escrita agora: a checagem
   `vegetacao_nao_escreve_o_mundo` é a que prova que nada vazou — ela asserciona `world.edits` inalterado ao
   longo de N passos com pastagem e boot rodando, `block_changed` **sem emissão nova** desta perna, e
@@ -335,13 +335,13 @@ capim **não tem id**. O que verificaria isso é uma corrida que chame `add` com
   ([`smoke_test.gd:10`](../../tests/smoke_test.gd#L10)) decide **geração**, não **vida**). O que se afirma é
   o antecedente estrutural, que é o que ela consegue falsificar: edits, emissões e canais.
 - **Quiesce: a fila da vegetação NÃO entra em `_settled()`.** A função
-  ([`main.gd:1360-1365`](../../src/main.gd#L1360-L1365)) pergunta as três filas cujo conteúdo **chega ao
+  ([`main.gd:1432-1437`](../../src/main.gd#L1432-L1437)) pergunta as três filas cujo conteúdo **chega ao
   disco** — areia, grãos em voo e `water_sim.stats()["queued"]` — e a promessa é "o disco não vê estado em
   movimento" (`no_disco=6 fantasma_no_disco=0`, da 17; `agua_no_disco`, da 26). Nada do campo de capim vai
   ao disco: `clear()` + `plantar_boot()` o reconstituem pela semente no load, que é exatamente a razão
   declarada pelo rascunho no `clear()` dele, espelhando [`water_sim.gd:240`](../../src/world/water_sim.gd#L240).
   Acrescentar uma quarta condição a `_settled()` seria **mudar `quiet` sem nada a esperar dela** — e
-  `_settled()` é lida pelo `settle_block_updates` ([`main.gd:1345`](../../src/main.gd#L1345)) que decide o
+  `_settled()` é lida pelo `settle_block_updates` ([`main.gd:1417`](../../src/main.gd#L1417)) que decide o
   save. Fica declarado como não-fazer, não como pendência.
 
 ## 7. O gate: runner próprio, **doze** checagens de gate, censo **20 medido**
@@ -788,7 +788,7 @@ não vê-lo.
 
 **#204 — as réguas de geometria e de frame da casa são do mesher, não da cena: um `MultiMesh` é invisível a
 todas elas.** Medido nesta árvore: [`triangle_count()`](../../src/world/voxel_world.gd#L1097) percorre
-`chunks` e nada mais; [`diagnostics()["triangles"]`](../../src/main.gd#L1381) é essa função;
+`chunks` e nada mais; [`diagnostics()["triangles"]`](../../src/main.gd#L1453) é essa função;
 [`REF_TRIANGLES = 219696`](../../tests/af_bakeoff.gd#L73) e
 [`"agua nao muda a malha"`](../../tests/smoke_test.gd#L649) a comparam consigo mesma;
 [`MESH_FRAME_BUDGET_US`](../../src/world/voxel_world.gd#L55) tem **duas** guardas, ambas dentro de
@@ -1333,7 +1333,7 @@ mais o `VALIDO` do diário (**10** por bateria, **20** nas duas, `VOID` **0**), 
 dez passos tem **5 bytes** — só o BOM. Os dois que carregam o par de ruído de quit são `suite` e `audio`
 (`12 ObjectDB instances were leaked at exit` / `6 resources still in use`), e o número não é desta perna: a
 base selada da 29 tem o **mesmo par no mesmo passo**
-([`../agua-realista-29/p29_suite.err`](../agua-realista-29/p29_suite.err)), a suíte das duas baterias dá
+([`docs/evidence/agua-realista-29/p29_suite.err`](../evidence/agua-realista-29/p29_suite.err)), a suíte das duas baterias dá
 **12 / 6** com a branch inteira montada, e o runner da vegetação — que também instancia a `main.tscn` real,
 com o estado e os quatro `MultiMeshInstance3D` vivos — fecha com **5 bytes**. O par já está registrado no
 status da casa como achado **medido e não atribuído**. O que **oscilou** entre janelas foi o `audio`:

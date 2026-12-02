@@ -49,37 +49,37 @@ Recorte que a premissa **não** cobre, e que a frase "colocar os lobos em tocas"
 ### 2.1 O mapa e o círculo
 
 - **Área útil.** O mundo é 128 × 128 m = **16 384 m²** (`voxel_config.gd:9-11`, `:19-24`). O
-  sorteio de lar clampa o ponto para `6 … W-6` ([`main.gd:840-841`](../../src/main.gd#L840-L841)),
+  sorteio de lar clampa o ponto para `6 … W-6` ([`main.gd:874-875`](../../src/main.gd#L874-L875)),
   ou seja, **116 × 116 = 13 456 m²** de alvo possível; a ronda clampa para `4 … W-4`
   ([`wolf.gd:615-616`](../../src/entities/wolf.gd#L615-L616)).
 - **O jogador acorda no centro.** `spawn_point()` devolve `(64, y, 64)`
-  ([`main.gd:318-321`](../../src/main.gd#L318-L321)) e `_ready` põe o jogador ali antes do sorteio
-  ([`main.gd:174`](../../src/main.gd#L174): `player.setup(world, spawn_point())`) e o sorteio da
-  matilha só vem depois ([`main.gd:253`](../../src/main.gd#L253): `_spawn_wolves(WOLF_COUNT)`).
+  ([`main.gd:344-347`](../../src/main.gd#L344-L347)) e `_ready` põe o jogador ali antes do sorteio
+  ([`main.gd:181`](../../src/main.gd#L181): `player.setup(world, spawn_point())`) e o sorteio da
+  matilha só vem depois ([`main.gd:269`](../../src/main.gd#L269): `_spawn_wolves(WOLF_COUNT)`).
 - **A banda do primeiro lobo** é 16–46, 46–70 ou 70–`_band_edge` m do jogador
-  ([`main.gd:577`](../../src/main.gd#L577), tentativas em
-  [`:822-824`](../../src/main.gd#L822-L824)); com o jogador no centro, `_band_edge` devolve
-  `sqrt(58² + 58²) = 82,0` m ([`main.gd:800-803`](../../src/main.gd#L800-L803)).
+  ([`main.gd:611`](../../src/main.gd#L611), tentativas em
+  [`:856-858`](../../src/main.gd#L856-L858)); com o jogador no centro, `_band_edge` devolve
+  `sqrt(58² + 58²) = 82,0` m ([`main.gd:834-837`](../../src/main.gd#L834-L837)).
 - **Os outros quatro não usam banda nenhuma: usam a mordaca.** Na arvore que a pauta leu
-  (`99d1167`), `_spawn_wolves` pedia o lar com `near = _pack_leash()` (`99d1167:src/main.gd:328`)
+  (`99d1167`), `_spawn_wolves` pedia o lar com `near = _pack_leash()` (`99d1167:src/main.gd:354`)
   e `_pack_leash()` devolvia o **lar do primeiro lobo vivo** — não um por lobo, não rotativo
-  (`99d1167:src/main.gd:501-505`). Hoje a ancora é o centro da toca, e quando `near` existe a tentativa é
-  o anel **4–18 m** dele ([`main.gd:803`](../../src/main.gd#L803), `PACK_LEASH = 18.0` em
-  [`:586`](../../src/main.gd#L586)), e as bandas do jogador só entram se as 24 tentativas da
-  mordaca se esgotarem (`SPAWN_ATTEMPTS = 24` em [`:578`](../../src/main.gd#L578), laço em
-  [`:836`](../../src/main.gd#L836)).
+  (`99d1167:src/main.gd:535-539`). Hoje a ancora é o centro da toca, e quando `near` existe a tentativa é
+  o anel **4–18 m** dele ([`main.gd:837`](../../src/main.gd#L837), `PACK_LEASH = 18.0` em
+  [`:620`](../../src/main.gd#L620)), e as bandas do jogador só entram se as 24 tentativas da
+  mordaca se esgotarem (`SPAWN_ATTEMPTS = 24` em [`:612`](../../src/main.gd#L612), laço em
+  [`:870`](../../src/main.gd#L870)).
   Consequência aritmética, **derivada das constantes, não medida**: os cinco lares do boot cabem
   num disco de raio 18 m em torno do lar do lobo 0 — **1 018 m²**, 7,6 % da área útil e 6,2 % do
   mapa. A distância máxima possível entre dois lares do boot é 36 m.
 - **O parto não espalha: adensa.** `_born_from` ancora o ponto no **ponto médio dos dois lares**
-  ([`main.gd:543`](../../src/main.gd#L543)) e a âncora entra pela mesma mordaca de 4–18 m
-  ([`main.gd:803`](../../src/main.gd#L803)). Com dois adultos a ≤ 36 m um do outro, o médio está
+  ([`main.gd:577`](../../src/main.gd#L577)) e a âncora entra pela mesma mordaca de 4–18 m
+  ([`main.gd:837`](../../src/main.gd#L837)). Com dois adultos a ≤ 36 m um do outro, o médio está
   dentro do mesmo disco; cada geração pode correr o lar ≤ 18 m, e nada no código ancora um lar a
   um **lugar**.
 - **A reposição também não espalha.** A fila de 45 s ([`main.gd:30`](../../src/main.gd#L30),
-  esvaziada em [`:349-362`](../../src/main.gd#L349-L362), `respawn` enfileirado na recusa em
-  [`:432`](../../src/main.gd#L432) e na recolha de cadáver em
-  [`:998`](../../src/main.gd#L998)) chama `_spawn_wolves(1)`, que de novo ancora no **primeiro
+  esvaziada em [`:375-388`](../../src/main.gd#L375-L388), `respawn` enfileirado na recusa em
+  [`:466`](../../src/main.gd#L466) e na recolha de cadáver em
+  [`:1032`](../../src/main.gd#L1032)) chama `_spawn_wolves(1)`, que de novo ancora no **primeiro
   vivo**. Um elemento da fila é um número (`RESPAWN_DELAY`), não um par `(toca, atraso)`: hoje a
   fila não tem como dizer **de onde** veio a vaga.
 - **A ronda é em torno do baricentro do que o lobo lê**, e não do seu lar: `_leaf_wander`
@@ -94,15 +94,15 @@ Recorte que a premissa **não** cobre, e que a frase "colocar os lobos em tocas"
 ### 2.2 A coesão já sabe separar — é o sorteio que não deixa
 
 - `PACK_COHESION_RADIUS = 24.0` ([`main.gd:39`](../../src/main.gd#L39)) é o que faz dois lobos se
-  lerem, e `_rebuild_packs()` ([`main.gd:959-983`](../../src/main.gd#L959-L983)) já monta um grafo
+  lerem, e `_rebuild_packs()` ([`main.gd:993-1017`](../../src/main.gd#L993-L1017)) já monta um grafo
   **por distância**, uma passada por passo, sem alocar por leitura
-  ([`main.gd:928-931`](../../src/main.gd#L928-L931), [`:964-983`](../../src/main.gd#L964-L983)).
+  ([`main.gd:962-965`](../../src/main.gd#L962-L965), [`:998-1017`](../../src/main.gd#L998-L1017)).
   Isto significa que **não existe código de "grupo" a escrever**: se os lares ficarem a mais de
   24 m, os componentes se separam sozinhos, e a ronda de cada um passa a ser o baricentro do seu
   próprio componente — a propriedade da perna 10 sobrevive intacta, só muda a quem ela se aplica.
 - **`pack_pairs` não é aresta de coesão** — é **par testado**: o contador incrementa em
-  [`main.gd:951`](../../src/main.gd#L951), **antes** do teste de raio em
-  [`:952`](../../src/main.gd#L952). Com 5 vivos ele é sempre C(5,2) = 10 e com 12 é sempre 66.
+  [`main.gd:985`](../../src/main.gd#L985), **antes** do teste de raio em
+  [`:986`](../../src/main.gd#L986). Com 5 vivos ele é sempre C(5,2) = 10 e com 12 é sempre 66.
   A asserção `pack_pairs == n*(n-1)/2` da suíte
   ([`smoke_test.gd:388-393`](../../tests/smoke_test.gd#L388-L393)) é, portanto, **verdade
   aritmética**: o que decide aquela linha hoje é o `biggest >= 2` (o maior `_pack` lido), não o
@@ -114,9 +114,9 @@ Recorte que a premissa **não** cobre, e que a frase "colocar os lobos em tocas"
 `grep -i` por `toca`, `\bden\b`, `dens`, `DEN_`, `home_of`, `pack_id`, `_den` sobre `src/` e
 `tests/` (`.gd`): **zero** ocorrências do conceito. Os hits são a palavra "tocando/toca" em
 comentário (`llm_server_host.gd:4`, `audio_director.gd:179`, `player.gd:588`), `TREE_DENSITY` /
-`BOULDER_DENSITY` (`world_gen.gd:10-11`, `:236`, `:238`) e `fog_density` (`main.gd:1003`). Não há:
+`BOULDER_DENSITY` (`world_gen.gd:10-11`, `:236`, `:238`) e `fog_density` (`main.gd:1037`). Não há:
 lista de tocas, campo `den` no lobo, chave no save, contador de componentes em `diagnostics()`
-([`main.gd:1262-1306`](../../src/main.gd#L1262-L1306) tem `wolves`, `wolves_alive`, `pack_pairs`,
+([`main.gd:1304-1348`](../../src/main.gd#L1304-L1348) tem `wolves`, `wolves_alive`, `pack_pairs`,
 `pending_respawns`, `census_cap`, `load_created`, `load_retired`, `census_refusals`, `births` —
 nenhum deles diz **onde** a matilha está), nem predicado de distância mínima entre lares de grupos
 diferentes.
@@ -125,9 +125,9 @@ diferentes.
 
 | Promessa já verde | Onde | O que a 16 faz com ela |
 |---|---|---|
-| "lar do boot fora da distância segura e da visada" | [`aether_reactions_test.gd:3235-3238`](../../tests/aether_reactions_test.gd#L3235-L3238) | **mantida**: cada toca nova passa pelo mesmo `_spawn_point_ok` (`main.gd:730-735`) |
+| "lar do boot fora da distância segura e da visada" | [`aether_reactions_test.gd:3235-3238`](../../tests/aether_reactions_test.gd#L3235-L3238) | **mantida**: cada toca nova passa pelo mesmo `_spawn_point_ok` (`main.gd:764-769`) |
 | "lobo reposto nasce fora da distancia segura e da visada" | [`:3418-3421`](../../tests/aether_reactions_test.gd#L3418-L3421) | mantida, e ganha a cláusula de **qual** toca |
-| "lares do spawn real em colunas diferentes, censo fechado pela fila" | [`:2951-2955`](../../tests/aether_reactions_test.gd#L2951-L2955) | mantida: coluna distinta continua exigida (`_home_columns`, `main.gd:507-511`) |
+| "lares do spawn real em colunas diferentes, censo fechado pela fila" | [`:2951-2955`](../../tests/aether_reactions_test.gd#L2951-L2955) | mantida: coluna distinta continua exigida (`_home_columns`, `main.gd:541-545`) |
 | "censo do boot fecha a conta: o que nao nasce volta para a fila" | [`:3388-3390`](../../tests/aether_reactions_test.gd#L3388-L3390) | mantida, e a fila passa a carregar a toca |
 | ronda de lobo único idêntica à fórmula anterior | [`:2198-2202`](../../tests/aether_reactions_test.gd#L2198-L2202) | **intacta apenas no braço A** (§3.4): ela replay-a `_pick_wander(home, …)`, e `home` continua sendo o lar do lobo |
 | `ronda_centro_e_baricentro_e_nao_o_lar_do_lobo` | [`:2256-2258`](../../tests/aether_reactions_test.gd#L2256-L2258) | **intacta apenas no braço A**; o braço B re-derive esta linha e a de cima, e isso é custo declarado, não surpresa |
@@ -139,7 +139,7 @@ diferentes.
 ### 3.1 Dono do estado
 
 A toca é **lugar registrado pela sessão**, não etiqueta do lobo. O dono é `main.gd`, pelo mesmo
-motivo declarado na perna 11 ([`main.gd:517-518`](../../src/main.gd#L517-L518)): `wolves`,
+motivo declarado na perna 11 ([`main.gd:551-552`](../../src/main.gd#L551-L552)): `wolves`,
 `_next_identity` e `_home_columns()` já têm um dono só. A peça nova é `var _dens: Array` (uma
 entrada por toca, com o centro em metros e a coluna que a ocupa), construída no sorteio e lida no
 sorteio. O lobo ganha **um** campo de leitura — `den: int`, o índice da toca — porque a reposição
@@ -154,18 +154,18 @@ com default explícito (fase/idade/`mate_cd`, [`:1407-1415`](../../src/entities/
    boot escolhe 3** porque com `WOLF_COUNT` = 5 ( [`main.gd:9`](../../src/main.gd#L9)) a
    distribuição 2/2/1 é a menor que faz um componente ter dois membros e ainda deixar sobra.
    Fundar mais que `DEN_COUNT` é recusado e **contado**, não silencioso (mesma régua da recusa de
-   censo, [`main.gd:531-535`](../../src/main.gd#L531-L535)).
+   censo, [`main.gd:565-569`](../../src/main.gd#L565-L569)).
 2. **Fundar** usa as bandas que já existem, em torno do jogador **no instante do boot**, e acrescenta
    um portão: ≥ `DEN_MIN_DIST` do centro de **toda** toca já fundada. Os portões velhos
    (`SAFE_SPAWN_DIST`, visada, coluna ocupada, seco, volume livre) continuam os mesmos e na mesma
-   ordem ([`main.gd:842-861`](../../src/main.gd#L842-L861)).
+   ordem ([`main.gd:876-895`](../../src/main.gd#L876-L895)).
 3. **Entrar** usa a mordaca de sempre, com a âncora trocada de "primeiro vivo" para "centro da
-   toca escolhida", e o anel 4–18 m ([`main.gd:803`](../../src/main.gd#L803)) não muda de valor.
+   toca escolhida", e o anel 4–18 m ([`main.gd:837`](../../src/main.gd#L837)) não muda de valor.
 4. **Escolher a toca** é determinístico e sem sorteio novo: a mais vazia (menor número de membros
    vivos), desempate por índice menor. Isto é o que mantém a equivalência lote/um-a-um do
    `simulation_rng_test` (§2.4), porque a função é do estado vivo, não da sequência de `randf`.
 5. A toca **não segue o jogador**: fundada, fica. É o corte com o comportamento atual, que
-   refaz a banda em torno de `player.position3()` a cada recusa ([`main.gd:817`](../../src/main.gd#L817)).
+   refaz a banda em torno de `player.position3()` a cada recusa ([`main.gd:851`](../../src/main.gd#L851)).
 6. `DEN_MIN_DIST`: o valor sai **medido** nesta perna, com o arco derivado antes do código — para
    dois corpos não se lerem é preciso > `PACK_COHESION_RADIUS` = 24 m, e para dois *componentes*
    não se fundirem é preciso mais, porque o corpo anda até 22 m do baricentro
@@ -176,14 +176,14 @@ com default explícito (fase/idade/`mate_cd`, [`:1407-1415`](../../src/entities/
 
 ### 3.3 Pertença nos três caminhos que põem bicho no mundo
 
-- **Sorteio** ([`main.gd:415-438`](../../src/main.gd#L415-L438)): a primeira `DEN_COUNT` crias
+- **Sorteio** ([`main.gd:449-472`](../../src/main.gd#L449-L472)): a primeira `DEN_COUNT` crias
   fundam; o resto entra.
-- **Fila** ([`main.gd:349-362`](../../src/main.gd#L349-L362), `:427`, `:993`): o elemento da fila
+- **Fila** ([`main.gd:375-388`](../../src/main.gd#L375-L388), `:461`, `:1027`): o elemento da fila
   passa a carregar a **toca de quem morreu**, e a reposição entra nela. Hoje a fila é uma lista de
   floats; é a mudança que faz "a toca que perdeu" existir. O `.size()` lido por
-  `pending_respawns` ([`:1275`](../../src/main.gd#L1275)) e por
+  `pending_respawns` ([`:1317`](../../src/main.gd#L1317)) e por
   `simulation_rng_test.gd:104` não muda de significado.
-- **Parto** ([`main.gd:528-561`](../../src/main.gd#L528-L561)): a cria herda a toca do adulto de
+- **Parto** ([`main.gd:562-595`](../../src/main.gd#L562-L595)): a cria herda a toca do adulto de
   **identidade menor** — o mesmo desempate por identidade que a ronda já usa para ordenar
   assentos ([`wolf.gd:643-648`](../../src/entities/wolf.gd#L643-L648)) — e o âncora deixa de ser o
   ponto médio dos dois lares, porque um casal de tocas diferentes produzia um lar **fora de
@@ -209,25 +209,25 @@ A casa decide: **A primeiro**, e o número que escolhe entre os dois é impresso
 
 ### 3.5 O que sai em observabilidade
 
-`diagnostics()` ([`main.gd:1368-1422`](../../src/main.gd#L1368-L1422)) ganha três números, todos
+`diagnostics()` ([`main.gd:1440-1501`](../../src/main.gd#L1440-L1501)) ganha três números, todos
 derivados do que já existe, nenhum no caminho quente: `dens` (toca fundada), `den_components`
 (componentes conexos do grafo lido) e `den_min_dist` (menor distância centro-a-centro). O F3 não
 chama `diagnostics()` por frame — ele lê `clock.*` direto
-([`hud.gd:258`](../../src/ui/hud.gd#L258)) e a linha por lobo vem do roster
-([`main.gd:902`](../../src/main.gd#L902)) — então a conta roda quando o diagnóstico é pedido, e o
-`stats_line()` ([`main.gd:1293-1297`](../../src/main.gd#L1293-L1297)) ganha a toca de cada lobo na
+([`hud.gd:262`](../../src/ui/hud.gd#L262)) e a linha por lobo vem do roster
+([`main.gd:936`](../../src/main.gd#L936)) — então a conta roda quando o diagnóstico é pedido, e o
+`stats_line()` ([`main.gd:1335-1339`](../../src/main.gd#L1335-L1339)) ganha a toca de cada lobo na
 linha que já imprime por bicho.
 
 ## 4. Custo — as quatro perguntas
 
 - **Roda por frame, por tick ou às vezes?** Colocação: **às vezes** — cinco no boot
-  ([`main.gd:253`](../../src/main.gd#L253)), um por fila de 45 s
-  ([`:349-362`](../../src/main.gd#L349-L362)) e um por parto com cadência de 1 s e cooldown de
-  300 s por par ([`main.gd:612`](../../src/main.gd#L612), [`:610`](../../src/main.gd#L610)). O
+  ([`main.gd:269`](../../src/main.gd#L269)), um por fila de 45 s
+  ([`:375-388`](../../src/main.gd#L375-L388)) e um por parto com cadência de 1 s e cooldown de
+  300 s por par ([`main.gd:646`](../../src/main.gd#L646), [`:644`](../../src/main.gd#L644)). O
   `O(tries × 24)` pior caso já é o de hoje; a portada nova (`≥ DEN_MIN_DIST` de toda toca) custa
   `≤ 3` contas de distância por tentativa, no caminho raro. Nada entra em `_sim_tick` nem em
   `_physics_process`. Pertença: uma atribuição no `_make_wolf`
-  ([`main.gd:455-473`](../../src/main.gd#L455-L473)). O grafo já é reconstruído por passo e sua
+  ([`main.gd:489-507`](../../src/main.gd#L489-L507)). O grafo já é reconstruído por passo e sua
   complexidade não muda (`≤ 66` pares com `CENSUS_CAP` = 12).
 - **Quantas entidades são alcançadas?** ≤ 12 lobos vivos e ≤ 3 tocas. Componentes: `O(n +
   arestas)` sobre buffers que já existem, **dentro de `diagnostics()`** — não por tick.
@@ -269,7 +269,7 @@ godot --headless --path . tests/smoke_test.tscn
    "cinco lares espalhados que nunca foram território" (dossiê 10 §3.2), só que do outro lado.
 3. **`cada_toca_e_um_lugar_valido`** — todo centro de toca passa por `_volume_clear` + coluna
    seca + `_spawn_point_ok` e nenhum dois centros partilham coluna
-   ([`main.gd:842-854`](../../src/main.gd#L842-L854), [`:789-794`](../../src/main.gd#L789-L794)).
+   ([`main.gd:876-888`](../../src/main.gd#L876-L888), [`:823-828`](../../src/main.gd#L823-L828)).
 4. **`reposicao_volta_para_a_toca_perdida`** — mata um lobo da toca 2, esvazia a fila pela
    transição real (cadáver 1 s + 45 s, `:265-274` e `:674-684`, passos dados pelo `_sim_tick`
    como em [`aether_reactions_test.gd:3241-3248`](../../tests/aether_reactions_test.gd#L3241-L3248))
@@ -291,7 +291,7 @@ godot --headless --path . tests/smoke_test.tscn
    palco marca **todas** as colunas da caixa útil (116 × 116 ≈ 13 456 entradas, num fixture de
    teste, não no jogo) e exige `recusados == 8` com `soma(motivos) == tries × SPAWN_ATTEMPTS × 8`.
    Para `motivos` ser lido em número — hoje ele só é **interpolado na string impressa**
-   ([`main.gd:825`](../../src/main.gd#L825), `:644-646`) — o dicionário de recusa devolve a chave
+   ([`main.gd:859`](../../src/main.gd#L859), `:678-680`) — o dicionário de recusa devolve a chave
    `motivos`. A asserção `violacoes == 0` de
    [`:2976-2978`](../../tests/aether_reactions_test.gd#L2976-L2978) deixa de ser a única palavra.
 9. **`toca_sobrevive_ao_save`** — save com três tocas → load devolve `den` e centros; e um save
@@ -321,7 +321,7 @@ godot --headless --path . tests/smoke_test.tscn
   lobo **lê** decide a ronda (dossiê 10); a toca entra como **lugar**, e a pertença só muda o que
   o sorteio e o parto escrevem. Se aparecer um `if den == 2` em `wolf.gd`, o lote está errado.
 - **Nenhum aviso na tela sobre tocas.** A perna 14 tirou os dois letreiros de criatura
-  ([`main.gd:354-358`](../../src/main.gd#L354-L358)) e a regra continua: o jogador acha a matilha
+  ([`main.gd:380-384`](../../src/main.gd#L380-L384)) e a regra continua: o jogador acha a matilha
   pelos rastros. A fala de fundação é log de headless (`print`), não `hud.show_message`.
 - **Não subir `Channel.COUNT` nem `FORMAT_VERSION`** para "registrar a toca no Éter". Parentesco e
   pertença por canal é a decisão de versão do dossiê 13, e ela está guardada atrás do segundo
@@ -366,7 +366,7 @@ assumiu a 16 ou a 11 como donas — a 11 pousou sem mexer em `_spawn_home_point`
 esta perna, pelo §5.8.
 
 Fica aberto, e é novo, lido aqui: **furo #21** — `pack_pairs` conta **pares testados**
-([`main.gd:951`](../../src/main.gd#L951)) e não arestas aceitas, então a asserção
+([`main.gd:985`](../../src/main.gd#L985)) e não arestas aceitas, então a asserção
 `pack_pairs == n(n-1)/2` de [`smoke_test.gd:461`](../../tests/smoke_test.gd#L461) (358 na árvore da
 leitura) não decide nada
 sobre coesão; o que decide é o `biggest >= 2` da mesma linha. O §5 fecha isso com um número de
@@ -384,10 +384,10 @@ pousar, e nada aqui deve ser lido como se tivesse consertado.
   ([`wolf.gd:1006-1008`](../../src/entities/wolf.gd#L1006-L1008)). Prometer "ele volta para a toca
   dormir" seria escrever um comportamento sem comprador nenhum de §5.
 - **"vi um lobo só" como sorte de semente**: não é. O círculo de 18 m é consequência de duas
-  constantes ([`main.gd:803`](../../src/main.gd#L803), [`:581-585`](../../src/main.gd#L581-L585)),
+  constantes ([`main.gd:837`](../../src/main.gd#L837), [`:615-619`](../../src/main.gd#L615-L619)),
   e vale para toda semente; a semente muda **onde** é o círculo, nunca o tamanho dele. Isso é o que
   a checagem 1 pode exigir sem depender de sorte.
 - **"colocar os lobos longe do jogador" como o pedido**: longe é a perna 14 e já está gateado
   (`SAFE_SPAWN_DIST` + visada). O que a 16 acrescenta é **entre eles**, e o portão novo não pode
   comprar segurança: cada toca continua passando pelo predicado do jogador inteiro
-  ([`main.gd:789-794`](../../src/main.gd#L789-L794)).
+  ([`main.gd:823-828`](../../src/main.gd#L823-L828)).

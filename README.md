@@ -485,8 +485,8 @@ Quem cai é o que o registro marca com gravidade (`BlockDefs.has_gravity()`, hoj
 **ao lado** de uma parede, não em cima dela, e a célula de pouso vem do **apoio** lido no mundo,
 não da altura do próprio corpo. Uma pilha de N grãos leva N ticks para assentar, em ordem Y
 decrescente. Salvar no meio de uma cascata é seguro: `settle_block_updates()`
-([`main.gd:1345`](src/main.gd#L1345)) drena a fila e os grãos em voo antes de escrever o disco,
-e o load limpa o estado transitório ([`main.gd:1190`](src/main.gd#L1190)) — o save nunca grava um
+([`main.gd:1417`](src/main.gd#L1417)) drena a fila e os grãos em voo antes de escrever o disco,
+e o load limpa o estado transitório ([`main.gd:1224`](src/main.gd#L1224)) — o save nunca grava um
 bloco fantasma.
 
 O gate é um runner próprio, do tamanho dos demais:

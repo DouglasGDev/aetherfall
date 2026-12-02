@@ -32,11 +32,11 @@ este item (h), não pelo script de re-derivação.
 | "o desemperto atual termina em desvio geométrico e nunca em escavação" | **Já não.** Era o estado que a perna 19 deixou — o pulo de degrau com `STEP_JUMP 7,6` ([wolf.gd:101](../../src/entities/wolf.gd#L101)) e o discriminador `body.can_step_over(want)` (chamado em [`:1257`](../../src/entities/wolf.gd#L1257), predicado em [voxel_body.gd:176-181](../../src/entities/voxel_body.gd#L176-L181)) — e o item (b) deste lote escreveu o terceiro ramo do mesmo `if`: `elif not degrau: _dig_arm()` ([wolf.gd:1260-1266](../../src/entities/wolf.gd#L1260-L1266)). Escada de três degraus: desvia, sobe, **cava** — e o `degrau` é uma pergunta só, não duas |
 | "a árvore tem `Selector[flee, hunt, sniff, patrol]`" | Confere, mesma linha: [wolf.gd:452-453](../../src/entities/wolf.gd#L452-L453), com os 400 µs do `SubtreeGuard` |
 | `_leaf_investigate` `571-609` e `_scent_ground_y` `1037-1041` | Conferem por conteúdo, não só por faixa (re-derivadas na árvore da perna 16, que acrescentou linhas ao arquivo: eram `499-527` e `928-936`): o estado parado é `_move_target = body.feet_pos` / `_speed = 0,0` ([`:586-587`](../../src/entities/wolf.gd#L586-L587)) e o chão vem da varredura **para baixo** na coluna da célula ([`:1026-1029`](../../src/entities/wolf.gd#L1026-L1029)) |
-| "WORK é assinatura exclusiva do jogador" | **Quebrada de propósito pelo item (d)** — e era **esta** página que decidia a quebra, como o §3.3.(i) do dossiê 10 registrou ([`docs/planos/10-alcateia-rutinas.md`](10-alcateia-rutinas.md)). O imprint do `acted` do `Player` continua onde estava ([main.gd:1038-1043](../../src/main.gd#L1038-L1043)); agora existe um segundo, o da pata: `_imprint(..., Channel.WORK, DIG_WORK)` em [wolf.gd:1209](../../src/entities/wolf.gd#L1209), com `DIG_WORK := 0,42` em [`:138`](../../src/entities/wolf.gd#L138) — **o mesmo número** do `break` do jogador ([main.gd:1041](../../src/main.gd#L1041)), sem canal novo e sem valor próprio. A checagem 3 mediu os dois braços: `pata=0,420000 jogador=0,420000`, mesma célula de Éter, `canal=work`, `forca=0,147000` e o mesmo `intent` no passo seguinte dos dois lados — **a curva de utilidade não distingue a origem**, que é exatamente o que "o outro predador está trabalhando aqui" pedia |
+| "WORK é assinatura exclusiva do jogador" | **Quebrada de propósito pelo item (d)** — e era **esta** página que decidia a quebra, como o §3.3.(i) do dossiê 10 registrou ([`docs/planos/10-alcateia-rutinas.md`](10-alcateia-rutinas.md)). O imprint do `acted` do `Player` continua onde estava ([main.gd:1072-1077](../../src/main.gd#L1072-L1077)); agora existe um segundo, o da pata: `_imprint(..., Channel.WORK, DIG_WORK)` em [wolf.gd:1209](../../src/entities/wolf.gd#L1209), com `DIG_WORK := 0,42` em [`:138`](../../src/entities/wolf.gd#L138) — **o mesmo número** do `break` do jogador ([main.gd:1075](../../src/main.gd#L1075)), sem canal novo e sem valor próprio. A checagem 3 mediu os dois braços: `pata=0,420000 jogador=0,420000`, mesma célula de Éter, `canal=work`, `forca=0,147000` e o mesmo `intent` no passo seguinte dos dois lados — **a curva de utilidade não distingue a origem**, que é exatamente o que "o outro predador está trabalhando aqui" pedia |
 | "o imprint do lobo" (não existia como caminho nomeado) | Hoje existe e já tem viés de bioma: `_imprint` do lobo ([wolf.gd:419-421](../../src/entities/wolf.gd#L419-L421), legado da perna 09), com o comentário **já escrito** de que "cavar nao troca o clima da coluna" ([`:417-418`](../../src/entities/wolf.gd#L417-L418)). O WORK do bicho usa esse caminho, não um novo |
 | "5 lobos (12 com o censo do dossiê 11)" | O censo variável pousou: `CENSUS_CAP := 12` ([main.gd:18](../../src/main.gd#L18)) e idade/fase andam no relógio da sessão dentro do `sim_step` ([wolf.gd:899-904](../../src/entities/wolf.gd#L899-L904)). **Isso muda quem cava**: um filhote na fase 0 mede 0,45 do corpo adulto ([`:89`](../../src/entities/wolf.gd#L89), `DIMS` adulto em [`:96`](../../src/entities/wolf.gd#L96)) e o alcance do degrau é derivado de `dims` ([voxel_body.gd:163](../../src/entities/voxel_body.gd#L163)) — o §3.2 decide por quem o predicado fala |
-| "`record := true` por decisão explícita" | Continua a decisão, mas as linhas do save mudaram: a lista é gravada em [main.gd:1121-1123](../../src/main.gd#L1121-L1123) com a chave `"edits"` em [`:1140`](../../src/main.gd#L1140) e reaplicada no load em [`:1182-1185`](../../src/main.gd#L1182-L1185) |
-| (nada sobre bancadas) | As bancadas do jogador são uma **lista derivada do mundo** alimentada só pelos sinais do `Player` ([main.gd:199-200](../../src/main.gd#L199-L200), [`:1046-1055`](../../src/main.gd#L1046-L1055), lida por `bench_positions()` [`:1059-1060`](../../src/main.gd#L1059-L1060)) e só se reconstrói no load ([`:1286-1290`](../../src/main.gd#L1286-L1290), chamado em [`:1213`](../../src/main.gd#L1213)). Um lobo removendo uma bancada deixaria a lista apontando para ar na sessão viva — é o **furo #22**, e o §3.2 o fecha por construção |
+| "`record := true` por decisão explícita" | Continua a decisão, mas as linhas do save mudaram: a lista é gravada em [main.gd:1155-1157](../../src/main.gd#L1155-L1157) com a chave `"edits"` em [`:1174`](../../src/main.gd#L1174) e reaplicada no load em [`:1216-1219`](../../src/main.gd#L1216-L1219) |
+| (nada sobre bancadas) | As bancadas do jogador são uma **lista derivada do mundo** alimentada só pelos sinais do `Player` ([main.gd:212-213](../../src/main.gd#L212-L213), [`:1080-1089`](../../src/main.gd#L1080-L1089), lida por `bench_positions()` [`:1093-1094`](../../src/main.gd#L1093-L1094)) e só se reconstrói no load ([`:1328-1332`](../../src/main.gd#L1328-L1332), chamado em [`:1255`](../../src/main.gd#L1255)). Um lobo removendo uma bancada deixaria a lista apontando para ar na sessão viva — é o **furo #22**, e o §3.2 o fecha por construção |
 | (nada sobre o journal) | As edições **entram** na projeção do hash: `world.edits.keys()` ordenados ([tick_journal.gd:17](../../src/persistence/tick_journal.gd#L17), gravados em [`:21`](../../src/persistence/tick_journal.gd#L21)) e `wolf.intent` também ([`:35`](../../src/persistence/tick_journal.gd#L35)). Uma corrida com cavar **não** reproduz os hashes publicados — §6 |
 
 ## 1. Premissa nomeada
@@ -94,7 +94,7 @@ mineracao == dureza", "lavra entrou no inventario como drop"). **Mexer nisso é 
   em [`_dig_ok`](../../src/entities/wolf.gd#L1077-L1078).
 - **O caminho do WORK era do jogador, e este lote abriu um segundo.** O sinal `acted` do `Player`
   imprime WORK 0,42 (quebra) e 0,20 (coloca) em
-  [main.gd:1038-1043](../../src/main.gd#L1038-L1043), e os cenários `_test_work_approach`
+  [main.gd:1072-1077](../../src/main.gd#L1072-L1077), e os cenários `_test_work_approach`
   ([aether_reactions_test.gd:422](../../tests/aether_reactions_test.gd#L422)) e `_test_work_cycle`
   ([`:540`](../../tests/aether_reactions_test.gd#L540)) usam isso como premissa. A pata imprime pelo
   **mesmo** valor e o **mesmo** caminho (`_imprint` da perna 09, com viés de bioma):
@@ -116,12 +116,12 @@ mineracao == dureza", "lavra entrou no inventario como drop"). **Mexer nisso é 
 - **O custo de cada voxel removido é a malharia, medida:** `set_block` → `_touch_chunks_of` → fila
   `_dirty`, consumida por [`process(p_frame_budget)`](../../src/world/voxel_world.gd#L784-L841) com
   `MESH_BUDGET := 2` chunks por frame ([main.gd:28](../../src/main.gd#L28), chamada em
-  [main.gd:415-416](../../src/main.gd#L415-L416)) — e desde o dossiê 24 o mesmo loop para também pelo
+  [main.gd:449-450](../../src/main.gd#L449-L450)) — e desde o dossiê 24 o mesmo loop para também pelo
   relógio (`MESH_FRAME_BUDGET_US`, [`voxel_world.gd:55`](../../src/world/voxel_world.gd#L55)), então o
   buraco da pata drena em mais frames com pior quadro menor. As duas leituras que o contrato publica: **64 chunks
   em ~6,5 s no boot** ([README.md:720-721](../../README.md#L720-L721); 4.640–4.886 ms nas cinco
   corridas históricas, [docs/melhorias-status.md:83](../../docs/melhorias-status.md#L83)) ≈ 102
-  ms/chunk, e o tempo do último lote no F3 ([`ultimo %.2f ms`](../../src/ui/hud.gd#L257-L259), lido de
+  ms/chunk, e o tempo do último lote no F3 ([`ultimo %.2f ms`](../../src/ui/hud.gd#L261-L263), lido de
   [`last_mesh_ms()`](../../src/world/voxel_world.gd#L1067)). Os dois números convivem porque o boot
   congela a janela, mas **a medição de um chunk sujo isolado já existe** desde o dossiê 07c: o carimbo
   posto em [`_mark`](../../src/world/voxel_world.gd#L1194-L1212) fecha em
@@ -176,7 +176,7 @@ recomeça depois dele, e isso é honesto porque o que sobrevive é o mundo, não
 
 O `sim_step` é **o** lugar, não o `_physics_process`: os timers de cadência já vivem ali
 ([`:878-886`](../../src/entities/wolf.gd#L878-L886)) e a regra da casa é que o que roda em `_sim_tick`
-divide os 50 ms com a matilha ([main.gd:356-358](../../src/main.gd#L356-L358),
+divide os 50 ms com a matilha ([main.gd:382-384](../../src/main.gd#L382-L384),
 [sim_clock.gd:32-39](../../src/core/sim_clock.gd#L32-L39)).
 
 ### 3.2 Duas razões para cavar, e só duas — com a lista de material e a cláusula de proveniência
@@ -193,8 +193,8 @@ trabalhos diferentes e nenhuma sobra: a lista diz o que uma pata remove (terra s
 que o que **alguém construiu** não é terra solta, mesmo quando é `DIRT` — um bloco colocado pelo
 jogador tem o id da lista, e sem a cláusula o lobo o desfaz. É também o que fecha o **furo #22**: uma
 bancada (`BENCH`) removida por um bicho deixaria `_benches` e `bench_positions()` apontando para ar até
-o próximo load ([main.gd:1046-1055](../../src/main.gd#L1046-L1055), [`:1059-1060`](../../src/main.gd#L1059-L1060),
-[`:1274-1278`](../../src/main.gd#L1274-L1278)). No código de hoje isso cabe em uma linha — `_dig_ok`
+o próximo load ([main.gd:1080-1089](../../src/main.gd#L1080-L1089), [`:1093-1094`](../../src/main.gd#L1093-L1094),
+[`:1316-1320`](../../src/main.gd#L1316-L1320)). No código de hoje isso cabe em uma linha — `_dig_ok`
 ([wolf.gd:1065-1066](../../src/entities/wolf.gd#L1065-L1066)), com a lista em
 [`DIG_MATERIALS`](../../src/entities/wolf.gd#L110-L115).
 
@@ -240,10 +240,10 @@ o próximo load ([main.gd:1046-1055](../../src/main.gd#L1046-L1055), [`:1059-106
 ### 3.3 `record = true`, por decisão explícita
 
 Escrever em `edits` significa que a cova **sobrevive ao save**
-([main.gd:1121-1123](../../src/main.gd#L1121-L1123) + a chave `"edits"` [`:1140`](../../src/main.gd#L1140),
-reaplicada no load [`:1182-1185`](../../src/main.gd#L1182-L1185)). O lote grava — é o mundo real do lobo, e
+([main.gd:1155-1157](../../src/main.gd#L1155-L1157) + a chave `"edits"` [`:1174`](../../src/main.gd#L1174),
+reaplicada no load [`:1216-1219`](../../src/main.gd#L1216-L1219)). O lote grava — é o mundo real do lobo, e
 um buraco que some no load é a mentira da vez — e imprime `edits.size()` no `diagnostics()`
-([main.gd:1372](../../src/main.gd#L1372), dentro do corpo [`:1368-1418`](../../src/main.gd#L1368-L1418)) para
+([main.gd:1444](../../src/main.gd#L1444), dentro do corpo [`:1440-1497`](../../src/main.gd#L1440-L1497)) para
 o crescimento do save ficar à vista. Consequência que o §5.8 cobra como número, não como adjetivo: a
 diferença de bytes do arquivo entre o mesmo cenário com e sem cavar.
 
@@ -275,7 +275,7 @@ nomeadas abaixo eram alvo e hoje são código.
 O imprint acontece **no lobo**, pelo caminho que já existe
 ([`_imprint`](../../src/entities/wolf.gd#L419-L421) → `aether.imprint` com o viés de bioma), com o
 mesmo valor da lavra do jogador: `DIG_WORK := 0,42` ([wolf.gd:138](../../src/entities/wolf.gd#L138)),
-lido do `_on_acted("break")` ([main.gd:1041](../../src/main.gd#L1041)). A checagem A/B do §5.3 **existe** e
+lido do `_on_acted("break")` ([main.gd:1075](../../src/main.gd#L1075)). A checagem A/B do §5.3 **existe** e
 foi escrita antes de a folha de cavar ficar verde, como este § exigia: as duas origens deixam
 `0,420000` na mesma célula de Éter e o nariz lê `canal=work`, `forca=0,147000`, mesma célula e mesmo
 `intent` no passo seguinte — `_test_work_cycle` ([aether_reactions_test.gd:634](../../tests/aether_reactions_test.gd#L634))
@@ -300,10 +300,10 @@ um **único** comprador hoje, o do jogador; dar ao bicho o segundo comprador é 
 ## 4. Custo — as quatro perguntas
 
 - **Roda por frame, por tick ou às vezes?** Acumulador e decisão: **tick de 20 Hz**, dentro do
-  `sim_step` cronometrado ([main.gd:356-358](../../src/main.gd#L356-L358),
+  `sim_step` cronometrado ([main.gd:382-384](../../src/main.gd#L382-L384),
   [sim_clock.gd:32-39](../../src/core/sim_clock.gd#L32-L39)). A escrita no mundo: **um** evento por
   bloco removido. O remesh resultante: no `_process`
-  ([main.gd:415-416](../../src/main.gd#L415-L416)), **fora** do passo de simulação, com budget próprio.
+  ([main.gd:449-450](../../src/main.gd#L449-L450)), **fora** do passo de simulação, com budget próprio.
 - **Quantas entidades são alcançadas?** Até 5 lobos no boot e até 12 pelo censo da perna 11
   ([main.gd:9](../../src/main.gd#L9), [`:18`](../../src/main.gd#L18)), e cada um alcança **1 voxel** por
   vez. A grande que assusta é o raio do `7×7` do rastro
@@ -384,7 +384,7 @@ item).
    controle é o mesmo cenário com `DIRT` **gerado**, onde o cava **acontece** — senão a checagem passa
    por nada acontecer nos dois.
 8. **`cavar_sobrevive_ao_save`** — cova + save + load na mesma cena: `get_block` continua `AIR` depois
-   do `apply_edits` ([main.gd:1176-1179](../../src/main.gd#L1176-L1179)), `edits.size()` bate, e o
+   do `apply_edits` ([main.gd:1210-1213](../../src/main.gd#L1210-L1213)), `edits.size()` bate, e o
    `_dig_accum` da cova incompleta **não** volta (é transitório, §3.1). Imprime `edits.size()` e os
    bytes do arquivo com e sem a cova.
 9. **`cavar_nao_consome_rng_da_sessao`** — o mesmo palco do §5.5 com a RNG global pinada antes e depois

@@ -1,0 +1,7 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-30m pids=50616,49956,49496,53356
+AMOSTRA t=08:02:35 load=86% ram_livre=10589/32687 MB pid=49496:pid cpu=0% ram=7MB pid=53356:pid cpu=100% ram=120MB alheias= [MsMpEng:5568=153%] [CrossDeviceService:10872=153%] [VaultPlugin:22280=105%]
+AMOSTRA t=08:02:38 load=46% ram_livre=10575/32687 MB pid=49496:pid cpu=0% ram=7MB pid=53356:pid cpu=104% ram=124MB alheias= [rustc:49012=166%] [QuantumEngine:14228=104%]
+AMOSTRA t=08:02:40 load=38% ram_livre=10632/32687 MB pid=49496:pid cpu=0% ram=7MB pid=53356:pid cpu=104% ram=128MB alheias= [VaultPlugin:22280=109%] [RadeonSoftware:17608=104%]
+AMOSTRA t=08:02:42 load=66% ram_livre=10528/32687 MB pid=49496:pid cpu=0% ram=7MB pid=53356:pid cpu=104% ram=138MB alheias= [isogen#2:51044=104%] [isogen#1:50716=104%] [isogen#3:47512=104%]
+AMOSTRA t=08:02:44 load=62% ram_livre=10540/32687 MB pid=49496:pid cpu=0% ram=7MB pid=53356:pid cpu=97% ram=138MB alheias= [isogen#2:51044=97%] [isogen#1:50716=97%] [isogen:29000=97%]
+AMOSTRA t=08:02:46 load=58% ram_livre=10566/32687 MB pid=49496:pid cpu=0% ram=7MB pid=53356:pid cpu=97% ram=138MB alheias= [cli_par-fbbe2c2f0a0d3ce1:52416=199%] [isogen#2:55352=102%] [isogen:50836=102%]

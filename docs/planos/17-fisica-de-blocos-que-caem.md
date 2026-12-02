@@ -120,7 +120,7 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
   [`process(p_frame_budget)`](../../src/world/voxel_world.gd#L784-L841) chamada no
   `_process`, **fora** do passo de simulação, com
   [`MESH_BUDGET := 2`](../../src/main.gd#L28) chunks por frame
-  (chamada em [main.gd:416](../../src/main.gd#L416)). Desde o dossiê 24 (`99bbbde`) o mesmo loop
+  (chamada em [main.gd:450](../../src/main.gd#L450)). Desde o dossiê 24 (`99bbbde`) o mesmo loop
   para **também** pelo relógio — `MESH_FRAME_BUDGET_US` = 8 000 µs na mesma classe
   ([`:55`](../../src/world/voxel_world.gd#L55)) —, e o preço medido do lado daqui é fila mais longa
   (o chunk passa a viver ~11 frames na fila, span +34,9 %) em troca do pior quadro, que cai de
@@ -133,9 +133,9 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
   (doc [`:672`](../design/10-world-layers-and-block-physics.md#L672)) existir, não para
   aumentar `MESH_BUDGET`.
 - **Cada escrita de bloco entra no save e no hash.** `edits[p]` é gravado inteiro no
-  [`save_game()`](../../src/main.gd#L1114-L1157) (`:1122-1123`, `:1140`) e re-aplicado no
-  [`load_game()`](../../src/main.gd#L1158-L1285) (`:1183-1185`), e o `diagnostics()` já imprime
-  `edits.size()` ([`:1372`](../../src/main.gd#L1372)). A projeção do
+  [`save_game()`](../../src/main.gd#L1148-L1191) (`:1156-1157`, `:1174`) e re-aplicado no
+  [`load_game()`](../../src/main.gd#L1192-L1327) (`:1217-1219`), e o `diagnostics()` já imprime
+  `edits.size()` ([`:1444`](../../src/main.gd#L1444)). A projeção do
   [`TickJournal.state_hash`](../../src/persistence/tick_journal.gd#L16-L44) ordena e mistura as
   **edições** na conta ([`:17-21`](../../src/persistence/tick_journal.gd#L17-L21)).
   Consequência declarada antes do código: um corrida com areia caindo **não** reproduz os
@@ -180,14 +180,14 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
    posição do corpo (doc [`:549-553`](../design/10-world-layers-and-block-physics.md#L549-L553)):
    o integrador para em substep e a AABB pode parar um substep acima do solo.
 5. **Onde a roda roda**: `updates.flush(clock.tick)` e depois o `sim_step` das entidades,
-   dentro de [`_sim_tick`](../../src/main.gd#L355) — **antes** das mentes, para que uma
+   dentro de [`_sim_tick`](../../src/main.gd#L381) — **antes** das mentes, para que uma
    conversão só integre no tick seguinte (doc
    [`:757-759`](../design/10-world-layers-and-block-physics.md#L757-L759)). Nada em
    `_physics_process`: o passo de simulação é o que o `clock.begin_step`/`end_step` cronometra
-   ([main.gd:350-352](../../src/main.gd#L350-L352),
+   ([main.gd:376-378](../../src/main.gd#L376-L378),
    [sim_clock.gd:32-39](../../src/core/sim_clock.gd#L32-L39)) e é o que o hash lê.
 6. **`queued` e `overflow` visíveis**, no `diagnostics()` ao lado de `dropped_ticks`
-   ([main.gd:1368-1421](../../src/main.gd#L1368-L1421)) e no F3, como o doc exige em
+   ([main.gd:1440-1500](../../src/main.gd#L1440-L1500)) e no F3, como o doc exige em
    [`:746-749`](../design/10-world-layers-and-block-physics.md#L746-L749): estourar o teto
    adia grãos, não os perde, e sem o número a discussão sobre `MAX_PER_TICK` é opinião.
 7. **O estado de queda não vai para o save — e isso é decisão escrita, não esquecimento.**
@@ -313,7 +313,7 @@ que já existe.
   ligar, existem para serem escritas; o doc 10 as especifica em pseudocódigo e o próprio doc
   as lista como inexistentes em [`:652-659`](../design/10-world-layers-and-block-physics.md#L652-L659).
 - "processar no tick de 20 Hz com orçamento": correto e alinhado com
-  [`_sim_tick`](../../src/main.gd#L355)/[`SimClock`](../../src/core/sim_clock.gd#L5-L7) — mas o
+  [`_sim_tick`](../../src/main.gd#L381)/[`SimClock`](../../src/core/sim_clock.gd#L5-L7) — mas o
   prompt chama de "orçamento" o que **não** é o budget de malha; os dois tetos são diferentes
   e o do meio de campo (`MESH_BUDGET`) não pode ser tocado por esta perna.
 - "`Landing.SHATTER` vira item no chão": não há item no chão. Ver §6.
@@ -338,14 +338,14 @@ quais **443 linhas em sete arquivos de `src/`** e **944 em `tests/`**. O resto �
    [`falling_block.gd`](../../src/entities/falling_block.gd) (109),
    [`falling_block_spawner.gd`](../../src/entities/falling_block_spawner.gd) (77),
    [`main.gd`](../../src/main.gd) +82 (`setup_block_physics` em
-   [:1306](../../src/main.gd#L1306), o flush em [:362](../../src/main.gd#L362), o quiesce do save em
-   [:1345](../../src/main.gd#L1345), o `clear()` do load em [:1190](../../src/main.gd#L1190)),
+   [:1348](../../src/main.gd#L1348), o flush em [:388](../../src/main.gd#L388), o quiesce do save em
+   [:1417](../../src/main.gd#L1417), o `clear()` do load em [:1224](../../src/main.gd#L1224)),
    [`voxel_world.gd`](../../src/world/voxel_world.gd) +19 (`is_supported`, `place_falling_block`),
    [`block_defs.gd`](../../src/world/block_defs.gd) +18 (`_gravity` em
    [:84](../../src/world/block_defs.gd#L84), a tabela em [:165](../../src/world/block_defs.gd#L165),
    `has_gravity()` em [:178](../../src/world/block_defs.gd#L178)) e
    [`hud.gd`](../../src/ui/hud.gd) +9 (a linha `blocos …` em
-   [:265](../../src/ui/hud.gd#L265)). O gate é [`tests/block_physics_test.gd`](../../tests/block_physics_test.gd)
+   [:269](../../src/ui/hud.gd#L269)). O gate é [`tests/block_physics_test.gd`](../../tests/block_physics_test.gd)
    (936 linhas): **os oito nomes do §5 existem um a um** (`_test_queda_sem_varredura_de_mundo` em
    [:385](../../tests/block_physics_test.gd#L385) até
    `_test_journal_hash_muda_so_com_movimento` em [:824](../../tests/block_physics_test.gd#L824)), mais
@@ -355,8 +355,8 @@ quais **443 linhas em sete arquivos de `src/`** e **944 em `tests/`**. O resto �
    ([:1157](../../src/world/voxel_world.gd#L1157)) e **zero** `.connect(` em `src/`; hoje a conexão
    única está em [block_update_queue.gd:35](../../src/world/block_update_queue.gd#L35). As outras
    três menções à palavra em `src/` são comentário
-   ([main.gd:70](../../src/main.gd#L70), [:177](../../src/main.gd#L177),
-   [:1188](../../src/main.gd#L1188)).
+   ([main.gd:70](../../src/main.gd#L70), [:184](../../src/main.gd#L184),
+   [:1222](../../src/main.gd#L1222)).
 3. **Censo.** O gate escreve as 16 checagens no runner **próprio**: os quatro contratos não
    ganharam uma linha desta perna. `277 → 278` no smoke é a perna 25
    (`[PASS] slot do dono devolvido byte a byte`) e `355 → 364` no runner é a Fase 3 da perna 22

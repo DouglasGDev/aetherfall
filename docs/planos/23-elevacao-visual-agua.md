@@ -115,7 +115,7 @@ um estado por corpo e age na **borda** da mudança: `if in_water != bool(st["in_
 ([audio_director.gd:439-441](../../src/audio/audio_director.gd#L439-L441)), alimentado por leitura do
 `body` do jogador ([`:462`](../../src/audio/audio_director.gd#L462)) e de cada lobo
 ([`:503`](../../src/audio/audio_director.gd#L503)), com a lista entregue por
-`wolves_provider` ([`main.gd:236`](../../src/main.gd#L236)). É a mesma fiação, sem sinal novo, que o
+`wolves_provider` ([`main.gd:252`](../../src/main.gd#L252)). É a mesma fiação, sem sinal novo, que o
 FX de água usa (§3.7). O áudio é o **primeiro** consumidor dessa leitura; este é o segundo — e é por
 isso que a regra da casa (generalizar no segundo chamador, não no primeiro) permite a peça nova sem
 pedir um mecanismo novo.
@@ -124,11 +124,11 @@ pedir um mecanismo novo.
 `DirectionalLight3D` com `rotation_degrees = (-42, 55, 0)`, `light_energy = 1,60`, sombra a 80 m,
 `ProceduralSkyMaterial`, `ambient_light_energy = 0,85`, `TONE_MAPPER_FILMIC`, `fog_enabled` com
 `fog_light_color = (0,55, 0,65, 0,78)` e `fog_density = 0,006`
-([main.gd:1423-1458](../../src/main.gd#L1423-L1458)). Não há ciclo de dia/noite, então "caústicas
+([main.gd:1502-1537](../../src/main.gd#L1502-L1537)). Não há ciclo de dia/noite, então "caústicas
 quando o sol está alto" (§ Fase 1) é hoje uma **constante**, não uma variável: a elevação do sol é
 fixa em ~48°. Registrar isso é o que impõe §3.9. **O que a perna mudou aqui:** a direção parada
 deixou de ser invisível ao material — `world.set_water_sun_direction(_sun_dir)` no boot
-([`main.gd:156`](../../src/main.gd#L156)) grava o vetor no uniform `sun_dir`
+([`main.gd:163`](../../src/main.gd#L163)) grava o vetor no uniform `sun_dir`
 ([`voxel_world.gd:631-633`](../../src/world/voxel_world.gd#L631-L633)), e o shader decide o ganho de
 caústica por ele ([`water_surface.gd:619`](../../src/world/water_surface.gd#L619)). O que continua
 parado é o sol, não o canal — e é isso que deixa a Fase 2 como pauta.
@@ -300,7 +300,7 @@ Estas linhas entram na fila da perna, **sem nenhuma linha escrita agora**:
   herda a consequência escrita lá: o portador dela é o atributo custom do §3.3, cujo número que
   reabria o braço ("se um quarto canal for necessário") agora está satisfeito.
 - **Fase 4 — atmosfera.** `fog_enabled` e `fog_density = 0,006` existem com **uma** curva
-  ([main.gd:1427-1431](../../src/main.gd#L1427-L1431)); height fog é outra função e precisa do
+  ([main.gd:1506-1510](../../src/main.gd#L1506-L1510)); height fog é outra função e precisa do
   `Environment` em recurso versionado, não em código — hoje a neblina é escrita à mão dentro de
   `_build_environment`. God rays em `forward_plus` é volumetria do engine, e ninguém mediu o custo
   dela nesta máquina: a fase **começa pela colheita**, como manda o mandato 5.
@@ -325,7 +325,7 @@ números — `chuva` (alvo, 0…1) e `molhado` (0…1, integrado por `WEATHER_RI
 nomeados, com `DECAY < RISE`: o vale seca mais devagar do que molha) — e a única porta de entrada é
 `pedir_chuva(alvo)`, chamada no boot pelo CLI `--weather=<alvo>` e pela suíte pelo mesmo caminho. O
 estado sai por `apply_sink(Callable)` — o padrão da casa para "um lê, ninguém escreve", o mesmo de
-`llm_status_provider` ([main.gd:309](../../src/main.gd#L309)) e `narration_provider` — e por
+`llm_status_provider` ([main.gd:335](../../src/main.gd#L335)) e `narration_provider` — e por
 `diagnostics()`. Quem sorteia colunas de gota sorteia numa `RandomNumberGenerator` **sua**, com
 `WEATHER_SEED` nomeada.
 
@@ -387,7 +387,7 @@ tile amostrado com o filtro do material da base — `BaseMaterial3D.TEXTURE_FILT
 [:42](../../src/world/voxel_atlas.gd#L42) `srgb_to_linear()`, então **sem** `source_color`), `COLOR.rgb`
 multiplicando o albedo, `ROUGHNESS = 0.92`, `METALLIC = 0.0`, alfa 1 (o passe continua opaco), e as
 sombras da `DirectionalLight3D` (`sun.shadow_enabled = true`,
-[main.gd:1327](../../src/main.gd#L1327)) recebidas pelo próprio engine — um shader spatial sem
+[main.gd:1384](../../src/main.gd#L1384)) recebidas pelo próprio engine — um shader spatial sem
 `render_mode unshaded` entra no loop de luz normal. Sobre isso a fase acrescenta o molhamento:
 `molhado × COLOR.a` escurece o albedo para o `wet_tint` e baixa a rugosidade de `dry_roughness` para
 `wet_roughness`.
@@ -443,7 +443,7 @@ de longe.
 
 **(f) O que a Fase 2 não toca, e por nome.**
 
-`Environment`, `fog_*`, `sky` e `ProceduralSkyMaterial` ([main.gd:1436-1458](../../src/main.gd#L1436-L1458))
+`Environment`, `fog_*`, `sky` e `ProceduralSkyMaterial` ([main.gd:1515-1537](../../src/main.gd#L1515-L1537))
 são da **Fase 4** — o §3.9 já os tinha deixado lá e nada desta perna os move. **Som de chuva** não é
 desta perna: a cláusula do dono é "só visual", o `AudioDirector` tem dono próprio e a fila dele não é
 esta. `block_defs.gd` (reserva de ids 9–18), `src/ai/`, `native/`, `Channel.COUNT`, `FORMAT_VERSION`,
@@ -478,7 +478,7 @@ linha remete ao §3.10f).
    por identidade (padrão `audio_director.gd:468`), sem `new()` por frame e sem `Array` novo por
    tick. O que esta perna **acrescenta** ao caminho quente é uma `ShaderMaterial` única, construída
    em `_build_materials`, que já roda no boot (os ~4,7 s de malharia medida,
-   [main.gd:163-170](../../src/main.gd#L163-L170)) — custo de boot, não de tick.
+   [main.gd:170-177](../../src/main.gd#L170-L177)) — custo de boot, não de tick.
 4. **Como sei que ficou melhor?** Dois instrumentos, cada um respondendo o que pode: as checagens
    novas da suíte (headless: material, máscara, triângulos, orçamento, transição, não-escrita) e a
    **sonda com janela** (§5.2), que é a única que compila o shader e salva PNG do quadro. Headless
@@ -777,7 +777,7 @@ cerimônia — o incidente do dossiê 03 apagou uma versão já conferida.
   e os documentos.
 - **Choque real:** `src/main.gd` é de escritor único e a 22 também o toca (o hospedeiro do modelo,
   `attach_llm_host` / `_wire_llm_host` em
-  [main.gd:306-341](../../src/main.gd#L306-L341)); `src/world/voxel_world.gd` e `block_defs.gd` são os
+  [main.gd:332-367](../../src/main.gd#L332-L367)); `src/world/voxel_world.gd` e `block_defs.gd` são os
   terrenos da 17 e da 18. Esta perna **não** toca `block_defs.gd` nem `src/ai/` nem `native/`.
 - **Consequência aceita e escrita agora** (item 5 de "Branches"): quem pousar depois re-rome o gate
   na árvore resultante. A 23 muda `triangle_count()`? **Não** — e é checagem (§5.1), justamente para
@@ -800,7 +800,7 @@ antes da primeira linha de `src/` (mandato 4):
   com nome: a árvore primária está em `feat/oraculo-nativo-passo5-22`, escrevendo `src/main.gd` neste
   momento (as métricas de fila/decode/cache da linha F3 e do `diagnostics()`).
 - **Choque real e medido, não previsto:** `src/main.gd` é de escritor único e a 22 **já** o escreveu
-  depois da base da Fase 1 — `diagnostics()` ([main.gd:1368-1422](../../src/main.gd#L1368-L1422)) é o
+  depois da base da Fase 1 — `diagnostics()` ([main.gd:1440-1501](../../src/main.gd#L1440-L1501)) é o
   mesmo bloco onde esta fase acrescenta a linha do `weather`/`rain_fx`. Esta Fase 2 escreve ali
   **quatro coisas**: o nó do `Weather`, o nó do `RainFx`, o `apply_sink` para o mundo e a linha de
   diagnóstico — nenhuma delas toca host de modelo, ponte ou journal. O merge resolve por posição (linhas

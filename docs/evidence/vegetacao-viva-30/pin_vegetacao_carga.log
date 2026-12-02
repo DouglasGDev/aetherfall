@@ -1,0 +1,13 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-30m pids=50136,51948,56728,51408
+AMOSTRA t=07:58:05 load=47% ram_livre=11005/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=103% ram=121MB alheias= [Qoder#1:39580=113%] [QuantumEngine:14228=103%]
+AMOSTRA t=07:58:07 load=28% ram_livre=10930/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=102% ram=125MB alheias= [QuantumEngine:14228=102%] [Qoder#1:39580=102%]
+AMOSTRA t=07:58:09 load=28% ram_livre=10959/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=96% ram=130MB alheias= [Qoder#1:39580=111%] [QuantumEngine:14228=101%]
+AMOSTRA t=07:58:11 load=22% ram_livre=10994/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=103% ram=142MB alheias= [QuantumEngine:14228=108%] [Qoder#1:39580=103%]
+AMOSTRA t=07:58:13 load=28% ram_livre=10927/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=104% ram=145MB alheias= [Qoder#1:39580=141%] [QuantumEngine:14228=104%]
+AMOSTRA t=07:58:15 load=23% ram_livre=10873/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=104% ram=148MB alheias= [Qoder#6:45760=125%] [QuantumEngine:14228=99%]
+AMOSTRA t=07:58:17 load=22% ram_livre=10930/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=97% ram=152MB alheias= [QuantumEngine:14228=107%] [VaultPlugin:22280=26%]
+AMOSTRA t=07:58:19 load=35% ram_livre=10848/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=101% ram=154MB alheias= [Qoder#6:45760=122%] [Qoder#1:39580=101%]
+AMOSTRA t=07:58:21 load=18% ram_livre=10873/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=100% ram=154MB alheias= [QuantumEngine:14228=95%] [Qoder#1:39580=74%]
+AMOSTRA t=07:58:23 load=54% ram_livre=10869/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=100% ram=154MB alheias= [Qoder#1:39580=163%] [QuantumEngine:14228=100%]
+AMOSTRA t=07:58:26 load=26% ram_livre=10819/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=102% ram=154MB alheias= [Qoder#1:39580=159%] [Qoder#6:45760=143%]
+AMOSTRA t=07:58:28 load=28% ram_livre=10851/32687 MB pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=100% ram=154MB alheias= [QuantumEngine:14228=100%] [Qoder#6:45760=95%]

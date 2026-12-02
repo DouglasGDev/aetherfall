@@ -17,7 +17,7 @@ repositório e ficar com as opções importantes.
 
 **O que a leitura devolve, e é ela que corta o pedido.** A maior parte do bloco **já existe**, com
 regras melhores que as pedidas: o censo varia por acasalamento com cooldown
-([main.gd:517-520](../../src/main.gd#L517-L520), [MATE_COOLDOWN `:654`](../../src/main.gd#L654)), o
+([main.gd:551-554](../../src/main.gd#L551-L554), [MATE_COOLDOWN `:654`](../../src/main.gd#L688)), o
 bando coeso tem raio de **24 m** e não 15 ([main.gd:39](../../src/main.gd#L39)), assento angular com
 separação por `TAU/n` ([wolf.gd:552-555](../../src/entities/wolf.gd#L552-L555)), alvo compartilhado
 ([wolf.gd:698-705](../../src/entities/wolf.gd#L698-705)), decisão **fora** do `_process` por relógio
@@ -61,22 +61,22 @@ de implementação.
 | Cláusula do pedido | O que roda hoje, lido arquivo a arquivo | Veredito |
 |---|---|---|
 | `AnimalBase extends CharacterBody3D` universal | `CharacterBody3D` não aparece em **nenhum** `extends` de `src/`: a única ocorrência no diretório é o docstring que diz que ele **foi substituído** ([voxel_body.gd:2](../../src/entities/voxel_body.gd#L2) — `grep -rn CharacterBody3D src tests` devolve **1** linha, em `src/`, e **0** em `tests/`); o corpo do mundo é `VoxelBody`, declarado substituto deliberado ([voxel_body.gd:1-4](../../src/entities/voxel_body.gd#L1-L4)), e o lobo é `extends Node3D` com `body: VoxelBody` ([wolf.gd:2](../../src/entities/wolf.gd#L2), [`:170`](../../src/entities/wolf.gd#L170)) | **recusado** — §2.2 |
-| necessidades 0..1: fome | `var hunger: float = 0.35` ([wolf.gd:175](../../src/entities/wolf.gd#L175)), cresce `+ dt * 0.006` por passo ([`:898`](../../src/entities/wolf.gd#L898)), cai `0.45` ao comer ([`:1349`](../../src/entities/wolf.gd#L1349)), vira gate de acasalamento ([main.gd:519](../../src/main.gd#L519)) | **melhorar sem tirar** |
+| necessidades 0..1: fome | `var hunger: float = 0.35` ([wolf.gd:175](../../src/entities/wolf.gd#L175)), cresce `+ dt * 0.006` por passo ([`:898`](../../src/entities/wolf.gd#L898)), cai `0.45` ao comer ([`:1349`](../../src/entities/wolf.gd#L1349)), vira gate de acasalamento ([main.gd:553](../../src/main.gd#L553)) | **melhorar sem tirar** |
 | necessidades: energia, social | não existem — `grep -rniE "energia|energy|social" src/entities src/ai` devolve zero hits de campo (a palavra "social" não aparece; `energy` só no jogador, que é stamina de golpe) | **entra novo** — §3 |
 | necessidades: medo | hoje é **derivado**, não armazenado: `_fear_level = clampf(_fear_here*0.85 + _threat*0.9 + _blood_here*0.35 + _pack_panic*PACK_PANIC_FEAR, 0.0, 1.5)` ([wolf.gd:952-953](../../src/entities/wolf.gd#L952-L953)), com `_threat` decaindo `dt*0.05` ([`:897`](../../src/entities/wolf.gd#L897)) e o contágio lido do bando ([`:944-951`](../../src/entities/wolf.gd#L944-L951)) | **recusado como campo** — §3.3 |
-| "decidir em Timer de 0,5–1,0 s, não em `_process`" | a intenção já está paga, por outra peça: `SimClock.HZ = 20` ([sim_clock.gd:5](../../src/core/sim_clock.gd#L5)), `clock.advance` no frame ([main.gd:348](../../src/main.gd#L348)), `w.sim_step(elapsed, dt)` um vez por passo ([`:378-379`](../../src/main.gd#L378-L379)) e `min_interval = 0.6` no escore ([wolf.gd:808](../../src/entities/wolf.gd#L808)) — o intervalo pedido é exatamente o que a histerese já aplica | **Timer: recusado** — §2.1 |
+| "decidir em Timer de 0,5–1,0 s, não em `_process`" | a intenção já está paga, por outra peça: `SimClock.HZ = 20` ([sim_clock.gd:5](../../src/core/sim_clock.gd#L5)), `clock.advance` no frame ([main.gd:374](../../src/main.gd#L374)), `w.sim_step(elapsed, dt)` um vez por passo ([`:412-413`](../../src/main.gd#L412-L413)) e `min_interval = 0.6` no escore ([wolf.gd:808](../../src/entities/wolf.gd#L808)) — o intervalo pedido é exatamente o que a histerese já aplica | **Timer: recusado** — §2.1 |
 | caça em fases, gated em fome > 0,6 | as **fases existem** e são quatro folhas da `Selector` ([wolf.gd:426-454](../../src/entities/wolf.gd#L426-L454)): farejar ([`:571`](../../src/entities/wolf.gd#L571)), espreita ao último avistamento ([`:558`](../../src/entities/wolf.gd#L558)), cerco por assento ([`:507`](../../src/entities/wolf.gd#L507)), mordida escalonada ([`:775`](../../src/entities/wolf.gd#L775)). O **gate existe**, em 0,25: `"fome"` com `lo = 0.25` ([`:823-824`](../../src/entities/wolf.gd#L823-L824)) | **melhorar sem tirar** |
 | espreita lenta até 8 m | o apuro hoje para a **1,5 m** do último avistamento (`offset.length_squared() <= 2.25`, [wolf.gd:563](../../src/entities/wolf.gd#L563)) e o anel do cerco é `ENCIRCLE_RING = BITE_RANGE - 0.45 = 1,5 m` ([`:39`](../../src/entities/wolf.gd#L39)); 8 m é a distância em que a perseguição ainda corre (`SPEED_RUN if _dist_player > 6.0`, [`:519`](../../src/entities/wolf.gd#L519)) | **melhorar sem tirar** — o 1,5 m é contrato da 10, não descuido |
-| coesão e separação do bando em 15 m | coesão é **24 m**, recomputada todo passo ([main.gd:39](../../src/main.gd#L39), [`:377`](../../src/main.gd#L377), grafo em [`:963-985`](../../src/main.gd#L963-L985)) com mordaca de 18 m sobre a toca ([`:612`](../../src/main.gd#L612)); separação é o assento angular `TAU/n` ([wolf.gd:552-555](../../src/entities/wolf.gd#L552-L555)) e o setor de ronda ([`:698-705`](../../src/entities/wolf.gd#L698-L705), [`:712-717`](../../src/entities/wolf.gd#L712-L717)) | **já entregue** (15 m seria *reduzir*) |
+| coesão e separação do bando em 15 m | coesão é **24 m**, recomputada todo passo ([main.gd:39](../../src/main.gd#L39), [`:411`](../../src/main.gd#L411), grafo em [`:997-1019`](../../src/main.gd#L997-L1019)) com mordaca de 18 m sobre a toca ([`:646`](../../src/main.gd#L646)); separação é o assento angular `TAU/n` ([wolf.gd:552-555](../../src/entities/wolf.gd#L552-L555)) e o setor de ronda ([`:698-705`](../../src/entities/wolf.gd#L698-L705), [`:712-717`](../../src/entities/wolf.gd#L712-L717)) | **já entregue** (15 m seria *reduzir*) |
 | "alvo compartilhado" | `_territory_center(n)` é a média das posições lidas da matilha ([wolf.gd:698-705](../../src/entities/wolf.gd#L698-L705)), e a leitura é mútua — todos caem no mesmo número | **já entregue** |
 | patrulhar | `_leaf_wander` ([wolf.gd:656-674](../../src/entities/wolf.gd#L656-L674)) é o chão de fundo do escore ([`:860-862`](../../src/entities/wolf.gd#L860-L862)) | **já entregue** |
 | farejar | `_find_scent` varre 7×7 na camada e abre camadas vizinhas se nada passa de `SCENT_MIN` ([wolf.gd:972-1012](../../src/entities/wolf.gd#L972-L1012)), com memória de 30 s e teto de 32 células ([`:32-33`](../../src/entities/wolf.gd#L32-L33), [`:639-653`](../../src/entities/wolf.gd#L639-L653)) | **já entregue** |
 | descansar / dormir com energia < 0,2 | nenhuma folha, nenhum campo, nenhum literal: `grep -rniE "\bsleep\b\|dormir\|descansar\|repouso\|torpor" src` não devolve comportamento nenhum (só `const IDLE := "ocioso"` do runtime do oráculo) | **entra novo** — §4 |
 | uivo periódico | existe como **som** com cooldown global e raio próprios ([audio_director.gd:43](../../src/audio/audio_director.gd#L43), [HOWL_RANGE `:126`](../../src/audio/audio_director.gd#L126), disparo em [`:592-609`](../../src/audio/audio_director.gd#L592-L609)); existe como **sinal de convocação** não — a 20 recusou e o motivo está escrito | **melhorar sem tirar** / sinal: **recusado** — §4.2 |
-| carcaça que restaura a fome | o cadáver é **visual tombado por 6 s** ([wolf.gd:40](../../src/entities/wolf.gd#L40), [`:1216-1221`](../../src/entities/wolf.gd#L1216-L1221)), colhido a cada 1 s ([main.gd:31](../../src/main.gd#L31), [`:380-383`](../../src/main.gd#L380-L383), corpo [`:1012-1024`](../../src/main.gd#L1012-L1024)); `feed()` só roda quando **o jogador** mata ([main.gd:1091](../../src/main.gd#L1091) → [wolf.gd:1340](../../src/entities/wolf.gd#L1340)) | **entra novo** — §5 |
+| carcaça que restaura a fome | o cadáver é **visual tombado por 6 s** ([wolf.gd:40](../../src/entities/wolf.gd#L40), [`:1216-1221`](../../src/entities/wolf.gd#L1216-L1221)), colhido a cada 1 s ([main.gd:31](../../src/main.gd#L31), [`:414-417`](../../src/main.gd#L414-L417), corpo [`:1046-1058`](../../src/main.gd#L1046-L1058)); `feed()` só roda quando **o jogador** mata ([main.gd:1125](../../src/main.gd#L1125) → [wolf.gd:1340](../../src/entities/wolf.gd#L1340)) | **entra novo** — §5 |
 | adubar o solo depois | não existe como fertilidade; existe o **canal BLOOD** com meia-vida 55 s difundindo a 0,16 ([aether_field.gd:13](../../src/world/aether_field.gd#L13), [`:15`](../../src/world/aether_field.gd#L15)), escrito na morte ([wolf.gd:1331](../../src/entities/wolf.gd#L1331)) e lido pelo faro ([`:991-993`](../../src/entities/wolf.gd#L991-L993)) | **entra novo, lido no canal existente** — §5.3 |
 | coelho, cervo, necrófago | nenhuma segunda espécie no repositório; a escada da 20 é galinha/pato/passarada/lobo/urso | **entra novo, depois da 20** — §6 |
-| (o pedido não pede) cruzar com cooldown e filhote crescendo | já pousado: `_breedable` exige adulto + `mate_cd <= 0` + `hunger <= 0,55` + `hp >= 0,60·máx` ([main.gd:517-520](../../src/main.gd#L517-L520)), roda no passo ([`:402-405`](../../src/main.gd#L402-L405)), `_born_from` herda toca e lar ([`:554-556`](../../src/main.gd#L554-L556)), fase escala corpo e força ([wolf.gd:89-90](../../src/entities/wolf.gd#L89-L90)) | **o pedido está atrás do código** |
+| (o pedido não pede) cruzar com cooldown e filhote crescendo | já pousado: `_breedable` exige adulto + `mate_cd <= 0` + `hunger <= 0,55` + `hp >= 0,60·máx` ([main.gd:551-554](../../src/main.gd#L551-L554)), roda no passo ([`:436-439`](../../src/main.gd#L436-L439)), `_born_from` herda toca e lar ([`:588-590`](../../src/main.gd#L588-L590)), fase escala corpo e força ([wolf.gd:89-90](../../src/entities/wolf.gd#L89-L90)) | **o pedido está atrás do código** |
 
 ## 2. As três recusas, cada uma com o número que a reabre
 
@@ -85,23 +85,23 @@ de implementação.
 **Decisão:** nenhuma cadência de mente sai do passo de simulação. O relógio autoritativo é um só —
 `SimClock` declara nos comentários que "toda decisão de IA, todo imprint de Éter e todo tick de rede
 vivem aqui" ([sim_clock.gd:1-7](../../src/core/sim_clock.gd#L1-L7)) — e o corpo dele é
-`_sim_tick()` ([main.gd:355-412](../../src/main.gd#L355-L412)): fila de gravidade, escoamento,
+`_sim_tick()` ([main.gd:381-446](../../src/main.gd#L381-L446)): fila de gravidade, escoamento,
 difusão do Éter, matilha, **uma** chamada `w.sim_step(elapsed, dt)` por lobo, recolha de cadáver,
-fila de respawn, roda de acasalamento, `clock.tick += 1` ([`:406`](../../src/main.gd#L406)) e o
-`tick_journal.record` dentro do cronômetro do passo ([`:407-412`](../../src/main.gd#L407-L412)).
+fila de respawn, roda de acasalamento, `clock.tick += 1` ([`:440`](../../src/main.gd#L440)) e o
+`tick_journal.record` dentro do cronômetro do passo ([`:441-446`](../../src/main.gd#L441-L446)).
 
 **O que um `Timer` quebra, com nome e linha.** (1) A cadência do journal: `record()` recusa tick
 duplicado, em regressão ou com salto — exige `last_tick + 1`
 ([tick_journal.gd:69-87](../../src/persistence/tick_journal.gd#L69-L87)) — e um sinal de `Timer`
 chega por relógio de engine, não por passo: dois disparos no mesmo frame chamam `record` com o mesmo
-`clock.tick` e o journal **fecha a corrida com `quit(1)`** ([main.gd:409-412](../../src/main.gd#L409-L412)).
+`clock.tick` e o journal **fecha a corrida com `quit(1)`** ([main.gd:443-446](../../src/main.gd#L443-L446)).
 (2) O orçamento: `advance()` corta em `MAX_STEPS_PER_FRAME = 5` e conta o que sobrou como
 `dropped_ticks` à vista ([sim_clock.gd:19-29](../../src/core/sim_clock.gd#L19-L29)); `Timer` não
 pergunta ao relógio se o passo dele existiu — numa travada ele decide **mais** vezes que a mente, e
 o `worst_step_ms` passa a incluir trabalho que nenhum número descreve. (3) A cadência nomeada da
 casa, que hoje é toda derivada do passo: `AETHER_PERIOD 0,25` ([main.gd:27](../../src/main.gd#L27)),
 `VIZ_PERIOD` ([`:29`](../../src/main.gd#L29)), `CORPSE_CHECK_PERIOD 1,0` ([`:31`](../../src/main.gd#L31)),
-`RESPAWN_DELAY 45,0` ([`:30`](../../src/main.gd#L30)), `MATE_PERIOD 1,0` ([`:638`](../../src/main.gd#L638)),
+`RESPAWN_DELAY 45,0` ([`:30`](../../src/main.gd#L30)), `MATE_PERIOD 1,0` ([`:672`](../../src/main.gd#L672)),
 `SCENT_PERIOD 0,25` ([wolf.gd:30](../../src/entities/wolf.gd#L30)) — nenhum `Timer` no caminho.
 
 **Como o pedido fica atendido sem o nó.** A janela de 0,5–1,0 s que o dono pediu **já é o número da
@@ -163,7 +163,7 @@ lava ([player.gd:737](../../src/entities/player.gd#L737)) e coloca ([`:763`](../
 o lobo cava ([wolf.gd:1204](../../src/entities/wolf.gd#L1204)), o grão em voo escreve ao pousar
 ([falling_block_spawner.gd:32](../../src/entities/falling_block_spawner.gd#L32)) e a água escoa
 pela porta `_escreve_celula_de_agua` ([voxel_world.gd:444-446](../../src/world/voxel_world.gd#L444-L466)),
-chamada pelo solver dentro do passo ([main.gd:370-371](../../src/main.gd#L370-L371)). Os dois
+chamada pelo solver dentro do passo ([main.gd:396-397](../../src/main.gd#L396-L397)). Os dois
 únicos leitores de `world.block_changed` hoje são a fila de gravidade
 ([block_update_queue.gd:35](../../src/world/block_update_queue.gd#L35)) e o escoamento
 ([water_sim.gd:232](../../src/world/water_sim.gd#L232)); um terceiro leitor que re-assa geometria
@@ -225,7 +225,7 @@ inanição — falsificável pela checagem `_test_censo_respeita_teto` do runner
 [tests/aether_reactions_test.gd:34-35](../../tests/aether_reactions_test.gd#L34-L35).
 
 **Braço rejeitado:** `energy` no gate de acasalamento (`_breedable`,
-[main.gd:517-520](../../src/main.gd#L517-L520)). Custo: mexe na dinâmica reprodutiva que a 11
+[main.gd:551-554](../../src/main.gd#L551-L554)). Custo: mexe na dinâmica reprodutiva que a 11
 gateou e é o `MATE_*` de outra perna; reabre com a curva de censo multi-semente pedindo.
 
 ### 3.2 `social` — déficit de isolamento, lido da mesma volta que o bando já dá
@@ -341,7 +341,7 @@ do índice ainda a lista como andamento. Consequência: o uivo-que-chama **não 
 máximo, a cadência dele nomeada. E há um detalhe lido que o pedido ignorou: o `acted` do lobo
 ([wolf.gd:16](../../src/entities/wolf.gd#L16)), emitido em [`:1319`](../../src/entities/wolf.gd#L1319)
 e [`:1335`](../../src/entities/wolf.gd#L1335), **não tem nenhum consumidor em `src/`** — `main.gd`
-conecta apenas o do jogador ([`:201`](../../src/main.gd#L201)) e o handler ([`:1038-1043`](../../src/main.gd#L1038-L1043))
+conecta apenas o do jogador ([`:214`](../../src/main.gd#L214)) e o handler ([`:1072-1077`](../../src/main.gd#L1072-L1077))
 só conhece `"break"`/`"place"`. Rotear uivo por ali seria escrever duas linhas em `audio_director.gd`
 e uma em `main.gd` — arquivos que esta perna não reclama. **Fica como débito nomeado, furo #211.**
 
@@ -362,10 +362,10 @@ sonda com janela do dossiê 23 §5.4, hoje `[OPEN]`.
 ([`:40`](../../src/entities/wolf.gd#L40)), emite `died` ([`:1334`](../../src/entities/wolf.gd#L1334));
 o `_physics_process` tomba o visual ([`:1216-1221`](../../src/entities/wolf.gd#L1216-L1221)) e
 `finished()` ([`:1354-1355`](../../src/entities/wolf.gd#L1354-L1355)) entrega o corpo à recolha, que
-roda a cada 1 s ([main.gd:380-383](../../src/main.gd#L380-L383)) e no `:1012-1024` tira o lobo da
+roda a cada 1 s ([main.gd:414-417](../../src/main.gd#L414-L417)) e no `:1012-1024` tira o lobo da
 lista, apaga os buffers de matilha, `queue_free()` e empurra a vaga com a toca do morto
-([`:1024`](../../src/main.gd#L1024)). Comer é consequência de **morte do jogador**:
-`_on_wolf_bit` → `w.on_kill(ACTOR_PLAYER)` ([`:1088-1091`](../../src/main.gd#L1088-L1091)) →
+([`:1058`](../../src/main.gd#L1058)). Comer é consequência de **morte do jogador**:
+`_on_wolf_bit` → `w.on_kill(ACTOR_PLAYER)` ([`:1122-1125`](../../src/main.gd#L1122-L1125)) →
 `feed(_player.position3())` ([wolf.gd:1340](../../src/entities/wolf.gd#L1340),
 [`:1348-1350`](../../src/entities/wolf.gd#L1348-L1350)). **Nenhum ser vivo deste mundo come nada do
 mundo**, e cadáver nenhum dura mais que 6 s: é o **furo #209**.
@@ -387,7 +387,7 @@ referenciado, não reescrito.
 
 **Pré-requisitos que não são desta perna.** Um drop/carcaça física esbarra nos dois forks que a 20
 dona: o **#76** — `_on_attacked` é `if target is Wolf:` **sem `else`**
-([main.gd:1071-1073](../../src/main.gd#L1071-L1073)), então alvo não-lobo não sofre dano e não
+([main.gd:1105-1107](../../src/main.gd#L1105-L1107)), então alvo não-lobo não sofre dano e não
 imprime nada — e o **#83** — a mordida é tipada em `Wolf` nos dois lados (`signal bit_player(wolf:
 Wolf, amount: float)`, [wolf.gd:13](../../src/entities/wolf.gd#L13), `ACTOR_PLAYER`
 ([`:18`](../../src/entities/wolf.gd#L18) e os `mind.remember(..., ACTOR_PLAYER, ...)`
@@ -397,7 +397,7 @@ justamente para não depender deles.
 
 **Decisão (braço aceito): a carcaça é estado do lobo morto, não entidade nova.** O corpo fica na
 lista com `alive == false` até ser consumido ou expirar (`CARCASE_SECONDS [TARGET]`), e a recolha
-([main.gd:1012-1024](../../src/main.gd#L1012-L1024)) só tira o que passou do limiar. Duas
+([main.gd:1046-1058](../../src/main.gd#L1046-L1058)) só tira o que passou do limiar. Duas
 propriedades saem disso **de graça**, e são elas que decidem o braço:
 
 - **a projeção do journal não se move**: `state_hash()` só aceita `if wolf.alive`
@@ -410,7 +410,7 @@ propriedades saem disso **de graça**, e são elas que decidem o braço:
 
 **Custo assumido, com linha:** segurar o corpo segura a vaga. O censo usa `wolves.size()` contra
 `CENSUS_CAP 12` ([main.gd:18](../../src/main.gd#L18)) e a fila de reposição nasce na recolha
-([`:1024`](../../src/main.gd#L1024), consumida em [`:384-397`](../../src/main.gd#L384-L397) com
+([`:1058`](../../src/main.gd#L1058), consumida em [`:418-431`](../../src/main.gd#L418-L431) com
 `RESPAWN_DELAY 45,0`) — logo uma carcaça longa **reduz** o censo vivo. É por isso que o limiar tem
 de ser corrido antes de nomeado, e é por isso que a checagem do §7 imprime os dois números juntos.
 **Braço rejeitado:** a carcaça como bloco/itens no inventário — esbarra na reserva de ids
@@ -426,7 +426,7 @@ lugar e com uma só origem. A mudança mínima é **um chamado novo no ramo de a
 lobo que chega onde o faro mandou (`_leaf_investigate`, [`:571-609`](../../src/entities/wolf.gd#L571-L609))
 e encontra corpo come, com o mesmo `hunger -= 0,45` e o mesmo `mind.remember("fed", …)`
 ([`:1350`](../../src/entities/wolf.gd#L1350)) — sem tocar no caminho do jogador que mata
-([main.gd:1091](../../src/main.gd#L1091)). O necrófago do §6 é o **segundo** comprador do mesmo
+([main.gd:1125](../../src/main.gd#L1125)). O necrófago do §6 é o **segundo** comprador do mesmo
 estado, e é por isso que ele vem depois: a ordem é fato de dependência, não de gosto.
 
 ### 5.3 Adubo: ler o BLOOD que já existe, não abrir canal novo
@@ -499,8 +499,8 @@ intocado, o que vale também para a carcaça do §5 (ela não escreve voxel nenh
    ([`20:621-625`](20-mente-autonoma-de-mobs-e-ecossistema.md)). Não é detalhe de
    implementação: é gate do guard-rail do AGENTS (2026-11-20 (2), item 2).
 2. **Reposição é de lobo.** A fila guarda `[RESPAWN_DELAY, w.den]`
-   ([main.gd:1024](../../src/main.gd#L1024)) e `_spawn_wolves(1, int(vaga[1]))`
-   ([`:397`](../../src/main.gd#L397)) — é o **#82**, dono 28.
+   ([main.gd:1058](../../src/main.gd#L1058)) e `_spawn_wolves(1, int(vaga[1]))`
+   ([`:431`](../../src/main.gd#L431)) — é o **#82**, dono 28.
 3. **Spawn não pergunta habitat.** Os sete motivos de recusa do `_spawn_home_point` são distância,
    visada, coluna, molhado, encaixe, vaga e proximidade de toca — nenhum é bioma; é o **#80**.
 4. **O verificador de crenças só conhece a palavra "lobo".** A regex de ids citados é
@@ -653,8 +653,8 @@ cinco furos desta leitura, renumerados sobre **#206**, o folga e o furo aberto p
 - **#208** — a taxa de desvio do lobo nunca foi medida; sem ela, `NavigationAgent3D` não tem
   argumento nem a favor nem contra. Dono: 31a (a colheita é a primeira tarefa da perna).
 - **#209** — a carcaça não tem dono de estado depois dos 6 s de
-  [wolf.gd:40](../../src/entities/wolf.gd#L40): [`_reap_corpses()`](../../src/main.gd#L1012) colhe e a
-  vaga vai para a fila ([`:1024`](../../src/main.gd#L1024)); nada no mundo come nada do mundo.
+  [wolf.gd:40](../../src/entities/wolf.gd#L40): [`_reap_corpses()`](../../src/main.gd#L1046) colhe e a
+  vaga vai para a fila ([`:1058`](../../src/main.gd#L1058)); nada no mundo come nada do mundo.
   Dono: 31a.
 - **#210** — [belief_verifier.gd:37](../../src/ai/belief_verifier.gd#L37) fixa a palavra `lobo` na
   regex de citação; espécie nova tem suas citações lidas como forjadas. Dono: 20 (é a dona da base
@@ -662,7 +662,7 @@ cinco furos desta leitura, renumerados sobre **#206**, o folga e o furo aberto p
 - **#211** — o gate de uivo é uma lista enumerada de intents
   ([audio_director.gd:603-604](../../src/audio/audio_director.gd#L603-L604)), e o `acted` do lobo
   ([wolf.gd:16](../../src/entities/wolf.gd#L16)) não tem **nenhum** consumidor em `src/` — só o do
-  jogador é conectado ([main.gd:201](../../src/main.gd#L201)). Intent novo silencia criatura sem
+  jogador é conectado ([main.gd:214](../../src/main.gd#L214)). Intent novo silencia criatura sem
   erro nem checagem. Dono: 31a, pago por decisão escrita, não por código alheio.
 - **#212** fica de folga, no costume da casa (`#78` ficou, `#201` ficou na irmã).
 - **#213** — a régua que a casa mandou correr para "índice é namespace" varre **refs**, e uma folha

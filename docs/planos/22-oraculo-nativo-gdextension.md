@@ -268,15 +268,15 @@ essa mesma porta. O braço escolhido está no §6.3; o rejeitado está no §8.4.
 
 A saída do oráculo tem exatamente **três consumidores** em `src/`, todos de leitura:
 
-- [`src/main.gd:217`](../../src/main.gd#L217) — injeta o `narration_provider` no HUD chamando
+- [`src/main.gd:230`](../../src/main.gd#L230) — injeta o `narration_provider` no HUD chamando
   `oracle.narration_of(id)`;
-- [`src/ui/hud.gd:276-277`](../../src/ui/hud.gd#L276-L277) — imprime `ia:` no F3;
+- [`src/ui/hud.gd:289-290`](../../src/ui/hud.gd#L289-L290) — imprime `ia:` no F3;
 - o `narration_ready` ([`src/ai/mind_oracle.gd:30`](../../src/ai/mind_oracle.gd#L30)) que o lobo não
   consome: **nenhum** `connect(` a este sinal existe em `src/` hoje. Ele é a superfície para o
   futuro MindsInspector, e a Fase 5 da tabela do §5.6 é o comprador que faltava.
 
 E a única porta de **entrada** é o roster (`roster_provider`, [`:64`](../../src/ai/mind_oracle.gd#L64),
-ligado em [`src/main.gd:229`](../../src/main.gd#L229) com `Callable(self, "wolves_roster")`) mais os
+ligado em [`src/main.gd:245`](../../src/main.gd#L245) com `Callable(self, "wolves_roster")`) mais os
 campos injetáveis de `server_url`/`request_timeout`/`api_key`/`ready_provider`
 ([`:32-40`](../../src/ai/mind_oracle.gd#L32-L40)); o `ready_provider` é ligado pelo hospedeiro em
 [`src/main.gd::307.
@@ -286,7 +286,7 @@ não é prova.
 
 ### 2.4 O que o F3 já diz sobre a IA, e o que ele não diz
 
-`diagnostics()` de [`src/main.gd:1368`](../../src/main.gd#L1368) expõe `"llm": llm_host.diagnostics()`,
+`diagnostics()` de [`src/main.gd:1440`](../../src/main.gd#L1440) expõe `"llm": llm_host.diagnostics()`,
 que por sua vez (`llm_server_host.gd:159` — aposentado no Passo 4 do dossiê 22, commit 5138549)
 devolve
 `state`, `pid`, `boot_ms`, `loading_503`, `retries`, `requests`, `kills`, `spawned`, `detail` e `url` —
@@ -1791,7 +1791,7 @@ chave externa `KEY_ENV`/`KEY_FILE` (`5138549:src/ai/mind_oracle.gd:31`) — quem
 `llama-server` na mão lê as mesmas duas fontes. O que morre: o `LOADING_COOLDOWN` do `503`, porque a
 espera pelo modelo deixa de ser transporte e passa a ser o portão `ready_provider`, ligado ao
 `AfMindRuntime.ready()` ([af_mind_runtime.gd:68](../../src/ai/af_mind_runtime.gd#L68)) em
-[main.gd:327](../../src/main.gd#L327). Num clone sem o dll gitignored, `_ext` nasce null e cada
+[main.gd:353](../../src/main.gd#L353). Num clone sem o dll gitignored, `_ext` nasce null e cada
 pedido nomeia a ausência — o degradado continua checado pela suíte, agora com o motivo da fila:
 "runtime sem pack nao emite chamada na ponte"
 ([smoke_test.gd:3332](../../tests/smoke_test.gd#L3332)) e as duas checagens da recusa que nomeia o
@@ -1811,8 +1811,8 @@ o processo filho, a sonda de porta, o vigia e os dois kills; a sonda da perna 15
 vira **cliente de referência dentro do runner** — as 17 ocorrências de `HTTPRequest` que sobram
 vivem em `tests/aether_reactions_test.gd`, e o grep do gate mira só `src/`. A fiação em `main.gd`:
 `llm_host` agora é `AfMindRuntime` ([main.gd:55](../../src/main.gd#L55)), o `diagnostics()` mantém
-a chave `"llm"` ([main.gd:1304](../../src/main.gd#L1304)) e o F3 lê a linha de status por
-`llm_status_provider` ([main.gd:309](../../src/main.gd#L309)), que junta estado, contexto,
+a chave `"llm"` ([main.gd:1346](../../src/main.gd#L1346)) e o F3 lê a linha de status por
+`llm_status_provider` ([main.gd:335](../../src/main.gd#L335)), que junta estado, contexto,
 `load_ms`, VRAM e o `last_reason` do oráculo
 ([af_mind_runtime.gd:85-87](../../src/ai/af_mind_runtime.gd#L85-L87)) — leitura, nenhuma escrita,
 mandato 2 intacto.
@@ -2066,8 +2066,8 @@ cache vira máquina do tempo de memória velha.
 - **Premissa:** expandir o portão ([`src/ai/mind_oracle.gd:176-200`](../../src/ai/mind_oracle.gd#L176-L200))
   para ids do ledger exige que a rota que ele guarda **exista** — e hoje não existe nenhum
   escritor de belief com origem no oráculo: a narração sai só para o HUD
-  ([`src/main.gd:217`](../../src/main.gd#L217) →
-  [`src/ui/hud.gd:276-279`](../../src/ui/hud.gd#L276-L279)). O gate nasce **vermelho** porque o
+  ([`src/main.gd:230`](../../src/main.gd#L230) →
+  [`src/ui/hud.gd:289-292`](../../src/ui/hud.gd#L289-L292)). O gate nasce **vermelho** porque o
   portão de ids de ledger e o escritor de quarentena não existem ainda.
 - **Cenário:** saída do oráculo afirmando fato que o ledger contradiz. O id forjado já é recusado
   pelo regex do Passo 5 ([`src/ai/belief_verifier.gd:37`](../../src/ai/belief_verifier.gd#L37)); a
@@ -2195,8 +2195,8 @@ no `Mind` de quem narrou, por `Mind.quarentena`
 ([`src/ai/mind.gd:128-130`](../../src/ai/mind.gd#L128-L130)) — confiança `QUARENTENA_CONFIDENCE =
 0.10` e fonte `"oracle"` ([`src/ai/mind.gd:14-15`](../../src/ai/mind.gd#L14-L15)), abaixo da
 soleira de `believes`; a leitura do `mind` é por `w.get("mind")` porque o roster pode ter corpo de
-prova sem mente. O main liga o ledger no boot ([`src/main.gd:215`](../../src/main.gd#L215) →
-[`src/main.gd:914-930`](../../src/main.gd#L914-L930)): lobos e jogador no mesmo espaço de ids, com
+prova sem mente. O main liga o ledger no boot ([`src/main.gd:228`](../../src/main.gd#L228) →
+[`src/main.gd:948-964`](../../src/main.gd#L948-L964)): lobos e jogador no mesmo espaço de ids, com
 o id 1 **compartilhado** (`ACTOR_PLAYER = 1`,
 [`src/entities/wolf.gd:18`](../../src/entities/wolf.gd#L18)) e a escolha conservadora nomeada no
 comentário — falso positivo custa narrativa recusada com motivo impresso; falso negativo é o que a

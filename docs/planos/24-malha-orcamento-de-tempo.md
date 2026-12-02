@@ -82,7 +82,7 @@ func process(p_frame_budget: int) -> void:
 
 O `t0` é lido **antes** do loop e o `_last_mesh_ms` é calculado **depois**: a grandeza tempo existe, mas
 como *diagnóstico posterior*, não como *decisão*. Entre um `build_chunk_mesh` e o próximo não há consulta
-de relógio nenhuma. Quem chama é [`src/main.gd:416`](../../src/main.gd#L416), dentro de `_process`, com
+de relógio nenhuma. Quem chama é [`src/main.gd:450`](../../src/main.gd#L450), dentro de `_process`, com
 [`const MESH_BUDGET := 2 # chunks por frame`](../../src/main.gd#L28). O que entra no frame é `2 ×
 chunk_us`, e o teto de `2` não sabe quanto custa um.
 
@@ -219,8 +219,8 @@ segundo**, o que muda a classe do problema:
   [`:1142-1158`](../../src/world/voxel_world.gd#L1142-L1158) → `_touch_chunks_of`
   [`:1180-1191`](../../src/world/voxel_world.gd#L1180-L1191)), e `_touch_chunks_of` marca o chunk próprio **e os
   vizinhos** quando a célula está na borda;
-- o pump roda no tick de 20 Hz ([`main.gd:362`](../../src/main.gd#L362)), enquanto a malha roda por frame
-  ([`main.gd:416`](../../src/main.gd#L416)) a ~165 Hz.
+- o pump roda no tick de 20 Hz ([`main.gd:388`](../../src/main.gd#L388)), enquanto a malha roda por frame
+  ([`main.gd:450`](../../src/main.gd#L450)) a ~165 Hz.
 
 Consequência que a página registra **antes** do corte: com 17, o pior caso deixa de ser "um quadro caro"
 e passa a ser **fila que não drena** — uma cascada de areia suja mais chunks por segundo do que
@@ -246,7 +246,7 @@ atraso entre a edição e o mesh pronto, dentro do próprio `VoxelWorld`:
   chunk caduco **não** fecha ali — o carimbo fica aberto e a segunda rodada soma trabalho nele;
 - [`edit_mesh_cost()`](../../src/world/voxel_world.gd#L1243-L1259) publica `count`, `worst_us`, `mean_us`,
   `worst_build_us`, `mean_build_us` e `pending`, e sai no `diagnostics()`
-  ([`main.gd:1385`](../../src/main.gd#L1385), com o comentário do
+  ([`main.gd:1457`](../../src/main.gd#L1457), com o comentário do
   dossiê 07 §4: sem essa coluna a mesa decidia o mesher sem o lado do jogador).
 
 E a régua composta já existe, com número: o [`dossiê 07:72`](07-af-bench-bake-off-voxel-e-doc-do-simclock.md)
@@ -475,7 +475,7 @@ classe do loop, não ao lado do `MESH_BUDGET` de `main.gd`.
 ## 4. Custo — as quatro perguntas
 
 1. **Roda por frame, por tick ou às vezes?** Por frame, em `_process`
-   ([`main.gd:416`](../../src/main.gd#L416)), ~165 Hz nesta máquina; e **só** quando há fila. É o único
+   ([`main.gd:450`](../../src/main.gd#L450)), ~165 Hz nesta máquina; e **só** quando há fila. É o único
    dos três andares do problema que roda no andar de desenho.
 2. **Quantas entidades são alcançadas?** Zero entidades: um `VoxelChunk` por vez, 16 × 64 × 16 células,
    e a fila tem `pending_meshes()` como testemunha. No boot são 64 chunks de uma vez (por isso o congelamento do boot é outro assunto, medido 4 225–4 977 ms, e **esta perna não o toca**); numa cascada de 17, dezenas.

@@ -276,15 +276,117 @@ o `tests_tree` das duas primeiras é `9b771c91…`, a árvore de `tests` da `mai
 vegetação. O carimbo, portanto, descreve uma revisão que não contém a coisa corrida. Está escrito como
 **#219** no §11 da folha; a régua que falta é o `MED_RUN` carimbar os **md5 dos arquivos de trabalho**, como
 já fazem os `bat*_w30_stamp_<passo>_<antes|depois>.log` desta pasta (**13** por passo). r3 é a primeira
-corrida com `porcelain_src_tests=0` **e** o rodapé dentro do commit que o carimbo nomeia.
+corrida com `porcelain_src_tests=0` **e** o rodapé dentro do commit que o carimbo nomeia — e é a que vale
+para `7454200`, cujo `tests_tree` é `ead8f1cb…`.
 
-## 7. Índice do que está nesta pasta
+Faltava dizer o que a re-leitura do pouso mostrou, e isso entra aqui, não no commit: **a bateria 2 também é
+um verde dentro do commit que o carimbo nomeia, e na árvore exata da ponta.** O `MED_RUN` dos seus vinte
+carimbos é `head=3bf62c3…` com `porcelain_src_tests=0` e o runner em md5 `08cbdd99686d50fc3452353bd5b03922`
+(§1), e `3bf62c3` já contém os **926** linhas do runner — o passo `vegetacao` dela fecha
+`20 checagens 0 falhas 13/13 testes concluidos 27.448 s`. A identidade das árvores se confere por git, não
+por adjetivo: `git diff --name-only 3bf62c3 6b9d541 -- src tests` devolve **vazio** e os dois carregam
+`src=c5e01466…`, `tests=61d990a1…` — as mesmas árvores do merge `7df37d5`. Ou seja: **r3** prende o número a
+`7454200`, **bat2** prende o mesmo número à ponta medida, e o **§7** abaixo prende a bateria inteira ao
+merge em clone limpo. Quem publicar o gate da vegetação cita o §7 e nomeia qual das três revisões carimba.
+
+## 7. O pin em clone limpo do merge `7df37d5`
+
+O débito que a folha deixava em §13.8 era este: nenhum número da perna tinha corrida em **clone limpo do
+merge**. A série `pin30m_*` (23 arquivos nesta pasta: onze `*_runner.log`, onze `*_carga.log`, um diário)
+roda em `C:\tmp\aetherfall-pin-30m` — `git clone` do repositório, `git checkout 7df37d5` detached,
+`git status --porcelain` **vazio** — com `--import` frio como passo **1** e os dez gates depois, seriais,
+entre **03:57:41** e **04:03:20** locais. O carimbo é o mesmo dos passos das baterias e é ele que quita a
+cláusula do **#219**:
+
+```
+STAMP head=7df37d5f6b383f688a8d8152ca6ee6ac7f010a6a   src_tree=c5e01466472d4e2dff6660a389ec9f1476983744
+STAMP tests_tree=61d990a11e5cda17287663c7181f7f741a65d98e   porcelain_src_tests=0
+STAMP dll=ausente (furo #38: bin/ esta no .gitignore)
+```
+
+São as **mesmas** árvores de `6b9d541` (a ponta medida pelas baterias) e de `3bf62c3` — o merge não
+acrescenta nada sobre o que foi corrido, que é o que `git diff --name-only 6b9d541 7df37d5 -- src tests`
+vazio diz, agora com o rodapé dentro da revisão que o carimbo nomeia.
+
+| passo | rodapé (verbatim, `pin_serie_journal.log`) | amostras com `pid` / cegas |
+| --- | --- | --- |
+| `import` | *(linha muda — ver o **#220** abaixo; o log tem 349 linhas, `SCRIPT ERROR` **0**, `ERROR` **0**, terminando em `[ DONE ] loading_editor_layout`)* | 4 / 0 |
+| `vegetacao` | `20 checagens 0 falhas 13/13 testes concluidos 27.395 s` | 12 / 0 |
+| `suite` | `== 279 checagens  2 falhas  75.9 s de teste ==` | 36 / 0 |
+| `reacoes` | `330 checagens 11 falhas 53.631 s` | 25 / 0 |
+| `agua` | `36 checagens 0 falhas 29/29 testes concluidos 46.946 s` | 23 / 0 |
+| `blocos` | `16 checagens 0 falhas 9/9 testes concluidos 33.531 s` | 15 / 0 |
+| `bakeoffA` | `12 checagens 0 falhas 14.847 s` | 6 / 0 |
+| `bakeoffC` | **`12 checagens 1 falhas 15.725 s`** | 6 / 0 |
+| `rng` | `27 checagens 0 falhas 3.466 s` | 0 / 0 |
+| `journal` | `128 checagens 0 falhas 7/7 testes concluidos 8.825 s` | 3 / 0 |
+| `audio` | `84 checagens  0 falhas  8.802 s` | 3 / 0 |
+
+**O gate da vegetação fecha em clone limpo**, com as vinte linhas `OK` no arquivo (`grep -cE "^OK"
+pin_vegetacao_runner.log` = **20**) e `SCRIPT ERROR` **0**. As três grandezas da cláusula "só visual"
+repetem-se aqui, vindas de outros três arquivos: `triangulos=219696` e
+`agua nao muda a malha base=219696 espelho=219696 sessao=219696` na suíte,
+`corpo_sha256=5d23b65ebea293e376d53e0f7b9710173568f36981e541a928aa8640cbe67034` nos dois braços do bake-off
+— **o mesmo corpo da perna 29** —, e `edits=0->0 pending_meshes=0->0 triangles=219696->219696` no desenhador.
+O custo do desenhador segue colhido, não asserido: `pior_us=9293 us_por_quadro=802.9` contra a janela de
+travada de `33300` µs — **3,6×** de folga, entre os `10137` da bateria 1 e os `5877` da bateria 2.
+
+Os **14** vermelhos do pin somam-se dos três logs que os imprimem — `grep -ac '\[FAIL\]' pin_suite_runner.log`
+= **2**, `grep -ac '^FALHA' pin_reacoes_runner.log` = **11**, `grep -ac '^FALHA' pin_bakeoffC_runner.log` = **1**
+— e pertencem a três famílias conhecidas, mais o braço C do parágrafo seguinte. **Nenhum é da flora.** São
+**onze** do **#38**: oito nomes no runner (**4** × `extensao_carrega_classe`, `extensao_pack_no_processo`,
+`contrato_igal_ao_http`, `af_cache_determina_replay`, `budget_do_oraculo`) + o censo `330/367`, que é
+consequência deles, + os **2** da suíte, com
+`motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore` e o carimbo
+`dll=ausente` logo acima; o `dreno_nao_passa_do_teto_com_as_pecas_atomicas` do **#194**,
+`worst_frame_ms=14.26 teto_dreno_ms=34.35 budget=8.00 nivel=20.00 scan=5.29 commit=1.07 frames=32/256
+janela_hitch=33.30` — o frame passa folgadíssimo e quem estoura é a segunda cláusula, agora a **quarta**
+janela com `nivel ≥ 19,55` (29,81 / 31,52 / 32,20 / 33,88 na 29, 35,37 na bateria 2, 34,35 aqui); e o
+`nenhum estouro de subtree no budget` da família **#20**, com `trips_solo=9 trips_matilha=0` — o maior
+contador das cinco janelas desta perna, outra vez sem o piso do próprio harness na árvore de hoje.
+
+**O braço C do bake-off voltou vermelho**, e isso fica publicado, não cortado:
+`FALHA corte_nao_cobra_latencia_maior_que_o_pico composta=11660.94 teto=11313.03 mesh_ms=7186.36
+mean_build_us=86049.6 span_us=204829.2 esper_max_frames=31/64` — **347,91 ms** acima do teto herdado,
+enquanto o braço A da mesma janela fecha `composta=10990.91`. As seis corridas do mesmo par em três janelas
+dão `11052,84 / 11043,41` (bateria 1), `10972,14 / 11054,02` (bateria 2), `10990,91 / 11660,94` (pin). A
+dispersão de **688,80 ms** entre o verde mais barato e o vermelho (**6,3 %**) é maior que a folga do
+critério, que é de **1,00 ms** — é exatamente o **#60** e o **#62** medidos na perna 24, agora com a face
+inversa: lá o teto segurou em cinco braços e caiu no vermelho de árvore nova, aqui ele cai na sexta janela
+da **mesma** árvore. `dropped_ticks=0` e `esper_max_frames` entre **29** e **31** de **64** nos dois braços,
+então nada moveu o teto: quem decide é o dono da régua, com o par base↔corte corrido no instrumento novo.
+
+**#220 — a última linha não-branca de um log do engine pode ser só uma sequência de escape, e o rodapé
+que o diário colhe fica mudo para quem lê.** O conserto do **#218** — colher a última linha **não-branca**
+em vez de `Select-Object -Last 1` sobre log que termina em linha branca — está aplicado no driver desta
+série e colheu os dez rodapés de gate com número. No `import`, ele colheu **`\x1b[0m`**: o `--import` frio
+termina com `[ DONE ] loading_editor_layout`, e a linha seguinte contém apenas o reset de cor que o
+`Format-` do engine emite. `Trim()` não a considera branca, o diário a grava, e `cat` a imprime como
+`RODAPE import: ` **vazia** — que é a cara do **#218** com a causa trocada. A testemunha é o byte:
+`grep -a "RODAPE import" pin_serie_journal.log | od -c` fecha `i m p o r t : 033 [ 0 m \n`. Dono:
+`tools/carga_por_janela.ps1` e o driver da bateria — a régua que falta é **desbastar as sequências de
+escape antes de testar se a linha é branca**, não mais um passo no laço. O import não tem rodapé de teste
+por natureza; o artefato dele é o log com contagem de `SCRIPT ERROR` e a sentinela final, como o **#215**
+já decidiu, e foi assim que ele ficou registrado acima.
+
+**A face nova do #217, na variante `-pids` do amostrador.** As linhas de carga deste pin dizem
+`pid=56728:pid cpu=0% ram=7MB pid=51408:pid cpu=103% ram=121MB` — o sufixo `:pid` sai nos dois processos,
+então a linha continua sem responder **qual deles é o worker**, que é a cobrança do **#217**; o rótulo que
+falta é `launcher=`/`worker=`, não um `:pid` repetido. E o braço `rng` tem uma única linha
+(`AMOSTRA t=- proj=… pids=51220,57028,53624,53544`, `t=-` e nenhum `cpu=`), com o diário registrando
+`com_pid=0 cegas=0 tot=0`: **3,466 s** de corrida não cabem no intervalo de amostragem, então a testemunha
+de janela desse braço é honestamente vazia — é ausência medida, não processo ocioso.
+
+## 8. Índice do que está nesta pasta
 
 `bat1_*` (71 arquivos) e `bat2_*` (71): os dez logs de passo, os dez `.err`, os vinte carimbos, os vinte
 diários de amostrador (`w30_carga_*`), os dez de espera (`w30_wait_*`) e o diário da série.
 `gate_r1.log`, `gate_r2_green.log` e `gate_r3_green_pin.log` são as três corridas do §6 — os dois verdes
 entraram renomeados (`veg30_gate_r2.log`, `veg30_gate_r3_pin.log` na casca da primária) exatamente para não
-pisarem um ao outro nem ao vermelho, que é a regra que o **#97** deixou. A soma é **147** arquivos com esta
-folha e o `.gdignore` — o selo está em `artifacts.sha256` (**147** linhas, `sha256sum -c` com **147** `: OK`
-e **0** `: FAILED`), cortado `ls -1A` menos ele próprio, **por último e de fora da pasta**; a pasta fica com
-**148** nomes em disco porque o manifesto não se auto-sela (**#162**).
+pisarem um ao outro nem ao vermelho, que é a regra que o **#97** deixou. `pin_*` (23 arquivos) é a série do
+clone limpo do merge, descrita no §7: os onze `pin_<passo>_runner.log`, os onze `pin_<passo>_carga.log` e o
+`pin_serie_journal.log` — copiados com o prefixo justamente para não pisarem os `bat*_w30_*` que já têm o
+mesmo nome de passo, pela mesma razão do parágrafo anterior. A soma é **170** arquivos com esta folha e o
+`.gdignore` — o selo está em `artifacts.sha256` (**170** linhas, `sha256sum -c` com **170** `: OK` e **0**
+`: FAILED`), cortado `ls -1A` menos ele próprio, **por último e de fora da pasta**; a pasta fica com **171**
+nomes em disco porque o manifesto não se auto-sela (**#162**).

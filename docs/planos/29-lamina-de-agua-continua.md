@@ -478,7 +478,7 @@ de um produto dar zero por acaso.
   ([`voxel_world.gd:55`](../../src/world/voxel_world.gd#L55), guardas
   [`:322`](../../src/world/voxel_world.gd#L322) / [`:336`](../../src/world/voxel_world.gd#L336)) e uma
   segunda fonte de malha de água teria de entrar nesse orçamento sem existir nele; (ii) o solver
-  ([`main.gd:360-361`](../../src/main.gd#L360)) escreve no grid pelo `set_block` do mundo e é **a segunda
+  ([`main.gd:386`](../../src/main.gd#L386)) escreve no grid pelo `set_block` do mundo e é **a segunda
   leitora** de `world.block_changed` ([`:75`](../../src/main.gd#L75)) — a malharia é o ponto único onde o
   nível vira pixel, e um segundo caminho de geometria criaria duas verdades sobre onde a água está. Isso
   é o mandato 1 em forma de malha. O braço volta à mesa se `mesh_ms` do §4 estourar com o corte aplicado.
@@ -665,7 +665,7 @@ continua de pé. As quatro checagens do §5.1 dizem que a **malha** é uma lâmi
   ([`tick_journal.gd:36`](../../src/persistence/tick_journal.gd#L36) inclui `WorldGen.GEN_VERSION`).
   Consequência honesta, escrita no lugar da previsão: **os hashes do journal desta árvore não são os
   publicados na `main`** — por decisão de versão, não por vazamento de código de render, e o save
-  antigo é recusado com mensagem ([`main.gd:1154`](../../src/main.gd#L1154)). Fica como **débito, não
+  antigo é recusado com mensagem ([`main.gd:1188`](../../src/main.gd#L1188)). Fica como **débito, não
   como feito**: nenhum par base↔perna com `--tick-journal=` nos dois lados foi corrido, então "a
   lâmina sozinha não move o hash" é estrutural (o corte não escreve mundo) e **não** medido.
 - Não subir `MESH_BUDGET` ([`main.gd:28`](../../src/main.gd#L28), itens/frame) nem mexer em

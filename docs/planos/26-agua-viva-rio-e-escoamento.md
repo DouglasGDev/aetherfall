@@ -272,8 +272,8 @@ Três donos, e nenhum deles é `main.gd`:
 | A escrita no mundo | `VoxelWorld.set_block` | Continua a única mão que escreve voxel, com `record` e `block_changed` intactos ([`voxel_world.gd:1142-1158`](../../src/world/voxel_world.gd#L1142-L1158); lido em `95d519a` como `:302-312`) — e a própria fila do §3.5 escreve só por ela: na árvore desta perna a fila chamava `set_block` direto; na do pouso da 29 ela passa pela porta nomeada do campo ([`water_sim.gd:710`](../../src/world/water_sim.gd#L710)/[` :718`](../../src/world/water_sim.gd#L718) → `water_set_col`) e pelo projeto ([`water_sim.gd:719`](../../src/world/water_sim.gd#L719) → `water_project`), que é onde mora a única chamada de `set_block` do lado da água ([`voxel_world.gd:446`](../../src/world/voxel_world.gd#L446), corpo em [` :444`](../../src/world/voxel_world.gd#L444)) — uma mão a mais, e ela é do mundo, não do sim. |
 
 `main.gd` ganha **três linhas**: nó no `_ready`, `step` depois do `block_updates.flush` na
-[`_sim_tick` `:362-372`](../../src/main.gd#L362-L372), e uma chave no `diagnostics()`
-([`:1401`](../../src/main.gd#L1401)). O objeto-deus não vira simulador de fluido.
+[`_sim_tick` `:362-372`](../../src/main.gd#L388-L406), e uma chave no `diagnostics()`
+([`:1473`](../../src/main.gd#L1473)). O objeto-deus não vira simulador de fluido.
 
 ### 3.2 Rio: bacia por *burn-in* sobre o relevo, corte dentro de `surface_height`
 
@@ -372,10 +372,10 @@ existia não o via porque não havia banco.
 
 **Por dentro de `surface_height`, e não como edits depois do `generate()`**: `surface_height` é a única
 leitura de relevo que os outros têm. O mundo expõe a sua ([`voxel_world.gd`](../../src/world/voxel_world.gd)
-é chamada em [`main.gd:341`](../../src/main.gd#L341) e [`:872`](../../src/main.gd#L872), e o Éter lê a direta
-do gerador em [`main.gd:1034`](../../src/main.gd#L1034)), o lobo anda e fareja pela mesma coluna (o
+é chamada em [`main.gd:367`](../../src/main.gd#L367) e [`:906`](../../src/main.gd#L906), e o Éter lê a direta
+do gerador em [`main.gd:1068`](../../src/main.gd#L1068)), o lobo anda e fareja pela mesma coluna (o
 *step-up* da perna 19 e `_scent_ground_y`), e o spawn seguro exige altura e visada no
-`_spawn_point_ok` ([`main.gd:815`](../../src/main.gd#L815)). Um rio gravado como `edits` depois faria
+`_spawn_point_ok` ([`main.gd:849`](../../src/main.gd#L849)). Um rio gravado como `edits` depois faria
 **duas verdades** de relevo no mesmo mundo, e é exatamente a classe do furo #22 (bancada apontando para
 o ar): quem pergunta a altura e quem pergunta ao bloco discordariam. A cláusula foi conferida no fruto,
 não na intenção: na nascente do traçado, `thalweg_at(34,99) = 52` **é** o que `surface_height(34,99)`
@@ -387,7 +387,7 @@ mesma fonte, [`rerome26_probe_spawn.log`](../evidence/agua-viva-26/rerome26_prob
 **Fork rejeitado — braço (b), rio como estado mutável do `VoxelWorld`.** Rejeitado porque a projeção tem
 de sobreviver a `load` sem migrar save, e `apply_edits` escreve por `_write_raw` e **não** emite
 `block_changed` ([`voxel_world.gd:726-736`](../../src/world/voxel_world.gd#L726-L736)), enquanto o `load_game`
-reconstrói o mundo pela seed e recusa gerador antigo em [`main.gd:1164`](../../src/main.gd#L1164):
+reconstrói o mundo pela seed e recusa gerador antigo em [`main.gd:1198`](../../src/main.gd#L1198):
 um rio-edit precisaria de migração de save no meio da fila de versão. A cláusula que reabria era
 "**+120 ms** no boot medido" — **foi exercitada e não disparou**, e agora com o par medido no *mesmo*
 instrumento dos dois lados: `.tools/_probe_boot26.gd` chama apenas `WorldGen.setup()` e
@@ -558,8 +558,8 @@ regista como débito, não como economia.
 
 ### 3.6 Onde roda no tick, e quem paga a malha
 
-Ordem na `_sim_tick`: `block_updates.flush(clock.tick)` ([`main.gd:362`](../../src/main.gd#L362)) →
-**`water_sim.step(dt)`** → `block_spawner.step(dt)` ([`:372`](../../src/main.gd#L372)). O escoamento roda
+Ordem na `_sim_tick`: `block_updates.flush(clock.tick)` ([`main.gd:388`](../../src/main.gd#L388)) →
+**`water_sim.step(dt)`** → `block_spawner.step(dt)` ([`:406`](../../src/main.gd#L406)). O escoamento roda
 **depois** da fila de gravidade e **antes** do spawner porque a queda de um bloco sobre a água é o caso
 que a perna 17 já desenha: se o escoamento visse a célula ainda em voo, escreveria água em cima de um
 bloco que ainda não pousou.
@@ -575,10 +575,10 @@ se o lote de um flood estourar o frame, o trabalho continua no frame seguinte pe
 contrato do dossiê 24.
 
 O quiesce do save precisa do sim junto: `settle_block_updates`
-([`main.gd:1345-1355`](../../src/main.gd#L1345-L1355)) rodava a fila da areia até `queued == 0`; a água em
+([`main.gd:1417-1427`](../../src/main.gd#L1417-L1427)) rodava a fila da areia até `queued == 0`; a água em
 trânsito tinha de esvair na mesma janela, senão o save grava um estado que o jogo ainda estava mudando —
 a mesma promessa de `no_disco=6 fantasma_no_disco=0` da perna 17. A condição saiu duplicada e virou
-`_settled()` ([`:1360-1365`](../../src/main.gd#L1360-L1365)), que pergunta as três filas — areia, grãos em
+`_settled()` ([`:1432-1437`](../../src/main.gd#L1432-L1437)), que pergunta as três filas — areia, grãos em
 voo e `water_sim.stats()["queued"]` — e `diagnostics()` publica o par (`passos`, `escritas`, `fila`).
 
 ### 3.7 Textura de rio no atlas
@@ -1012,7 +1012,7 @@ próprio de **0,109** no mesmo mirante, **62×** o chão.
 
 `GEN_VERSION: 4 → 5` ([`world_gen.gd:26`](../../src/world/world_gen.gd#L26), com o motivo nas três linhas de
 comentário acima dela, `:6-8`). Efeito imediato e desejado: save velho é **recusado com mensagem**
-([`main.gd:1164`](../../src/main.gd#L1164)) — o precedente que o AGENTS manda citar. Nada de migração de
+([`main.gd:1198`](../../src/main.gd#L1198)) — o precedente que o AGENTS manda citar. Nada de migração de
 rio em save: a projeção nasce da seed.
 
 Seis números publicados deixam de valer, e em **duas passadas**: o traçado (`53d55e1`, leito de 249
@@ -1263,7 +1263,7 @@ O conserto troca a régua pela que a cláusula sempre quis dizer — **nenhum ca
 (`cresceram == 0`, tolerância de `1e-6` por canal, com `canais_lidos` conferindo `Channel.COUNT` nos dois
 instantes) — e mantém a renúncia, agora sobre **injetor com nome**: `world.edits` cresceu (o cavar da
 perna 12) **ou** `stats["wolves_felled"]` se moveu — o contador é a testemunha da morte
-([`src/main.gd:1099`](../../src/main.gd#L1099), conectado em `:494`), e o que escreve BLOOD e FEAR no
+([`src/main.gd:1133`](../../src/main.gd#L1133), conectado em `:528`), e o que escreve BLOOD e FEAR no
 campo é o `die()` do lobo ([`src/entities/wolf.gd:1331-1332`](../../src/entities/wolf.gd#L1331-L1332),
 antes do `died.emit` em [`:1334`](../../src/entities/wolf.gd#L1334)). São os dois únicos produtores de
 Éter com dono em `src/`, e a suspensão sai **por motivo impresso**, não em silêncio. A régua abandonada
