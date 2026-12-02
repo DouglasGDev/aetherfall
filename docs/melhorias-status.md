@@ -12884,9 +12884,16 @@ devolve **quatro** linhas, nenhuma desta perna:
 
 | régua | árvore do pouso | arquivo citado inexistente / número fora do arquivo |
 | --- | --- | --- |
-| `tools/check_doc_anchors.py` | **47** arquivos · **5 785** ponteiros · **237** rótulos · **6 434** links · **61** casos objetivos | — |
-| `tools/verify_plan_cites.py` (corpus de **47**) | — | **5 362** conferidas · **56** arquivos ausentes · **0** números fora do arquivo |
-| `tools/verify_plan_ids.py` (mesmo corpus) | — | **5 392** identificadores · **1 251** ausências somadas em **44** folhas (as **47** reportam, **3** fecham com zero) · **732** tokens distintos |
+| `tools/check_doc_anchors.py` | **47** arquivos · **5 788** ponteiros · **237** rótulos · **6 442** links · **61** casos objetivos | — |
+| `tools/verify_plan_cites.py` (corpus de **47**) | — | **5 364** conferidas · **56** arquivos ausentes · **0** números fora do arquivo |
+| `tools/verify_plan_ids.py` (mesmo corpus) | — | **5 393** identificadores · **1 252** ausências somadas em **44** folhas (as **47** reportam, **3** fecham com zero) · **733** tokens distintos |
+
+Uma ressalva que a casa já pagou antes e repete aqui: **esta tabela conta a si mesma**. As três folhas que
+subiram de **5 362 / 5 392 / 5 785** para os números acima são esta seção e o parágrafo de fecho do registro
+em `AGENTS.md`, escritas por esta passada, e as duas citam arquivos e tokens que a régua então passa a
+conferir — é o mesmo custo de "a frase que lista as ausências contando a si mesma" que o pouso da 23 registrou
+com **76**. O que não se moveu foi o que interessa: **61** casos, **0** sobrevivendo em HEAD, e **56**
+arquivos inexistentes com os mesmos nomes da corrida anterior.
 
 **Os 61 casos não são desta árvore, e isso é mensurável — não é adjetivo.** A varredura resolve o alvo
 contra o **disco** de quem corre, e a primária carrega quatro arquivos sujos da perna da água

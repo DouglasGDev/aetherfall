@@ -1921,6 +1921,18 @@ dentro. O **#205** (colheita sem origem) foi pago por `da2a965`, com o motivo ×
 compradora da `colher`**, o que a põe antes da 28 pelo mesmo motivo de sempre — duas mãos no mesmo
 `src/entities/wolf.gd` é o incidente do dossiê 03.
 
+**As três réguas, rodadas na árvore final dos documentos deste pouso**, com o corpus nomeado (`git ls-files
+'*.md'` menos `docs/evidence/` e a licença de terceiro = **47** folhas): âncoras **47** arquivos · **5 788**
+ponteiros · **237** rótulos · **6 442** links com **61** casos objetivos, dos quais **0** sobrevivem contra o
+conteúdo de HEAD — **57** caem em `src/world/voxel_world.gd` e **4** em `src/entities/player.gd`, os arquivos
+sujos da outra frente, e isso é o **#223** com número; cites **5 364** conferidas · **56** arquivos
+inexistentes · **0** números fora; ids **5 393** · **1 252** ausências em **44** folhas · **733** tokens. A
+deriva que o merge abriu em `src/main.gd` (+79) e `src/ui/hud.gd` (+13) foi re-derivada por identidade de
+conteúdo: **1 080** números movidos sobre **1 492** ponteiros emparelhados, em **37** folhas, e as duas
+páginas novas — que a máquina da casa descarta por nascerem depois da base, o **#224** — fecharam **41**
+linhas com **0** rejeições. O selo de evidência saiu por último, de fora do corte: **170** entradas com
+**170** `OK`. A folha de números está na seção "O pouso da perna 30 na `main`" do status.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do
