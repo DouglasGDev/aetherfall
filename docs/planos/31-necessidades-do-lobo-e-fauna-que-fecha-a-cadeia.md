@@ -60,7 +60,7 @@ de implementação.
 
 | Cláusula do pedido | O que roda hoje, lido arquivo a arquivo | Veredito |
 |---|---|---|
-| `AnimalBase extends CharacterBody3D` universal | nenhuma linha de `src/` usa `CharacterBody3D`; o corpo do mundo é `VoxelBody`, declarado substituto deliberado ([voxel_body.gd:1-4](../../src/entities/voxel_body.gd#L1-L4)), e o lobo é `extends Node3D` com `body: VoxelBody` ([wolf.gd:2](../../src/entities/wolf.gd#L2), [`:170`](../../src/entities/wolf.gd#L170)) | **recusado** — §2.2 |
+| `AnimalBase extends CharacterBody3D` universal | `CharacterBody3D` não aparece em **nenhum** `extends` de `src/`: a única ocorrência no diretório é o docstring que diz que ele **foi substituído** ([voxel_body.gd:2](../../src/entities/voxel_body.gd#L2) — `grep -rn CharacterBody3D src tests` devolve **1** linha, em `src/`, e **0** em `tests/`); o corpo do mundo é `VoxelBody`, declarado substituto deliberado ([voxel_body.gd:1-4](../../src/entities/voxel_body.gd#L1-L4)), e o lobo é `extends Node3D` com `body: VoxelBody` ([wolf.gd:2](../../src/entities/wolf.gd#L2), [`:170`](../../src/entities/wolf.gd#L170)) | **recusado** — §2.2 |
 | necessidades 0..1: fome | `var hunger: float = 0.35` ([wolf.gd:175](../../src/entities/wolf.gd#L175)), cresce `+ dt * 0.006` por passo ([`:898`](../../src/entities/wolf.gd#L898)), cai `0.45` ao comer ([`:1349`](../../src/entities/wolf.gd#L1349)), vira gate de acasalamento ([main.gd:519](../../src/main.gd#L519)) | **melhorar sem tirar** |
 | necessidades: energia, social | não existem — `grep -rniE "energia|energy|social" src/entities src/ai` devolve zero hits de campo (a palavra "social" não aparece; `energy` só no jogador, que é stamina de golpe) | **entra novo** — §3 |
 | necessidades: medo | hoje é **derivado**, não armazenado: `_fear_level = clampf(_fear_here*0.85 + _threat*0.9 + _blood_here*0.35 + _pack_panic*PACK_PANIC_FEAR, 0.0, 1.5)` ([wolf.gd:952-953](../../src/entities/wolf.gd#L952-L953)), com `_threat` decaindo `dt*0.05` ([`:897`](../../src/entities/wolf.gd#L897)) e o contágio lido do bando ([`:944-951`](../../src/entities/wolf.gd#L944-L951)) | **recusado como campo** — §3.3 |
@@ -118,7 +118,7 @@ impede a casa de dizer "a cadência é nomeada": `_saw_cd = 2.0` no registro de 
 ronda ([`:664`](../../src/entities/wolf.gd#L664)) — mais o raio de chegada `> 2.0` da mesma folha
 ([`:662`](../../src/entities/wolf.gd#L662)) e os dois sorteios do desemperto `0.35..0.8` /
 `0.7..1.3` ([`:1252-1253`](../../src/entities/wolf.gd#L1252-L1253)). Nomear é um commit de
-`src/entities/wolf.gd` com zero mudança de comportamento, e é o **furo #196**. **Braço rejeitado:**
+`src/entities/wolf.gd` com zero mudança de comportamento, e é o **furo #207**. **Braço rejeitado:**
 migrar essas cadências para `Timer` — reabre **somente** se alguém medir `dropped_ticks > 0`
 atribuído à mente, o que nenhuma corrida desta árvore mostrou (a suíte fecha `perdidos=0`; AGENTS,
 pouso da 29).
@@ -192,7 +192,7 @@ deslocamento planar < ε por N passos consecutivos) publicado no `diagnostics()`
 critério de reabertura fica `[TARGET]` até a primeira corrida; o comando que decide é o runner de
 reações — `godot --headless --path . --script tests/aether_reactions_test.gd` (pin
 [README.md:434](../../README.md#L434)), cuja última linha é o contrato — com o cenário da matilha.
-Isso é o **furo #197**.
+Isso é o **furo #208**.
 
 ## 3. O que é necessidade nova mesmo: energia e vida social
 
@@ -260,9 +260,9 @@ mente precisa de memória própria de susto.
 
 ### 3.4 Consequência de versão — veredito lido, não presumido
 
-A pergunta do brief era: `hunger` entra no hash hoje? **Não.** Ela é **persistida** —
+A pergunta que abre esta seção é: `hunger` entra no hash hoje? **Não.** Ela é **persistida** —
 `"hunger": hunger` em `state_dict()` ([wolf.gd:1380](../../src/entities/wolf.gd#L1380), lida em
-[``:1411`](../../src/entities/wolf.gd#L1411)) — mas **não é projetada**: a projeção do
+[`:1411`](../../src/entities/wolf.gd#L1411)) — mas **não é projetada**: a projeção do
 `TickJournal.state_hash()` é exatamente `[identity, mind.identity, mind.kind, intent, beliefs]`
 ([tick_journal.gd:35](../../src/persistence/tick_journal.gd#L35)), e o comentário do lobo diz isso
 por escrito ([wolf.gd:1381-1387](../../src/entities/wolf.gd#L1381-L1387): "`state_hash` … nao le
@@ -343,7 +343,7 @@ máximo, a cadência dele nomeada. E há um detalhe lido que o pedido ignorou: o
 e [`:1335`](../../src/entities/wolf.gd#L1335), **não tem nenhum consumidor em `src/`** — `main.gd`
 conecta apenas o do jogador ([`:201`](../../src/main.gd#L201)) e o handler ([`:1038-1043`](../../src/main.gd#L1038-L1043))
 só conhece `"break"`/`"place"`. Rotear uivo por ali seria escrever duas linhas em `audio_director.gd`
-e uma em `main.gd` — arquivos que esta perna não reclama. **Fica como débito nomeado, furo #200.**
+e uma em `main.gd` — arquivos que esta perna não reclama. **Fica como débito nomeado, furo #211.**
 
 **A consequência que o repouso tem sobre o uivo, e é um efeito colateral real:** o portão
 [`audio_director.gd:603-604`](../../src/audio/audio_director.gd#L603-L604) é uma **lista enumerada de
@@ -368,7 +368,7 @@ lista, apaga os buffers de matilha, `queue_free()` e empurra a vaga com a toca d
 `_on_wolf_bit` → `w.on_kill(ACTOR_PLAYER)` ([`:1088-1091`](../../src/main.gd#L1088-L1091)) →
 `feed(_player.position3())` ([wolf.gd:1340](../../src/entities/wolf.gd#L1340),
 [`:1348-1350`](../../src/entities/wolf.gd#L1348-L1350)). **Nenhum ser vivo deste mundo come nada do
-mundo**, e cadáver nenhum dura mais que 6 s: é o **furo #198**.
+mundo**, e cadáver nenhum dura mais que 6 s: é o **furo #209**.
 
 ### 5.1 Entidade no chão — a recusa da 20 cobre, e o comprador é o que muda a conta
 
@@ -506,7 +506,7 @@ intocado, o que vale também para a carcaça do §5 (ela não escreve voxel nenh
 4. **O verificador de crenças só conhece a palavra "lobo".** A regex de ids citados é
    `"(?i)lobo\\s+(\\d+)"` ([belief_verifier.gd:37](../../src/ai/belief_verifier.gd#L37)), dentro de
    `ids_citados()` ([`:35`](../../src/ai/belief_verifier.gd#L35)): citação de "coelho 7" é lida como
-   **não-citação**, e a crença cai em quarentena. É o **furo #199** — aberto por esta leitura, não
+   **não-citação**, e a crença cai em quarentena. É o **furo #210** — aberto por esta leitura, não
    pela pauta.
 5. **Fauna × clima continua fora.** Braço A da 20 ([`20:691`](20-mente-autonoma-de-mobs-e-ecossistema.md)):
    nenhuma fauna reage ao clima nesta perna (**#79**).
@@ -554,7 +554,7 @@ publicado pela linha `_check(_checks + 1 == EXPECTED_CHECKS, "censo de checagens
 8. **`devio_contado`** — premissa do §2.3: o contador de passos sem avanço existe, imprime e nunca
    é lido por regra. Linha: `passos_sem_avanco=N de M passos (pico_lobo=identidade)`. Este número é
    o `[OPEN]` que a folha inteira precisa — sem ele a discussão `NavigationAgent3D` é adjetivo.
-9. **`cadencia_sem_literal_anonimo`** — premissa do furo #196: o arquivo de cadências não contém
+9. **`cadencia_sem_literal_anonimo`** — premissa do furo #207: o arquivo de cadências não contém
    literal de tempo fora de `const`. Saída: `constantes_de_cadencia=K` com a lista dos nomes.
 10. **`necrofago_vem_depois_da_carcaca`** — ordem do §5/§6 como asserção: a checagem da ave exige
     carcaça; se a carcaça não existir na árvore, a da ave **nasce vermelha por ausência**, que é o
@@ -609,29 +609,66 @@ registra em AGENTS/status por ele, não por esta página.
 
 A varredura de índice é global e é **foto**, não estado (regra 1 do registro de 2026-11-26 do
 AGENTS): `git grep -h -oE "furo #[0-9]+" $(git for-each-ref --format='%(refname)' refs/heads
-refs/remotes) -- '*.md'` — o maior número em prosa de furo é **#195** (os hits `#502`/`#582`/`#583`
-são índices de linha de tabela de medição, não furos; filtrar pelo verbo, como manda a casa).
-**#196–#201** foram conferidos como livres em todas as 129 refs.
+refs/remotes) -- '*.md'` — quando esta folha foi escrita o maior número em prosa de furo nas refs era
+**#195** (os hits `#502`/`#582`/`#583` são índices de corrida do bake-off, não furos; filtrar pelo
+verbo, como manda a casa), e **#196–#201** foram conferidos como livres **nelas**. Eram livres nelas.
+Não eram livres.
 
-- **#196** — duas cadências do lobo são literais anônimos no caminho quente
+**Colisão, com as duas fotos na mesa.** A pauta irmã — `docs/planos/30-vegetacao-viva-estado-e-multi-`
+`sh.md`, escrita no mesmo lote em `.qoder/worktrees/pauta-30`, **sem commit** e por isso fora de
+qualquer ref — tinha escrito os seus cinco furos como **#196–#200** às ~20:45 locais. Esta folha
+comitou **#196–#201** às **20:50:04** (`f0f7263`). Às ~20:53 a irmã re-correu o scan, viu este commit,
+**cedeu** e subiu para **#202–#206** — deixando **#201 de folga**. Re-corrido agora, o scan por ref
+desta árvore vai exatamente a **#201**, que é o commit **desta** folha: a varredura só enxerga quem
+comitou, e foi por isso que as duas abriram o mesmo intervalo sem que nenhuma das duas acusasse.
+É o **#213**, com dono na régua.
+
+Consequência de conduta que sai daqui, e vale para as próximas pautas: **a varredura que declara furo
+livre corre por ref *e* por sistema de arquivos** — `grep -rl "#[0-9]" --include=*.md
+C:/Aetherfall/.qoder/worktrees C:/Aetherfall/docs` — e a diferença entre as duas leituras é o tamanho do
+risco. Medido nesta árvore contra **#202–#206**: `refs-com-hit=0` para os cinco, `arquivos-com-hit=2`
+para todos (a irmã que os escreveu e esta folha que os cita). Ref não é o território; o território são
+as árvores de trabalho, e `git worktree list` desta repo dá **36** delas.
+
+**Quem cede o número é esta folha, de novo, e o critério é o mesmo nas duas vezes.** A irmã escreveu
+**#202–#206 antes** desta renumeração e dois deles — a recusa agregada sem espécie e o predicado de copa
+divergente — saíram de uma **corrida** cujo log está arquivado na branch dela
+(`docs/evidence/vegetacao-habitat-30/readback.md`, em `.qoder/worktrees/pauta-30`): número com testemunha
+não se desloca por conveniência de quem chegou depois. O deslocamento tem um teto, e ele é estrutural:
+**quem pousar primeiro na `main` fixa o intervalo, e o outro re-derive no pouso** (item 5 de
+"Branches"); até lá, a ordem das duas folhas é a que está escrita aqui, não a que cada uma prefere. Os
+cinco furos desta leitura, renumerados sobre **#206**, o folga e o furo aberto pela própria colisão:
+
+- **#207** — duas cadências do lobo são literais anônimos no caminho quente
   ([wolf.gd:963](../../src/entities/wolf.gd#L963), [`:664`](../../src/entities/wolf.gd#L664)), mais o
   raio de chegada `2.0` ([`:662`](../../src/entities/wolf.gd#L662)) e os sorteios do desemperto
   ([`:1252-1253`](../../src/entities/wolf.gd#L1252-L1253)). Dono: 31a.
-- **#197** — a taxa de desvio do lobo nunca foi medida; sem ela, `NavigationAgent3D` não tem
+- **#208** — a taxa de desvio do lobo nunca foi medida; sem ela, `NavigationAgent3D` não tem
   argumento nem a favor nem contra. Dono: 31a (a colheita é a primeira tarefa da perna).
-- **#198** — a carcaça não tem dono de estado depois dos 6 s de
+- **#209** — a carcaça não tem dono de estado depois dos 6 s de
   [wolf.gd:40](../../src/entities/wolf.gd#L40): [`_reap_corpses()`](../../src/main.gd#L1012) colhe e a
   vaga vai para a fila ([`:1024`](../../src/main.gd#L1024)); nada no mundo come nada do mundo.
   Dono: 31a.
-- **#199** — [belief_verifier.gd:37](../../src/ai/belief_verifier.gd#L37) fixa a palavra `lobo` na
+- **#210** — [belief_verifier.gd:37](../../src/ai/belief_verifier.gd#L37) fixa a palavra `lobo` na
   regex de citação; espécie nova tem suas citações lidas como forjadas. Dono: 20 (é a dona da base
   e do `mind.kind`), **oferecido** à 31b se a 20 pousar sem ele.
-- **#200** — o gate de uivo é uma lista enumerada de intents
+- **#211** — o gate de uivo é uma lista enumerada de intents
   ([audio_director.gd:603-604](../../src/audio/audio_director.gd#L603-L604)), e o `acted` do lobo
   ([wolf.gd:16](../../src/entities/wolf.gd#L16)) não tem **nenhum** consumidor em `src/` — só o do
   jogador é conectado ([main.gd:201](../../src/main.gd#L201)). Intent novo silencia criatura sem
   erro nem checagem. Dono: 31a, pago por decisão escrita, não por código alheio.
-- **#201** fica de folga, no costume da casa (`#78` ficou).
+- **#212** fica de folga, no costume da casa (`#78` ficou, `#201` ficou na irmã).
+- **#213** — a régua que a casa mandou correr para "índice é namespace" varre **refs**, e uma folha
+  `??` de outro worktree não está em ref nenhum: duas pautas abertas na mesma hora, no mesmo assunto,
+  reclamaram **#196–#200** uma para a outra sem que nenhuma das duas varreduras acusasse, e a correção
+  dessa colisão **colidiu de novo** (esta folha cedeu para **#207–#213** porque a irmã já tinha cedido
+  para **#202–#206**). Medido: `git for-each-ref refs/heads refs/remotes | wc -l` = **131** refs vivas
+  hoje contra as **129** da varredura que esta folha correu ao escrever, e mesmo com 131 o scan por ref
+  devolve **zero** para **#202–#206** enquanto o scan por arquivo devolve **2** para cada um. Dono: a
+  arrumação da régua, na mesma família do **#202** (30), **#190**, **#191** e **#195**; esta folha
+  **não** toca `tools/`. Reabre a discussão geral se uma terceira perna reclamar um número já escrito
+  em folha não rastreada.
+
 
 **Débitos que esta leitura não paga e nomeia:** as duas recusas da 20 (uivo-como-sinal, `DropItem`)
 continuam de pé até a 20 pousar; o **#76** e o **#83** são pré-requisitos da 31b e são da 20; o
@@ -653,13 +690,18 @@ morte/som/fogo.
   ([`:419-421`](20-mente-autonoma-de-mobs-e-ecossistema.md), [`:561-563`](20-mente-autonoma-de-mobs-e-ecossistema.md),
   [`:630-633`](20-mente-autonoma-de-mobs-e-ecossistema.md)) contra a árvore nova — régua de âncoras
   rodando na árvore resultante, nunca de memória.
-- **Não há `docs/planos/30-*.md`.** A perna 30 existe como duas branches de pauta sem commit contra
-  a `main` (`docs/medicao-habitat-30`, `docs/pauta-vegetacao-30`) e dois worktrees limpos; o número
-  30 está **reservado no ar**. O §5.3 depende dele e por isso 31b vem depois.
-- **Não toca o índice.** `docs/planos/README.md` declara "Vinte e sete arquivos"
-  ([`docs/planos/README.md:3`](README.md)) e a
-  fila viva em [`:133-134`](README.md): contar a 31 na lista é ato de quem pousa, não de
-  quem propõe.
+- **A folha 30 existe, e não está nesta árvore.** `docs/planos/` deste worktree tem **29** `.md` e
+  nenhum `30-*.md` (`ls docs/planos/*.md | wc -l` = 29 nesta folha): a página irmã mora em
+  `.qoder/worktrees/pauta-30` e o número 30 continua, aqui, **reservado no ar** — é o **#203** da
+  própria irmã, com a varredura que o mede. O §5.3 depende dela e por isso 31b vem depois. O registro
+  das duas linhas no índice é ato da folha **30**, que é a dona do arquivo naquela árvore, e não
+  desta: esta folha não escreve `README.md`.
+- **Não toca o índice.** `docs/planos/README.md` **desta árvore** declara "Vinte e sete arquivos"
+  ([`docs/planos/README.md:3`](README.md)) e a fila viva em [`:133-134`](README.md), e os dois
+  números são verdadeiros só aqui: quando a pauta 30 pousar, ela insere duas linhas na tabela de
+  dossiês e duas na de branches, e o par `:133-134` desce. Re-derivar isso é do pouso, não desta
+  leitura (item 7 do ciclo), e é por isso que esta folha não cita a linha do índice como prova de
+  nada — cita como testemunha do estado **de agora**.
 - **As três réguas rodaram, e o censo é deste worktree.** [`check_doc_anchors.py`](../../tools/check_doc_anchors.py)
   nesta folha: **308 ponteiros, 279 links relativos, 0 casos objetivos**. No corpus inteiro (29
   arquivos): 3 844 ponteiros, 161 rótulos, 3 474 links e **um** caso — o
