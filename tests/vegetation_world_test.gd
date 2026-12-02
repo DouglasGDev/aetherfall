@@ -636,6 +636,12 @@ func _test_disturbio_mata_a_coluna() -> bool:
 ## apos_encolher_2 cap=2 visible=4` do probe diz que o engine não corta essa contagem sozinho;
 ## `deficit_pior_quadro == 0` é a régua do instante, que a soma da janela esconde; e `quadros_com_escrita
 ## > 0` é a não-vacuidade — janela em que nada foi escrito não julga nada, que é o #44 da família.
+##
+## As cláusulas têm testemunha de mutação, cada uma com o log na mesa: o vermelho do `instance_count` no
+## caminho quente é o do commit anterior (`_pop30_gate_red2.log`: `realocacoes=80`, `cap=[779, 5, 1024,
+## 1043]`, `des=[-1, -1, -1, -1]`) e o da contagem desenhada nunca publicada é `_pop30_gate_mutanteB2.log`
+## (`realocacoes=0`, `cap=[4096 × 4]`, `des=[0, 0, 0, 0]` contra `vivos=2553->2851`) — ou seja, `cap_ok`,
+## `re == 0` e `dessinc == 0` mordem três coisas diferentes, e a cena muda tem testemunha.
 func _test_quadro_de_realocacao_escreve_o_pool_inteiro() -> bool:
 	if not _session_ok() or _main.vegetation == null or _main.vegetation_fx == null:
 		return _check(false, "quadro de realocacao reescreve o pool",

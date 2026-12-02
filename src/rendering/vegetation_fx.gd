@@ -73,6 +73,10 @@ var _pk_de := PackedInt32Array()
 ## escreve no elemento guardado. Nenhum vetor mutável deste nó vive dentro de Array de packed.
 var _col_de := PackedInt32Array()
 var _vivo := PackedInt32Array()
+## Pool → a última contagem desenhada que este nó escreveu no `MultiMesh`. Serve para não re-escrever a
+## mesma contagem todo quadro: escrever é notificar mudança no recurso, e o preço de uma notificação é pago
+## no render — que é justamente o que o headless não exercita e a sonda em janela mede.
+var _vis_publicada := PackedInt32Array()
 ## Coluna → 1 quando o transform dela vence neste quadro, mais a fila por pool das colunas marcadas. A fila
 ## é o que evita varrer as 16 384 colunas por quadro: varredura de banco é o caminho do load, não o quente.
 var _pende := PackedByteArray()
@@ -91,12 +95,14 @@ var _us_pico: int = 0
 var _us_total: int = 0
 ## A colheita do pop-in (queixa do dono, 2026-12-02: "ta com popins, bug visual depois que foi mexido
 ## nisso"). Medido em janela com o `MultiMesh` real: escrever `instance_count` **descarta** os transform
-## já gravados — a folha que sobrevive é só a que o quadro re-escreve. Estes três contadores existem para
-## que o `tests/vegetation_world_test.gd` julgue isso: headless **aplica e lê** `instance_count` (medido
-## em `.tools/_mm_headless_probe.gd`: `P3 escrito_10 lido=10`), mas **não lê transform** (`P4 transform_
-## escrito_ogravado iguais=false`) — então a única testemunha que a suíte tem é o casal de contagens que o
-## próprio desenhador publica, junto do número que a casa nunca teve: quantos corpos vivos uma realocação
-## deixou sem re-escrita.
+## já gravados — a folha que sobrevive é só a que o quadro re-escreve. O conserto tira a escrita do
+## caminho quente (`setup` dá a capacidade uma vez), então estes três contadores deixam de medir o caminho
+## normal e passam a medir a **deriva**: `realocacoes` é quanto alguém voltou a mudar a capacidade,
+## `vivos_na_realocacao` quantos corpos essa mudança riscou e `reescritos_de_realocacao` quantos o mesmo
+## quadro devolveu. Existem porque o headless não lê transform: `.tools/_mm_headless_probe.gd` confere que
+## ele **aplica e lê** as contagens (`P3 escrito_10 lido=10`, `P5 visible_escrito_4 lido=4`) e **não** lê o
+## par `set`/`get_instance_transform` (`P4 transform_escrito_ogravado iguais=false origin=(0.0, 0.0, 0.0)`),
+## então o casal de contagens é a única testemunha que a suíte tem contra a régua do quadro.
 var _realocacoes: int = 0
 var _reescritos_de_realocacao: int = 0
 var _vivos_na_realocacao: int = 0
@@ -128,6 +134,8 @@ func setup(p_veg: Vegetation) -> void:
 	_col_de.fill(-1)
 	_vivo.resize(np)
 	_vivo.fill(0)
+	_vis_publicada.resize(np)
+	_vis_publicada.fill(0)
 	_pend_list.clear()
 	_mm.clear()
 	_mmi.clear()
@@ -138,7 +146,15 @@ func setup(p_veg: Vegetation) -> void:
 		mm.use_colors = false
 		mm.use_custom_data = false
 		mm.mesh = _malha(sp)
-		mm.instance_count = 0
+		# A capacidade nasce **aqui** e nunca mais é escrita: medir em janela (`.tools/_pop30_run4.log`,
+		# braço `nada`) mostrou que escrever `instance_count` descarta os transform já gravados, então todo
+		# quadro que realoca desenha corpo onde ninguém escreveu nada — o pop-in que o dono viu. O preço é
+		# fixo e conhecido: 4 pools × 4 096 × 48 B = 786 KiB de CPU-side, uma vez.
+		mm.instance_count = TETO_POR_ESPECIE
+		# Encolher a capacidade **não** corta a contagem desenhada (`.tools/_mm_headless_probe.gd`, `P6
+		# apos_encolher_2 cap=2 visible=4`), então as duas grandezas são da responsabilidade deste nó e
+		# `visible` começa em zero: pool cheio sem nada desenhado é o estado do boot, não um número solto.
+		mm.visible_instance_count = 0
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "vegetacao_%d" % sp
 		mi.multimesh = mm
@@ -229,23 +245,18 @@ func _passo_sujo() -> int:
 	return _grava()
 
 
-## Aplica as contagens de vaga e escreve o que vence. As duas coisas num laço só porque a contagem de
-## instâncias precisa subir **antes** do `set_instance_transform` do recém-posto: índice acima do tamanho
-## não existe.
+## Escreve o que vence e publica a contagem desenhada do pool. A capacidade **não** é tocada aqui — ela
+## nasce em `setup`, e escrevê-la a cada quadro é exatamente o que criava o pop-in. A ordem das duas
+## últimas linhas é o contrato: `visible_instance_count` vai **depois** das transform, porque o engine não
+## corta o número desenhado quando o pool encolhe (probe `P6`) e desenhada acima de escrita é corpo sem
+## transform no ar.
 func _grava() -> int:
 	var escritos: int = 0
 	var risc_q: int = 0
 	var reesc_q: int = 0
 	for k: int in ESP_DECEN.size():
 		var mm: MultiMesh = _mm[k]
-		var realocou: bool = mm.instance_count != _vivo[k]
 		var n_k: int = 0
-		if realocou:
-			_realocacoes += 1
-			_vivos_na_realocacao += _vivo[k]
-			risc_q += _vivo[k]
-			# Uma realocação por espécie por quadro, não por coluna.
-			mm.instance_count = _vivo[k]
 		var sp: int = ESP_DECEN[k]
 		var lista: Array = _pend_list[k]
 		for e: int in lista:
@@ -263,7 +274,22 @@ func _grava() -> int:
 			escritos += 1
 			n_k += 1
 		lista.clear()
-		if realocou:
+		if _vis_publicada[k] != _vivo[k]:
+			# Depois das transform, nunca antes: o engine não corta a contagem desenhada quando o pool
+			# encolhe (probe `P6 apos_encolher_2 cap=2 visible=4`), então desenhada maior que escrita é
+			# corpo sem transform no ar — que é o pop-in com outro nome. Provado por mutação: sem esta
+			# linha o gate devolve `des=[0, 0, 0, 0]` contra `vivos=2553->2851` e cai vermelho
+			# (`.tools/_pop30_gate_mutanteB2.log`), que é a cena muda que a cláusula `dessinc == 0` existe
+			# para pegar.
+			mm.visible_instance_count = _vivo[k]
+			_vis_publicada[k] = _vivo[k]
+		if mm.instance_count != TETO_POR_ESPECIE:
+			# Alguém voltou a mudar a capacidade do pool. A promessa do gate é `realocacoes == 0`; se ela for
+			# paga, o par riscados/re-escritos é o contrato de quem realoca **de fato** — a realocação risca
+			# o corpo inteiro e só o quadro que re-escreve o pool inteiro pode fechar vermelhos.
+			_realocacoes += 1
+			_vivos_na_realocacao += _vivo[k]
+			risc_q += _vivo[k]
 			_reescritos_de_realocacao += n_k
 			reesc_q += n_k
 	if risc_q > 0:
@@ -316,6 +342,9 @@ func _marcar(i: int, k: int) -> void:
 		_pend_list[k].append(i)
 
 
+## Limpa o **índice**, não a capacidade: o pool fica com o teto gravado em `setup` e quem diz o que aparece
+## é a contagem desenhada, que `_grava()` publica logo depois no mesmo quadro. Encolher aqui é o defeito de
+## volta — escrever `instance_count` risca os transform.
 func _limpar_pool() -> void:
 	_slot_de.fill(-1)
 	_pk_de.fill(-1)
