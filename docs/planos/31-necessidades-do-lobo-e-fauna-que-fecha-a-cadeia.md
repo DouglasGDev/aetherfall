@@ -576,7 +576,7 @@ número de chamadas por segundo; o `rest` não adiciona `Dictionary` nenhum.
 
 ## 8. Fila: posição proposta, colisões lidas e o preço aceito
 
-**A fila viva, lida no índice** ([`docs/planos/README.md:133-134`](README.md) e AGENTS,
+**A fila viva, lida no índice** ([`docs/planos/README.md:144-145`](README.md#L144-L145) e AGENTS,
 registro do pouso da 29): **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13**.
 
 **O que a 31 escreve, arquivo por arquivo:** `src/entities/wolf.gd` (§3, §4, §5.2), `src/main.gd`
@@ -596,7 +596,11 @@ mora no `wolf.gd`), o runner `tests/aether_reactions_test.gd` e `tests/tick_jour
   **30**: consome a base comum e a tabela de espécie da 20, a carcaça da 31a, o voo do degrau 3 da
   20 e o `_vigor_alvo` que a 30 é dona de escrever.
 
-**Fila resultante proposta:** **22 (F4b→F5) → 27 → 18 → 20 → 31a → 28 → 31b → 13.**
+**Fila resultante proposta:** **22 (F4b→F5) → 27 → 18 → 20 → 31a → 28 → 31b → 13.** Lida ao lado da
+folha 30 — o que a união das duas árvores permitiu fazer na mesma página —, o elo **30** entra entre a
+27 e a 18 e a cadeia unificada fica **22 (F4b→F5) → 27 → 30 → 18 → 20 → 31a → 28 → 31b → 13**: nenhuma
+dependência desta folha se move com ele, porque 31a pede posição **em torno da 20 e da 28**, não em
+torno da 18, e 31b já declarava a 30 como predecessora.
 
 **Preço aceito, escrito antes de qualquer linha:** cada elo atrás de 31a **re-rome o gate** na
 árvore resultante (item 5 de "Branches") — a 28 e a 13 em particular, porque a 28 escreve
@@ -618,17 +622,20 @@ Não eram livres.
 `sh.md`, escrita no mesmo lote em `.qoder/worktrees/pauta-30`, **sem commit** e por isso fora de
 qualquer ref — tinha escrito os seus cinco furos como **#196–#200** às ~20:45 locais. Esta folha
 comitou **#196–#201** às **20:50:04** (`f0f7263`). Às ~20:53 a irmã re-correu o scan, viu este commit,
-**cedeu** e subiu para **#202–#206** — deixando **#201 de folga**. Re-corrido agora, o scan por ref
-desta árvore vai exatamente a **#201**, que é o commit **desta** folha: a varredura só enxerga quem
+**cedeu** e subiu para **#202–#206** — deixando **#201 de folga**. Re-corrido na árvore onde esta folha
+foi escrita, o scan por ref ia exatamente a **#201**, que é o commit **desta** folha: a varredura só enxerga quem
 comitou, e foi por isso que as duas abriram o mesmo intervalo sem que nenhuma das duas acusasse.
 É o **#213**, com dono na régua.
 
 Consequência de conduta que sai daqui, e vale para as próximas pautas: **a varredura que declara furo
 livre corre por ref *e* por sistema de arquivos** — `grep -rl "#[0-9]" --include=*.md
 C:/Aetherfall/.qoder/worktrees C:/Aetherfall/docs` — e a diferença entre as duas leituras é o tamanho do
-risco. Medido nesta árvore contra **#202–#206**: `refs-com-hit=0` para os cinco, `arquivos-com-hit=2`
+risco. Medido na árvore dela contra **#202–#206**: `refs-com-hit=0` para os cinco, `arquivos-com-hit=2`
 para todos (a irmã que os escreveu e esta folha que os cita). Ref não é o território; o território são
-as árvores de trabalho, e `git worktree list` desta repo dá **36** delas.
+as árvores de trabalho, e `git worktree list` desta repo dá **36** delas. **Re-medido na árvore da união**
+(`842c607` + `33b1ad6`, que é onde esta frase mora hoje): os cinco sobem para `refs-com-hit ≥ 1` e para
+`arquivos-com-hit=3` — o índice entrou como terceiro portador — e o scan por ref desta árvore vai a
+**#215**, não a **#201**: a varredura passou a enxergar as duas folhas porque alguém as comitou juntas.
 
 **Quem cede o número é esta folha, de novo, e o critério é o mesmo nas duas vezes.** A irmã escreveu
 **#202–#206 antes** desta renumeração e dois deles — a recusa agregada sem espécie e o predicado de copa
@@ -690,18 +697,20 @@ morte/som/fogo.
   ([`:419-421`](20-mente-autonoma-de-mobs-e-ecossistema.md), [`:561-563`](20-mente-autonoma-de-mobs-e-ecossistema.md),
   [`:630-633`](20-mente-autonoma-de-mobs-e-ecossistema.md)) contra a árvore nova — régua de âncoras
   rodando na árvore resultante, nunca de memória.
-- **A folha 30 existe, e não está nesta árvore.** `docs/planos/` deste worktree tem **29** `.md` e
-  nenhum `30-*.md` (`ls docs/planos/*.md | wc -l` = 29 nesta folha): a página irmã mora em
-  `.qoder/worktrees/pauta-30` e o número 30 continua, aqui, **reservado no ar** — é o **#203** da
-  própria irmã, com a varredura que o mede. O §5.3 depende dela e por isso 31b vem depois. O registro
-  das duas linhas no índice é ato da folha **30**, que é a dona do arquivo naquela árvore, e não
-  desta: esta folha não escreve `README.md`.
-- **Não toca o índice.** `docs/planos/README.md` **desta árvore** declara "Vinte e sete arquivos"
-  ([`docs/planos/README.md:3`](README.md)) e a fila viva em [`:133-134`](README.md), e os dois
-  números são verdadeiros só aqui: quando a pauta 30 pousar, ela insere duas linhas na tabela de
-  dossiês e duas na de branches, e o par `:133-134` desce. Re-derivar isso é do pouso, não desta
-  leitura (item 7 do ciclo), e é por isso que esta folha não cita a linha do índice como prova de
-  nada — cita como testemunha do estado **de agora**.
+- **A folha 30 existia fora desta árvore, e a união a pôs dentro.** Na árvore em que esta bullet foi
+  escrita, `docs/planos/` tinha **29** `.md` e nenhum `30-*.md` (`ls docs/planos/*.md | wc -l` = 29):
+  a página irmã morava em `.qoder/worktrees/pauta-30` e o número 30 estava, ali, **reservado no ar** —
+  é o **#203** da própria irmã, com a varredura que o mede. O §5.3 depende dela e por isso 31b vem
+  depois. Na árvore da união o mesmo comando devolve **30** arquivos com `30-vegetacao-viva-estado-e-multimesh.md`
+  dentro, e o registro das duas linhas no índice foi ato do merge `842c607` + da captura `33b1ad6`, não
+  desta folha e não da dela: **quem une escreve o índice**.
+- **Não tocava o índice — e o índice mudou com a união.** `docs/planos/README.md` **daquela** árvore
+  declarava "Vinte e sete arquivos" ([`docs/planos/README.md:3`](README.md)) com a fila viva em
+  [`:133-134`](README.md#L133-L134), e os dois números eram verdadeiros só ali. Nesta árvore a linha 3
+  declara **vinte e nove arquivos e trinta linhas**, as duas tabelas têm as linhas 30 e 31
+  ([`:96-97`](README.md#L96-L97) e [`:134-135`](README.md#L134-L135)) e a fila viva desceu para
+  [`:144-145`](README.md#L144-L145). Re-derivado pelo ato da união (item 7 do ciclo), e não por esta
+  leitura solitária: a folha continua sem pre-asser censo nenhum de corrida.
 - **As três réguas rodaram, e o censo é deste worktree.** [`check_doc_anchors.py`](../../tools/check_doc_anchors.py)
   nesta folha: **308 ponteiros, 279 links relativos, 0 casos objetivos**. No corpus inteiro (29
   arquivos): 3 844 ponteiros, 161 rótulos, 3 474 links e **um** caso — o
@@ -712,6 +721,9 @@ morte/som/fogo.
   `src/world/vegetation.gd`, declarado `[FORA DA MAIN]` porque `git ls-files --error-unmatch` dele
   erro; no corpus a lista de ausentes é 58, porque a régua tolera o arquivo que a página declara
   comprar (a 28 faz o mesmo com `src/entities/bear.gd`). `verify_plan_ids.py`: **exit 0, mudo**.
+  **Os números do corpus mudaram com a união** (a folha 30 e o índice reescrito entraram no lote): o censo
+  unificado das três réguas está em §12 da [`30-vegetacao-viva-estado-e-multimesh.md`](30-vegetacao-viva-estado-e-multimesh.md)
+  e no registro da união em [`AGENTS.md`](../../AGENTS.md) — esta folha não publica número que não correu.
 - **E a régua nada vale na árvore suja.** As mesmas três rodadas na árvore primária — que está com o
   conserto de água de outra mão em `src/world/voxel_world.gd` e `src/entities/player.gd` — devolvem
   **37 casos objetivos**, todos de rótulo fora do corpo ou linha em branco nesses dois arquivos,

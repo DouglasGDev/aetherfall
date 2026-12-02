@@ -431,11 +431,15 @@ e a propriedade a preservar aqui é **"o mundo desenhado é o mundo que existe"*
 
 ## 9. Fila: a posição proposta, o write-set real e o preço aceito
 
-A fila viva declarada hoje ([`docs/planos/README.md:143-144`](README.md#L143-L144)) é
+A fila viva declarada hoje ([`docs/planos/README.md:144-145`](README.md#L144-L145)) é
 **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13**. A proposta desta folha é **um elo novo, sem mover os
 existentes**:
 
 **22 (4b → 5) → 27 → 30 → 18 → 20 → 28 → 13**
+
+Lida junto com a folha 31 na mesma árvore (união `842c607`), a proposta das duas se compõe sem atrito:
+**22 (4b → 5) → 27 → 30 → 18 → 20 → 31a → 28 → 31b → 13**, porque 31a pede lugar entre a 20 e a 28 e 31b
+já tinha a 30 como predecessora. Nada aqui é decisão de fila — mandato 4.
 
 O write-set lido em arquivo, não em preferência — é isso que decide o lugar:
 
@@ -481,14 +485,17 @@ de a fauna morder.
   20:50:04 e abriu a própria folha. O índice da `main` (`ce29250`) ia até a linha da 29, declarava "Vinte e
   sete arquivos" na linha 3 e a fila viva na 133 — **nesta árvore isso mudou por esta mão**: o dossiê 30 e o
   31 estão em [`README.md:96-97`](README.md#L96-L97), as duas branches em
-  [`:134-135`](README.md#L134-L135) e a fila viva desceu para [`:143-144`](README.md#L143-L144). É o remédio
+  [`:134-135`](README.md#L134-L135) e a fila viva desceu para [`:144-145`](README.md#L144-L145) — desceu
+  mais uma linha quando a folha da irmã entrou e o parágrafo da fila virou dois. É o remédio
   do **#203** aplicado, e não a régua dele: continua sem existir varredura de **número de dossiê** nas três
   ferramentas da casa, e o sufixo `-30b` é a cicatriz de que outra mão já tropeçou no mesmo degrau.
-- **A perna 31 era o comprador desta porta e não existia como documento; ela existe, e mora em outro ref.**
+- **A perna 31 era o comprador desta porta e não existia como documento; ela existe, e desde a união
+  mora neste mesmo ref.**
   A §5 depende dela, então a dependência está declarada aqui em vez de embutida na frase. Lida em
-  `git show f0f7263:docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md` — a folha vive na
-  branch `docs/pauta-fauna-31`, worktree `.qoder/worktrees/pauta-31`, e por isso é **prosa, não link**:
-  nenhuma régua desta casa confere ponteiro entre refs. O que ela devolve sobre esta porta: a 31 nomeia a
+  `git show f0f7263:docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md` enquanto ela só
+  existia ali — branch `docs/pauta-fauna-31`, worktree `.qoder/worktrees/pauta-31`, **prosa e não link**
+  porque nenhuma régua desta casa confere ponteiro entre refs; o merge `842c607` e a captura `33b1ad6` da
+  ponta suja dela trouxeram a folha para esta árvore, e o link é `31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md`. O que ela devolve sobre esta porta: a 31 nomeia a
   **perna 30** como dona do gancho de colheita/adubo e declara que "o contrato é cross-referenciar, não
   escrever", e corta o comprador em **31b** — depois da 28 e **depois do pouso da 30**. Ou seja: a porta
   nasce com vendedor nesta perna e comprador declarado duas pernas atrás, que é o motivo pelo qual a §5
@@ -532,7 +539,7 @@ com **131** refs, devolve **#196–#201 ocupados** — a `refs/heads/docs/pauta-
 `f0f7263` às **20:50:04** levando os seis. Esta folha **sobe** para **#202–#206**, no precedente que a
 própria regra conta (**#88–#91** colidiram e subiram para **#95–#98**). O **#201** fica de folga porque a
 folha da 31 o declarou (`#201` fica de folga, no costume da casa, linhas 614–640 do arquivo dela, lidas com
-`git show` — o arquivo **não está nesta árvore**), e folga alheia não se reusa. **Foto 3, depois do
+`git show` — o arquivo estava **fora desta árvore** até o merge `842c607`, que o trouxe), e folga alheia não se reusa. **Foto 3, depois do
 re-rome desta folha**: a irmã corre o scan **por ref** e recebe `refs-com-hit=0` para **#202–#206**; é a
 varredura **por arquivo** — `grep -rl "#[0-9]" --include=*.md C:/Aetherfall/.qoder/worktrees C:/Aetherfall/docs`
 — que devolve `arquivos-com-hit=3` e lhe mostra os cinco já tomados por esta folha (a 30, o índice
@@ -809,9 +816,17 @@ nenhum código escreve. Em
 `docs/pauta-fauna-31` as mesmas três dão **46** · **5 549** · **218** · **6 178** com os **mesmos 6** casos
 (nenhuma das duas folhas acrescenta caso), cites **5 091 / 150 / 0** e ids da 31 com **123** identificadores
 e **42** ausentes — os mesmos motivos: `AnimalBase`, `SpeciesDef`, `DropItem`, `Timer`, `NavigationAgent3D`,
-os nomes de checagem proposta e os dois SHAs. Os números da irmã são **re-corridos** nesta passada, na
-árvore dela, com a folha `M` em `git status --porcelain -- docs src tests` — leitura, nenhuma escrita, porque
-a união das duas árvores é palavra do dono: o **#203** continua em aberto exatamente por isso.
+os nomes de checagem proposta e os dois SHAs. **A união das duas árvores é a palavra do dono que faltava**
+(*"faz a união das duas árvores de pauta"*), e ela re-corre as três réguas num corpus só: o merge
+`842c607` (a 31 em `f0f7263` dentro da branch da 30, `1 file changed, 681 insertions(+)`) mais a captura
+`33b1ad6` da ponta suja dela (md5 `1f4e9c58a6df1cad7dcd70da40628b50`, **723** linhas, CR **0**, nenhuma
+linha minha). Dão **47** arquivos · **5 694** ponteiros · **235** rótulos · **6 353** links com os **mesmos
+6** casos objetivos; cites **5 242 / 157 / 0**, em que o `docs/planos/31-*.md` saiu da lista de ausentes
+porque passou a existir e o par de ponteiros novos do índice (`README.md:144-145`, a fila unificada) entrou
+com a linha que desceu; e ids **155/67** nesta folha contra **123/42** na dela, com `src/entities/bear.gd`
+como o único nome que a 31 cita e a 30 não. A face do **#203** que media "duas versões vivas do índice"
+fecha aqui; o que continua aberto é a **régua** — **#202** e **#213**, que pedem varredura por sistema de
+arquivos, e nenhuma das duas ferramentas da casa faz isso hoje.
 
 **O selo.** `docs/evidence/vegetacao-habitat-30/artifacts.sha256` tem **6** linhas — `.gdignore` contado
 (o **#162**), o instrumento `_veg_habitat_probe.gd`, a importação a frio `_veg_import.log`, os dois logs da
