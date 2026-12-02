@@ -89,6 +89,21 @@ var _alem_teto: int = 0
 var _resyncs: int = 0
 var _us_pico: int = 0
 var _us_total: int = 0
+## A colheita do pop-in (queixa do dono, 2026-12-02: "ta com popins, bug visual depois que foi mexido
+## nisso"). Medido em janela com o `MultiMesh` real: escrever `instance_count` **descarta** os transform
+## já gravados — a folha que sobrevive é só a que o quadro re-escreve. Estes três contadores existem para
+## que o `tests/vegetation_world_test.gd` julgue isso: headless **aplica e lê** `instance_count` (medido
+## em `.tools/_mm_headless_probe.gd`: `P3 escrito_10 lido=10`), mas **não lê transform** (`P4 transform_
+## escrito_ogravado iguais=false`) — então a única testemunha que a suíte tem é o casal de contagens que o
+## próprio desenhador publica, junto do número que a casa nunca teve: quantos corpos vivos uma realocação
+## deixou sem re-escrita.
+var _realocacoes: int = 0
+var _reescritos_de_realocacao: int = 0
+var _vivos_na_realocacao: int = 0
+## Maior déficit **de um quadro** entre corpos riscados e corpos re-escritos: a régua do pop-in no
+## instante em que ele acontece. A soma acumulada não serve — ela diz o total da janela e esconde se um
+## único quadro riscou mil corpos e re-escreveu dois.
+var _deficit_pior_quadro: int = 0
 
 
 ## Monta os quatro corpos e os índices do pool. Não recebe `world`: tudo que o desenhador precisa saber de
@@ -219,9 +234,16 @@ func _passo_sujo() -> int:
 ## não existe.
 func _grava() -> int:
 	var escritos: int = 0
+	var risc_q: int = 0
+	var reesc_q: int = 0
 	for k: int in ESP_DECEN.size():
 		var mm: MultiMesh = _mm[k]
-		if mm.instance_count != _vivo[k]:
+		var realocou: bool = mm.instance_count != _vivo[k]
+		var n_k: int = 0
+		if realocou:
+			_realocacoes += 1
+			_vivos_na_realocacao += _vivo[k]
+			risc_q += _vivo[k]
 			# Uma realocação por espécie por quadro, não por coluna.
 			mm.instance_count = _vivo[k]
 		var sp: int = ESP_DECEN[k]
@@ -239,7 +261,13 @@ func _grava() -> int:
 			mm.set_instance_transform(s, _transforme(i, sp))
 			_pende[i] = 0
 			escritos += 1
+			n_k += 1
 		lista.clear()
+		if realocou:
+			_reescritos_de_realocacao += n_k
+			reesc_q += n_k
+	if risc_q > 0:
+		_deficit_pior_quadro = maxi(_deficit_pior_quadro, risc_q - reesc_q)
 	if escritos > 0:
 		_transform_escritos += escritos
 	return escritos
@@ -412,6 +440,12 @@ func diagnostics() -> Dictionary:
 		"pior_us": _us_pico,
 		"us_total": _us_total,
 		"us_por_quadro": float(_us_total) / float(maxi(_frames, 1)),
+		"realocacoes": _realocacoes,
+		"reescritos_de_realocacao": _reescritos_de_realocacao,
+		"vivos_na_realocacao": _vivos_na_realocacao,
+		"deficit_pior_quadro": _deficit_pior_quadro,
+		"capacidade": _capacidade(),
+		"desenhadas": _desenhadas(),
 		"malha_de_codigo": true,
 		"cor_no_material": true,
 		"tem_mundo": false,
@@ -420,6 +454,29 @@ func diagnostics() -> Dictionary:
 	}
 	for k: int in ESP_DECEN.size():
 		out["instancias_" + _nome(ESP_DECEN[k])] = _vivo[k]
+	return out
+
+
+## Os dois vetores que o gate do pop-in julga. `capacidade` é o que o pool **tem** (`instance_count`) e
+## `desenhadas` é o que ele **mostra** (`visible_instance_count`, com `-1` = todas): um quadro que realoca
+## sem reescrever o corpo inteiro tem capacidade publicada e transform nenhum por trás dela. Headless
+## aplica e lê as duas contagens (`.tools/_mm_headless_probe.gd`: `P3 escrito_10 lido=10`, `P5
+## visible_escrito_4 lido=4`), mas **não lê transform** — o mesmo probe devolve base zerada no par
+## `set`/`get_instance_transform` (`P4 transform_escrito_ogravado iguais=false origin=(0.0, 0.0, 0.0)`) —
+## então o casal é a única testemunha que a suíte pode conferir. O `P6 apos_encolher_2 cap=2 visible=4`
+## do mesmo probe é por que quem escreve `visible_instance_count` tem de fazer isso **depois** da
+## capacidade: o engine não corta o número desenhado quando o pool encolhe.
+func _capacidade() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for k: int in _mm.size():
+		out.append(_mm[k].instance_count)
+	return out
+
+
+func _desenhadas() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for k: int in _mm.size():
+		out.append(_mm[k].visible_instance_count)
 	return out
 
 
