@@ -74,14 +74,20 @@ const TESTS: Array[StringName] = [
 	&"_test_censo_por_especie",
 	&"_test_morrer_tem_testemunha",
 	&"_test_disturbio_mata_a_coluna",
+	&"_test_quadro_de_realocacao_escreve_o_pool_inteiro",
 ]
-# 5 abertura + 12 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 13 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
 # sonda de habitat deixou sem testemunha de efeito — `especie_antes=3 depois=3 mortas_disturbio=0`.
 # O censo sobe de 19 para 20 por item que a própria folha cobra, não por gosto.
-const EXPECTED_CHECKS: int = 20
+#
+# A décima terceira é o pop-in do dono (2026-12-02: "ta com popins, bug visual depois que foi mexido
+# nisso"). A causa foi medida em janela — escrever `MultiMesh.instance_count` descarta os transform já
+# gravados — e headless não vê transform nenhum, então a checagem julga o casal que o desenhador
+# publica (`capacidade` × `desenhadas`) e a conta de quantos corpos uma realocação reescreveu.
+const EXPECTED_CHECKS: int = 21
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -99,6 +105,10 @@ const LEITURAS_POR_AMOSTRA: int = 2
 ## Frames de desenhador corridos na checagem 7: doze é o mínimo que faz a fatia de resync de 2 048
 ## colunas **começar** sem terminar, e é o que dá a `pior_us` uma amostra com corpo.
 const FRAMES_FX: int = 12
+## Frames da checagem 13. Quarenta é o mínimo que atravessa **vários** passos do estado (20 Hz, um
+## `step` por frame) e portanto vários mudanças de população: o pop-in é um evento por quadro, e uma
+## janela de dois frames poderia apanhar um quadro sem nada sujo e chamar isso de contrato.
+const FRAMES_POP: int = 40
 ## Passos corridos no campo "vida" antes das checagens 4, 5, 10 e 12 lerem: abaixo do período de
 ## amostragem de uma coluna, para as recusas terem nome sem que a folha "morrer" entre na conta — ela
 ## é a checagem 11, com campo próprio.
@@ -599,6 +609,114 @@ func _test_disturbio_mata_a_coluna() -> bool:
 			+ "mortas_disturbio=%d->%d due=%d->%d" % [
 				int(st0.get("mortas_disturbio", -1)), int(st1.get("mortas_disturbio", -1)),
 				int(st0.get("due", -1)), int(st1.get("due", -1))])
+
+
+## 13 — o pop-in do dono (2026-12-02: "ta com popins, bug visual depois que foi mexido nisso"). A causa é
+## uma linha: escrever `MultiMesh.instance_count` **descarta** os transform já gravados, então um quadro
+## que realoca o pool desenha corpo onde ninguém escreveu nada. Medido em janela com o `MultiMesh` real
+## (`.tools/_pop30_view.gd`, braço `nada`, log `.tools/_pop30_run4.log`): `contagem=757 bons=1 nulos=756`
+## — setecentos e cinquenta e seis vagas com transform riscado — e o mesmo braço com o `frame()` fora do
+## ar (`congela`) devolve `frac_mudou=0.0117` contra os **1.0000** do `nada`: o quadro inteiro tremendo é
+## a escrita, não o mundo.
+##
+## Headless **aplica e lê as duas contagens** do `MultiMesh` e **não lê transform nenhum**: medido em
+## `.tools/_mm_headless_probe.gd`, `P3 escrito_10 lido=10`, `P5 visible_escrito_4 lido=4` e `P4
+## transform_escrito_ogravado iguais=false origin=(0.0, 0.0, 0.0)`. (Esta folha dizia o contrário — que
+## `instance_count` não valia sem janela — e a régua errada estava no meu próprio instrumento: a sonda
+## tinha perdido a linha que escreve a capacidade. Corrigida aqui com o probe na mesa.) Por isso a
+## checagem não pergunta "o transform é este?" — pergunta as testemunhas que o desenhador publica e o
+## número que a casa nunca teve: quantos corpos vivos uma realocação deixou sem re-escrita **num quadro**.
+##
+## As cláusulas não são redundantes de propósito. `realocacoes == 0` é a promessa; `capacidade == teto`
+## é o modo como ela é cumprida — o pool nasce no `TETO_POR_ESPECIE` e nunca é reescrito, o que também
+## fecha a cláusula `alem_teto == 0` da checagem 9 sem comprá-la com memória; `reescritos >=
+## vivos_na_realocacao` é o contrato de quem realocar **de fato** (paga com o pool inteiro); `desenhadas
+## == viva` por pool é o que impede a cena ficar muda outra vez — o `visible_instance_count` é a única
+## peça que decide o que o quadro mostra depois do congelamento da capacidade, e o `P6
+## apos_encolher_2 cap=2 visible=4` do probe diz que o engine não corta essa contagem sozinho;
+## `deficit_pior_quadro == 0` é a régua do instante, que a soma da janela esconde; e `quadros_com_escrita
+## > 0` é a não-vacuidade — janela em que nada foi escrito não julga nada, que é o #44 da família.
+##
+## As cláusulas têm testemunha de mutação, cada uma com o log na mesa: o vermelho do `instance_count` no
+## caminho quente é o do commit anterior (`_pop30_gate_red2.log`: `realocacoes=80`, `cap=[779, 5, 1024,
+## 1043]`, `des=[-1, -1, -1, -1]`) e o da contagem desenhada nunca publicada é `_pop30_gate_mutanteB2.log`
+## (`realocacoes=0`, `cap=[4096 × 4]`, `des=[0, 0, 0, 0]` contra `vivos=2553->2851`) — ou seja, `cap_ok`,
+## `re == 0` e `dessinc == 0` mordem três coisas diferentes, e a cena muda tem testemunha.
+func _test_quadro_de_realocacao_escreve_o_pool_inteiro() -> bool:
+	if not _session_ok() or _main.vegetation == null or _main.vegetation_fx == null:
+		return _check(false, "quadro de realocacao reescreve o pool",
+			_signature("fx ausente na sessao"))
+	var veg: Variant = _main.vegetation
+	var fx: Variant = _main.vegetation_fx
+	var pools: int = _const_size(FX_PATH, "ESP_DECEN")
+	var teto: int = int(fx.call("teto_por_especie"))
+	var d0: Dictionary = fx.call("diagnostics")
+	var tem_chaves: bool = d0.has("capacidade") and d0.has("desenhadas") and d0.has("realocacoes") \
+		and d0.has("reescritos_de_realocacao") and d0.has("vivos_na_realocacao") \
+		and d0.has("deficit_pior_quadro")
+	var re0: int = int(d0.get("realocacoes", -1))
+	var rw0: int = int(d0.get("reescritos_de_realocacao", -1))
+	var vv0: int = int(d0.get("vivos_na_realocacao", -1))
+	var vivos0: int = int(fx.call("instancias_totais"))
+	var cap_ok: bool = pools > 0
+	var dessinc: int = 0
+	var escritos: int = 0
+	var quadros_escritos: int = 0
+	var deficit_pior: int = 0
+	var re: int = 0
+	var rw: int = 0
+	var vv: int = 0
+	var deficit_lido: int = 0
+	var cap_ult: Variant = null
+	var des_ult: Variant = null
+	var vv_p: int = vv0
+	var rw_p: int = rw0
+	for f: int in FRAMES_POP:
+		veg.call("step", 0.05)
+		var n_esc: int = int(fx.call("frame"))
+		escritos += n_esc
+		if n_esc > 0:
+			quadros_escritos += 1
+		var d: Dictionary = fx.call("diagnostics")
+		cap_ult = d.get("capacidade", null)
+		des_ult = d.get("desenhadas", null)
+		if not (cap_ult is PackedInt32Array) or not (des_ult is PackedInt32Array) \
+				or (cap_ult as PackedInt32Array).size() != pools:
+			cap_ok = false
+			continue
+		re = int(d.get("realocacoes", -1)) - re0
+		rw = int(d.get("reescritos_de_realocacao", -1)) - rw0
+		vv = int(d.get("vivos_na_realocacao", -1)) - vv0
+		deficit_lido = maxi(deficit_lido, int(d.get("deficit_pior_quadro", -1)))
+		# O déficit do **quadro**, lido como diferença das duas somas: é o que a janela acumulada esconde.
+		var v_v: int = int(d.get("vivos_na_realocacao", -1))
+		var v_w: int = int(d.get("reescritos_de_realocacao", -1))
+		deficit_pior = maxi(deficit_pior, (v_v - vv_p) - (v_w - rw_p))
+		vv_p = v_v
+		rw_p = v_w
+		for k: int in pools:
+			var c: int = (cap_ult as PackedInt32Array)[k]
+			var s: int = (des_ult as PackedInt32Array)[k]
+			var viva: int = int(fx.call("instances_of", k))
+			# A capacidade nasce no teto da casa e mora lá: um pool abaixo do teto é realocação (o pop-in
+			# desta checagem) e acima dele seria a cláusula `alem_teto == 0` da checagem 9 comprada com
+			# memória nova. Os dois lados se fecham na mesma igualdade.
+			if c != teto:
+				cap_ok = false
+			# `-1` é "todas" no engine e **não** é o que o desenhador deve publicar: quem deixa o
+			# `visible_instance_count` em -1 está dizendo que desenha tudo num quadro que riscou o pool.
+			if s != viva:
+				dessinc += 1
+	return _check(tem_chaves and cap_ok and re == 0 and rw >= vv and dessinc == 0
+			and deficit_lido == 0 and deficit_pior == deficit_lido
+			and escritos > 0 and quadros_escritos > 0,
+			"quadro de realocacao reescreve o pool",
+			"pools=%d janela=%d | realocacoes=%d riscados=%d reescritos=%d deficit_pior_quadro=%d " % [
+				pools, FRAMES_POP, re, vv, rw, deficit_lido]
+			+ "deficit_da_janela=%d | escritos=%d quadros_com_escrita=%d vivos=%d->%d | " % [
+				deficit_pior, escritos, quadros_escritos, vivos0, int(fx.call("instancias_totais"))]
+			+ "cap=%s des=%s teto=%d chaves=%s" % [
+				str(cap_ult), str(des_ult), teto, str(tem_chaves)])
 
 
 # ---------------------------------------------------------------------- harness
