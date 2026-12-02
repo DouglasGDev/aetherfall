@@ -1763,9 +1763,11 @@ parado. As duas árvores eram `docs/pauta-vegetacao-30` (a desta mão, ponta `d5
   árvore da união, e o §10 dela deixa de dizer que a folha 30 "não está nesta árvore".
 
 Prova de que nada disto é código: `git diff --name-only ce29250...HEAD -- src tests` devolve **0** arquivos,
-`git status --porcelain -- src tests` devolve vazio, e os arquivos tocados desde a `main` são sete em
-`docs/evidence/vegetacao-habitat-30/` e três em `docs/planos/`. `git rev-list --count main..HEAD` = **9**.
-Nenhuma engine foi rodada nesta passada e nenhum número publicado foi re-medido por ela (item 6 do ciclo);
+`git status --porcelain -- src tests` devolve vazio, e os **onze** arquivos tocados desde a `main` são sete
+em `docs/evidence/vegetacao-habitat-30/`, três em `docs/planos/` e esta folha. `git rev-list --count
+main..HEAD` = **11** — **9** até o `f96401a`, mais o registro acima e mais o fecho do **#216** com o fim da
+sonda na mesa. Nenhuma engine foi rodada nesta passada e nenhum número publicado foi re-medido por ela
+(item 6 do ciclo);
 o `src/world/vegetation.gd` e o `.uid` que outra mão tem soltos na primária **não** entraram nem foram
 tocados, e o §10 da página 30 continua com os três destinos (a)/(b)/(c) **sem decisão**.
 
