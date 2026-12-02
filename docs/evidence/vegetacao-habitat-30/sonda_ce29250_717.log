@@ -1,0 +1,24 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SONDA30 cab=ok seed=20261116 gen_version=7 grid=128x128 colunas=16384 sea=26 geracao_ms=1264.3
+SONDA30 relevo bioma=[gelo=4962 arido=6 temperado=8876 pantano=2540] molhadas=3584 banda=1540 copas=0 acima_do_mar=14039
+SONDA30 topo 1=7960 3=60 4=2522 5=4913 7=929 
+SONDA30 altura_sobre_o_mar 1-2=335 3-4=1285 5-8=1224 9-16=3117 <=0=2345 >16=8078 
+SONDA30 umidade_hist 0-49=7209 100-149=944 150-199=651 200-254=1171 255=2349 50-99=4060 
+SONDA30 aptidao_so_umidade capim=3779 samambaia=1950 junco=4171 musso=7147 | com_penalidade_12 capim=2128 samambaia=1349 junco=3538 musso=2578 | colunas_que_perdem_tudo=5572
+SONDA30 boot varridas=4980 postas=2500 teto=2500 custo_ms=162.1 | censo nada=13884 capim=647 samambaia=0 junco=868 musso=985 vivas=2500
+SONDA30 boot_recusas sem adulto vizinho=0 solo=2448 bioma=4548 copa=1261 umidade abaixo do piso=2868 umidade acima do teto=31 junco fora do canal=1270 coluna molhada e a especie nao e junco=601 
+SONDA30 boot_leituras=46512 amostradas=0
+SONDA30 passo1200 total_ms=1823.9 media_us=1515.9 pior_us=4231 mudancas_teto=12 pior_mudancas=11 podadas=0 sujo_max=2502/4096 resyncs=0
+SONDA30 censo_apos_60s nada=10164 capim=1846 samambaia=0 junco=2407 musso=1967 vivas=6220 (antes capim=647 samambaia=0 junco=868 musso=985)
+SONDA30 fluxo nascidas=2776 crescidas=5269 espalhadas=944 mortas_idade=0 mortas_seca=0 mortas_disturbio=0 transbordos=0 leituras=531718
+SONDA30 recusas_apos_60s sem adulto vizinho=66527 solo=3426 bioma=4581 copa=1261 umidade abaixo do piso=3853 umidade acima do teto=299 junco fora do canal=1481 coluna molhada e a especie nao e junco=1019 
+SONDA30 leituras_por_passo=404.3 consultas_por_amostra=4.21 teto_amostras=96
+SONDA30 reprodutivel iguais=16384/16384 assin_a=224975818 assin_b=224975818
+SONDA30 disturbio col=2,0 especie_antes=3 depois=3 mortas_disturbio=0
