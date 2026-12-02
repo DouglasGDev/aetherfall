@@ -693,9 +693,11 @@ colunas, `3…8` nas de copa). Ou seja: **a média cai** (menos duas consultas c
 coluna sobe a 17** — e o que o §7 item 3 tem de carregar em `leituras_por_passo` é o **pior**, não a média que
 a sonda já publicou. Reabre, com número: a corrida do rascunho de 755 nesta semente tem de devolver
 **`samambaia > 0`** nas duas janelas; enquanto ela não rodar, o zero continua o fato publicado (§12) e a
-causa continua deduzida, não medida. A corrida está bloqueada pela janela ocupada — dois processos Godot
-vivos na mesa no minuto desta passada, e a regra de medição serial da casa vale antes do desejo de fechar a
-asserção.
+causa continua deduzida, não medida. A corrida está bloqueada pela janela ocupada, e a consulta foi refeita
+**às 22:1x**: os mesmos `pid=50384` / `pid=51528` de **20:31:11** seguem vivos, o primeiro com **1 366 s**
+de CPU acumulados contra **75** bytes de log — só a linha do banner, nenhum `SONDA30` — e a regra de medição
+serial da casa vale antes do desejo de fechar a asserção. Não se fechou a régua com um par que não existe, e
+não se encerrou o processo alheio para liberar a mesa: a janela é do dono.
 
 **#215 — um bucket de recusa que para de se mover é testemunha-constante dentro do contador**, e a casa só
 tem régua para a testemunha no arquivo. Medido nas duas linhas do mesmo log: `copa=1261` no boot e
