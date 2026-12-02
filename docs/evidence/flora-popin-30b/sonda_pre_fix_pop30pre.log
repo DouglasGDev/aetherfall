@@ -1,0 +1,120 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+SONDA tag=pop30pre bras=nada reparo_cap=false
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+af_mind_runtime  ausente (runtime)  sem runtime do llama em C:/Aetherfall/.qoder/worktrees/pre-fix-30/.tools/llama/runtime
+SONDA tag=pop30pre frames_ate_pronto=1 pending=0 tri=219696 seed=20261116
+SONDA tag=pop30pre olho=(64.50,32.62,64.50) pitch=-0.0
+SONDA tag=pop30pre TEMPO amostra=pend|tri|inst|fracao
+SONDA tag=pop30pre TEMPO#0 pend=0 tri=219696 inst=2525 resync=false
+SONDA tag=pop30pre TEMPO#1 pend=0 tri=219696 inst=2546 resync=false
+SONDA tag=pop30pre TEMPO#2 pend=0 tri=219696 inst=2558 resync=false
+SONDA tag=pop30pre TEMPO#3 pend=0 tri=219696 inst=2571 resync=false
+SONDA tag=pop30pre TEMPO#4 pend=0 tri=219696 inst=2583 resync=false
+SONDA tag=pop30pre TEMPO#5 pend=0 tri=219696 inst=2594 resync=false
+SONDA tag=pop30pre TEMPO#6 pend=0 tri=219696 inst=2609 resync=false
+SONDA tag=pop30pre TEMPO#7 pend=0 tri=219696 inst=2626 resync=false
+SONDA tag=pop30pre PASSEIO#0 yaw=0 marcador=1990 frac=0.0707 media=(0.533,0.644,0.562)
+SONDA tag=pop30pre PASSEIO#1 yaw=45 marcador=1990 frac=0.0685 media=(0.609,0.708,0.620)
+SONDA tag=pop30pre PASSEIO#2 yaw=90 marcador=1990 frac=0.0661 media=(0.582,0.656,0.569)
+SONDA tag=pop30pre PASSEIO#3 yaw=135 marcador=1990 frac=0.0549 media=(0.500,0.584,0.533)
+SONDA tag=pop30pre PASSEIO#4 yaw=180 marcador=1990 frac=0.0402 media=(0.426,0.538,0.506)
+SONDA tag=pop30pre PASSEIO#5 yaw=225 marcador=1990 frac=0.0187 media=(0.471,0.594,0.582)
+SONDA tag=pop30pre PASSEIO#6 yaw=270 marcador=612 frac=0.0871 media=(0.260,0.412,0.336)
+SONDA tag=pop30pre PASSEIO#7 yaw=315 marcador=612 frac=0.0000 media=(0.580,0.717,0.679)
+SONDA tag=pop30pre PIOR yaw=270 frac=0.0871 balde=612 cor=(0.157,0.408,0.282)
+SONDA tag=pop30pre MM nome=vegetacao_1 visivel=true contagem=737 malha_h=0.55 malha_w=0.16 escala=0.000..0.450 pos=(0.0,0.0,0.0)..(122.5,34.0,42.5) nan=0 zero=735 acima2m=0
+SONDA tag=pop30pre MM nome=vegetacao_2 visivel=true contagem=5 malha_h=0.90 malha_w=0.36 escala=0.750..1.000 pos=(10.5,30.0,4.5)..(121.5,36.0,87.5) nan=0 zero=0 acima2m=0
+SONDA tag=pop30pre MM nome=vegetacao_3 visivel=true contagem=988 malha_h=1.50 malha_w=0.11 escala=0.000..0.450 pos=(0.0,0.0,0.0)..(89.5,31.0,60.5) nan=0 zero=985 acima2m=0
+SONDA tag=pop30pre MM nome=vegetacao_4 visivel=true contagem=1028 malha_h=0.00 malha_w=0.92 escala=0.000..0.450 pos=(0.0,0.0,0.0)..(23.5,47.0,28.5) nan=0 zero=1027 acima2m=0
+SONDA tag=pop30pre VIZINHO_base nos=191_desenhados=153 acima64m3_ou_perto=68
+SONDA tag=pop30pre VIZINHO_base#0 vol=178551 no=/root/Main/VegetationFx/vegetacao_1 tipo=MultiMeshInstance3D d_olho=46.0 na_caixa=false caixa=0..123 x 0..34 x 0..43 sombra=false count=737 vis=-1 malha=(0.16, 0.55, 0.138564)
+SONDA tag=pop30pre VIZINHO_base#1 vol=171658 no=/root/Main/VegetationFx/vegetacao_3 tipo=MultiMeshInstance3D d_olho=42.9 na_caixa=true caixa=0..90 x 0..32 x 0..61 sombra=false count=988 vis=-1 malha=(0.11, 1.5, 0.11)
+SONDA tag=pop30pre VIZINHO_base#2 vol=62020 no=/root/Main/VegetationFx/vegetacao_2 tipo=MultiMeshInstance3D d_olho=18.6 na_caixa=true caixa=10..122 x 30..37 x 4..88 sombra=false count=5 vis=-1 malha=(0.36, 0.9, 0.36)
+SONDA tag=pop30pre VIZINHO_base#3 vol=32093 no=/root/Main/VegetationFx/vegetacao_4 tipo=MultiMeshInstance3D d_olho=73.2 na_caixa=false caixa=0..24 x 0..47 x 0..29 sombra=false count=1028 vis=-1 malha=(0.92, 0.00001, 0.92)
+SONDA tag=pop30pre VIZINHO_base#4 vol=14336 no=/root/Main/Terrain/chunk_6_0 tipo=MeshInstance3D d_olho=69.0 na_caixa=false caixa=96..112 x 2..58 x 0..16 sombra=true malha=(16.0, 56.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#5 vol=14336 no=/root/Main/Terrain/chunk_4_6 tipo=MeshInstance3D d_olho=40.3 na_caixa=false caixa=64..80 x 2..58 x 96..112 sombra=true malha=(16.0, 56.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#6 vol=14080 no=/root/Main/Terrain/chunk_5_0 tipo=MeshInstance3D d_olho=61.3 na_caixa=false caixa=80..96 x 2..57 x 0..16 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#7 vol=14080 no=/root/Main/Terrain/chunk_7_0 tipo=MeshInstance3D d_olho=79.3 na_caixa=false caixa=112..128 x 2..57 x 0..16 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#8 vol=14080 no=/root/Main/Terrain/chunk_1_4 tipo=MeshInstance3D d_olho=41.3 na_caixa=false caixa=16..32 x 2..57 x 64..80 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#9 vol=14080 no=/root/Main/Terrain/chunk_2_4 tipo=MeshInstance3D d_olho=25.8 na_caixa=false caixa=32..48 x 2..57 x 64..80 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#10 vol=14080 no=/root/Main/Terrain/chunk_1_5 tipo=MeshInstance3D d_olho=46.9 na_caixa=false caixa=16..32 x 2..57 x 80..96 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#11 vol=14080 no=/root/Main/Terrain/chunk_2_5 tipo=MeshInstance3D d_olho=34.1 na_caixa=false caixa=32..48 x 2..57 x 80..96 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#12 vol=14080 no=/root/Main/Terrain/chunk_3_5 tipo=MeshInstance3D d_olho=25.2 na_caixa=false caixa=48..64 x 2..57 x 80..96 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base#13 vol=14080 no=/root/Main/Terrain/chunk_2_6 tipo=MeshInstance3D d_olho=46.6 na_caixa=false caixa=32..48 x 2..57 x 96..112 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHO_base FLORA /root/Main/VegetationFx/vegetacao_4 count=1028 vis=-1 malha=(0.92, 0.00001, 0.92) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=73.2
+SONDA tag=pop30pre VIZINHO_base FLORA /root/Main/VegetationFx/vegetacao_3 count=988 vis=-1 malha=(0.11, 1.5, 0.11) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=42.9
+SONDA tag=pop30pre VIZINHO_base FLORA /root/Main/VegetationFx/vegetacao_2 count=5 vis=-1 malha=(0.36, 0.9, 0.36) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=18.6
+SONDA tag=pop30pre VIZINHO_base FLORA /root/Main/VegetationFx/vegetacao_1 count=737 vis=-1 malha=(0.16, 0.55, 0.138564) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=46.0
+SONDA tag=pop30pre CONTABILnada_antes vivos=[737 5 988 1028] count=[737 5 988 1028] cheios=[2 5 3 1] pend=[0 0 0 0] escritos_acum=2758 relocalizadas=0 resyncs=0 frames=189 congelado=false
+SONDA tag=pop30pre BRACO=nada (o quadro do dono, nada aplicado)
+SONDA tag=pop30pre PEGADAnada pool=vegetacao_1 visivel=true contagem=744 bons=1 nulos=743 tortos=0 esc_x=0.450 y=0.450 z=0.450 perto2m=0 corpo_m=0.27 dist=10.02 col=7226 px=-2 fracao=0.0000
+SONDA tag=pop30pre PEGADAnada PERTO#0 vaga=743 coluna=7226 d=10.02 corpo=0.27 px=0 fracao=0.0000 e=(0.450,0.450,0.450) o=(58.50,32.00,56.50)
+SONDA tag=pop30pre PEGADAnada pool=vegetacao_2 visivel=true contagem=5 bons=5 nulos=0 tortos=0 esc_x=1.000 y=1.000 z=1.000 perto2m=0 corpo_m=1.03 dist=60.58 col=568 px=-2 fracao=0.0000
+SONDA tag=pop30pre PEGADAnada PERTO#0 vaga=3 coluna=10821 d=20.89 corpo=0.78 px=12466 fracao=0.0156 e=(0.750,0.750,0.750) o=(69.50,36.00,84.50)
+SONDA tag=pop30pre PEGADAnada PERTO#1 vaga=0 coluna=11237 d=43.60 corpo=0.78 px=50 fracao=0.0001 e=(0.750,0.750,0.750) o=(101.50,31.00,87.50)
+SONDA tag=pop30pre PEGADAnada PERTO#2 vaga=4 coluna=568 d=60.58 corpo=1.03 px=0 fracao=0.0000 e=(1.000,1.000,1.000) o=(56.50,35.00,4.50)
+SONDA tag=pop30pre PEGADAnada pool=vegetacao_3 visivel=true contagem=995 bons=2 nulos=993 tortos=0 esc_x=0.450 y=0.450 z=0.450 perto2m=0 corpo_m=0.68 dist=28.64 col=9689 px=16 fracao=0.0000
+SONDA tag=pop30pre PEGADAnada PERTO#0 vaga=993 coluna=9689 d=28.64 corpo=0.68 px=16 fracao=0.0000 e=(0.450,0.450,0.450) o=(89.50,24.00,75.50)
+SONDA tag=pop30pre PEGADAnada PERTO#1 vaga=994 coluna=3004 d=41.23 corpo=0.68 px=0 fracao=0.0000 e=(0.450,0.450,0.450) o=(60.50,31.00,23.50)
+SONDA tag=pop30pre PEGADAnada pool=vegetacao_4 visivel=true contagem=1031 bons=2 nulos=1029 tortos=0 esc_x=0.450 y=0.450 z=0.450 perto2m=0 corpo_m=0.59 dist=58.96 col=7942 px=-2 fracao=0.0000
+SONDA tag=pop30pre PEGADAnada PERTO#0 vaga=1029 coluna=7942 d=58.96 corpo=0.59 px=0 fracao=0.0000 e=(0.450,0.450,0.450) o=(6.50,43.00,62.50)
+SONDA tag=pop30pre PEGADAnada PERTO#1 vaga=1030 coluna=4107 d=62.48 corpo=0.59 px=0 fracao=0.0000 e=(0.450,0.450,0.450) o=(11.50,41.00,32.50)
+SONDA tag=pop30pre CONTABILnada vivos=[744 5 995 1031] count=[744 5 995 1031] cheios=[1 5 2 2] pend=[0 0 0 0] escritos_acum=2775 relocalizadas=0 resyncs=0 frames=205 congelado=false
+SONDA tag=pop30pre PEGADAnada_fim pool=vegetacao_1 visivel=true contagem=762 bons=3 nulos=759 tortos=0 esc_x=0.450 y=0.450 z=0.450 perto2m=0 corpo_m=0.27 dist=59.62 col=5367 px=2 fracao=0.0000
+SONDA tag=pop30pre PEGADAnada_fim PERTO#0 vaga=760 coluna=12005 d=47.13 corpo=0.27 px=5 fracao=0.0000 e=(0.450,0.450,0.450) o=(101.50,36.00,93.50)
+SONDA tag=pop30pre PEGADAnada_fim PERTO#1 vaga=761 coluna=5367 d=59.62 corpo=0.27 px=2 fracao=0.0000 e=(0.450,0.450,0.450) o=(119.50,33.00,41.50)
+SONDA tag=pop30pre PEGADAnada_fim PERTO#2 vaga=759 coluna=304 d=64.05 corpo=0.27 px=0 fracao=0.0000 e=(0.450,0.450,0.450) o=(48.50,31.00,2.50)
+SONDA tag=pop30pre PEGADAnada_fim pool=vegetacao_2 visivel=true contagem=5 bons=5 nulos=0 tortos=0 esc_x=1.000 y=1.000 z=1.000 perto2m=0 corpo_m=1.03 dist=60.58 col=568 px=-2 fracao=0.0000
+SONDA tag=pop30pre PEGADAnada_fim PERTO#0 vaga=3 coluna=10821 d=20.89 corpo=0.78 px=12466 fracao=0.0156 e=(0.750,0.750,0.750) o=(69.50,36.00,84.50)
+SONDA tag=pop30pre PEGADAnada_fim PERTO#1 vaga=0 coluna=11237 d=43.60 corpo=0.78 px=50 fracao=0.0001 e=(0.750,0.750,0.750) o=(101.50,31.00,87.50)
+SONDA tag=pop30pre PEGADAnada_fim PERTO#2 vaga=4 coluna=568 d=60.58 corpo=1.03 px=0 fracao=0.0000 e=(1.000,1.000,1.000) o=(56.50,35.00,4.50)
+SONDA tag=pop30pre PEGADAnada_fim pool=vegetacao_3 visivel=true contagem=1008 bons=1 nulos=1007 tortos=0 esc_x=0.450 y=0.450 z=0.450 perto2m=0 corpo_m=0.68 dist=52.03 col=2092 px=-2 fracao=0.0000
+SONDA tag=pop30pre PEGADAnada_fim PERTO#0 vaga=1007 coluna=2092 d=52.03 corpo=0.68 px=0 fracao=0.0000 e=(0.450,0.450,0.450) o=(44.50,31.00,16.50)
+SONDA tag=pop30pre PEGADAnada_fim pool=vegetacao_4 visivel=true contagem=1036 bons=1 nulos=1035 tortos=0 esc_x=0.450 y=0.450 z=0.450 perto2m=0 corpo_m=0.59 dist=58.35 col=14809 px=99 fracao=0.0001
+SONDA tag=pop30pre PEGADAnada_fim PERTO#0 vaga=1035 coluna=14809 d=58.35 corpo=0.59 px=99 fracao=0.0001 e=(0.450,0.450,0.450) o=(89.50,46.00,115.50)
+SONDA tag=pop30pre CONTABILnada_fim vivos=[762 5 1008 1036] count=[762 5 1008 1036] cheios=[3 5 1 1] pend=[0 0 0 0] escritos_acum=2811 relocalizadas=0 resyncs=0 frames=241 congelado=false
+SONDA tag=pop30pre VIZINHOnada nos=191_desenhados=153 acima64m3_ou_perto=68
+SONDA tag=pop30pre VIZINHOnada#0 vol=478216 no=/root/Main/VegetationFx/vegetacao_4 tipo=MultiMeshInstance3D d_olho=22.8 na_caixa=true caixa=0..90 x 0..46 x 0..116 sombra=false count=1036 vis=-1 malha=(0.92, 0.00001, 0.92)
+SONDA tag=pop30pre VIZINHOnada#1 vol=405268 no=/root/Main/VegetationFx/vegetacao_1 tipo=MultiMeshInstance3D d_olho=23.4 na_caixa=true caixa=0..120 x 0..36 x 0..94 sombra=false count=762 vis=-1 malha=(0.16, 0.55, 0.138564)
+SONDA tag=pop30pre VIZINHOnada#2 vol=62020 no=/root/Main/VegetationFx/vegetacao_2 tipo=MultiMeshInstance3D d_olho=18.6 na_caixa=true caixa=10..122 x 30..37 x 4..88 sombra=false count=5 vis=-1 malha=(0.36, 0.9, 0.36)
+SONDA tag=pop30pre VIZINHOnada#3 vol=23325 no=/root/Main/VegetationFx/vegetacao_3 tipo=MultiMeshInstance3D d_olho=72.3 na_caixa=false caixa=0..45 x 0..32 x 0..17 sombra=false count=1008 vis=-1 malha=(0.11, 1.5, 0.11)
+SONDA tag=pop30pre VIZINHOnada#4 vol=14336 no=/root/Main/Terrain/chunk_6_0 tipo=MeshInstance3D d_olho=69.0 na_caixa=false caixa=96..112 x 2..58 x 0..16 sombra=true malha=(16.0, 56.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#5 vol=14336 no=/root/Main/Terrain/chunk_4_6 tipo=MeshInstance3D d_olho=40.3 na_caixa=false caixa=64..80 x 2..58 x 96..112 sombra=true malha=(16.0, 56.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#6 vol=14080 no=/root/Main/Terrain/chunk_5_0 tipo=MeshInstance3D d_olho=61.3 na_caixa=false caixa=80..96 x 2..57 x 0..16 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#7 vol=14080 no=/root/Main/Terrain/chunk_7_0 tipo=MeshInstance3D d_olho=79.3 na_caixa=false caixa=112..128 x 2..57 x 0..16 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#8 vol=14080 no=/root/Main/Terrain/chunk_1_4 tipo=MeshInstance3D d_olho=41.3 na_caixa=false caixa=16..32 x 2..57 x 64..80 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#9 vol=14080 no=/root/Main/Terrain/chunk_2_4 tipo=MeshInstance3D d_olho=25.8 na_caixa=false caixa=32..48 x 2..57 x 64..80 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#10 vol=14080 no=/root/Main/Terrain/chunk_1_5 tipo=MeshInstance3D d_olho=46.9 na_caixa=false caixa=16..32 x 2..57 x 80..96 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#11 vol=14080 no=/root/Main/Terrain/chunk_2_5 tipo=MeshInstance3D d_olho=34.1 na_caixa=false caixa=32..48 x 2..57 x 80..96 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#12 vol=14080 no=/root/Main/Terrain/chunk_3_5 tipo=MeshInstance3D d_olho=25.2 na_caixa=false caixa=48..64 x 2..57 x 80..96 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada#13 vol=14080 no=/root/Main/Terrain/chunk_2_6 tipo=MeshInstance3D d_olho=46.6 na_caixa=false caixa=32..48 x 2..57 x 96..112 sombra=true malha=(16.0, 55.0, 16.0)
+SONDA tag=pop30pre VIZINHOnada FLORA /root/Main/VegetationFx/vegetacao_4 count=1036 vis=-1 malha=(0.92, 0.00001, 0.92) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=22.8
+SONDA tag=pop30pre VIZINHOnada FLORA /root/Main/VegetationFx/vegetacao_3 count=1008 vis=-1 malha=(0.11, 1.5, 0.11) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=72.3
+SONDA tag=pop30pre VIZINHOnada FLORA /root/Main/VegetationFx/vegetacao_2 count=5 vis=-1 malha=(0.36, 0.9, 0.36) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=18.6
+SONDA tag=pop30pre VIZINHOnada FLORA /root/Main/VegetationFx/vegetacao_1 count=762 vis=-1 malha=(0.16, 0.55, 0.138564) no_escala=(1.0, 1.0, 1.0) no_pos=(0.0, 0.0, 0.0) d_olho=23.4
+SONDA tag=pop30pre BRACO=nada frac_mudou=0.1063 fracao_ge3=0.0987 dt=0.63 media_a=(0.564,0.688,0.664) media_b=(0.537,0.665,0.633)
+SONDA tag=pop30pre BRACO=nada MARCADOR_612=0.0000=0.0000 bbox=VAZIO
+SONDA tag=pop30pre BRACO=nada CEU_a=0.0012 CEU_b=0.0012
+SONDA tag=pop30pre BRACO=nada BALDE#0 balde=2766 verde=false frac=0.2469
+SONDA tag=pop30pre BRACO=nada BALDE#1 balde=3022 verde=false frac=0.1556
+SONDA tag=pop30pre BRACO=nada BALDE#2 balde=2247 verde=true frac=0.0430
+SONDA tag=pop30pre BRACO=nada BALDE#3 balde=1990 verde=true frac=0.0410
+SONDA tag=pop30pre BRACO=nada BALDE#4 balde=2185 verde=false frac=0.0289
+SONDA tag=pop30pre BRACO=nada BALDE#5 balde=1383 verde=false frac=0.0281
+SONDA tag=pop30pre FLORA instancias=2811 alem_teto=0 resync=false pior_us=6387 vivas=2811 nascidas=237 mortas_idade=0 podadas=0 transbordos=0 sujo=0/4096 ativo=true
+SONDA tag=pop30pre AGUA pending=0 tri=219704 salpicos=0 anis=0
