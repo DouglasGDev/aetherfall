@@ -1806,8 +1806,9 @@ As três réguas, com esta folha dentro do corpus, estão publicadas em §12 da
 — esta página não publica número de régua que não foi corrida na árvore que ela descreve (face do **#202**).
 O selo de evidência da 30 **não** foi re-cortado: `sha256sum -c` roda na árvore da união e devolve **6**
 `: OK` e **0** `: FAILED` com exit **0**, com `readback.md` intocado — quarto corte só quando houver linha
-nova de instrumento. O alias `docs/uniao-pautas-30-31` aponta para o commit desta folha, que é a árvore com
-as duas pautas, um índice e uma fila proposta. Consequência de versão: `Channel.COUNT`, `FORMAT_VERSION`,
+nova de instrumento. O alias `docs/uniao-pautas-30-31` aponta para a ponta desta sequência de commits — não
+para o `f96401a` —, que é a árvore com as duas pautas, um índice e uma fila proposta. Consequência de
+versão: `Channel.COUNT`, `FORMAT_VERSION`,
 `GEN_VERSION` e a projeção do `TickJournal` não são tocados — não porque nada os ameaçaria, mas porque
 nenhuma linha de `src/` foi escrita. Nada aqui fecha gate de fase (mandato 4), nada pouso na `main` está
 autorizado por esta folha, e `push` continua palavra do dono com `git ls-remote --heads origin` como única
