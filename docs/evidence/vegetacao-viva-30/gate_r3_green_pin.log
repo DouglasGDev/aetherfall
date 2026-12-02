@@ -1,0 +1,32 @@
+MED_RUN head=7454200a49e9c95f284e1da0dfba870ed895bde2 src_tree=c5e01466472d4e2dff6660a389ec9f1476983744 tests_tree=ead8f1cb70e56e9c446e0e80cb910b76d045f8af utc=2026-12-02T07:02:34Z runner=tests/vegetation_world_test.gd modo=worktree-pauta-30 porcelain_src_tests=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real montou campo e desenhador veg=true fx=true tick=0
+OK estado e desenhador expoe o contrato por nome estado=25/25 desenhador=8/8
+OK block_changed tem o campo como terceira leitora conexoes=4 na_vegetacao=1
+OK consts do estado tem nome e valor AMOSTRAS_POR_PASSO=96 MUDANCAS_POR_PASSO=12 DISTURBIOS_MAX=1024 SUJO_MAX=4096 BOOT_VARRIDURAS=8192 BOOT_PLANTAS=2500 REC_COUNT=8 MESH_FRAME_BUDGET_US=8000
+OK campo reprodutivel pela semente semente=20261116 censo_a=[13884, 645, 5, 864, 986] censo_b=[13884, 645, 5, 864, 986] divergentes=0
+OK boot planta por cota e nao varre varridas=4969 postas=2500 teto=2500 cota_lida=2500 | passos=200 leituras=51777 por_passo=258.9 teto_leituras=3468 colunas=16384 amostras_por_passo=96
+OK aptidao le o ambiente da coluna recusa_molhada=solo recusa_seca=umidade abaixo do piso motivos_unicos=2 umid=255_vs_68 | chao_descido=38 surface_height=39 delta=1
+OK recusa nomeia toda amostra buckets=40/40 motivos_com_testemunha=8/8 somatorio=25982 amostradas=19200 vazias=15810 | sem adulto vizinho=12702 solo=2536 bioma=4545 copa=1268 umidade abaixo do piso=2954 umidade acima do teto=52 junco fora do canal=1301 coluna molhada e a especie nao e junco=624 
+OK semente exige adulto vizinho passos=300 colunas_sem_pai=28800 nascidas_sem_adulto=0 vivas=0 | nascidas_com_adulto=540
+OK desenhador nao escreve o mundo edits=0->0 pending_meshes=0->0 triangles=219696->219696 | instancias=2553 frames=0+12
+OK vegetacao nao escreve o mundo edits_na_janela=0 emissoes=0 pastos=4 viva_antes=2553 viva_depois=2711 canais=3
+OK instancias tem teto e numero pools=4 teto_lido=4096 teto_publicado=4096 instancias=2553/2553 escritos=2553 alem_teto=0 | capim=669 samambaia=5 junco=884 musso=995 pior_us=5945 us_por_quadro=512.6 janela_us=33300 (colhido, nao asserido)
+OK censo por especie tem testemunha buckets=40/40 | capim=881 samambaia=5 junco=1194 musso=1125 | idx_samambaia=2 lider=bioma=1514
+OK morrer tem testemunha passos=4680 alvo=4680 vida_minima=4000 folga=680 | mortas_idade=1142 mortas_seca=0 idade_lida=4680 vivas=8682 ms=10820
+OK disturbio mata a coluna cavou=true col=19,0 y=31 altura_antes=31 altura_depois=30 especie_antes=3 depois=0 mortas_disturbio=0->1 due=0->0
+OK limpeza somente dos nós deste runner palco_livre=true
+OK todos os testes devolveram true 13/13
+OK censo de checagens 20/20
+20 checagens 0 falhas 13/13 testes concluidos 27.990 s

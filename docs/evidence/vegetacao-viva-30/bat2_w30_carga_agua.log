@@ -1,0 +1,13 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=07:16:48 load=38% ram_livre=11678/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=101% ram=117MB alheias= [QuantumEngine:14228=101%] [Qoder#1:39580=74%]
+AMOSTRA t=07:16:52 load=26% ram_livre=11616/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=97% ram=125MB alheias= [Qoder#1:39580=184%] [MsMpEng:5568=122%] [QuantumEngine:14228=102%]
+AMOSTRA t=07:16:56 load=30% ram_livre=11553/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=103% ram=141MB alheias= [QuantumEngine:14228=103%] [Qoder#6:45760=103%]
+AMOSTRA t=07:17:00 load=18% ram_livre=11551/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=94% ram=148MB alheias= [Qoder#1:39580=105%] [Qoder#6:45760=100%] [QuantumEngine:14228=94%]
+AMOSTRA t=07:17:04 load=21% ram_livre=11484/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=106% ram=152MB alheias= [Qoder#1:39580=143%] [Qoder#6:45760=121%] [QuantumEngine:14228=106%]
+AMOSTRA t=07:17:08 load=21% ram_livre=11536/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=100% ram=158MB alheias= [Qoder#1:39580=100%] [QuantumEngine:14228=89%]
+AMOSTRA t=07:17:12 load=29% ram_livre=11528/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=95% ram=166MB alheias= [Qoder#1:39580=100%] [QuantumEngine:14228=95%]
+AMOSTRA t=07:17:17 load=28% ram_livre=11594/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=94% ram=170MB alheias= [Qoder#1:39580=99%] [QuantumEngine:14228=99%]
+AMOSTRA t=07:17:21 load=48% ram_livre=11249/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=106% ram=176MB alheias= [Qoder#6:45760=207%] [python#1:38304=101%]
+AMOSTRA t=07:17:25 load=19% ram_livre=10963/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=100% ram=180MB alheias= [python#1:38304=100%] [QuantumEngine:14228=100%]
+AMOSTRA t=07:17:29 load=45% ram_livre=11419/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=103% ram=188MB alheias= [QuantumEngine:14228=103%] [RadeonSoftware:17608=67%]
+AMOSTRA t=07:17:33 load=33% ram_livre=11583/32687 MB pid=51524 cpu=0% ram=7MB pid=35376 cpu=104% ram=196MB alheias= [CrossDeviceService:10872=115%] [Qoder#1:39580=99%]

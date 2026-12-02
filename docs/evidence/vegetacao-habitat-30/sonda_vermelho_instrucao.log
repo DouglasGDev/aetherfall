@@ -1,0 +1,17 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SONDA30 cab=ok seed=20261116 gen_version=7 grid=128x128 colunas=16384 sea=26 geracao_ms=1217.3
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'PackedByteArray')
+   at: is_solid (res://src/world/block_defs.gd:169)
+   GDScript backtrace (most recent call first):
+       [0] is_solid (res://src/world/block_defs.gd:169)
+       [1] is_solid_xyz (res://src/world/voxel_world.gd:1265)
+       [2] surface_height (res://src/world/voxel_world.gd:1376)
+       [3] _initialize (res://.tools/_veg_habitat_probe.gd:48)
+240333

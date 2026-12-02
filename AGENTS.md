@@ -1734,6 +1734,123 @@ na árvore deste merge, porque o teto de 8 000 µs agora drena uma malha que tem
 `teto_dreno_ms` acima é a régua contra a qual o crescimento delas se mede. `push` continua palavra do dono
 e a prova dele é `git ls-remote --heads origin`.
 
+**Registro de 2026-12-02 — a união das duas árvores de pauta. Nenhuma linha de `src/` ou `tests/`, e a
+fila unificada é proposta, não decisão.** A autorização é a palavra do dono nesta conversa — *"faz a união
+das duas árvores de pauta"* — e ela é o segundo tempo do que ele mesmo marcou em 2026-12-01: *"so faz o que
+nao for probleam mexer..., depois mexemos e unimos pra melhorar"*. O que a palavra cobre é **juntar as duas
+folhas num índice só**, não escrever `src/`: mandato 4, a pauta vem antes do código, e o código continua
+parado. As duas árvores eram `docs/pauta-vegetacao-30` (a desta mão, ponta `d565e7b`, worktree
+`.qoder/worktrees/pauta-30`) e `docs/pauta-fauna-31` (a da outra mão, `f0f7263` sobre `ce29250`, worktree
+`.qoder/worktrees/pauta-31`, folha suja). A união mora na primeira, em quatro commits:
+
+- **`842c607`** — `git merge --no-ff docs/pauta-fauna-31`, pais `d565e7b` e `f0f7263`, **1 arquivo, +681**:
+  a folha dela entra no índice ao lado da minha. `--no-ff` porque o merge é o registro (item 4 de
+  "Branches"), não o transporte.
+- **`33b1ad6`** — a **captura** da ponta de trabalho dela: **723** linhas, md5
+  `1f4e9c58a6df1cad7dcd70da40628b50`, CR **0**, **+68/−26** sobre `f0f7263`, nenhuma linha minha. Um motivo
+  só, e ele é de número: a renumeração dela (`#196–#201` → `#207–#213`) **nunca foi comitada**, então o
+  merge do `f0f7263` sozinho pousaria um índice citando `#207–#213` ao lado de uma folha que escreve
+  `#196–#201`. Ler a worktree dela foi **só leitura**: nada ali foi editado, comitado ou apagado, e o ref
+  `docs/pauta-fauna-31` continua em `f0f7263` com a numeração velha — o índice diz isso na linha da folha.
+- **`a8a8402`** — `docs/planos/README.md` **+11/−10**: a linha 3 passa de "vinte e oito arquivos e vinte e
+  nove linhas" para **vinte e nove arquivos e trinta linhas**, com a 31 virando link; a linha 97 ganha a
+  folha com o ref de origem e a ressalva da numeração; as linhas 134–135 dizem qual branch é a árvore da
+  união e onde o ref velho mora; a cláusula que afirmava que o elo novo era "isso que o **#203** nomeia"
+  **saiu antes do commit**, porque lida a ficha o #203 é o namespace do número de **dossiê**, não o do
+  índice; e a fila viva desce para [`docs/planos/README.md:144-145`](docs/planos/README.md#L144-L145).
+- **`f96401a`** — as duas folhas re-derivam os ponteiros que a própria união moveu (30: **+25/−10**, 31:
+  **+30/−18**): a 31 passa a ver o índice na linha nova, o bloco de colisão dela ganha o par medido na
+  árvore da união, e o §10 dela deixa de dizer que a folha 30 "não está nesta árvore".
+
+Prova de que nada disto é código: `git diff --name-only ce29250...HEAD -- src tests` devolve **0** arquivos,
+`git status --porcelain -- src tests` devolve vazio, e os **onze** arquivos tocados desde a `main` são sete
+em `docs/evidence/vegetacao-habitat-30/`, três em `docs/planos/` e esta folha. Sobre os commits, a folha
+conta só o que é medido numa árvore fixa: `git rev-list --count main..HEAD` = **9** em `f96401a`, e depois
+dele vêm os commits deste registro — o pouso da união com as réguas, o fecho do **#216** com o fim da sonda
+na mesa e esta prova —, porque um total que inclui o commit que o escreve não converge (face do **#202**).
+Nenhuma engine foi rodada nesta passada e nenhum número publicado foi re-medido por ela
+(item 6 do ciclo);
+o `src/world/vegetation.gd` e o `.uid` que outra mão tem soltos na primária **não** entraram nem foram
+tocados, e o §10 da página 30 continua com os três destinos (a)/(b)/(c) **sem decisão**.
+
+A fila unificada, **proposta** — mover fila é palavra do dono: **22 (Fase 4b → Fase 5) → 27 → 30 → 18 → 20 →
+31a → 28 → 31b → 13**. As duas propostas cabeiam juntas sem mover elo nenhum, e isso foi lido antes de
+escrever: a 30 pede lugar **entre a 27 e a 18** (§9 dela), a 31a **entre a 20 e a 28** e a 31b **depois da
+28 e da 30** (§8 dela) — nenhuma das três posições depende da folha do meio. Os vizinhos ficam onde ficam
+pelo write-set lido: a 27 fecha o "quem come o quê" antes de a porta do pastagem ter resposta; a 18 é dona
+do `block_defs.gd` e do `PLANT`-voxel e a 30 não pede id nenhum; a 20 é a primeira compradora da tabela de
+espécie, e vendedor antes de comprador; 31a mora em torno da 20 porque são as necessidades novas do lobo;
+a 13 continua última porque nenhuma mudança de `Channel.COUNT` cai no meio da fila. O elo **30** é o único
+novo na fila declarada hoje, e o preço dele é o de sempre: quem encosta em `src/main.gd` **re-rome o gate**
+na árvore resultante (item 5 de "Branches").
+
+O índice de furo da união, com a varredura re-corrida nesta árvore (**41** refs locais, **132** no total, o
+scan por ref parando exatamente em **#215**): **#202–#206**, **#214** e **#215** são da folha 30 (sete),
+**#207–#211** e **#213** são da folha 31 (seis), **#212** e **#201** ficam de folga. Treze furos, dois
+números de folga, **nenhum duplicado** — conferido número a número nas duas folhas, no costume da casa.
+O que a união **fecha** é a face do **#203** que media "duas versões vivas do índice": com as duas folhas no
+mesmo ref, os cinco da 30 e os dois novos (`#214`, `#215`) passam a `refs-com-hit ≥ 1` — medido `#202`=2,
+`#203`=2, `#204`=3, `#205`=2, `#206`=4, `#214`=3, `#215`=4 — e o parágrafo da 31 que contava a colisão ganha
+a re-medição da árvore onde ele mora. O que a união **abre** é o **#216**, ficha na página 30 §11: **a
+testemunha de que uma sonda corre é o log dela, e um `pid` vivo não é testemunha**. Os dois processos de
+2026-12-01 **20:31:11** — `51528` (console) → `50384` (engine), ambos `res://.tools/_veg_habitat_probe.gd`,
+pai `bash` **42296** vivo — somam **3 940 s** de CPU às 01:20 de 2026-12-02 e os dois stdout pararam no
+banner de **75 B** às **20:31**: **4 h 49 min** sem uma linha, sem um veredito e sem `SONDA30`, e nada na
+casa distingue "ainda rodando" de "travou". Dono: perna 30, instrumento. As duas passadas que essa janela
+prende ficam adiadas com o estado medido, não com adjetivo: a re-corrida da forma **755** (condição de
+reabertura do **#206**) e a sonda **em janela** do **#204**. **Nenhum processo foi morto**: derrubar uma
+corrida de 4 h 49 min é irreversível do lado do dono, e a palavra é dele.
+
+As três réguas, com esta folha dentro do corpus, estão publicadas em §12 da
+[`docs/planos/30-vegetacao-viva-estado-e-multimesh.md`](docs/planos/30-vegetacao-viva-estado-e-multimesh.md)
+— esta página não publica número de régua que não foi corrida na árvore que ela descreve (face do **#202**).
+O selo de evidência da 30 **não** foi re-cortado: `sha256sum -c` roda na árvore da união e devolve **6**
+`: OK` e **0** `: FAILED` com exit **0**, com `readback.md` intocado — quarto corte só quando houver linha
+nova de instrumento. O alias `docs/uniao-pautas-30-31` aponta para a ponta desta sequência de commits — não
+para o `f96401a` —, que é a árvore com as duas pautas, um índice e uma fila proposta. Consequência de
+versão: `Channel.COUNT`, `FORMAT_VERSION`,
+`GEN_VERSION` e a projeção do `TickJournal` não são tocados — não porque nada os ameaçaria, mas porque
+nenhuma linha de `src/` foi escrita. Nada aqui fecha gate de fase (mandato 4), nada pouso na `main` está
+autorizado por esta folha, e `push` continua palavra do dono com `git ls-remote --heads origin` como única
+prova.
+
+**Registro de 2026-12-02 (2) — a perna de código da 30 abre, e a exceção de ordem vem antes da linha.** O
+pedido do dono é a palavra que autoriza o código e o pouso local, e ele está registrado aqui antes de
+qualquer arquivo de `src/` (mandato 4): *"co tinue o que faltou e deixe o game com arquivos novos pois vou
+testar amanha pra ver se foi aplciado o uqe eu pedi... pq precisamos evoluir, conseguir avancar no game, no
+projeto..."*. Duas coisas essa frase decide e uma não: resolve o §10 da pauta 30 para o destino **(a)** — o
+rascunho de `src/world/vegetation.gd` entra com esta perna, com a autoria do desenho registrada na mensagem do
+commit e no status — e exige que o fruto **chegue ao jogo que ele roda**, porque `Rodar.bat`
+([README.md:70](README.md#L70)) abre a árvore da raiz do repositório: código que morar só em worktree é
+invisível na partida dele. O que a frase **não** decide é `push`, que continua palavra dele.
+
+`feat/vegetacao-viva-30` abre de `e331883` — a ponta da sequência da união, não da `main` — e por isso a
+fila **proposta** no §9 da pauta (22 → 27 → 30 → 18 → 20 → 31a → 28 → 31b → 13) ganha uma exceção escrita
+aqui: **o código da 30 roda antes do código da 27**. O motivo não é preferência: a 27 é documento pousado em
+branch e sem linha escrita, e a palavra do dono é por um fruto visível hoje. O preço é o mesmo que a folha
+já cobrava (§9 item 1), com a direção invertida — **a 27, a 18, a 20 e a 22 re-romam o gate na árvore deste
+pouso**, e a 27 herda a porta `colher()` já existente em vez de abri-la.
+
+O write-set lido em arquivo, não em intenção: `src/world/vegetation.gd` (o rascunho de **755** linhas,
+sha256 `e74686d45d21b12057b48a9e23859fb61257b3cbaa819fe3158cf3d8b60ce3c3`, mais a porta do herbívoro do §5 e a
+dimensão de espécie das recusas do **#205**), `src/rendering/vegetation_fx.gd` (novo — o primeiro
+`MultiMeshInstance3D` real do projeto, porque [aether_viz.gd:4-5](src/rendering/aether_viz.gd#L4-L5) recusou
+o tipo por cor instanciada), **seis** pontos em `src/main.gd` sobre as **1 515** linhas medidas
+([`main.gd:79`](src/main.gd#L79) para a `var`, [`:183`](src/main.gd#L183) para o `setup`,
+[`:251-280`](src/main.gd#L251-L280) para o nó, [`:362-372`](src/main.gd#L362-L372) para o passo,
+[`:1194`](src/main.gd#L1194) para o `clear()`, [`:1401`](src/main.gd#L1401) para a chave) e
+`tests/vegetation_world_test.gd` (runner próprio, `EXPECTED_CHECKS` **19** `[TARGET]` = 5 + 11 + 3, no
+precedente da 26). **Não** encosta em `block_defs.gd` (`PLANT` continua inexistente em `src/` — a casa é da
+18), em `Channel.COUNT`, `FORMAT_VERSION`, `GEN_VERSION`, na projeção do `TickJournal` nem em `_settled()`
+([`main.gd:1360-1365`](src/main.gd#L1360-L1365), §6 da pauta).
+
+Uma colisão de árvore é nomeada aqui, não descoberta depois: a primária está com **quatro** arquivos
+modificados e não commitados do traçado de água em voo (`src/entities/player.gd`,
+`src/rendering/water_fx.gd`, `src/world/voxel_world.gd`, `tests/water_world_test.gd` — mtimes
+16:30–17:34 de 2026-12-01, nenhum processo Godot vivo na mesa) e **dois** não rastreados (o rascunho e o
+`.uid`). Esta perna não escreve nenhum dos quatro, e a prova é `git diff --name-only ce29250...HEAD -- src
+tests`, que não devolve nenhum deles; o merge na `main` local toca só `src/main.gd` e os três arquivos novos.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do

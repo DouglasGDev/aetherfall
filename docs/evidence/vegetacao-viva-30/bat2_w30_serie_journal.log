@@ -1,0 +1,102 @@
+﻿[03:12:58] SERIE w30 comecou (worktree pauta-30, arvore limpa de src/tests no HEAD da perna)
+[03:12:58] PASSO vegetacao iniciando (timeout 420s, vigia 10min)
+[03:12:59] PASSO vegetacao amostrador pid=53440
+[03:13:27] RUN vegetacao: MED_RUN inicio=03:12:59 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/vegetation_world_test.gd
+MED_RUN pid=49332
+MED_RUN fim=03:13:27 decorrido_s=28.5 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:13:27] VALIDO vegetacao: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:13:27] RODAPE vegetacao: 20 checagens 0 falhas 13/13 testes concluidos 27.448 s
+[03:13:27] ERROS vegetacao: script_error=0 falha_linhas=0
+[03:13:27] PASSO suite iniciando (timeout 420s, vigia 10min)
+[03:13:28] PASSO suite amostrador pid=50668
+[03:14:44] RUN suite: MED_RUN inicio=03:13:28 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 tests/smoke_test.tscn
+MED_RUN pid=56284
+MED_RUN fim=03:14:44 decorrido_s=76.1 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=250
+[03:14:44] VALIDO suite: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:14:44] RODAPE suite: == 279 checagens  0 falhas  75.2 s de teste ==
+[03:14:44] ERROS suite: script_error=0 falha_linhas=0
+[03:14:44] PASSO reacoes iniciando (timeout 480s, vigia 10min)
+[03:14:44] PASSO reacoes amostrador pid=55464
+[03:16:47] RUN reacoes: MED_RUN inicio=03:14:44 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=480
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/aether_reactions_test.gd
+MED_RUN pid=54600
+MED_RUN fim=03:16:47 decorrido_s=123.1 exit=1 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:16:48] VALIDO reacoes: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:16:48] RODAPE reacoes: 367 checagens 32 falhas 119.378 s
+[03:16:48] ERROS reacoes: script_error=0 falha_linhas=32
+[03:16:48] PASSO agua iniciando (timeout 420s, vigia 10min)
+[03:16:48] PASSO agua amostrador pid=21400
+[03:17:35] RUN agua: MED_RUN inicio=03:16:48 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/water_world_test.gd
+MED_RUN pid=51524
+MED_RUN fim=03:17:35 decorrido_s=47.4 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:17:35] VALIDO agua: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:17:35] RODAPE agua: 36 checagens 0 falhas 29/29 testes concluidos 46.336 s
+[03:17:35] ERROS agua: script_error=0 falha_linhas=0
+[03:17:35] PASSO blocos iniciando (timeout 420s, vigia 10min)
+[03:17:36] PASSO blocos amostrador pid=51768
+[03:18:10] RUN blocos: MED_RUN inicio=03:17:36 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/block_physics_test.gd
+MED_RUN pid=36204
+MED_RUN fim=03:18:10 decorrido_s=34.7 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:18:11] VALIDO blocos: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:18:11] RODAPE blocos: 16 checagens 0 falhas 9/9 testes concluidos 33.689 s
+[03:18:11] ERROS blocos: script_error=0 falha_linhas=0
+[03:18:11] PASSO bakeoff_A iniciando (timeout 420s, vigia 10min)
+[03:18:11] PASSO bakeoff_A amostrador pid=45188
+[03:18:27] RUN bakeoff_A: MED_RUN inicio=03:18:11 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/af_bakeoff.gd -- --arm=A
+MED_RUN pid=56264
+MED_RUN fim=03:18:27 decorrido_s=15.9 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:18:27] VALIDO bakeoff_A: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:18:27] RODAPE bakeoff_A: 12 checagens 0 falhas 14.774 s
+[03:18:27] ERROS bakeoff_A: script_error=0 falha_linhas=0
+[03:18:27] PASSO bakeoff_C iniciando (timeout 420s, vigia 10min)
+[03:18:29] PASSO bakeoff_C amostrador pid=49376
+[03:18:45] RUN bakeoff_C: MED_RUN inicio=03:18:29 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/af_bakeoff.gd -- --arm=C
+MED_RUN pid=51548
+MED_RUN fim=03:18:45 decorrido_s=16.1 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:18:45] VALIDO bakeoff_C: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:18:45] RODAPE bakeoff_C: 12 checagens 0 falhas 14.912 s
+[03:18:45] ERROS bakeoff_C: script_error=0 falha_linhas=0
+[03:18:45] PASSO rng iniciando (timeout 240s, vigia 10min)
+[03:18:46] PASSO rng amostrador pid=38480
+[03:18:50] RUN rng: MED_RUN inicio=03:18:46 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=240
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/simulation_rng_test.gd
+MED_RUN pid=55764
+MED_RUN fim=03:18:50 decorrido_s=4.5 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:18:50] VALIDO rng: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:18:50] RODAPE rng: 27 checagens 0 falhas 3.430 s
+[03:18:50] ERROS rng: script_error=0 falha_linhas=0
+[03:18:50] PASSO journal iniciando (timeout 300s, vigia 10min)
+[03:18:51] PASSO journal amostrador pid=44880
+[03:19:00] RUN journal: MED_RUN inicio=03:18:51 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/tick_journal_test.gd
+MED_RUN pid=56120
+MED_RUN fim=03:19:00 decorrido_s=9.6 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=0
+[03:19:00] VALIDO journal: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:19:00] RODAPE journal: 128 checagens 0 falhas 7/7 testes concluidos 8.675 s
+[03:19:00] ERROS journal: script_error=0 falha_linhas=0
+[03:19:00] PASSO audio iniciando (timeout 300s, vigia 10min)
+[03:19:01] PASSO audio amostrador pid=53716
+[03:19:10] RUN audio: MED_RUN inicio=03:19:01 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=300
+MED_RUN args=--headless --path C:\Aetherfall\.qoder\worktrees\pauta-30 --script res://tests/audio_test.gd
+MED_RUN pid=55700
+MED_RUN fim=03:19:10 decorrido_s=9.4 exit=0 timeout_morto=False
+MED_RUN stderr_bytes=249
+[03:19:10] VALIDO audio: nada dos 13 arquivos medidos mudou durante a corrida (HEAD=3bf62c3ad127234e16a8eafa1a20fd1714e2ee91)
+[03:19:10] RODAPE audio: 84 checagens  0 falhas  8.450 s
+[03:19:10] ERROS audio: script_error=0 falha_linhas=0
+[03:19:10] SERIE w30 terminou

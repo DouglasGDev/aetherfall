@@ -22,6 +22,10 @@ var clock: SimClock = null
 ## perder, e isso tem de aparecer no F3 e nao num log que ninguem abre. Provider, nao referencia:
 ## o HUD nao e dono do estado do mundo.
 var block_provider: Callable = Callable()
+## O campo de vegetacao (dossie 30 §3): quantas colunas tem corpo, quantas tem planta e quanto custou
+## desenha-las. Provider pelo mesmo motivo de cima -- o HUD nao e dono do estado do mundo, e o numero
+## que ele poe na tela tem de ser o mesmo que o gate le, nao uma conta de vitrine.
+var veg_provider: Callable = Callable()
 var stats_provider: Callable = Callable()
 var wolf_provider: Callable = Callable()
 var narration_provider: Callable = Callable()
@@ -268,6 +272,15 @@ func _refresh_state() -> void:
 	if aether != null:
 		var t: Array = aether.channel_totals()
 		lines.append("eter  trabalho %.2f  sangue %.2f  medo %.2f" % [t[0], t[1], t[2]])
+	# Dossie 30 §3: o censo do campo e o custo do corpo visual na mesma linha. Os -1 sao sentinela de
+	# ausencia, nao zero: uma chave que sumiu da tabela tem de aparecer como -1 no F3 em vez de um
+	# "capim 0" que se le como campo vazio -- a mesma pena que o #44 cobra das testemunhas.
+	if veg_provider.is_valid():
+		var vg: Dictionary = veg_provider.call()
+		lines.append("mato  vivo %d  capim %d samambaia %d junco %d musso %d  corpo %d  pior %d us  cota batida %d" % [
+			int(vg.get("vivas", -1)), int(vg.get("capim", -1)), int(vg.get("samambaia", -1)),
+			int(vg.get("junco", -1)), int(vg.get("musso", -1)), int(vg.get("instancias", -1)),
+			int(vg.get("pior_us", -1)), int(vg.get("alem_teto", -1))])
 	if llm_status_provider.is_valid():
 		lines.append(String(llm_status_provider.call()))
 	if stats_provider.is_valid():

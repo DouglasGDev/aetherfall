@@ -1,0 +1,5 @@
+AMOSTRA t=- proj=C:\Aetherfall
+AMOSTRA t=07:18:30 load=37% ram_livre=10930/32687 MB pid=51548 cpu=0% ram=7MB pid=40316 cpu=100% ram=112MB alheias= [QuantumEngine:14228=100%] [RadeonSoftware:17608=100%]
+AMOSTRA t=07:18:34 load=25% ram_livre=11577/32687 MB pid=51548 cpu=0% ram=7MB pid=40316 cpu=96% ram=121MB alheias= [QuantumEngine:14228=101%] [Docker Desktop#4:34620=50%]
+AMOSTRA t=07:18:38 load=33% ram_livre=11580/32687 MB pid=51548 cpu=0% ram=7MB pid=40316 cpu=100% ram=138MB alheias= [QuantumEngine:14228=100%] [Qoder#6:45760=68%]
+AMOSTRA t=07:18:42 load=36% ram_livre=11544/32687 MB pid=51548 cpu=0% ram=7MB pid=40316 cpu=100% ram=138MB alheias= [Qoder#1:39580=158%] [QuantumEngine:14228=100%] [Qoder#6:45760=100%]
