@@ -1814,6 +1814,43 @@ nenhuma linha de `src/` foi escrita. Nada aqui fecha gate de fase (mandato 4), n
 autorizado por esta folha, e `push` continua palavra do dono com `git ls-remote --heads origin` como única
 prova.
 
+**Registro de 2026-12-02 (2) — a perna de código da 30 abre, e a exceção de ordem vem antes da linha.** O
+pedido do dono é a palavra que autoriza o código e o pouso local, e ele está registrado aqui antes de
+qualquer arquivo de `src/` (mandato 4): *"co tinue o que faltou e deixe o game com arquivos novos pois vou
+testar amanha pra ver se foi aplciado o uqe eu pedi... pq precisamos evoluir, conseguir avancar no game, no
+projeto..."*. Duas coisas essa frase decide e uma não: resolve o §10 da pauta 30 para o destino **(a)** — o
+rascunho de `src/world/vegetation.gd` entra com esta perna, com a autoria do desenho registrada na mensagem do
+commit e no status — e exige que o fruto **chegue ao jogo que ele roda**, porque `Rodar.bat`
+([README.md:70](README.md#L70)) abre a árvore da raiz do repositório: código que morar só em worktree é
+invisível na partida dele. O que a frase **não** decide é `push`, que continua palavra dele.
+
+`feat/vegetacao-viva-30` abre de `e331883` — a ponta da sequência da união, não da `main` — e por isso a
+fila **proposta** no §9 da pauta (22 → 27 → 30 → 18 → 20 → 31a → 28 → 31b → 13) ganha uma exceção escrita
+aqui: **o código da 30 roda antes do código da 27**. O motivo não é preferência: a 27 é documento pousado em
+branch e sem linha escrita, e a palavra do dono é por um fruto visível hoje. O preço é o mesmo que a folha
+já cobrava (§9 item 1), com a direção invertida — **a 27, a 18, a 20 e a 22 re-romam o gate na árvore deste
+pouso**, e a 27 herda a porta `colher()` já existente em vez de abri-la.
+
+O write-set lido em arquivo, não em intenção: `src/world/vegetation.gd` (o rascunho de **755** linhas,
+sha256 `e74686d45d21b12057b48a9e23859fb61257b3cbaa819fe3158cf3d8b60ce3c3`, mais a porta do herbívoro do §5 e a
+dimensão de espécie das recusas do **#205**), `src/rendering/vegetation_fx.gd` (novo — o primeiro
+`MultiMeshInstance3D` real do projeto, porque [aether_viz.gd:4-5](src/rendering/aether_viz.gd#L4-L5) recusou
+o tipo por cor instanciada), **seis** pontos em `src/main.gd` sobre as **1 515** linhas medidas
+([`main.gd:79`](src/main.gd#L79) para a `var`, [`:183`](src/main.gd#L183) para o `setup`,
+[`:251-280`](src/main.gd#L251-L280) para o nó, [`:362-372`](src/main.gd#L362-L372) para o passo,
+[`:1194`](src/main.gd#L1194) para o `clear()`, [`:1401`](src/main.gd#L1401) para a chave) e
+`tests/vegetation_world_test.gd` (runner próprio, `EXPECTED_CHECKS` **19** `[TARGET]` = 5 + 11 + 3, no
+precedente da 26). **Não** encosta em `block_defs.gd` (`PLANT` continua inexistente em `src/` — a casa é da
+18), em `Channel.COUNT`, `FORMAT_VERSION`, `GEN_VERSION`, na projeção do `TickJournal` nem em `_settled()`
+([`main.gd:1360-1365`](src/main.gd#L1360-L1365), §6 da pauta).
+
+Uma colisão de árvore é nomeada aqui, não descoberta depois: a primária está com **quatro** arquivos
+modificados e não commitados do traçado de água em voo (`src/entities/player.gd`,
+`src/rendering/water_fx.gd`, `src/world/voxel_world.gd`, `tests/water_world_test.gd` — mtimes
+16:30–17:34 de 2026-12-01, nenhum processo Godot vivo na mesa) e **dois** não rastreados (o rascunho e o
+`.uid`). Esta perna não escreve nenhum dos quatro, e a prova é `git diff --name-only ce29250...HEAD -- src
+tests`, que não devolve nenhum deles; o merge na `main` local toca só `src/main.gd` e os três arquivos novos.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do
