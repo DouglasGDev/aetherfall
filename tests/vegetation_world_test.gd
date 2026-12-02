@@ -87,8 +87,10 @@ const AIR: int = BlockDefs.Block.AIR
 
 ## O teto de leituras por coluna, lido do §11 **#206**: `_ler_ambiente` custa `9 + k` consultas, com
 ## `k` o comprimento do pilar descido, e `k = 8` é a árvore gerada mais alta (tronco de 4 a 6 mais a
-## coroa). É o **pior por coluna**, não a média: a corrida selada dá 4,21 de média e uma régua na média
-## deixaria o pilar de oito voxéis passar sem ninguém ter olhado.
+## coroa). É o **pior por coluna**, não a média: a média selada da shape velha é **9,34** leituras por
+## coluna (`boot_leituras=46512` / `varridas=4980`, linha 92 e 94 de
+## `docs/evidence/vegetacao-habitat-30/readback.md`), e uma régua na média deixaria o pilar de oito
+## voxéis passar sem ninguém ter olhado.
 const PIOR_LEITURAS_POR_COL: int = 17
 ## Quantas vezes uma única amostra pode chamar `_ler_ambiente`: a vida da coluna lê a própria (1) e o
 ## espalhamento lê a vizinha escolhida (2). É lido do corpo de `_amostrar`, e reimplementá-lo em número
