@@ -1,0 +1,26 @@
+=== corrida desqualificada: BlockDefs.init_tables() ausente + constante V_FLOR_AMARELA inexistente ===
+3:SCRIPT ERROR: Out of bounds get index '0' (on base: 'PackedByteArray')
+13:SCRIPT ERROR: Out of bounds get index '0' (on base: 'PackedByteArray')
+total SCRIPT ERROR = 188560
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'PackedByteArray')
+   at: is_solid (res://src/world/block_defs.gd:169)
+   GDScript backtrace (most recent call first):
+       [0] is_solid (res://src/world/block_defs.gd:169)
+       [1] is_solid_xyz (res://src/world/voxel_world.gd:1299)
+       [2] surface_height (res://src/world/voxel_world.gd:1410)
+       [3] _ler_ambiente (res://src/world/vegetation.gd:605)
+       [4] _aptidao (res://src/world/vegetation.gd:681)
+       [5] plantar_boot (res://src/world/vegetation.gd:427)
+       [6] _initialize (res://.tools/_nicho_probe33.gd:37)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'PackedByteArray')
+   at: is_solid (res://src/world/block_defs.gd:169)
+   GDScript backtrace (most recent call first):
+       [0] is_solid (res://src/world/block_defs.gd:169)
+       [1] is_solid_xyz (res://src/world/voxel_world.gd:1299)
+       [2] surface_height (res://src/world/voxel_world.gd:1410)
+       [3] _ler_ambiente (res://src/world/vegetation.gd:605)
+       [4] _aptidao (res://src/world/vegetation.gd:681)
+1885593:P0 boot postas=2500 varridas=3237
+1885594:P1 censo_apos_boot capim=0 samambaia=0 junco=0 musso=2238 flor_vermelha=0 flor_amarela=0 flor_roxa=0 taipa=0 cogumelo=0 nenufar=262

@@ -24,7 +24,7 @@ Orçamento por árvore: 400 µs configurado no lobo (`src/entities/wolf.gd:452-4
 
 ## Gate do bloco (não o gate da fase)
 
-Comandos já existentes: `godot --headless --path . tests/smoke_test.tscn` e `godot --headless --path . --script tests/aether_reactions_test.gd` (`docs/melhorias-status.md:2094-2100`). Critérios, todos capazes de falhar:
+Comandos já existentes: `godot --headless --path . tests/smoke_test.tscn` e `godot --headless --path . --script tests/aether_reactions_test.gd` (`docs/melhorias-status.md:2098-2104`). Critérios, todos capazes de falhar:
 
 - **P (premissa)**: `pico_mente == 5` ao menos uma vez na corrida. Vermelho aqui significa que a matilha nunca esteve inteira no mesmo tick — o agregado impresso seria amostra de 4, não de 5 (`docs/evidence/third-person-carry/clone-suite.log:305` fecha com 4 vivos).
 - **T (fail-visible)**: `trips` somado = 0 na corrida. Vermelho = a árvore foi cortada por orçamento e o lobo decidiu outra coisa (`src/ai/behavior/bt_tree.gd:134-136`): é defeito de comportamento, não nota de rodapé.

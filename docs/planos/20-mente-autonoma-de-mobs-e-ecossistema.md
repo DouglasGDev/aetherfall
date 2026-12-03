@@ -215,7 +215,7 @@ nunca consultado devolve a **mesma** sequência de `intent`, e isso já é cobra
 - **Desde a 16, a matilha tem toca — e isso muda o §3.9, não o resto.** O que não existia quando a
   página foi escrita e existe agora: `var _dens: Array = []` ([main.gd:149](../../src/main.gd#L149),
   "criada uma vez e só cresce"), `den_components()` ([`:759`](../../src/main.gd#L759)) exposto em
-  `diagnostics()["den_components"]` ([`:1452`](../../src/main.gd#L1452)), o pedido de spawn carrying
+  `diagnostics()["den_components"]` ([`:1458`](../../src/main.gd#L1458)), o pedido de spawn carrying
   a toca (`_place_request(for_den)` [`:791`](../../src/main.gd#L791), `_entrada()`
   [`:828`](../../src/main.gd#L828)) e a pertença por entidade — `var den: int = -1`
   ([wolf.gd:186](../../src/entities/wolf.gd#L186)), gravado e lido no disco
@@ -225,7 +225,7 @@ nunca consultado devolve a **mesma** sequência de `intent`, e isso já é cobra
   `den_components()` e não contra um número de lobos. Consequência para a leitura antiga: a mordaca
   `PACK_LEASH` de 18 m ([`:646`](../../src/main.gd#L646)) deixou de ter `_pack_leash()` como centro —
   a função não existe mais em `src/`, e o centro lido hoje é a própria entrada da toca
-  ([`_entrada()`](../../src/main.gd#L794-L804:
+  ([`_entrada()`](../../src/main.gd#L828-L832)).
   **a boca da toca é derivada de `world.edits`**
   ([dossiê 27 §3.3](27-boca-da-toca.md)), então espécie nova que precise de abrigo lê edições, não
   ganha campo novo no save.
@@ -584,11 +584,11 @@ continua as 5–12 mentes que o contrato já soma. Consequência honesta, e ela 
 **283 checagens** do runner (pouso da 12) e as **367** de hoje (pouso da 24) incluem as do censo, do
 spawn seguro e da convivência — se a ave mexer em `wolves.size()`, o `OK censo de checagens` deixa
 de responder ao que respondia. Consequência de leitura: o F3 e o `diagnostics()`
-([main.gd:1440](../../src/main.gd#L1440)) passam a ter de dizer quantos lobos e quantas aves —
+([main.gd:1446](../../src/main.gd#L1446)) passam a ter de dizer quantos lobos e quantas aves —
 separados, nunca um `animals` único, que é o jeito como um censo compartilhado vira mentira. As
 chaves que já existem e **não** mudam de nome: `"wolves"` / `"wolves_alive"`
-([`:1445`](../../src/main.gd#L1445)), `"dens"` / `"den_components"`
-([`:1451-1452`](../../src/main.gd#L1451-L1452)), `"census_cap"` ([`:1462`](../../src/main.gd#L1462)).
+([`:1451`](../../src/main.gd#L1451)), `"dens"` / `"den_components"`
+([`:1457-1458`](../../src/main.gd#L1457-L1458)), `"census_cap"` ([`:1468`](../../src/main.gd#L1468)).
 Um `"birds"` ao lado é acréscimo; renomear `"wolves"` é quebrar três documentos por gosto.
 
 **E há um elo na frente desta perna que toca o mesmo censo.** A fila serializada põe a **27**
@@ -677,8 +677,8 @@ pede estado novo de mundo (caverna) e comportamento sazonal (hibernação) ao me
 ([`:16`](../../src/rendering/weather.gd#L16)), `chuva`/`molhado` ([`:28-29`](../../src/rendering/weather.gd#L28-L29))
 e `pedir_chuva()` ([`:53`](../../src/rendering/weather.gd#L53)) — e **`chuva` hoje é lida só por
 `main.gd` e por `src/rendering/`** (a_sink `_apply_clima` em
-[main.gd:1575-1577](../../src/main.gd#L1575-L1577) escreve o valor nos dois materiais; o CLI
-`--weather=` entra em [`:1560-1562`](../../src/main.gd#L1560-L1562)). Uma criatura que segurasse a
+[main.gd:1581-1583](../../src/main.gd#L1581-L1583) escreve o valor nos dois materiais; o CLI
+`--weather=` entra em [`:1566-1568`](../../src/main.gd#L1566-L1568)). Uma criatura que segurasse a
 referência do nó leria estado de mundo a partir do render, e é o contrário do que a casa faz.
 **A casa já tem a porta, e ela tem nome:** o padrão `Callable` entregue por `main.gd` —
 `wolves_provider` ([audio_director.gd:164](../../src/audio/audio_director.gd#L164), consumido em
@@ -695,7 +695,7 @@ sua própria pauta), e o fork fica registrado com as pontas:
   linha em `main.gd` + uma curva — **zero nó novo, zero campo de save**.
 - **C (rejeitado):** mover `Weather` para dono de estado em `src/core/`. Custo: a CLI
   `--weather=`, a sonda §5.4 da 23 e `diagnostics()["weather"]`
-  ([main.gd:1489](../../src/main.gd#L1489)) estão ligados no nó de render; mover o dono é reescrever
+  ([main.gd:1495](../../src/main.gd#L1495)) estão ligados no nó de render; mover o dono é reescrever
   a Fase 2 da 23 — perna que **já passou o gate dela**, e o contrato proíbe "melhorar" sistema que
   passou no próprio portão.
 - Isso é o **furo #79**, dono perna 20, pago **só** quando o clima deixar de ser enfeite e virar
@@ -724,7 +724,7 @@ primeiro não é o que a página antiga dizia:
    lido (**furo #43**, pago pela 23). A 20 resolve **por construção**: o ledger de avanço é o
    **próprio inventário** — `count_of(b)` ([inventory.gd:114](../../src/items/inventory.gd#L114))
    pergunta quantas cabeças o jogador tem, e o inventário **já** é salvo e restaurado aditivo
-   ([main.gd:1249-1254](../../src/main.gd#L1249-L1254)). **Nenhuma chave nova de save, nenhum
+   ([main.gd:1255-1260](../../src/main.gd#L1255-L1260)). **Nenhuma chave nova de save, nenhum
    `FORMAT_VERSION`.** O contador de abate vivo fica em `stats["wolves_felled"]`
    ([`:1133`](../../src/main.gd#L1133)) como está, e a checagem do gate é a que **confirma que o
    inventário atravessa o load com a cabeça dentro** — se um dia `stats` ganhar leitura explícita,
@@ -880,7 +880,7 @@ godot --headless --path . tests/smoke_test.tscn
     conferida por `tests/simulation_rng_test.gd` (**27 checagens**).
 15. **`aves_nao_movem_o_censo_da_matilha`** — `WOLF_COUNT`, `CENSUS_CAP` e as contagens publicadas
     da matilha inalterados com aves vivas no mapa, e `diagnostics()`
-    ([main.gd:1440](../../src/main.gd#L1440)) dizendo lobos e aves **separados** — a chave
+    ([main.gd:1446](../../src/main.gd#L1446)) dizendo lobos e aves **separados** — a chave
     `"wolves"` continua sendo lobos (§3.9: renomeá-la é quebrar três documentos por gosto).
 16. **`decisao_nao_vem_do_oraculo`** — o cenário de alcance rodado com o oráculo nunca consultado
     devolve a mesma sequência de `intent` (mandato 2; a cena de prova do oráculo é própria,
@@ -911,13 +911,13 @@ godot --headless --path . tests/smoke_test.tscn
     deles"), e o motivo de não ser uma checagem só do lobo.
 21. **`trofeu_atravessa_o_load`** — colocar a cabeça, gravar, carregar, e `count_of()`
     ([inventory.gd:114](../../src/items/inventory.gd#L114)) devolvê-la — o `inv` vai ao disco em
-    [main.gd:1176](../../src/main.gd#L1176) e volta em [`:1251-1252`](../../src/main.gd#L1251-L1252).
+    [main.gd:1176](../../src/main.gd#L1176) e volta em [`:1257-1258`](../../src/main.gd#L1257-L1258).
     A cláusula dura é **nenhuma chave nova de save**: `git diff --name-only main..HEAD --
     src/persistence` vazio e `FORMAT_VERSION` intocado, e a checagem imprime que o ledger lido é o
     inventário, não `stats` — que é gravado ([`:1173`](../../src/main.gd#L1173)) e **nunca lido no
     load** (§3.13).
 22. **`chuva_nao_move_fauna`** — o braço (a) do §3.12 precisa de testemunha, senão é ausência com
-    sorte: a mesma semente com `--weather=` ([main.gd:1560-1562](../../src/main.gd#L1560-L1562)) e
+    sorte: a mesma semente com `--weather=` ([main.gd:1566-1568](../../src/main.gd#L1566-L1568)) e
     sem ele devolve a **mesma** sequência de `intent` das aves. Espelha a checagem que a Fase 2 da
     23 já tem em [`tests/smoke_test.gd:1713`](../../tests/smoke_test.gd#L1713)
     (`chuva_nao_escreve_o_mundo`), e é o **furo #79** registrado com o número que o reabre.

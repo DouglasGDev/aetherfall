@@ -116,7 +116,7 @@ Recorte que a premissa **não** cobre, e que a frase "colocar os lobos em tocas"
 comentário (`llm_server_host.gd:4`, `audio_director.gd:179`, `player.gd:588`), `TREE_DENSITY` /
 `BOULDER_DENSITY` (`world_gen.gd:10-11`, `:236`, `:238`) e `fog_density` (`main.gd:1037`). Não há:
 lista de tocas, campo `den` no lobo, chave no save, contador de componentes em `diagnostics()`
-([`main.gd:1304-1348`](../../src/main.gd#L1304-L1348) tem `wolves`, `wolves_alive`, `pack_pairs`,
+([`main.gd:1310-1354`](../../src/main.gd#L1310-L1354) tem `wolves`, `wolves_alive`, `pack_pairs`,
 `pending_respawns`, `census_cap`, `load_created`, `load_retired`, `census_refusals`, `births` —
 nenhum deles diz **onde** a matilha está), nem predicado de distância mínima entre lares de grupos
 diferentes.
@@ -181,7 +181,7 @@ com default explícito (fase/idade/`mate_cd`, [`:1407-1415`](../../src/entities/
 - **Fila** ([`main.gd:375-388`](../../src/main.gd#L375-L388), `:461`, `:1027`): o elemento da fila
   passa a carregar a **toca de quem morreu**, e a reposição entra nela. Hoje a fila é uma lista de
   floats; é a mudança que faz "a toca que perdeu" existir. O `.size()` lido por
-  `pending_respawns` ([`:1317`](../../src/main.gd#L1317)) e por
+  `pending_respawns` ([`:1323`](../../src/main.gd#L1323)) e por
   `simulation_rng_test.gd:104` não muda de significado.
 - **Parto** ([`main.gd:562-595`](../../src/main.gd#L562-L595)): a cria herda a toca do adulto de
   **identidade menor** — o mesmo desempate por identidade que a ronda já usa para ordenar
@@ -209,13 +209,13 @@ A casa decide: **A primeiro**, e o número que escolhe entre os dois é impresso
 
 ### 3.5 O que sai em observabilidade
 
-`diagnostics()` ([`main.gd:1440-1501`](../../src/main.gd#L1440-L1501)) ganha três números, todos
+`diagnostics()` ([`main.gd:1446-1507`](../../src/main.gd#L1446-L1507)) ganha três números, todos
 derivados do que já existe, nenhum no caminho quente: `dens` (toca fundada), `den_components`
 (componentes conexos do grafo lido) e `den_min_dist` (menor distância centro-a-centro). O F3 não
 chama `diagnostics()` por frame — ele lê `clock.*` direto
 ([`hud.gd:262`](../../src/ui/hud.gd#L262)) e a linha por lobo vem do roster
 ([`main.gd:936`](../../src/main.gd#L936)) — então a conta roda quando o diagnóstico é pedido, e o
-`stats_line()` ([`main.gd:1335-1339`](../../src/main.gd#L1335-L1339)) ganha a toca de cada lobo na
+`stats_line()` ([`main.gd:1341-1345`](../../src/main.gd#L1341-L1345)) ganha a toca de cada lobo na
 linha que já imprime por bicho.
 
 ## 4. Custo — as quatro perguntas
@@ -287,7 +287,8 @@ godot --headless --path . tests/smoke_test.tscn
    para o status com o log, porque a colocação roda no caminho raro e é justamente onde um custo
    se disfarça de grátis.
 8. **`esgotamento_de_lares_forcado`** — o furo #18 pago aqui, e este dossiê assume o dono que o
-   status ofereceu à 16 ou à 11 ([`melhorias-status.md:4613`](../melhorias-status.md#L4613)): o
+   status nomeia na sua ponta de pouso ([`melhorias-status.md:4943`](../melhorias-status.md#L4943),
+   a linha que escreve "dono fixado do **furo #18** (a perna 16, ... não mais \"16 ou 11\")"): o
    palco marca **todas** as colunas da caixa útil (116 × 116 ≈ 13 456 entradas, num fixture de
    teste, não no jogo) e exige `recusados == 8` com `soma(motivos) == tries × SPAWN_ATTEMPTS × 8`.
    Para `motivos` ser lido em número — hoje ele só é **interpolado na string impressa**

@@ -1,0 +1,4 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-33m pids=54052,56744,54220,55192
+AMOSTRA t=14:54:41 load=13% ram_livre=12213/32687 MB pid=54220:pid cpu=0% ram=7MB pid=55192:pid cpu=101% ram=121MB alheias= [QuantumEngine:14228=95%] [VaultPlugin:22280=26%]
+AMOSTRA t=14:54:43 load=16% ram_livre=12185/32687 MB pid=54220:pid cpu=0% ram=7MB pid=55192:pid cpu=102% ram=125MB alheias= [QuantumEngine:14228=102%] [CrossDeviceService:10872=59%]
+AMOSTRA t=14:54:45 load=14% ram_livre=12235/32687 MB pid=54220:pid cpu=0% ram=7MB pid=55192:pid cpu=102% ram=129MB alheias= [QuantumEngine:14228=102%] [com.docker.backend#1:31980=16%]

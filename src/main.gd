@@ -79,7 +79,7 @@ var block_spawner: FallingBlockSpawner = null
 var water_sim: WaterSim = null
 ## A vegetacao (dossie 30 §2): o estado e um `RefCounted` de arrays por coluna e o corpo visual e um
 ## no com quatro `MultiMeshInstance3D`. O campo assina `world.block_changed` no proprio `setup()`
-## (vegetation.gd:281) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
+## (vegetation.gd:389) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
 ## escoamento, perturbacao do campo. Ele nao escreve voxel: planta nao e bloco, e coluna desenhada, e
 ## por isso esta perna nao gasta id em `block_defs.gd` e nao mexe no custo de malha do dossie 24.
 var vegetation: Vegetation = null
@@ -1309,9 +1309,15 @@ func load_game() -> void:
 	# save). Uma planta da sessao anterior sobre o grid restaurado flutuaria ou enterraria, porque
 	# `apply_edits` move o cho sem emitir sinal. O `clear()` devolve o campo ao zero e pede a re-sincronia
 	# em fatia; o `plantar_boot()` replanta pela semente do mundo, que e o caminho honesto.
+	#
+	# Dossie 33 §6: o `tick` vai por argumento e lido do **disco**, nao do relogio. `clock.tick` so e
+	# restaurado mais abaixo na mesma funcao (`clock.tick = int(d.get("tick", 0))`) e o carimbo de idade
+	# precisa do valor de antes do plantio -- e ler `d["tick"]` e ler exatamente o mesmo numero, pela
+	# mesma porta. Sem ele o campo replantado nasceria com a idade de um mundo novo, que e o "as plantas
+	# nao evoluem" que o dono viu.
 	if vegetation != null:
 		vegetation.clear()
-		vegetation.plantar_boot()
+		vegetation.plantar_boot(int(d.get("tick", 0)))
 	var p: Dictionary = d.get("player", {})
 	player.feet_to_spawn(Vector3(float(p["feet"][0]), float(p["feet"][1]), float(p["feet"][2])))
 	player.yaw = float(p.get("yaw", 0.0))

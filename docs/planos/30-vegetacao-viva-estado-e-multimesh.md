@@ -113,8 +113,8 @@ O precedente não é inventado, é a perna 26 escrita no código:
 ([`:222`](../../src/world/water_sim.gd#L222)) que termina conectando o sinal
 ([`:232`](../../src/world/water_sim.gd#L232)); `clear()` em [`:240`](../../src/world/water_sim.gd#L240). O
 método que monta a peça em `main.gd` declara por que não há nó:
-[`setup_water_flow`](../../src/main.gd#L1364) com a docstring
-[`"nao poe node no ar"`](../../src/main.gd#L1362), porque o escoamento escreve pelo `set_block` do mundo e
+[`setup_water_flow`](../../src/main.gd#L1370) com a docstring
+[`"nao poe node no ar"`](../../src/main.gd#L1369), porque o escoamento escreve pelo `set_block` do mundo e
 não tem corpo visual. A vegetação é o caso **espelhado com uma diferença**: ela não escreve no mundo e tem,
 sim, corpo visual. Daí o corte em duas peças.
 
@@ -129,7 +129,7 @@ Os cinco pontos de `main.gd` são os cinco que a 26 abriu, na mesma ordem da cas
 [`_sim_tick`](../../src/main.gd#L381) logo depois do [`block_updates.flush(clock.tick)`](../../src/main.gd#L388)
 e antes do [`block_spawner.step(dt)`](../../src/main.gd#L406), o `clear()` no load
 ([`:1228-1229`](../../src/main.gd#L1228-L1229)) e a chave no
-[`diagnostics()`](../../src/main.gd#L1473). Nada de nó no meio do tick, nada de `new()` por frame.
+[`diagnostics()`](../../src/main.gd#L1479). Nada de nó no meio do tick, nada de `new()` por frame.
 
 **Recusado: `VegetationManager.gd` como dono.** A pauta oferecia esse nome. Ele custaria duas coisas que a
 casa cobra caro: (1) `main.gd` é o objeto deus **registrado como débito**, não licença para crescer
@@ -175,7 +175,7 @@ O que a perna carrega, em números da árvore × números do rascunho:
 **O que não existe, e é o custo real da perna:** nenhuma das réguas de geometria e de tempo da casa enxerga
 um `MultiMeshInstance3D`. [`triangle_count()`](../../src/world/voxel_world.gd#L1097) percorre `chunks` e
 some índices dos `mesh_instance` do **voxel**; é essa função que
-[`diagnostics()["triangles"]`](../../src/main.gd#L1453) publica, e é esse número que
+[`diagnostics()["triangles"]`](../../src/main.gd#L1459) publica, e é esse número que
 [`REF_TRIANGLES := 219696`](../../tests/af_bakeoff.gd#L73) pineia e que
 [`"agua nao muda a malha"`](../../tests/smoke_test.gd#L649) compara `tri_a == 219696 and tri_b == 219696`.
 Uma tuifa de três quads × 2 500 instâncias ≈ 15 000 triângulos que **as duas réguas continuam vendo
@@ -335,13 +335,13 @@ capim **não tem id**. O que verificaria isso é uma corrida que chame `add` com
   ([`smoke_test.gd:10`](../../tests/smoke_test.gd#L10)) decide **geração**, não **vida**). O que se afirma é
   o antecedente estrutural, que é o que ela consegue falsificar: edits, emissões e canais.
 - **Quiesce: a fila da vegetação NÃO entra em `_settled()`.** A função
-  ([`main.gd:1432-1437`](../../src/main.gd#L1432-L1437)) pergunta as três filas cujo conteúdo **chega ao
+  ([`main.gd:1438-1443`](../../src/main.gd#L1438-L1443)) pergunta as três filas cujo conteúdo **chega ao
   disco** — areia, grãos em voo e `water_sim.stats()["queued"]` — e a promessa é "o disco não vê estado em
   movimento" (`no_disco=6 fantasma_no_disco=0`, da 17; `agua_no_disco`, da 26). Nada do campo de capim vai
   ao disco: `clear()` + `plantar_boot()` o reconstituem pela semente no load, que é exatamente a razão
   declarada pelo rascunho no `clear()` dele, espelhando [`water_sim.gd:240`](../../src/world/water_sim.gd#L240).
   Acrescentar uma quarta condição a `_settled()` seria **mudar `quiet` sem nada a esperar dela** — e
-  `_settled()` é lida pelo `settle_block_updates` ([`main.gd:1417`](../../src/main.gd#L1417)) que decide o
+  `_settled()` é lida pelo `settle_block_updates` ([`main.gd:1423`](../../src/main.gd#L1423)) que decide o
   save. Fica declarado como não-fazer, não como pendência.
 
 ## 7. O gate: runner próprio, **doze** checagens de gate, censo **20 medido**
@@ -499,9 +499,12 @@ A correção é uma linha por sítio, em `6605f82` (`mm.instances = 0` → `mm.i
 que chamavam a grandeza de `instances` reescritos na mesma passagem. **Aquela forma durou três dias e
 morreu de medida, não de gosto:** a sonda em janela da perna 30b mostrou que escrever `instance_count` é
 um `resize()` que risca os transform já gravados, então o par saiu — a capacidade nasce no teto uma vez em
-[`vegetation_fx.gd:153`](../../src/rendering/vegetation_fx.gd#L153) e o que muda por quadro é
+`4f11241:src/rendering/vegetation_fx.gd:153` e o que muda por quadro é
 `visible_instance_count`, escrito **depois** das transform em
-[`vegetation_fx.gd:284`](../../src/rendering/vegetation_fx.gd#L284). O par vermelho↔verde é o que a
+`4f11241:src/rendering/vegetation_fx.gd:284` (na árvore do pouso da 33 os dois portadores são
+[`vegetation_fx.gd:339`](../../src/rendering/vegetation_fx.gd#L339) e
+[`:473`](../../src/rendering/vegetation_fx.gd#L473), com a capacidade vindo da tabela `TETOS`
+[`:96`](../../src/rendering/vegetation_fx.gd#L96) em vez de uma constante única)). O par vermelho↔verde é o que a
 checagem 9 compra: a coluna movida entra na fila de escrita porque a **contagem desenhada** tem de mudar
 na janela em que os transform mudam, e um `instances` mudo desenharia transform velho sem que nenhum outro
 número da casa visse o problema — `triangles` não vê instância (**#204**), e `alem_teto=0` era verdade nos dois
@@ -794,7 +797,7 @@ não vê-lo.
 
 **#204 — as réguas de geometria e de frame da casa são do mesher, não da cena: um `MultiMesh` é invisível a
 todas elas.** Medido nesta árvore: [`triangle_count()`](../../src/world/voxel_world.gd#L1097) percorre
-`chunks` e nada mais; [`diagnostics()["triangles"]`](../../src/main.gd#L1453) é essa função;
+`chunks` e nada mais; [`diagnostics()["triangles"]`](../../src/main.gd#L1459) é essa função;
 [`REF_TRIANGLES = 219696`](../../tests/af_bakeoff.gd#L73) e
 [`"agua nao muda a malha"`](../../tests/smoke_test.gd#L649) a comparam consigo mesma;
 [`MESH_FRAME_BUDGET_US`](../../src/world/voxel_world.gd#L55) tem **duas** guardas, ambas dentro de

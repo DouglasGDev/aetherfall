@@ -286,7 +286,7 @@ não é prova.
 
 ### 2.4 O que o F3 já diz sobre a IA, e o que ele não diz
 
-`diagnostics()` de [`src/main.gd:1440`](../../src/main.gd#L1440) expõe `"llm": llm_host.diagnostics()`,
+`diagnostics()` de [`src/main.gd:1446`](../../src/main.gd#L1446) expõe `"llm": llm_host.diagnostics()`,
 que por sua vez (`llm_server_host.gd:159` — aposentado no Passo 4 do dossiê 22, commit 5138549)
 devolve
 `state`, `pid`, `boot_ms`, `loading_503`, `retries`, `requests`, `kills`, `spawned`, `detail` e `url` —
@@ -1811,7 +1811,7 @@ o processo filho, a sonda de porta, o vigia e os dois kills; a sonda da perna 15
 vira **cliente de referência dentro do runner** — as 17 ocorrências de `HTTPRequest` que sobram
 vivem em `tests/aether_reactions_test.gd`, e o grep do gate mira só `src/`. A fiação em `main.gd`:
 `llm_host` agora é `AfMindRuntime` ([main.gd:55](../../src/main.gd#L55)), o `diagnostics()` mantém
-a chave `"llm"` ([main.gd:1346](../../src/main.gd#L1346)) e o F3 lê a linha de status por
+a chave `"llm"` ([main.gd:1502](../../src/main.gd#L1502)) e o F3 lê a linha de status por
 `llm_status_provider` ([main.gd:335](../../src/main.gd#L335)), que junta estado, contexto,
 `load_ms`, VRAM e o `last_reason` do oráculo
 ([af_mind_runtime.gd:85-87](../../src/ai/af_mind_runtime.gd#L85-L87)) — leitura, nenhuma escrita,

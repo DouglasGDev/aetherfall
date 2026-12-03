@@ -124,7 +124,7 @@ pedir um mecanismo novo.
 `DirectionalLight3D` com `rotation_degrees = (-42, 55, 0)`, `light_energy = 1,60`, sombra a 80 m,
 `ProceduralSkyMaterial`, `ambient_light_energy = 0,85`, `TONE_MAPPER_FILMIC`, `fog_enabled` com
 `fog_light_color = (0,55, 0,65, 0,78)` e `fog_density = 0,006`
-([main.gd:1502-1537](../../src/main.gd#L1502-L1537)). Não há ciclo de dia/noite, então "caústicas
+([main.gd:1508-1543](../../src/main.gd#L1508-L1543)). Não há ciclo de dia/noite, então "caústicas
 quando o sol está alto" (§ Fase 1) é hoje uma **constante**, não uma variável: a elevação do sol é
 fixa em ~48°. Registrar isso é o que impõe §3.9. **O que a perna mudou aqui:** a direção parada
 deixou de ser invisível ao material — `world.set_water_sun_direction(_sun_dir)` no boot
@@ -300,7 +300,7 @@ Estas linhas entram na fila da perna, **sem nenhuma linha escrita agora**:
   herda a consequência escrita lá: o portador dela é o atributo custom do §3.3, cujo número que
   reabria o braço ("se um quarto canal for necessário") agora está satisfeito.
 - **Fase 4 — atmosfera.** `fog_enabled` e `fog_density = 0,006` existem com **uma** curva
-  ([main.gd:1506-1510](../../src/main.gd#L1506-L1510)); height fog é outra função e precisa do
+  ([main.gd:1512-1516](../../src/main.gd#L1512-L1516)); height fog é outra função e precisa do
   `Environment` em recurso versionado, não em código — hoje a neblina é escrita à mão dentro de
   `_build_environment`. God rays em `forward_plus` é volumetria do engine, e ninguém mediu o custo
   dela nesta máquina: a fase **começa pela colheita**, como manda o mandato 5.
@@ -387,7 +387,7 @@ tile amostrado com o filtro do material da base — `BaseMaterial3D.TEXTURE_FILT
 [:42](../../src/world/voxel_atlas.gd#L42) `srgb_to_linear()`, então **sem** `source_color`), `COLOR.rgb`
 multiplicando o albedo, `ROUGHNESS = 0.92`, `METALLIC = 0.0`, alfa 1 (o passe continua opaco), e as
 sombras da `DirectionalLight3D` (`sun.shadow_enabled = true`,
-[main.gd:1384](../../src/main.gd#L1384)) recebidas pelo próprio engine — um shader spatial sem
+[main.gd:1390](../../src/main.gd#L1390)) recebidas pelo próprio engine — um shader spatial sem
 `render_mode unshaded` entra no loop de luz normal. Sobre isso a fase acrescenta o molhamento:
 `molhado × COLOR.a` escurece o albedo para o `wet_tint` e baixa a rugosidade de `dry_roughness` para
 `wet_roughness`.
@@ -443,7 +443,7 @@ de longe.
 
 **(f) O que a Fase 2 não toca, e por nome.**
 
-`Environment`, `fog_*`, `sky` e `ProceduralSkyMaterial` ([main.gd:1515-1537](../../src/main.gd#L1515-L1537))
+`Environment`, `fog_*`, `sky` e `ProceduralSkyMaterial` ([main.gd:1521-1543](../../src/main.gd#L1521-L1543))
 são da **Fase 4** — o §3.9 já os tinha deixado lá e nada desta perna os move. **Som de chuva** não é
 desta perna: a cláusula do dono é "só visual", o `AudioDirector` tem dono próprio e a fila dele não é
 esta. `block_defs.gd` (reserva de ids 9–18), `src/ai/`, `native/`, `Channel.COUNT`, `FORMAT_VERSION`,
@@ -800,7 +800,7 @@ antes da primeira linha de `src/` (mandato 4):
   com nome: a árvore primária está em `feat/oraculo-nativo-passo5-22`, escrevendo `src/main.gd` neste
   momento (as métricas de fila/decode/cache da linha F3 e do `diagnostics()`).
 - **Choque real e medido, não previsto:** `src/main.gd` é de escritor único e a 22 **já** o escreveu
-  depois da base da Fase 1 — `diagnostics()` ([main.gd:1440-1501](../../src/main.gd#L1440-L1501)) é o
+  depois da base da Fase 1 — `diagnostics()` ([main.gd:1446-1507](../../src/main.gd#L1446-L1507)) é o
   mesmo bloco onde esta fase acrescenta a linha do `weather`/`rain_fx`. Esta Fase 2 escreve ali
   **quatro coisas**: o nó do `Weather`, o nó do `RainFx`, o `apply_sink` para o mundo e a linha de
   diagnóstico — nenhuma delas toca host de modelo, ponte ou journal. O merge resolve por posição (linhas
@@ -816,7 +816,7 @@ antes da primeira linha de `src/` (mandato 4):
   passo**: a pasta nova de evidência leva um `.gdignore` — mecanismo que **já tem número nesta casa**,
   porque o `build.bat` da perna 22 escreve `bin/.gdignore` e o `--import` que antes devolvia 464 B de
   stderr passou a devolver **exit 0 com 0 bytes**
-  ([`docs/melhorias-status.md:6929-6937`](../melhorias-status.md#L6929-L6937)) — e é o conserto local do
+  ([`docs/melhorias-status.md:6933-6941`](../melhorias-status.md#L6933-L6941)) — e é o conserto local do
   #45 demonstrado em uma pasta, e **não** fecha o #45 — os quatro `caixa-*.png` continuam gerando sidecar
   em todo clone, e a arrumação neles continua sendo do dono do repositório, não desta perna.
 - **Arquivos que a Fase 2 escreve:** `src/rendering/weather.gd` **novo**, `src/rendering/rain_fx.gd`

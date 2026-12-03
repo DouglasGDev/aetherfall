@@ -1,0 +1,40 @@
+zip_sha256=fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d bytes=10537521
+zip_membros_glb=329 nomes_unicos=329
+| `grass_leafs.glb` | 4608 | `8bc4c0b17c2e64c34e1acbf7c4a2fd8c04cfcd7155328e61767887b2ced112c7` | sim | IGUAL |
+| `crops_leafsStageA.glb` | 7144 | `f30d55780aa6668316a272eac8ea908e981d16fea7dc4fd1de4e68aa8170cee2` | sim | IGUAL |
+| `plant_flatTall.glb` | 3480 | `b192523736f32754788de4dc7a5dcf30a58322b260ec8969120c91432a10b633` | sim | IGUAL |
+| `ground_grass.glb` | 1576 | `da741e8ab34ca70c0c85ccda21538558a798188db2f1e265885bcdd226a5cca2` | sim | IGUAL |
+| `flower_redA.glb` | 7104 | `171930b7789ddbf735af3745576b5393750beb9133b9ff4a444bb6bb2986c020` | sim | IGUAL |
+| `flower_yellowA.glb` | 7120 | `8a3b08cd2ca411c21f9c581d5bda651d78b13c50cba45ad8fa0389398ead6d1d` | sim | IGUAL |
+| `flower_purpleA.glb` | 7112 | `f6fc34c96a03420a74fe36d4c2d0ec88f15204fcad99cd1416c3c4ecb22e48c4` | sim | IGUAL |
+| `crops_bambooStageA.glb` | 22092 | `7bafbd69c78b1f6b92fe72e8fd6d1b6ea4b25d6af141c0baa85c27b60aa34e41` | sim | IGUAL |
+| `mushroom_tan.glb` | 5804 | `455cbacdcdac82cc20420c3f21eaba3ff2fbceadb2e13d35a39d52130dba5a80` | sim | IGUAL |
+| `lily_small.glb` | 5664 | `38184c9eeb560acabd4d7f1d16852422df056edf0b318c97854c250e048cad3c` | sim | IGUAL |
+| `plant_bushSmall.glb` | 3212 | `a9620a7d1fb165ae68d323676f80dbb2a9e3aafb21110d18d18d90b07026b91d` | sim | IGUAL |
+I11 conferidas=11 iguais=11 com_import=11/11 bytes_soma=74916
+license_membro=License.txt bytes=611 sha256=cb96b75e3560ac78d7a53ce6f083f4cdb5c53faea6141b62d63458dcfe1e4b9d cr=23 lf=22
+---LICENSE_CRUA_INTEIRA---
+	
+
+	Nature Kit (2.1)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 29-04-2020 01:02
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL---FIM---
+VEREDITO=OK

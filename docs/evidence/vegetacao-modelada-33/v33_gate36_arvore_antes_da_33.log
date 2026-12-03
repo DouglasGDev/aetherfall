@@ -1,0 +1,85 @@
+STAMP gate33 fase=pre33 head=d2e9332bc src_tree=992201e581bc tests_tree=f1e2fc43c359 runner_md5=6daaf397e5b9672a2337715b9a70e40d porcelain_src_tests=5 hora_local=2026-12-03 05:06:39
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real montou campo e desenhador veg=true fx=true tick=0
+FALHA estado e desenhador expoe o contrato por nome estado=25/26 desenhador=7/9
+VERMELHO _test_setup nao devolveu true
+FALHA consts do estado tem nome e valor AMOSTRAS_POR_PASSO=96 MUDANCAS_POR_PASSO=12 DISTURBIOS_MAX=1024 SUJO_MAX=4096 BOOT_VARRIDURAS=8192 BOOT_PLANTAS=2500 REC_COUNT=8 JANELA_SOMBRA=AUSENTE MESH_FRAME_BUDGET_US=8000
+VERMELHO _test_consts_tem_nome nao devolveu true
+FALHA campo reprodutivel pela semente ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=0 colunas=16384
+VERMELHO _test_campo_reprodutivel nao devolveu true
+FALHA boot planta por cota e nao varre ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=0 colunas=16384
+VERMELHO _test_boot_por_cota nao devolveu true
+FALHA aptidao le o ambiente da coluna ausencia: campos de prova ausentes || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=0 colunas=16384
+VERMELHO _test_aptidao_le_o_ambiente nao devolveu true
+FALHA recusa nomeia toda amostra ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=0 colunas=16384
+VERMELHO _test_recusa_nomeia_tudo nao devolveu true
+FALHA semente exige adulto vizinho ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=0 colunas=16384
+VERMELHO _test_semente_exige_adulto nao devolveu true
+OK desenhador nao escreve o mundo edits=0->0 pending_meshes=0->0 triangles=219696->219696 | instancias=2553 frames=0+12
+OK vegetacao nao escreve o mundo edits_na_janela=0 emissoes=0 pastos=4 viva_antes=2553 viva_depois=2711 canais=3
+FALHA instancias tem teto e numero pools=4 tetos=[] teto_soma_lido=-1 teto_soma_publicado=-1 instancias=2553/2553 escritos=2553 alem_teto=0 | capim=669/-1 samambaia=5/-1 junco=884/-1 musso=995/-1 pior_us=10413 us_por_quadro=895.7 janela_us=33300 (colhido, nao asserido)
+VERMELHO _test_instancias_tem_teto nao devolveu true
+FALHA censo por especie tem testemunha ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=52 colunas=16384
+VERMELHO _test_censo_por_especie nao devolveu true
+FALHA morrer tem testemunha ausencia: campo velho ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=52 colunas=16384
+VERMELHO _test_morrer_tem_testemunha nao devolveu true
+FALHA disturbio mata a coluna ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=52 colunas=16384
+VERMELHO _test_disturbio_mata_a_coluna nao devolveu true
+FALHA quadro de realocacao reescreve o pool pools=4 janela=40 | realocacoes=0 riscados=0 reescritos=0 deficit_pior_quadro=0 deficit_da_janela=0 | escritos=306 quadros_com_escrita=39 vivos=2553->2851 | cap=[4096, 4096, 4096, 4096] des=[779, 5, 1024, 1043] tetos=[] chaves=true
+VERMELHO _test_quadro_de_realocacao_escreve_o_pool_inteiro nao devolveu true
+FALHA idade do boot segue o tempo do mundo ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_idade_carimba_o_tempo_do_mundo nao devolveu true
+FALHA ordem da aptidao da coluna propria ausencia: mapa de portadores ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_ordem_da_aptidao_da_coluna nao devolveu true
+FALHA nenufar pisa o plano da agua ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_nenufar_pisa_o_plano_da_agua nao devolveu true
+FALHA assets estao no git ausencia: DIR_ASSET ausente em vegetation_fx.gd || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_assets_estao_no_git nao devolveu true
+FALHA proveniencia bate por arquivo ausencia: DIR_ASSET ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_proveniencia_bate_por_arquivo nao devolveu true
+FALHA malha vem de glb e nao de quad ausencia: desenhador sem: _ache_mesh _tri_de || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_malha_vem_de_glb_e_nao_de_quad nao devolveu true
+FALHA chao plantado ausencia: desenhador sem: _ache_mesh _tr_de || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_chao_plantado nao devolveu true
+FALHA instancias tem teto por especie ausencia: desenhador sem: tetos teto_soma || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_instancias_tem_teto_por_especie nao devolveu true
+FALHA canal custom paga RAM ausencia: BYTES_TRANSFORME=-1 BYTES_CUSTOM=-1 vagas=16384 || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_canal_custom_paga_ram nao devolveu true
+FALHA tom vem de canal unico pools=4 custom_mm=0/4 cor_mm=0/4 materiais_distintos=0 shader_override=0/4 canal_no=false/true shader_le_custom=false shader_le_cor=false vento_uniform=-1.00 fases_vento=-1
+VERMELHO _test_tom_vem_de_canal_unico nao devolveu true
+FALHA idade sobrevive ao load ausencia: campos de load ausentes || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_idade_sobrevive_ao_load nao devolveu true
+FALHA nasce com tamanho da idade ausencia: campo de prova ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_nasce_com_tamanho_da_idade nao devolveu true
+FALHA riparia exige portador ausencia: mapa de portadores ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_riparia_exige_portador nao devolveu true
+FALHA sombra do vizinho tem numero ausencia: mapa de portadores ausente || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_sombra_do_vizinho_tem_numero nao devolveu true
+FALHA tri de flora tem testemunha ausencia: desenhador sem: _tri_de || veg.gd=sim fx.gd=sim estado=25/26 desenhador=7/9 consts=7/8 diag[vegetation]=sim stats=19/25 fx_keys=9/13 passos=92 colunas=16384
+VERMELHO _test_tri_de_flora_tem_testemunha nao devolveu true
+ERROR: Attempt to disconnect a nonexistent connection from '<RefCounted#-9223371992881691076>'. Signal: 'block_changed', callable: 'SceneTree(vegetation_world_test.gd)::_on_block'.
+   at: _disconnect (core/object/object.cpp:1644)
+   GDScript backtrace (most recent call first):
+       [0] _cleanup (res://tests/vegetation_world_test.gd:2653)
+       [1] _finish (res://tests/vegetation_world_test.gd:2671)
+OK limpeza somente dos nós deste runner palco_livre=true
+FALHA todos os testes devolveram true 2/29
+FALHA censo de checagens 35/36
+35 checagens 29 falhas 2/29 testes concluidos 23.500 s

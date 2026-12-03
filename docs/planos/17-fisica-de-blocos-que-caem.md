@@ -135,7 +135,7 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
 - **Cada escrita de bloco entra no save e no hash.** `edits[p]` é gravado inteiro no
   [`save_game()`](../../src/main.gd#L1148-L1191) (`:1156-1157`, `:1174`) e re-aplicado no
   [`load_game()`](../../src/main.gd#L1192-L1327) (`:1217-1219`), e o `diagnostics()` já imprime
-  `edits.size()` ([`:1444`](../../src/main.gd#L1444)). A projeção do
+  `edits.size()` ([`:1450`](../../src/main.gd#L1450)). A projeção do
   [`TickJournal.state_hash`](../../src/persistence/tick_journal.gd#L16-L44) ordena e mistura as
   **edições** na conta ([`:17-21`](../../src/persistence/tick_journal.gd#L17-L21)).
   Consequência declarada antes do código: um corrida com areia caindo **não** reproduz os
@@ -187,7 +187,7 @@ Recorte que a premissa **não** cobre, e que o prompt misturou:
    ([main.gd:376-378](../../src/main.gd#L376-L378),
    [sim_clock.gd:32-39](../../src/core/sim_clock.gd#L32-L39)) e é o que o hash lê.
 6. **`queued` e `overflow` visíveis**, no `diagnostics()` ao lado de `dropped_ticks`
-   ([main.gd:1440-1500](../../src/main.gd#L1440-L1500)) e no F3, como o doc exige em
+   ([main.gd:1446-1506](../../src/main.gd#L1446-L1506)) e no F3, como o doc exige em
    [`:746-749`](../design/10-world-layers-and-block-physics.md#L746-L749): estourar o teto
    adia grãos, não os perde, e sem o número a discussão sobre `MAX_PER_TICK` é opinião.
 7. **O estado de queda não vai para o save — e isso é decisão escrita, não esquecimento.**
@@ -338,8 +338,8 @@ quais **443 linhas em sete arquivos de `src/`** e **944 em `tests/`**. O resto �
    [`falling_block.gd`](../../src/entities/falling_block.gd) (109),
    [`falling_block_spawner.gd`](../../src/entities/falling_block_spawner.gd) (77),
    [`main.gd`](../../src/main.gd) +82 (`setup_block_physics` em
-   [:1348](../../src/main.gd#L1348), o flush em [:388](../../src/main.gd#L388), o quiesce do save em
-   [:1417](../../src/main.gd#L1417), o `clear()` do load em [:1224](../../src/main.gd#L1224)),
+   [:1354](../../src/main.gd#L1354), o flush em [:388](../../src/main.gd#L388), o quiesce do save em
+   [:1423](../../src/main.gd#L1423), o `clear()` do load em [:1224](../../src/main.gd#L1224)),
    [`voxel_world.gd`](../../src/world/voxel_world.gd) +19 (`is_supported`, `place_falling_block`),
    [`block_defs.gd`](../../src/world/block_defs.gd) +18 (`_gravity` em
    [:84](../../src/world/block_defs.gd#L84), a tabela em [:165](../../src/world/block_defs.gd#L165),

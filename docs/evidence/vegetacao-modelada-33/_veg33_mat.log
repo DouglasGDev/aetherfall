@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+M33 godot=4.7.2-stable (official)
+M33 bits vertex=1 normal=2 tangent=4 color=8 tex_uv=16 tex_uv2=32 index=4096 comprime=536870912
+M33 k=0 nome=capim surf=0 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=36 tex=nula texpx=0x0 alb=0.45,0.93,0.87,1.00 cull=0
+M33 k=0 nome=capim surf=0 mascara_bate_com_slot=true
+M33 k=0 nome=capim surf_total=1 tri=36 com_uv=1 com_tex=0 pe=-0.0000 top=0.1425
+M33 k=1 nome=samambaia surf=0 fmt=34359742487 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=76 tex=nula texpx=0x0 alb=0.45,0.93,0.87,1.00 cull=0
+M33 k=1 nome=samambaia surf=0 mascara_bate_com_slot=true
+M33 k=1 nome=samambaia surf_total=1 tri=76 com_uv=1 com_tex=0 pe=0.0000 top=0.4271
+M33 k=2 nome=junco surf=0 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=32 tex=nula texpx=0x0 alb=0.44,0.90,0.84,1.00 cull=0
+M33 k=2 nome=junco surf=0 mascara_bate_com_slot=true
+M33 k=2 nome=junco surf_total=1 tri=32 com_uv=1 com_tex=0 pe=0.0000 top=0.2843
+M33 k=3 nome=musso surf=0 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=16 tex=nula texpx=0x0 alb=0.45,0.93,0.87,1.00 cull=0
+M33 k=3 nome=musso surf=0 mascara_bate_com_slot=true
+M33 k=3 nome=musso surf_total=1 tri=16 com_uv=1 com_tex=0 pe=0.0000 top=0.2073
+M33 k=4 nome=flor_vermelha surf=0 fmt=34359742487 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=40 tex=nula texpx=0x0 alb=0.45,0.93,0.87,1.00 cull=0
+M33 k=4 nome=flor_vermelha surf=0 mascara_bate_com_slot=true
+M33 k=4 nome=flor_vermelha surf=1 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=36 tex=nula texpx=0x0 alb=0.94,0.58,0.60,1.00 cull=0
+M33 k=4 nome=flor_vermelha surf=1 mascara_bate_com_slot=true
+M33 k=4 nome=flor_vermelha surf_total=2 tri=76 com_uv=2 com_tex=0 pe=0.0000 top=0.2925
+M33 k=5 nome=flor_amarela surf=0 fmt=34359742487 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=40 tex=nula texpx=0x0 alb=0.45,0.93,0.87,1.00 cull=0
+M33 k=5 nome=flor_amarela surf=0 mascara_bate_com_slot=true
+M33 k=5 nome=flor_amarela surf=1 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=36 tex=nula texpx=0x0 alb=1.00,0.85,0.56,1.00 cull=0
+M33 k=5 nome=flor_amarela surf=1 mascara_bate_com_slot=true
+M33 k=5 nome=flor_amarela surf_total=2 tri=76 com_uv=2 com_tex=0 pe=0.0000 top=0.1925
+M33 k=6 nome=flor_roxa surf=0 fmt=34359742487 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=40 tex=nula texpx=0x0 alb=0.45,0.93,0.87,1.00 cull=0
+M33 k=6 nome=flor_roxa surf=0 mascara_bate_com_slot=true
+M33 k=6 nome=flor_roxa surf=1 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=36 tex=nula texpx=0x0 alb=0.81,0.76,1.00,1.00 cull=0
+M33 k=6 nome=flor_roxa surf=1 mascara_bate_com_slot=true
+M33 k=6 nome=flor_roxa surf_total=2 tri=76 com_uv=2 com_tex=0 pe=0.0000 top=0.2425
+M33 k=7 nome=taipa surf=0 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=276 tex=nula texpx=0x0 alb=0.45,0.93,0.87,1.00 cull=0
+M33 k=7 nome=taipa surf=0 mascara_bate_com_slot=true
+M33 k=7 nome=taipa surf_total=1 tri=276 com_uv=1 com_tex=0 pe=0.0000 top=0.5490
+M33 k=8 nome=cogumelo surf=0 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=32 tex=nula texpx=0x0 alb=1.00,1.00,1.00,1.00 cull=0
+M33 k=8 nome=cogumelo surf=0 mascara_bate_com_slot=true
+M33 k=8 nome=cogumelo surf=1 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=16 tex=nula texpx=0x0 alb=1.00,0.84,0.69,1.00 cull=0
+M33 k=8 nome=cogumelo surf=1 mascara_bate_com_slot=true
+M33 k=8 nome=cogumelo surf_total=2 tri=48 com_uv=2 com_tex=0 pe=0.0000 top=0.1539
+M33 k=9 nome=nenufar surf=0 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=47 tex=nula texpx=0x0 alb=0.44,0.90,0.84,1.00 cull=0
+M33 k=9 nome=nenufar surf=0 mascara_bate_com_slot=true
+M33 k=9 nome=nenufar surf=1 fmt=34896613399 extra=34359738368 vert=true norm=true tan=true uv=true color=false idx=true tri=5 tex=nula texpx=0x0 alb=0.45,0.83,0.84,1.00 cull=0
+M33 k=9 nome=nenufar surf=1 mascara_bate_com_slot=true
+M33 k=9 nome=nenufar surf_total=2 tri=52 com_uv=2 com_tex=0 pe=0.0000 top=0.0400
+M33 fim

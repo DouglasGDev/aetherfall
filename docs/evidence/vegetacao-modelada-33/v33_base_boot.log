@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+B sp=1 tri_malha=6 pop_boot=645 tri_em_cena=3870
+B sp=2 tri_malha=8 pop_boot=5 tri_em_cena=40
+B sp=3 tri_malha=4 pop_boot=864 tri_em_cena=3456
+B sp=4 tri_malha=2 pop_boot=986 tri_em_cena=1972
+B32 soma_pop=2500 soma_tri=9338 teto_publicado=4096
+B32 boot varridas=4969 postas=2500 us=133659 us_por_varridura=26.90
+B33 proposta pools=10 instancias=15184 tri_pior_caso=500000 ram_kib=949
+B33 mix_boot_pop=2500 mix_boot_tri=67024 razao_vs_hoje=7.18
+B32 hoje pools=4 instancias=16384 tri_em_cena=9338 ram_kib=768

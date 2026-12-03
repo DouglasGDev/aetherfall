@@ -5,10 +5,16 @@ e `.tools/` estão no `.gitignore` e são baixados por
 [tools/fetch_models.ps1](tools/fetch_models.ps1), que confere SHA256 e tamanho
 antes de instalar; download parcial nunca vira modelo.
 
-Acompanham o repositório o som — 51 arquivos CC0 em `assets/audio/`, com origem e
-SHA-256 em [`docs/audio-provenance.md`](docs/audio-provenance.md) —, os três modelos de
-animais atribuídos abaixo e o cabeçalho de interface do GDExtension vendorado em
-[`native/af_mind/include/gdextension_interface.h`](native/af_mind/include/gdextension_interface.h).
+O que **acompanha** o repositório são quatro coisas: o som — 51 arquivos CC0 em `assets/audio/`,
+com origem, licença lida e SHA-256 por arquivo em [`docs/audio-provenance.md`](docs/audio-provenance.md)
+—; a flora — **11** modelos `.glb` CC0 em `assets/vegetation/`, cópia byte a byte do pacote Nature Kit,
+com SHA-256 por arquivo e o `License.txt` inteiro em
+[`docs/vegetation-provenance.md`](docs/vegetation-provenance.md) —; a fauna — **3** modelos `.glb` em
+`assets/animals/`, **dois** CC0 e **um** CC BY 3.0, com autoria, URL de origem e SHA-256 linha a linha na
+tabela da seção "De onde veio a arte" —; e **um** arquivo de terceiro em
+código: o cabeçalho de interface do GDExtension vendorado em
+[`native/af_mind/include/gdextension_interface.h`](native/af_mind/include/gdextension_interface.h),
+linha por linha na tabela abaixo.
 
 | Pacote | Origem | Licença | Destino local |
 |---|---|---|---|
@@ -16,6 +22,8 @@ animais atribuídos abaixo e o cabeçalho de interface do GDExtension vendorado 
 | llama.cpp b12499 (build win-vulkan-x64) | [ggml-org/llama.cpp release b12499](https://github.com/ggml-org/llama.cpp/releases/tag/b12499) | MIT | `.tools/llama/runtime/` |
 | Godot Engine 4.7.2-stable | [godotengine.org](https://godotengine.org/download) | MIT | `.tools/` |
 | `gdextension_interface.h` (Godot 4.7.2-stable) | produto do gerador de interface do próprio build do Godot na tag `4.7.2-stable` — medido no dossiê 22 §12.2: não é arquivo baixável do site, é o que o SCons do engine escreve | MIT (Godot Engine) | `native/af_mind/include/`, **dentro do repositório** |
+| Nature Kit **2.1** — 11 modelos de planta (`.glb`) | [kenney.nl/assets/nature-kit](https://kenney.nl/assets/nature-kit), zip com SHA-256 e `License.txt` conferidos por arquivo | CC0 (domínio público) | `assets/vegetation/`, **dentro do repositório** |
+| Fauna — 3 modelos de animal (`.glb`) | [poly.pizza](https://poly.pizza/): **lobo** e **cervo** de Quaternius (pacote *Ultimate Animated Animals*), **coelho** de Poly by Google — origem, licença e SHA-256 linha a linha na tabela de arquivos abaixo | CC0 ×2 (lobo, cervo) + CC BY 3.0 ×1 (coelho) | `assets/animals/`, **dentro do repositório** |
 
 Notas:
 
@@ -40,13 +48,72 @@ Notas:
   licença morar **aqui** e não no arquivo é medido (dossiê 22 §6.1): o gerador valida a chave
   `_copyright` do JSON, mas nunca a escreve — o cabeçalho gerado tem **zero** marcadores de
   licença, então sem esta linha o arquivo vendorizado estaria sem atribuição.
+- **Nature Kit 2.1 (Kenney)** — os **11** `.glb` de `assets/vegetation/` são domínio público CC0, cópia
+  **byte a byte** do membro do zip (nenhum reexport, nenhuma retopologia), com o SHA-256 de cada arquivo
+  e o `License.txt` **inteiro** — 611 B, `cb96b75e3560ac78d7a53ce6f083f4cdb5c53faea6141b62d63458dcfe1e4b9d`
+  — conferidos em [`docs/vegetation-provenance.md`](docs/vegetation-provenance.md). A prova é mecânica e
+  está na folha: `python docs/evidence/vegetacao-modelada-33/_veg33_instala.py` sai com exit **1** se
+  algum arquivo divergir do membro, faltar o `.import` ao lado, ou o zip (`fa7974a0d342bfe6…`,
+  10 537 521 B, **329** membros `.glb`) não bater no SHA publicado. As malhas não carregam textura nem
+  canal de cor — `texslot=0` e `comcor=0` nos **11**, medido pela sonda `v33_load_assets.log` — então o
+  pacote entra como geometria (66 KB no total) e a cor continua sendo do material do projeto.
+- **Fauna (Quaternius + Poly by Google)** — os **3** `.glb` de `assets/animals/` são cópia **byte a byte** do
+  arquivo de origem, sem reexport: **2 062 064 B** no total, **6 629** triângulos (lobo 1 962, cervo 3 667,
+  coelho 1 000). Diferente da flora, eles **carregam** o canal de cor: `comcor=4` (lobo) / `6` (cervo) /
+  `4` (coelho) materiais com `baseColorFactor` lidos do JSON embutido — e **nenhum** carrega textura
+  (`images=0`, `textures=0` nos três). A cor do cervo e do coelho vem, portanto, do pacote; a do corpo do
+  lobo é repintada por bioma aqui. O coelho é **CC BY 3.0**, a única licença deste repositório que **exige**
+  crédito, e o arquivo não o carrega (`copyright` e `extras` nulos no glTF): a atribuição é esta linha mais a
+  tabela de arquivos abaixo, e é por isso que a folha existe.
 
 ## De onde veio a arte (e de onde ela não veio)
 
-Os animais usam malhas GLB de terceiros; terreno, atlas dos blocos e troféus de cabeça
-continuam procedurais. Os GLBs são cópias dos arquivos de origem, sem edição binária.
-O código ajusta escala, orientação, pivô, metalicidade e rugosidade; o lobo recebe cor por
-bioma. Lobo e cervo usam as animações do pacote; o salto do coelho é procedural.
+**Nenhuma textura de terceiro entra no jogo, e o payload de terceiro na imagem é geometria.**
+A frase que esta folha publicava desde 2026-11-18 — "*nenhum modelo 3D nem textura de terceiro entra no
+jogo — a imagem é 100% código*", conferida por `git ls-files` sem `.glb`, `.gltf` nem `.png` de arte —
+**deixou de ser verdade** quando os **11** `.glb` do Nature Kit entraram em `assets/vegetation/` na perna
+33 e os **3** de animal entraram em `assets/animals/` na perna 31, e ela está reescrita aqui em vez de ficar
+de pé como histórico. O que a medição sustenta hoje, na mesma forma que sustentava antes: **nenhum arquivo de
+textura existe** — `ls assets/` devolve **0** arquivos entre `.png`/`.jpg`/`.jpeg`/`.tga`/`.webp`/`.ktx`
+(são **14** `.glb` e **51** `.ogg`/`.wav`) — e as **14** malhas carregam `texslot=0` e `images=0`: os **11**
+da flora contados pela sonda `v33_load_assets.log`, os **3** da fauna lidos no JSON embutido de cada arquivo
+(lobo **1** malha em **70** nós, cervo **2** — `Stag` + `Stag_Horns` — em **56** nós, coelho **1** em **1** nó;
+`images=0` e `textures=0` nos três). A cor dos blocos continua sendo o atlas pintado em runtime.
+
+**A cor dos animais, não.** É a única divergência medida entre os dois pacotes, e ela está dita aqui em vez
+de coberta pela frase de cima: a flora chega sem canal de cor (`comcor=0` nos **11**, furo #252 da pauta 33)
+enquanto a fauna chega **com** fatores de cor de material — `comcor=4/6/4` (lobo 4 materiais, cervo 6, coelho
+4: `White`/`Black`/`Pink`/`Brown`) — e é do pacote que vêm o manto do cervo e a pele do coelho. O lobo tem a
+superfície **0** (o material `Main`, que é o corpo) repintada por bioma em
+[`src/entities/wolf.gd:1539`](src/entities/wolf.gd#L1539), com olhos, nariz e patas ficando na cor de origem;
+o material é **duplicado por instância** antes de qualquer escrita
+([`src/rendering/animal_visual.gd:46`](src/rendering/animal_visual.gd#L46)) justamente para a matilha não
+compartilhar um único `albedo`, e o mesmo `:42` duplica a malha. O que o código ajusta, medido no arquivo:
+metalicidade `0,0` e rugosidade `0,95` (`:47-48`), escala, orientação, pivô.
+
+**As animações são do pacote, com o braço que não tem dito em número.** Lobo e cervo tocam os clipes que
+vieram com o `.glb` — **24** clipes sobre **51** juntas no lobo, **26** sobre **38** no cervo, lidos do mesmo
+JSON — e o coelho não tem **nenhuma**: `animations=0` e **nenhuma skin** nos seus 31 180 B, então o
+montador de visual abre o `AnimationPlayer` **só** para quem tem (`if kind != "rabbit"` em
+[`src/rendering/animal_visual.gd:59`](src/rendering/animal_visual.gd#L59), a coleta em
+[`:60`](src/rendering/animal_visual.gd#L60)) e o salto do coelho é código nosso. Os dois arquivos de
+Quaternius saíram de `FBX2glTF v0.9.7` e o do Poly by Google de `obj2gltf` — o `generator` está gravado no
+glTF de cada um.
+
+**A atribuição mora nesta folha porque o arquivo não a carrega:** `copyright` e `extras` são **nulos** nos
+**3** glTFs, do mesmo modo medido que o cabeçalho de ABI do GDExtension — sem esta tabela, o `.glb` do
+Poly by Google estaria distribuído sem crédito, e ele é o único material deste repositório cuja licença
+**exige** crédito (CC BY 3.0). O material de terceiro versionado no repositório é o som (`.ogg`/`.wav` em
+`assets/audio/`), a flora (`.glb` em `assets/vegetation/`), a fauna (`.glb` em `assets/animals/`) e o
+cabeçalho de ABI do GDExtension em `native/af_mind/include/` — o som e **dois** dos três animais são domínio
+público CC0, arquivo por arquivo, com origem e SHA-256 em
+[`docs/audio-provenance.md`](docs/audio-provenance.md) e
+[`docs/vegetation-provenance.md`](docs/vegetation-provenance.md); o último é MIT do Godot, com SHA-256 na
+nota acima.
+
+Os GLBs são cópias dos arquivos de origem, sem edição binária — **2 062 064 B** no total (**2 013 KiB**),
+**6 629** triângulos (lobo 1 962, cervo 3 667, coelho 1 000). Terreno, atlas dos blocos e os quatro tiles
+novos de carne e cabeças continuam procedurais, pintados em runtime.
 
 | Arquivo | Autoria e origem | Licença | SHA-256 do GLB |
 |---|---|---|---|

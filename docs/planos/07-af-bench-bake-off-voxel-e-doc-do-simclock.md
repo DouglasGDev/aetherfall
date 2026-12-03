@@ -82,7 +82,7 @@ de edição local é carimbo aberto em `_mark`
 ([`voxel_world.gd:1194-1212`](../../src/world/voxel_world.gd#L1194-L1212)), fechado no fim da malha
 ([`:1222-1233`](../../src/world/voxel_world.gd#L1222-L1233)) e lido por `edit_mesh_cost()`
 ([`:1243-1257`](../../src/world/voxel_world.gd#L1243-L1257)) → `diagnostics()["edit_mesh"]`
-([`src/main.gd:1457`](../../src/main.gd#L1457)).
+([`src/main.gd:1463`](../../src/main.gd#L1463)).
 O agregado cobra chunks carimbados: `apply_edits` ([`:726-782`](../../src/world/voxel_world.gd#L726-L782))
 no boot cai em `mesh_ms`, e `last_mesh_ms()`
 ([`:1067-1075`](../../src/world/voxel_world.gd#L1067-L1075)) é lote do frame. Sem instrumento seguem "FPS com 50
@@ -141,11 +141,11 @@ Citações que não conferem (verificadas abrindo os arquivos):
   **4.682 ms** — e hoje se retrata na própria linha P0: "o par '942 ms / 4682 ms' que esta linha
   afirmava como altura certa nunca teve corrida publicada que o sustentasse". Nenhuma corrida
   publicada devolve esse par: a tabela do próprio status dá
-  936,0/944,5/952,3/961,9 ms com malha 4640,6/4847,6/4885,8/4724,2 ms (`docs/melhorias-status.md:2308`,
+  936,0/944,5/952,3/961,9 ms com malha 4640,6/4847,6/4885,8/4724,2 ms (`docs/melhorias-status.md:2312`,
   re-ancorado por conteúdo nesta passada) e 929,7/967,7/
-  932,9 com 4684,0/4661,6/4675,9 (`docs/melhorias-status.md:2310`); o clone limpo re-medido dá 926,4 / 4.134,9 ms
-  (`docs/melhorias-status.md:1909`). O par de `docs/melhorias-status.md:996` é arredondamento de uma corrida que não está nomeada ali — e contra o
-  número de `docs/melhorias-status.md:1909` ele está velho em 1,7% na geração e 13% na malha.
+  932,9 com 4684,0/4661,6/4675,9 (`docs/melhorias-status.md:2314`); o clone limpo re-medido dá 926,4 / 4.134,9 ms
+  (`docs/melhorias-status.md:1913`). O par de `docs/melhorias-status.md:996` é arredondamento de uma corrida que não está nomeada ali — e contra o
+  número de `docs/melhorias-status.md:1913` ele está velho em 1,7% na geração e 13% na malha.
   Os quatro ponteiros deste item estavam **fora de posição já em `f843fa6`** (o par de corrida em `:1429`/`:1431`,
   o clone em `:1030`, a altura em `:554` — 63 a 72 linhas antes do lugar certo) e a reancoragem é por
   conteúdo lido, não por translação: quem reancora somando o deslocamento do diff leva a podridão adiante
@@ -175,8 +175,8 @@ Citações que não conferem (verificadas abrindo os arquivos):
   âncoras vê `:1309` cair em linha branca e não vê `:678-679` cair noutra linha qualquer.
   **Emenda de 2026-12-01 (os alvos de hoje, lidos por conteúdo).** A primeira frase deste item foi
   re-ancorada contra `docs/melhorias-status.md:995-996` (a linha P0 que guarda o par e a retratação),
-  `docs/melhorias-status.md:2308` e `docs/melhorias-status.md:2310` (a tabela das quatro novas e a das
-  três corridas antigas) e `docs/melhorias-status.md:1909` (o clone limpo re-medido). As leituras datadas
+  `docs/melhorias-status.md:2312` e `docs/melhorias-status.md:2314` (a tabela das quatro novas e a das
+  três corridas antigas) e `docs/melhorias-status.md:1913` (o clone limpo re-medido). As leituras datadas
   acima ficam como foram escritas — cada uma é a posição que aquela pauta auditou — e o que se publica é
   o par (alegação ↔ alvo de hoje), não um número transladado do diff.
 - `README.md:689` dizia `~4,3 s de malharia` contra 4,64–4,89 s nas quatro corridas de `docs/melhorias-status.md:83` e
@@ -199,11 +199,11 @@ Citações que não conferem (verificadas abrindo os arquivos):
   deslocamento em +1 foi deste briefing e o código a refutava. `WOLF_COUNT` está em `src/main.gd:9`,
   `SEED` em `:25`, `SLOT` em `:26`.
 - A contagem publicada é **236 checagens / 0 falhas / 37,1 s** no clone limpo de `9f3622b`
-  (`docs/melhorias-status.md:2417`, na rodada aberta em `docs/melhorias-status.md:2388`; o ponteiro
+  (`docs/melhorias-status.md:2421`, na rodada aberta em `docs/melhorias-status.md:2392`; o ponteiro
   desta pauta era `:2330` e hoje essa linha é o meio da frase do determinismo — "**simulação ao vivo não
   é** — que é," —, e a "nota de seriais" `:2078-2081` também mudou de corpo: 2078-2081 é hoje a nota do
   runner de reações sobre a checagem nomear a premissa, enquanto a nota do render-test do `fp_viewmodel`
-  está em `docs/melhorias-status.md:2111`). Os quatro números deste item foram re-derivados pelo conteúdo da linha-alvo, não por translação do
+  está em `docs/melhorias-status.md:2115`). Os quatro números deste item foram re-derivados pelo conteúdo da linha-alvo, não por translação do
   deslocamento, e a conferência devolveu **+33** em três deles (2384→2417, 2355→2388, e o corpo do
   render-test, que era 2078, está hoje em 2111) contra **+87** no quarto: o `:2330` que a própria pauta
   registra como "o ponteiro desta pauta era" já estava velho na árvore dela, e não há deslocamento único

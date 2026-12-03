@@ -760,7 +760,7 @@ func stats() -> Dictionary:
 	return {"queued": _pending.size(), "overflow": _overflow}
 ```
 
-`Main.diagnostics()` ([main.gd:1304-1330](../../src/main.gd#L1304-L1330)) ganha `"block_updates":
+`Main.diagnostics()` ([main.gd:1310-1336](../../src/main.gd#L1310-L1336)) ganha `"block_updates":
 updates.stats()` junto de `"dropped_ticks"` — os dois são a mesma categoria de medida
 (quantos ticks de simulação o orçamento não absorveu), e sem o número a discussão sobre
 `MAX_PER_TICK` e `MAX_QUEUED` seria opinião.

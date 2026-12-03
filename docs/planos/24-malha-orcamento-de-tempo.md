@@ -8,7 +8,7 @@ travadas qeu esta dando, so falta isso por favor, otimizacao... microtravadas."*
 **`95d519a`** re-derivados contra `a537117` e `99bbbde` (o mapa das dezesseis ponteiros está no §9); os do §10 são da `main` mergida **`7b8924f`**.
 
 A causa já tem nome e número desde a Rodada 2026-11-24 (6) de
-[`docs/melhorias-status.md`](../melhorias-status.md#L7495-L7745): é o **furo #41**. O que não existia
+[`docs/melhorias-status.md`](../melhorias-status.md#L7499-L7749): é o **furo #41**. O que não existia
 era o corte — ele **existe**, em `a537117` + `99bbbde`, com o **#61** pago em `94a4a12` e o pouso em
 `7b8924f` (§10). Esta página entrega a forma do corte, os braços que a medição decide, e o gate que nasceu vermelho.
 
@@ -108,7 +108,7 @@ Três fatos do mesmo arquivo, lidos contra `99bbbde`:
 ### 2.2 A medição que existe — e a árvore dela
 
 `[MEASURED]` na `main` em **`8a53b56`**, oito braços, dez corridas, máquina livre, em
-[`docs/melhorias-status.md:7495-7745`](../melhorias-status.md#L7495) com os logs arquivados em
+[`docs/melhorias-status.md:7499-7749`](../melhorias-status.md#L7499) com os logs arquivados em
 [`docs/evidence/microtravadas-20261124/`](../evidence/microtravadas-20261124/):
 
 | grandeza | número medido (árvore `8a53b56`) |
@@ -246,7 +246,7 @@ atraso entre a edição e o mesh pronto, dentro do próprio `VoxelWorld`:
   chunk caduco **não** fecha ali — o carimbo fica aberto e a segunda rodada soma trabalho nele;
 - [`edit_mesh_cost()`](../../src/world/voxel_world.gd#L1243-L1259) publica `count`, `worst_us`, `mean_us`,
   `worst_build_us`, `mean_build_us` e `pending`, e sai no `diagnostics()`
-  ([`main.gd:1457`](../../src/main.gd#L1457), com o comentário do
+  ([`main.gd:1463`](../../src/main.gd#L1463), com o comentário do
   dossiê 07 §4: sem essa coluna a mesa decidia o mesher sem o lado do jogador).
 
 E a régua composta já existe, com número: o [`dossiê 07:72`](07-af-bench-bake-off-voxel-e-doc-do-simclock.md)
@@ -724,7 +724,7 @@ um chunk isolado. Aceite escrito com a base de `95d519a` no lugar dos números d
   **98 %**) — daí a re-corrida de `mine` sair marcada como **teto**, não como valor.
 - **A testemunha viva do furo #55 não está mais na mesa, e isso não fecha o #55.** O `pid 23400` — o
   Godot órfão que um `| head -3` deixou queimando núcleo desde as 12:48, publicado com linha literal em
-  [`docs/melhorias-status.md:9898-9908`](../melhorias-status.md#L9898-L9908) — não existe mais na tabela
+  [`docs/melhorias-status.md:9902-9912`](../melhorias-status.md#L9902-L9912) — não existe mais na tabela
   de processos (conferido às ~15:05 com `Get-Process -Id 23400`). O que fecha é a **regra** (corrida
   redireciona para arquivo, nunca pipe), não a morte de um processo; o defeito que o criou continua sem
   conserto no `tools/`, e a janela de hoje ter sido limpa é consequência de ninguém ter vazado agora, não
