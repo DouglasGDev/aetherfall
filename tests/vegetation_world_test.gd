@@ -1331,14 +1331,18 @@ tri_min=%d tri_max=%d tri_malha=[%s] surf_malha=[%s] cor_de_asset=%s" % [
 				tri_min, tri_max, tri.strip_edges(), surf.strip_edges(), str(bool(d.get("cor_de_asset", false)))])
 
 
-## 20 — o pé da planta **crava** no chão. Cada pacote chega como `Node3D` raiz com um `MeshInstance3D` filho
-## em `origin=(0,-0,05,0)` (**#253**, medido nó a nó em `.tools/_veg33_assets.log`: os dez têm `nos=2
-## meshes=1 trc origin=(0.0000,-0.0500,0.0000)`), o `MultiMesh` só aceita o `Mesh`, e o deslocamento do nó se
-## perderia se o `_assar()` não existisse — a folha não desapareceria, andaria 5 cm para o ar, que é o tipo
-## de defeito que nenhuma régua de contagem vê. Daí os **quatro** dentes:
+## 20 — o pé da planta **crava** no chão e a folha tem altura do mundo. Cada pacote chega como `Node3D` raiz
+## com um `MeshInstance3D` filho em `origin=(0,-0,05,0)` (**#253**, medido nó a nó em `.tools/_veg33_assets.log`:
+## os dez têm `nos=2 meshes=1 trc origin=(0.0000,-0.0500,0.0000)`), o `MultiMesh` só aceita o `Mesh`, e o
+## deslocamento do nó se perderia se o `_assar()` não existisse — a folha não desapareceria, andaria 5 cm para o
+## ar. Desde o **#271** a assadura também **reescala** a malha crua (14–55 cm, some ao lado de um voxel de 1 m)
+## para `ALTURA[sp]` metros do mundo e **crava** o pé `CRAVA` abaixo da origem. Daí os **quatro** dentes:
 ##
-## - `bate_assado == pools`: o mínimo assado é o cru **mais** o `origin.y` do nó, lido do próprio pacote
-##   nesta corrida — é a asserção de que o transform foi assado e não chutado;
+## - `bate_assado == pools`: o mínimo assado é **exatamente `-CRAVA`** para toda espécie — não mais o cru
+##   `+ origin.y`. O pé fixo é a asserção de que as duas transformadas foram assadas juntas (o offset do nó
+##   **e** a escala ao metro do mundo); um `.glb` mais alto ou mais baixo que o vizinho devolve o mesmo pé, e
+##   é isso que nenhuma folha flutuante pode fazer. O `delta` impresso é `m_ass - m_cru`, que com o cru `= 0`
+##   (dente `cru_na_face`) sai `-CRAVA`;
 ## - `cru_na_face == pools`: o cru tem o pé **na** origem do nó (`min >= 0`), e é justamente por isso que a
 ##   perda do offset flutua; um asset que já viesse cravado tornaria a cláusula anterior indiferente, e a
 ##   checagem diria isso em vez de passar muda;
@@ -1347,9 +1351,9 @@ tri_min=%d tri_max=%d tri_malha=[%s] surf_malha=[%s] cor_de_asset=%s" % [
 ##   do bloco para as nove de solo e abaixo do plano para a ninfa — lido no `world.water_surface_y` que só o
 ##   runner tem, porque o desenhador não segura referência ao mundo (**#250**, cláusula "só visual").
 ##
-## Headless não lê transform de `MultiMesh` (`.tools/_mm_headless_probe.gd`, `P4 iguais=false
-## origin=(0,0,0)`), então esta é a régua de **geometria + carimbo do estado**, não de pixels: o efeito em
-## pixels é da sonda em janela (§10, braço `vento`).
+## A **altura** assada (o `max == ALTURA[sp]-CRAVA` que fecha o #271 por cima) não é dente daqui: é a checagem
+## `altura no mundo`, lida de `diagnostics().altura_mundo` na mesma corrida. Aqui fica o **pé**, que é o que
+## decide se a planta está plantada ou flutuando.
 func _test_chao_plantado() -> bool:
 	if not _session_ok():
 		return _check(false, "chao plantado", _signature("sessao ausente"))
@@ -1366,6 +1370,7 @@ func _test_chao_plantado() -> bool:
 	var nomes := _nomes_do_gaveteiro()
 	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
 	var tinta := _vetor_float_do(FX_PATH, "TINTA")
+	var crava: float = float(_mapa(FX_PATH).get("CRAVA", 0.0))
 	var pools: int = decen.size()
 	if pools <= 0 or tinta.is_empty():
 		return _check(false, "chao plantado", _signature("pools=%d tinta=%d" % [pools, tinta.size()]))
@@ -1383,8 +1388,7 @@ func _test_chao_plantado() -> bool:
 		var m_cru: float = float(cru["min"]) if bool(cru["ok"]) else 9e9
 		var m_ass: float = _chao_da_malha(ass)
 		mins.append(m_ass)
-		var dy: float = float(cru["y"])
-		if absf(m_ass - (m_cru + dy)) <= 0.0001:
+		if absf(m_ass + crava) <= 0.0001:
 			bate_assado += 1
 		if m_cru >= -0.000001:
 			cru_na_face += 1
@@ -1429,7 +1433,7 @@ func _test_chao_plantado() -> bool:
 	return _check(vivas > 0 and bate_assado == pools and cru_na_face == pools and assin_cravado == pools
 			and em_cima == 0 and nulos == 0,
 			"chao plantado",
-			"bake_bate=%d/%d (origin do no) cru_na_face=%d/%d assin_cravado=%d/%d delta=[%.4f..%.4f] \
+			"bake_bate=%d/%d (pe em -CRAVA) cru_na_face=%d/%d assin_cravado=%d/%d delta=[%.4f..%.4f] \
 em_cima=%d vivas=%d nulos=%d fenda=[%.4f..%.4f]" % [
 				bate_assado, pools, cru_na_face, pools, assin_cravado, pools, delta_min, delta_max,
 				em_cima, vivas, nulos, fenda_min, fenda_max])

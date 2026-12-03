@@ -18,10 +18,29 @@ extends Node3D
 ## - **idade**: o mesmo canal leva o **tom** (verde → palha) derivado de `veg.age_at(i)` contra
 ##   `CRESCER_PASSOS`/`VIDA_PASSOS` do estado, que é o "dependendo do tempo do mapa ele já nascer com x
 ##   tamanho pra estimar idade dele" do dono. A cor de cada parte da planta **não** vem deste canal: vem do
-##   atributo `COLOR` gravado na malha em `_assar()`, por superfície, colhido do `albedo_color` do material
-##   importado — o mesmo caminho que a água já percorre (`water_surface.gd:386` lê `COLOR.a` do vértice e o
-##   usa no `fragment()`). Por isso **um** material serve aos dez pools, e a checagem `cor_de_asset` é quem
-##   diz isso em vez do comentário.
+##   atributo `COLOR` gravado na malha em `_assar()`, por superfície — o mesmo caminho que a água já percorre
+##   (`water_surface.gd:386` lê `COLOR.a` do vértice e o usa no `fragment()`). Por isso **um** material serve
+##   aos dez pools, e a checagem `cor_de_asset` é quem diz isso em vez do comentário.
+##
+## A cor assada, porém, não é mais o `albedo_color` cru do pacote. Três números desta perna, cada um com o
+## furo que nomeia:
+##
+## - **#268 / #270**: o pacote CC0 vem **sem textura** (`tex=0` em 26 de 26, dossie 33 §2) e a única cor que
+##   ele carrega é um menta-água **genérico** — `(0.451, 0.929, 0.863)` linear, medido superfície a superfície
+##   em `.tools/_veg33_oque_e.gd` — que todas as partes verdes compartilham. campo todo da mesma cor era o
+##   "mato feio" do dono. Por isso `_malha()` **substitui** toda superfície cujo albedo está a menos de
+##   `DISTANCIA_GENERICA` de um dos `CANAIS_GENERICOS` pela folhagem própria da espécie (`FOLHA[sp]`), e
+##   **conserva** as cores que o pacote já diferenciava — a pétala vermelha/amarela/roxa, o chapéu do cogumelo.
+##   A regra é por superfície, não por espécie, porque cinco dos dez têm duas superfícies (pétala + haste).
+## - **#269**: o `COLOR` de vértice é consumido como **linear** pelo `fragment()`, então `FOLHA` — que é um
+##   tom de paleta, escrito em sRGB como qualquer cor de design — entra assada depois de `srgb_to_linear()`.
+##   O albedo do pacote já chega linear (glTF guarda `baseColorFactor` linear) e passa cru, sem dupla conversão.
+##   Quem confunde os dois espaços vê a folha quase branca ao sol: o braço cru desta sonda ficou arquivado.
+## - **#271**: o `.glb` cru tem **14–55 cm** de altura real, e ao lado de um voxel de 1 m a relva desaparecia.
+##   `_malha()` reescala a malha para `ALTURA[sp]` **metros do mundo** e crava o pé `CRAVA` abaixo da origem da
+##   instância (daí o baked `min == -CRAVA` em `chao plantado`), para nenhuma folha flutuar sobre o bloco.
+##   O `COLOR.a` do vértice passa a ser a **fração de altura** (0 no pé, 1 no topo), que é o que o shader usa
+##   pra curvar (#272) e pra escurecer a base sem depender do tamanho cru da malha.
 ##
 ## Nenhum `.gdshader` entra no repositório: o programa mora numa constante `.gd` string, o precedente do §8
 ## da pauta 23 ([`water_surface.gd:131`](../world/water_surface.gd#L131) + `build_material()`
@@ -87,42 +106,79 @@ const RESYNC_FATIA: int = 2048
 ## Escala por estágio (`Vegetation.ESTAGIOS = 3` no estado): o broto nasce visível e pequeno, não ausente. É
 ## a metade **geométrica** da idade; a metade **cor** sai do canal custom em `_costume`.
 const TINTA: Array[float] = [0.45, 0.75, 1.0]
-## Amplitude do vento, em metros de deslocamento no topo da lâmina, e o número de fases do giro: 32 porque é o
-## menor poder de dois que não deixa duas colunas vizinhas com o mesmo faseiro visível. O `VENTO` é o único
-## `uniform` do material — um por quadro, não por instância (§8 da pauta 33, "simpels").
-const VENTO: float = 0.45
+## Amplitude do vento, em metros de deslocamento **no topo de uma planta adulta**, e o número de fases do
+## giro: 32 porque é o menor poder de dois que não deixa duas colunas vizinhas com o mesmo faseiro visível. O
+## `VENTO` é o único `uniform` do material — um por quadro, não por instância (§8 da pauta 33, "simpels").
+## Baixou de 0,45 para **0,14** junto do #272: a amplitude agora é **proporcional à altura viva** (o topo de
+## uma taipa de 2 m desloca `0,14 × 2 = 0,28` m, o de um capim de 0,5 m `0,07` m), então deixar 0,45 faria a
+## taipa varrer meio metro e virar o "exagerado" que o dono vetou.
+const VENTO: float = 0.14
 const FASES_VENTO: int = 32
+## Altura de cada espécie **no metro do mundo** (#271), indexada pelo id da espécie — o `.glb` cru tem 14–55
+## cm, some ao lado de um voxel de 1 m, e o desenhador reescala a malha para este valor. `V_NADA` fica em 0:
+## coluna vazia não tem corpo. São valores de design (o que a planta deve parecer), não medidos do pacote —
+## o que é medido do pacote é a caixa crua, que `_malha()` divide para achar a escala.
+const ALTURA: Array[float] = [0.0, 0.50, 0.70, 1.10, 0.65, 0.50, 0.45, 0.55, 2.00, 0.22, 0.08]
+## Quanto o pé da planta entra sob a origem da instância, em metros. Cravar em vez de apoiar é o que torna o
+## `min` assado **fixo** (`-CRAVA` para toda espécie) e garante que nenhum caule mostra uma emenda sobre o
+## topo do bloco quando a escala do estágio encolhe a folha no broto.
+const CRAVA: float = 0.03
+## Folhagem própria por espécie, **em sRGB** (#269: `_malha` converte antes de assar), indexada pelo id da
+## espécie. Só entra numa superfície cujo albedo do pacote é um dos `CANAIS_GENERICOS` (#268/#270); onde o
+## pacote já diferenciar — a pétela, o chapéu —, a cor dele é que fica. Por isso as três flores têm a mesma
+## folhagem verde (a haste) e pétalas de cores próprias vindas do asset.
+const FOLHA: Array[Color] = [
+	Color(0.50, 0.50, 0.50), Color(0.28, 0.62, 0.22), Color(0.18, 0.48, 0.22),
+	Color(0.45, 0.60, 0.25), Color(0.20, 0.50, 0.28), Color(0.24, 0.55, 0.24),
+	Color(0.24, 0.55, 0.24), Color(0.24, 0.55, 0.24), Color(0.40, 0.62, 0.30),
+	Color(0.85, 0.80, 0.70), Color(0.20, 0.58, 0.30),
+]
+## Os três mentas-água genéricos que o pacote repete em toda parte verde, em **linear** (o espaço em que
+## `albedo_color` chega e em que o `fragment()` lê `COLOR`), medidos em `.tools/_veg33_oque_e.gd`. Uma
+## superfície a menos de `DISTANCIA_GENERICA` de qualquer um deles é "cor genérica" e troca por `FOLHA[sp]`.
+const CANAIS_GENERICOS: Array[Color] = [
+	Color(0.451, 0.929, 0.863), Color(0.435, 0.898, 0.835), Color(0.447, 0.824, 0.835),
+]
+const DISTANCIA_GENERICA: float = 0.09
 
-## O programa do vento, como string `.gd` (precedente `water_surface.gd:131`). Duas notas que só o código não
+
+## O programa do vento, como string `.gd` (precedente `water_surface.gd:131`). Três notas que só o código não
 ## conta:
 ##
 ## - `VERTEX` aqui é o espaço **da instância**, então o deslocamento em X gira junto com o `yaw` do transform:
 ##   capim virado de costas inclina de costas, que é o que se quer de um campo.
-## - `curvatura = y²` fixa a **base** da lâmina: um quad com pé cravado no solo que transla inteiro é
-##   patinagem, não vento. O `max(VERTEX.y, 0.0)` existe porque **#253** — o glTF entra com a malha em
-##   `-0,05..h-0,05` (o nó-filho vem com origem em `y=-0,05`), e `_assar()` resolve isso ao assar o transform
-##   do nó nos vértices, mas o guarda fica porque a régua de foot é do gate.
+## - `COLOR.a` é a **fração de altura** assada por `_assar()` (#271): 0 no pé, 1 no topo, independente de
+##   quantos centímetros a malha crua tinha. A curvatura `f²` fixa a **base** (`f=0` não se move, nada de
+##   patinagem) e deixa o topo livre, e `tom_inst.b` — a `ALTURA[sp]` do canal custom — torna o deslocamento do
+##   topo **proporcional à altura** (#272). Antes o programa tortava `max(VERTEX.y,0)²` sobre a coordenada crua
+##   do `.glb`, e como as alturas cruas variam de 0,14 a 0,55 m, a taipa balançava ~15× o capim: era o mato
+##   se debatendo que o dono viu. A instância ainda multiplica tudo pela escala do estágio, então um broto
+##   (0,45) já balança menos que a adulta — o "evoluir com o tempo" geométrico.
 ##
-## `COLOR.rgb` no `fragment()` é o atributo da **malha** (por superfície, gravado em `_assar`), não a cor de
-## instância: `use_colors` continua `false` (**#252**). O `tom_inst.g` é o tom de idade, mixado contra a
-## palha seca.
+## `COLOR.rgb` no `fragment()` é o albedo **da malha** por superfície (#268–#270), não a cor de instância:
+## `use_colors` continua `false` (**#252**). `tom_inst.g` é o tom de idade (verde vivo → palha), `tom_inst.a`
+## uma oscilação de brilho por planta que quebra o campo uniforme, e o `ao` escurece a base pelo mesmo
+## `COLOR.a` da curvatura.
 const _SH_VENTO := """shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
-uniform float vento : hint_range(0.0, 1.0) = 0.45;
+uniform float vento : hint_range(0.0, 0.6) = 0.14;
 varying vec4 tom_inst;
 
 void vertex() {
 	tom_inst = INSTANCE_CUSTOM;
-	float fase = INSTANCE_CUSTOM.r * 6.28318;
-	float curvatura = max(VERTEX.y, 0.0);
-	curvatura = curvatura * curvatura;
-	VERTEX.x += sin(TIME * 2.5 + fase) * vento * curvatura;
+	float fase = tom_inst.r * 6.28318;
+	float f = clamp(COLOR.a, 0.0, 1.0);
+	float curv = f * f;
+	VERTEX.x += sin(TIME * 2.2 + fase) * vento * tom_inst.b * curv;
+	VERTEX.z += cos(TIME * 1.7 + fase) * vento * tom_inst.b * curv * 0.35;
 }
 
 void fragment() {
 	vec3 palha = vec3(0.76, 0.70, 0.40);
 	vec3 tom = mix(palha, vec3(1.0), tom_inst.g);
-	ALBEDO = COLOR.rgb * tom;
+	float jit = 0.86 + tom_inst.a * 0.28;
+	float ao = 0.72 + clamp(COLOR.a, 0.0, 1.0) * 0.28;
+	ALBEDO = COLOR.rgb * tom * jit * ao;
 	ROUGHNESS = 0.85;
 }
 """
@@ -157,6 +213,15 @@ var _vivo := PackedInt32Array()
 var _tri_malha := PackedInt32Array()
 var _surf_malha := PackedInt32Array()
 var _asset_ausente: int = 0
+## Pool → a caixa assada **no metro do mundo** (o `ALTURA` reescalado e a largura horizontal), colhida do AABB
+## do `ArrayMesh` já assado — a testemunha do **#271** de que a folha tem altura do mundo, não os 14–55 cm do
+## `.glb` cru. E o censo de cores: `cores_distintas` é quantos albedos diferentes a cena toda carrega depois
+## de `_malha()` trocar os genéricos, e `genericas_vivas` é quantos vértices **ainda** estão num dos mentas
+## de `CANAIS_GENERICOS` (deve ser **0** — é a régua do **#268/#270**).
+var _alt_mundo := PackedFloat32Array()
+var _larg_mundo := PackedFloat32Array()
+var _cores_distintas: int = 0
+var _genericas_vivas: int = 0
 ## Pool → a última contagem desenhada que este nó escreveu no `MultiMesh`. Serve para não re-escrever a mesma
 ## contagem todo quadro: escrever é notificar mudança no recurso, e o preço de uma notificação é pago no
 ## render — que é justamente o que o headless não exercita e a sonda em janela mede.
@@ -233,7 +298,15 @@ func setup(p_veg: Vegetation) -> void:
 	_mmi.clear()
 	_tri_malha.clear()
 	_surf_malha.clear()
+	_alt_mundo.clear()
+	_larg_mundo.clear()
+	_cores_distintas = 0
+	_genericas_vivas = 0
 	_asset_ausente = 0
+	# O dicionário de cores **vistas** atravessa os dez pools: o que o gate pergunta é quantos albedos a cena
+	# **toda** carrega depois da troca, não quantos cada malha tem sozinha (uma flor com pétala + haste sozinha
+	# já daria 2, mas dois capins iguais devem contar 1).
+	var vistos := {}
 	_mat = _material()
 	for k: int in np:
 		var sp: int = ESP_DECEN[k]
@@ -248,6 +321,12 @@ func setup(p_veg: Vegetation) -> void:
 		mm.mesh = m
 		_surf_malha.append(m.get_surface_count() if m != null else 0)
 		_tri_malha.append(_tri_de(m))
+		# A caixa assada e o censo de cores são lidos do **recurso devolvido por `_malha()`**, não do `.glb`
+		# cru: é a testemunha do **#271** (altura no metro do mundo, com o pé em `-CRAVA`) e do **#268/#270**
+		# (`genericas_vivas == 0` — nenhum vértice sobrou num dos mentas genéricos depois da troca). Fazer a
+		# varredura aqui, uma vez por pool no `setup()`, e não no `_grava()` por quadro, é o que mantém o
+		# caminho quente livre de leitura de arrays.
+		_colhe_geometria(m, vistos)
 		# A capacidade nasce **aqui** e nunca mais é escrita: medir em janela (`.tools/_pop30_run4.log`, braço
 		# `nada`) mostrou que escrever `instance_count` descarta os transform já gravados, então todo quadro
 		# que realoca desenha corpo onde ninguém escreveu nada — o pop-in que o dono viu. O preço é fixo e
@@ -499,7 +578,13 @@ func _costume(i: int, sp: int) -> Color:
 	var idade: int = veg.age_at(i)
 	var g: float = 1.0 - clampf(
 		float(idade - crescer) / float(maxi(vida - crescer, 1)), 0.0, 1.0)
-	return Color(fase, g, 0.0, 1.0)
+	# `.b` é a **altura adulta do mundo** (`ALTURA[sp]`, metro): o `vertex()` a multiplica pela fração de altura
+	# e pela curvatura, então o deslocamento do topo é proporcional ao tamanho real da espécie (**#272**) e não
+	# à coordenada crua do `.glb`, que variava de 0,14 a 0,55 m e fazia a taipa varrer ~15× o capim. `.a` é uma
+	# oscilação de brilho **por coluna**, derivada do índice com strides coprimas — nunca RNG: o mesmo mundo tem
+	# de desenhar o mesmo matiz, e a quebradeira de campo uniforme que o dono chamou de "copiaço" é este canal.
+	var jit: float = float((i * 11 + int(i / 7) * 5 + sp * 3) % 17) / 16.0
+	return Color(fase, g, ALTURA[sp], jit)
 
 
 func species_of(k: int) -> int:
@@ -565,16 +650,108 @@ func _malha(sp: int) -> Mesh:
 		_asset_ausente += 1
 		return null
 	var tr: Transform3D = _tr_de(mi, raiz)
+	# **#271**: o `.glb` cru tem 14–55 cm. A faixa vertical **depois de assado o transform do nó** (o
+	# `origin=(0,-0.05,0)` do #253) é a altura crua; a escala leva essa altura a `ALTURA[sp]` metros do mundo e
+	# o translado **crava** o pé `CRAVA` abaixo da origem da instância. Composto **antes** do `tr` do nó, o
+	# resultado é que todo vértice assado fica em `[−CRAVA, ALTURA[sp]−CRAVA]` — o `min` fixo que a checagem
+	# `chao plantado` confere vaga a vaga e que torna a promessa independente do tamanho cru da malha.
+	var faixa: Vector2 = _faixa_y(m, tr)
+	var alt_cru: float = maxf(faixa.y - faixa.x, 0.0001)
+	var esc: float = ALTURA[sp] / alt_cru
+	var tr_fin := Transform3D(Basis.from_scale(Vector3.ONE * esc), Vector3(0.0, -CRAVA - esc * faixa.x, 0.0)) * tr
 	var out := ArrayMesh.new()
 	for sf: int in m.get_surface_count():
 		var cor := Color(1, 1, 1, 1)
 		var mat: Material = m.surface_get_material(sf)
 		if mat is StandardMaterial3D:
 			cor = (mat as StandardMaterial3D).albedo_color
+		# **#268/#270**: o pacote é sem textura e toda parte verde chega no mesmo menta genérico. Superfície
+		# genérica troca pela folhagem **da espécie**; a que o pacote já diferenciava (pétala, chapéu) fica.
+		# **#269**: `FOLHA` é tom de design em sRGB e entra convertida; o `albedo_color` do pacote já chega
+		# linear (glTF `baseColorFactor`) e passa cru, sem dupla conversão.
+		var final_cor: Color = FOLHA[sp].srgb_to_linear() if _canal_generico(cor) else cor
 		out.add_surface_from_arrays(m.surface_get_primitive_type(sf),
-			_assar(m.surface_get_arrays(sf), tr, cor))
+			_assar(m.surface_get_arrays(sf), tr_fin, final_cor))
 	raiz.free()
 	return out
+
+
+## O albedo do pacote é "genérico"? Compara no espaço **linear** em que `albedo_color` chega e em que
+## `CANAIS_GENERICOS` foi medido, por distância euclidiana aos três mentas-água.
+func _canal_generico(cor: Color) -> bool:
+	for g: int in CANAIS_GENERICOS.size():
+		if _dist_cor(cor, CANAIS_GENERICOS[g]) <= DISTANCIA_GENERICA:
+			return true
+	return false
+
+
+func _dist_cor(a: Color, b: Color) -> float:
+	var dr: float = a.r - b.r
+	var dg: float = a.g - b.g
+	var db: float = a.b - b.b
+	return sqrt(dr * dr + dg * dg + db * db)
+
+
+## A faixa vertical `[mín, máx]` do `y` dos vértices **após** o transform `tr` (o do nó, ainda não escalado).
+## É o denominador do #271: a altura crua em metros do `.glb`, medida na mesma transformada que a assadura usa,
+## para a escala sair do corpo real da malha e não de uma caixa digitada.
+func _faixa_y(m: Mesh, tr: Transform3D) -> Vector2:
+	var mn: float = INF
+	var mx: float = -INF
+	for sf: int in m.get_surface_count():
+		var arrs: Array = m.surface_get_arrays(sf)
+		var vrt: Variant = arrs[Mesh.ARRAY_VERTEX]
+		if vrt is PackedVector3Array:
+			var vs: PackedVector3Array = vrt
+			for v: int in vs.size():
+				var y: float = (tr * vs[v]).y
+				mn = minf(mn, y)
+				mx = maxf(mx, y)
+	if mn > mx:
+		return Vector2(0.0, 0.0)
+	return Vector2(mn, mx)
+
+
+## A colheita de geometria e cor de **um** pool, feita sobre a malha já assada (espaço do mundo, pé em
+## `-CRAVA`): a caixa devolve a altura e a largura reais no metro (`#271`) e o censo de `COLOR` devolve quantos
+## albedos a cena toda carrega e quantos vértices **sobraram** num dos mentas genéricos (`#268/#270` — a régua
+## é `genericas_vivas == 0`). `vistos` atravessa os dez pools para o censo contar espécies distintas, não
+## superfície a superfície.
+func _colhe_geometria(m: Mesh, vistos: Dictionary) -> void:
+	var mn := Vector3(INF, INF, INF)
+	var mx := Vector3(-INF, -INF, -INF)
+	var tem := false
+	if m != null:
+		for sf: int in m.get_surface_count():
+			var arrs: Array = m.surface_get_arrays(sf)
+			var vrt: Variant = arrs[Mesh.ARRAY_VERTEX]
+			if vrt is PackedVector3Array:
+				var vs: PackedVector3Array = vrt
+				for v: int in vs.size():
+					var p: Vector3 = vs[v]
+					mn = mn.min(p)
+					mx = mx.max(p)
+					tem = true
+			var cor: Variant = arrs[Mesh.ARRAY_COLOR]
+			if cor is PackedColorArray:
+				var cs: PackedColorArray = cor
+				for c: int in cs.size():
+					var col: Color = cs[c]
+					var ch: String = "%d_%d_%d" % [
+						int(round(col.r * 255.0)), int(round(col.g * 255.0)), int(round(col.b * 255.0))]
+					if not vistos.has(ch):
+						vistos[ch] = true
+						_cores_distintas += 1
+					for g: int in CANAIS_GENERICOS.size():
+						if _dist_cor(col, CANAIS_GENERICOS[g]) <= DISTANCIA_GENERICA:
+							_genericas_vivas += 1
+							break
+	if tem:
+		_alt_mundo.append(mx.y - mn.y)
+		_larg_mundo.append(maxf(mx.x - mn.x, mx.z - mn.z))
+	else:
+		_alt_mundo.append(0.0)
+		_larg_mundo.append(0.0)
 
 
 ## O primeiro `MeshInstance3D` com malha, em profundidade, do nó para baixo. Os dez pacotes têm um só (§9 da
@@ -613,12 +790,24 @@ func _assar(arrs: Array, tr: Transform3D, cor: Color) -> Array:
 	var orig: PackedVector3Array = vrt
 	var pos := PackedVector3Array()
 	pos.resize(orig.size())
+	var mn: float = INF
+	var mx: float = -INF
 	for v: int in orig.size():
-		pos[v] = tr * orig[v]
+		var p: Vector3 = tr * orig[v]
+		pos[v] = p
+		mn = minf(mn, p.y)
+		mx = maxf(mx, p.y)
 	out[Mesh.ARRAY_VERTEX] = pos
+	# O `COLOR` já não é o albedo uniforme de antes: o **rgb** é o albedo daquela superfície (genérico trocado
+	# por `FOLHA`, próprio conservado — #268/#270) e o **a** passa a ser a **fração de altura** (#271) — 0 no pé,
+	# 1 no topo, na faixa **desta superfície** (não da malha toda), para o `vertex()` curvar cada parte a partir
+	# do próprio chão e o `ao` escurecer a base sem depender do tamanho cru do `.glb`.
+	var span: float = mx - mn
 	var cores := PackedColorArray()
 	cores.resize(orig.size())
-	cores.fill(cor)
+	for v: int in pos.size():
+		var f: float = ((pos[v].y - mn) / span) if span > 0.00001 else 1.0
+		cores[v] = Color(cor.r, cor.g, cor.b, f)
 	out[Mesh.ARRAY_COLOR] = cores
 	var nrm: Variant = arrs[Mesh.ARRAY_NORMAL]
 	if nrm is PackedVector3Array and (nrm as PackedVector3Array).size() == orig.size():
@@ -701,6 +890,10 @@ func diagnostics() -> Dictionary:
 		"asset_ausente": _asset_ausente,
 		"malha_de_asset": _malha_de_asset(),
 		"cor_de_asset": _cor_de_asset(),
+		"altura_mundo": _alt_mundo,
+		"largura_mundo": _larg_mundo,
+		"cores_distintas": _cores_distintas,
+		"genericas_vivas": _genericas_vivas,
 		"vento_uniform": VENTO,
 		"fases_vento": FASES_VENTO,
 		"tem_mundo": false,
