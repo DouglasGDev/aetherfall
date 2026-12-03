@@ -40,8 +40,8 @@ const TINTA: Array[float] = [0.45, 0.75, 1.0]
 const ABAS: Array[int] = [3, 4, 2, 1]
 const ALTURA: Array[float] = [0.55, 0.9, 1.5, 0.1]
 const LARGURA: Array[float] = [0.16, 0.36, 0.11, 0.92]
-## Musso é o **plão deitado** sobre o solo — a única forma que não some quando vista de cima — e os 2 cm do
-## plão são o que separa o quad da face de topo do bloco sem virar z-fighting.
+## Musso é o **plano deitado** sobre o solo — a única forma que não some quando vista de cima — e os 2 cm do
+## plano são o que separa o quad da face de topo do bloco sem virar z-fighting.
 const DEITADA: Array[bool] = [false, false, false, true]
 const ALTURA_PLANO: float = 0.02
 ## Cor por espécie, vindo do **material** e não da instância. O `set_instance_color` está fora de propósito
@@ -355,16 +355,20 @@ func _limpar_pool() -> void:
 		_pend_list[k].clear()
 
 
-## O transform de uma coluna: centro da célula, base no **topo do bloco de chão** (`ground_at` é o Y do
-## solo gravado no nascimento — reler `surface_height` aqui plantaria a samambaia em cima da folha, o
-## defeito que o comentário de `Vegetation.ground_at` nomeia), e escala pelo estágio. O giro vem do
-## índice, não de RNG: duas corridas do mesmo mundo têm de desenhar o mesmo capim, e o `i % 7` com
-## `TAU/7` faz isso sem estado.
+## O transform de uma coluna: centro da célula, base no **carimbo do estado** (`base_y`), e escala pelo
+## estágio. O giro vem do índice, não de RNG: duas corridas do mesmo mundo têm de desenhar o mesmo capim,
+## e o `i % 7` com `TAU/7` faz isso sem estado.
+##
+## A base vem do estado e não de `ground_at(i) + 1` somado aqui por dois motivos, um deles de contrato.
+## O contrato: este nó não segura referência ao `VoxelWorld` — é o que a cláusula "só visual" verifica em
+## execução — então chamar `water_surface_y` por conta própria furaria a cláusula. O motivo: a ninfa não
+## pisa um bloco, pisa a **superfície**, e `ground_at` dela devolve a lama embaixo da água; reler
+## `surface_height` aqui é o defeito que o comentário de `Vegetation.ground_at` nomeia, com outro nome.
 func _transforme(i: int, sp: int) -> Transform3D:
 	var x: int = i % veg.grid_w()
 	var z: int = i / veg.grid_w()
 	var e: float = TINTA[clampi(veg.stage_at(i), 0, TINTA.size() - 1)]
-	var base := Vector3(float(x) + 0.5, float(veg.ground_at(i)) + 1.0, float(z) + 0.5)
+	var base := Vector3(float(x) + 0.5, veg.base_y(i), float(z) + 0.5)
 	var yaw: float = float(i % 7) * (TAU / 7.0)
 	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(e, e, e)), base)
 

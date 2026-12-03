@@ -68,11 +68,11 @@ const SP_NOMES: PackedStringArray = [
 ## duas flores, que vivem dentro do conjunto dela; **D**, flores antes da taipa, é a única em que toda
 ## espécie apta tem coluna própria. O gate percorre as 16 384 colunas por outro caminho, reproduz D item a
 ## item (`flor_vermelha=149/149 flor_amarela=60/60 flor_roxa=8/8 taipa=99/167 cogumelo=5/7
-## nenufar=959/959`) e é a linha que **nomeia quem come**: mutando a tabela de volta para o `range` do
-## HEAD, o mapa sai `taipa(passa=167 vence=0 comida_soma=167 comida_por:junco=99 capim=68)`, com as três
-## flores indo todas para o capim, o cogumelo dividido `capim=1 junco=1 samambaia=5` e `nenufar=3/959` — a
-## espécie mais exigente do campo com três colunas
-## (`docs/evidence/vegetacao-modelada-33/_gate33_mutante_ordemA_final.log`). A regra é satisfazível; a
+## nenufar=956/956`, no `_gate33_nenufar_restaurado.log` de 24 checagens) e é a linha que **nomeia quem
+## come**: mutando a tabela de volta para o `range` do HEAD, o mapa sai `taipa(passa=167 vence=0
+## comida_soma=167 comida_por:junco=99 capim=68)`, com as três flores indo todas para o capim, o cogumelo
+## dividido `capim=1 junco=1 samambaia=5` e `nenufar=3/959` — a espécie mais exigente do campo com três
+## colunas (`_gate33_mutante_ordemA_final.log`, árvore de 23). A regra é satisfazível; a
 ## ordem é que não deixa.
 const ORDEM_APTIDAO: Array[int] = [
 	V_NENUFAR, V_FLOR_ROXA, V_FLOR_AMAR, V_TAIPA, V_JUNCO,
@@ -231,7 +231,7 @@ const MOTIVOS: PackedStringArray = [
 	"junco fora do canal",
 	"coluna molhada e a especie nao aceita agua",
 	"taipa fora da beira do canal",
-	"nenufar fora da lamina rasa",
+	"nenufar fora da lamina rasa a vista",
 ]
 
 # ------------------------------------------------------------------ umidade da coluna (fatos, não estado)
@@ -279,6 +279,13 @@ var _toca := PackedInt32Array()
 ## plantaria a samambaia em cima da folha. Guardar no nascimento custa um inteiro por coluna e uma
 ## escrita rara; o `_drain_disturbios` compara e mata se o chão se moveu, então a planta nunca flutua.
 var _chao := PackedInt32Array()
+## Y **absoluto** onde o corpo da planta pisa, carimbado no mesmo sítio do `_chao`: `float(_e_topo) + 1`
+## para as nove espécies de solo e `_e_agua` para o nenufar, que não tem bloco sob a folha — tem lâmina.
+## Existe porque o desenhador **não segura referência ao mundo** — cláusula conferida em execução pela
+## checagem `_test_desenhador_nao_escreve_o_mundo` — então ele não pode chamar `water_surface_y` por conta
+## própria: quem conhece o plano é o estado, e a porta dele é esta. Custo: 4 B por coluna, 64 KiB no banco
+## de 16 384 — a mesma ordem do `_chao` ao lado, e o preço é **uma vez**, não por quadro.
+var _base := PackedFloat32Array()
 var _vig := PackedInt32Array()
 var _dry := PackedInt32Array()
 var _vivas: int = 0
@@ -299,11 +306,20 @@ var _e_banda: int = -1
 ## (§7 da pauta 33) não é "tem água", é **uma célula** de água. Uma coluna de três células é o junco do
 ## canal, não a folha de ninfa.
 var _e_lamina: int = 0
+## Plano de água da coluna, lido de `world.water_surface_y` — o **mesmo** número que a malharia desenha
+## (`lvl − WATER_TOP_DROP`) e que o `RainFx` pousa o anel de impacto. Existe porque o nenufar não pisa um
+## bloco: ele pisa a superfície, e `ground_at` dele devolve a lama **embaixo** da água. A consulta é
+## condicionada a `_e_molhada` por um motivo de custo lido no mundo, não por gosto: `water_cells_at` só é
+## > 0 quando `water_ready` (`voxel_world.gd:216-219` — o `not water_ready` é guarda de índice), e é
+## exatamente o ramo `water_ready` de `water_surface_y` (`voxel_world.gd:1389-1392`) que devolve
+## `lvl − 0,12` em O(1). Fora do pronto, o outro ramo desce até o primeiro voxel de água — e nele esta
+## linha **nunca entra**, porque coluna sem tabela tem lâmina zero.
+var _e_agua: float = -1.0
 ## Resposta da pergunta do vizinho: `-1` = ainda não lida nesta coluna, `0` = sem copa ao lado, `1` = com
 ## copa ao lado. Existe por causa do **cache** e não por causa da resposta: `_ler_ambiente` resetia para
 ## `-1`, então no máximo uma varredura de `JANELA_SOMBRA × 4` acontece por coluna lida, e não por espécie
 ## testada. É o que torna o terceiro valor de `COPA_OK` pagável no boot — o custo do braço sem cache foi o
-## **#261** (medido: refazer a pergunta por espécie triplica o plantio).
+## §2 da pauta 33 (medido lá: refazer a pergunta por espécie triplica o plantio).
 var _e_sombra: int = -1
 
 var _due := PackedInt32Array()
@@ -378,6 +394,7 @@ func setup(p_world: VoxelWorld) -> void:
 	_age.resize(n)
 	_toca.resize(n)
 	_chao.resize(n)
+	_base.resize(n)
 	_vig.resize(n)
 	_dry.resize(n)
 	_sujo_flag.resize(n)
@@ -398,6 +415,7 @@ func clear() -> void:
 	_age.fill(0)
 	_toca.fill(0)
 	_chao.fill(0)
+	_base.fill(0.0)
 	_vig.fill(0)
 	_dry.fill(0)
 	_sujo_flag.fill(0)
@@ -577,6 +595,14 @@ func _amostrar(i: int) -> void:
 		_nascidas += 1
 		return
 	_ler_ambiente(i % _w, i / _w)
+	# A ninfa é a única planta que **não** pisa um bloco, então é a única cujo chão se move sem que o
+	# `block_changed` chegue: o escoamento muda o nível (`q`) dentro da mesma célula e o `set_block` não
+	# acontece. `_chao != _e_topo` não morde nesse caso — o solo é o mesmo bloco — e o plano ficaria
+	# no nível velho, flutuando ou submerso. Re-carimbar e sujar paga o plano sem dar ao desenhador uma
+	# referência ao mundo: quem lê a água é o estado, que já a leu na linha acima.
+	if sp == V_NENUFAR and _e_agua >= 0.0 and _base[i] != _e_agua:
+		_base[i] = _e_agua
+		_marcar_sujo(i)
 	# A idade anda em **passos do mundo**, não em amostras: a coluna é olhada ~1 vez a cada 170 passos,
 	# então `+= 1` aqui faria `CRESCER_PASSOS 200` custar ~9 500 passos (8 minutos) em vez de 10 segundos.
 	# `_toca` guarda o passo em que a planta foi posta ou vista pela última vez; a diferença é o tempo real.
@@ -650,13 +676,21 @@ func _ler_ambiente(x: int, z: int) -> void:
 	_e_banda = world.gen.river_band(x, z)
 	# A pergunta do vizinho é **por coluna**, não por espécie: o cache volta a `-1` aqui, então no máximo
 	# uma varredura de `JANELA_SOMBRA × 4` acontece por leitura de ambiente — que é o que torna o terceiro
-	# valor de `COPA_OK` pagável no boot. O braço que refazia a pergunta por espécie foi o **#261**.
+	# valor de `COPA_OK` pagável no boot. O braço sem cache está recusado com número no §2 da pauta 33.
 	_e_sombra = -1
 	_leituras += 3
 	var u: int = UMID_BASE[_e_bioma] if _e_bioma >= 0 and _e_bioma < UMID_BASE.size() else 60
 	if _e_molhada:
+		# Uma consulta a mais **só** na coluna molhada, e é isso que deixa o teto de leituras por coluna
+		# em `9 + k`: o `+= 4` do laço de vizinhança mora no ramo `else`, então seca paga 9+k e molhada
+		# paga 6+k. O pilar de oito voxéis que faz o `k = 8` do teto é coluna de árvore, que é seca.
+		_e_agua = world.water_surface_y(x, z)
+		_leituras += 1
 		u = 255
 	else:
+		# O reset não custa leitura e existe pela mesma razão dos outros campos de rascunho: uma coluna
+		# seca julgada logo depois de uma molhada leria o plano da vizinha.
+		_e_agua = -1.0
 		for d: Vector2i in _VIZ4:
 			if world.water_q_at(x + d.x, z + d.y) > 0:
 				u += UMID_VIZINHA
@@ -729,8 +763,14 @@ func _marca_recusa(motivo: int, sp: int) -> void:
 ## As três cláusulas novas (§7 da pauta 33) cada uma com o número do portador que a justifica:
 ## - `REC_MOLHADA` deixa passar o **nenufar** além do junco, porque o portador dele é água por definição
 ##   (`no_canal=1325 fora_do_canal=146`);
-## - `REC_NENUFAR_FORA` é a diferença entre "tem água" e "lâmina **rasa**": as 2 044 colunas de mar do
-##   plano 29 têm três células de coluna e não são ninfa, e o §7 contou 1 471 com `water_cells_at == 1`;
+## - `REC_NENUFAR_FORA` é a diferença entre "tem água" e "lâmina **rasa à vista**": as 2 044 colunas de mar
+##   do plano 29 têm três células de coluna e não são ninfa, e o §7 contou 1 471 com `water_cells_at == 1`.
+##   Dessas 1 471, **1 453** têm o plano acima do topo do terreno e **18** têm o plano **tampado** por um
+##   bloco (`.tools/_veg33_pocket.log`: `lamina1=1471 a_vista=1453 tampada=18 pior_folga=-10,120 em=9,6`) —
+##   a coluna `40,9` é `grama 30 / água 31 / ar 32 / pedra 33`, um bolson de nascente sob uma laje, onde a
+##   folha não boia: ela fica **dentro da pedra**. As duas metades cabem no mesmo balde porque o portador
+##   recusado é o mesmo (`água`) e a espécie é uma só; o que a cláusula não pode é afirmar só a espessura,
+##   que era o estado vermelho do gate da 33 (`na_lama=1` sobre 320 ninfas, a coluna `1192`).
 ## - `REC_TAIPA_FORA` é a beira, não o leito: `dentro_band=0` porque dentro do canal a coluna está molhada
 ##   e o predicado pede solo, e os **167** medidos são a margem encostada (quase os mesmos 166 de GRAMA no
 ##   topo das 539 colunas secas) — literalmente o pedido do dono, "se algum bloco de terra com grama tiver
@@ -747,7 +787,7 @@ func _recusa_motivo(i: int, sp: int) -> int:
 		return REC_SOLO
 	if _e_molhada and sp != V_JUNCO and sp != V_NENUFAR:
 		return REC_MOLHADA
-	if sp == V_NENUFAR and _e_lamina != 1:
+	if sp == V_NENUFAR and (_e_lamina != 1 or _e_agua <= float(_e_topo) + 1.0):
 		return REC_NENUFAR_FORA
 	if sp == V_TAIPA and _e_banda < 0 and not _vizinha_canal(i):
 		return REC_TAIPA_FORA
@@ -776,7 +816,7 @@ func _recusa_motivo(i: int, sp: int) -> int:
 ## de clareira sombreada tem o LEAVES do vizinho acima do próprio chão e nenhum acima do próprio topo. É o
 ## **#251** com portador, e é a diferença entre os `929` e os `613` do §7.
 ##
-## Três coisas a tornam pagável dentro do boot, que selou `us_por_varridura = 26,90` (**#261**):
+## Três coisas a tornam pagável dentro do boot, que selou `us_por_varridura = 26,90` (§5 do readback da 33):
 ## - **cache por leitura**: `_ler_ambiente` zera `_e_sombra`, então no máximo uma varredura por coluna,
 ##   não uma por espécie testada;
 ## - **early-out**: devolve no primeiro vizinho com folha ou tronco na janela, e a janela é `JANELA_SOMBRA`,
@@ -902,7 +942,7 @@ static func _estagio_da_idade(sp: int, idade: int) -> int:
 ##   mundo novo como campo vivo. Sem piso, `tick 0` daria idade 0 e estágio 0 para todo mundo — e como
 ##   quem espalha é **só** o adulto (`_espalhar` atrás de `_st[i] == ESTAGIOS - 1`), o vale nunca
 ##   colonizaria e a checagem `ciclo completo` da 30 voltaria vermelha por causa do carimbo novo.
-## É a emenda do **#259**. A fórmula do §6 da pauta dividia o tick pela cadência de amostragem
+## É a emenda do **#264**. A fórmula do §6 da pauta dividia o tick pela cadência de amostragem
 ## (`AMOSTRAS_DA_COLUNA ≈ 170` passos) e devolvia **62** para um tick de 10 568 — abaixo de
 ## `CRESCER_PASSOS` de todas as dez espécies, logo estágio 0 para sempre, que é o *"não evolui"* que o
 ## dono viu. O erro é de unidade: `clock.tick` **já é** passo de 20 Hz, a mesma grandeza das duas tabelas,
@@ -928,6 +968,11 @@ func _pôr(i: int, sp: int, st: int, umid: int, idade: int) -> void:
 	# chamar `_ler_ambiente` — é a única forma de a aptidão ter sido julgada. Carimbrar aqui, e não
 	# reler `surface_height` no desenhador, é o que impede a samambaia de aparecer em cima da folha.
 	_chao[i] = _e_topo
+	# Duas bases, uma porta: o solo pisa o topo do bloco de chão (`+1`, o mesmo que o desenhador somava
+	# sozinho), a ninfa pisa o **plano** que a água desenha. `_e_agua` nunca é −1 aqui, e não por sorte:
+	# `_recusa_motivo` só aceita nenufar com `_e_lamina == 1`, e lâmina > 0 exige `water_ready`, que é o
+	# ramo O(1) de `water_surface_y`. Carimbrar −1 seria plantar a folha no fundo do mapa.
+	_base[i] = _e_agua if sp == V_NENUFAR else float(_e_topo) + 1.0
 	_dry[i] = 0
 	_vig[i] = clampi(umid, VIGOR_MINIMO, 255)
 	_vivas += 1
@@ -941,6 +986,7 @@ func _matar(i: int, porque: int) -> void:
 	_age[i] = 0
 	_toca[i] = 0
 	_chao[i] = 0
+	_base[i] = 0.0
 	_vig[i] = 0
 	_dry[i] = 0
 	_vivas = maxi(0, _vivas - 1)
@@ -1027,6 +1073,14 @@ func age_at(i: int) -> int:
 ## pendurada no ar.
 func ground_at(i: int) -> int:
 	return _chao[i]
+
+
+## Y do mundo onde o corpo **pisa**: para as nove espécies de solo é `ground_at(i) + 1` (o mesmo número que
+## o desenhador somava sozinho), para o nenufar é o plano de água carimbado no nascimento e re-carimbado
+## quando o escoamento move a lâmina. Devolve o carimbo e não uma leitura: é por isso que o desenhador pode
+## usar isto sem referência ao `VoxelWorld`.
+func base_y(i: int) -> float:
+	return _base[i]
 
 
 func umidade_at(x: int, z: int) -> int:

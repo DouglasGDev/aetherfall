@@ -35,7 +35,7 @@ const WORLD_PATH: String = "res://src/world/voxel_world.gd"
 ## outro nome recebe o vermelho **por nome**, não um `call` que aborta o passo.
 const VEG_METHODS: Array[String] = [
 	"setup", "clear", "plantar_boot", "step", "in_bounds", "colher", "grid_w", "grid_h",
-	"species_at", "stage_at", "vigor_at", "age_at", "ground_at", "umidade_at", "sonda",
+	"species_at", "stage_at", "vigor_at", "age_at", "ground_at", "base_y", "umidade_at", "sonda",
 	"live_total", "dirty_count", "dirty_at", "dirty_clear", "resync_needed", "resync_done",
 	"census", "stats", "recusas", "recusa_lider"]
 const FX_METHODS: Array[String] = [
@@ -80,8 +80,9 @@ const TESTS: Array[StringName] = [
 	&"_test_quadro_de_realocacao_escreve_o_pool_inteiro",
 	&"_test_idade_carimba_o_tempo_do_mundo",
 	&"_test_ordem_da_aptidao_da_coluna",
+	&"_test_nenufar_pisa_o_plano_da_agua",
 ]
-# 5 abertura + 15 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 16 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -103,7 +104,14 @@ const TESTS: Array[StringName] = [
 # também passa. Contra o `range(V_CAPIM, SP_COUNT)` do HEAD o mapa é `taipa(passa=167 vence=0
 # comida_por:junco=99 capim=68)` — a sonda da pauta 33, julgando outra ordem, dava as 167 todas no junco.
 # Esta checagem é o que impede a volta, sem depender de censo de boot.
-const EXPECTED_CHECKS: int = 23
+#
+# A décima sexta é o **chão** da folha de ninfa. O carimbo `base_y` entrou porque o desenhador não pode
+# perguntar ao mundo (`_test_desenhador_nao_escreve_o_mundo` mede justamente a ausência da referência) e o
+# `ground_at(i) + 1` que ele somava sozinho é o topo da **lama** — a ninfa nascia enterrada na célula de
+# água. A checagem julga as duas pontas na mesma varredura: a folha pisa o plano (`water_surface_y`, lido
+# do mundo **pelo runner**, que tem a referência), e o solo pisa o bloco — com `ninfas > 0` e `solos > 0`
+# ao lado para nenhuma das duas passar por campo vazio.
+const EXPECTED_CHECKS: int = 24
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -185,6 +193,10 @@ var _reprod: Dictionary = {}
 ## Os três habitats que a checagem 4 exige, colhidos numa passada só (uma sonda por coluna). O nome é
 ## diferente do da função que o preenche de propósito: `var` e `func` com a mesma letra não compilam.
 var _habit_colhido: Dictionary = {}
+## O corpo de cada script lido, sem as linhas de comentário, uma vez cada. A checagem 16 julga **chamada**
+## no desenhador, e dois dos scripts que ela abre têm o nome velho escrito de propósito na prosa que explica
+## o conserto — ler o arquivo cru faria a cláusula vermelha na árvore boa.
+var _corpus: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -914,6 +926,101 @@ func _test_ordem_da_aptidao_da_coluna() -> bool:
 				esmagadas if not esmagadas.is_empty() else "-", ms, prosa])
 
 
+## 16 — a ninfa **não pisa um bloco**. As outras dez espécies têm chão; a folha do nenufar flutua sobre a
+## lâmina, e o Y que o desenhador usava (`ground_at(i) + 1`) é o topo da **lama embaixo da água** — a folha
+## nascia enterrada. O pedido do dono é o que trouxe a pergunta ("se algum bloco de terra com grama tiver
+## na agua nascer outros tipos de vegitacao"), e a peça é o carimbo `base_y(i)`: o estado, que já lê o mundo
+## em `_ler_ambiente`, carimba `world.water_surface_y(x, z)` para a ninfa e `topo + 1` para o solo.
+##
+## A checagem tem **quatro** dentes e cada um recusa um defeito diferente, porque o par inteiro é o que a
+## casa chama de testemunha:
+##
+## - `ninfas > 0` é a não-vacuidade (**#44**): um campo sem folha satisfaz as três cláusulas seguintes sem
+##   que ninguém tenha plantado ninfa nenhuma — é o mesmo buraco que a checagem 15 fechou para o censo;
+## - `fora_do_plano == 0` confere o carimbo coluna a coluna contra `water_surface_y` lido **agora**, e é o
+##   que pega o rascunho desalinhado: `_pôr` usa o `_e_agua` da última `_ler_ambiente`, então uma chamada
+##   que lesse a vizinha antes de plantar deixaria a folha no plano de outra coluna (é exatamente a
+##   premissa que o comentário de `_aptidao` nomeia para o `_e_bioma`);
+## - `na_lama == 0` com a **folga** impressa ao lado é a cláusula que vermelho-ia se alguém devolver o
+##   `ground_at + 1`: o plano mede `_topo + 1,13 … _topo + 1,88` numa célula de lâmina única, então a
+##   folga é sempre positiva e nunca confundível com zero;
+## - `solos_ok == solos` é o contrato dos outros dez pés, lido na mesma varredura: o carimbo não pode
+##   mover o capim, e um campo com zero coluna de solo não julga nada (`solos > 0` ao lado).
+##
+## Headless **não lê transform de `MultiMesh` nenhum** (medido em `.tools/_mm_headless_probe.gd`, `P4
+## iguais=false origin=(0,0,0)` — a mesma limitação que a checagem 13 contorna), então a quarta ponta —
+## "o desenhador passou a usar o carimbo" — sai do **corpo** do script, não do pixels: `base_y` presente,
+## `ground_at` ausente do código. Os comentários ficam fora da régua de propósito: a prosa do conserto
+## nomeia o nome velho justamente para explicar por que ele sumiu. O efeito em pixels é da sonda em janela
+## (§10 da pauta 33), e não desta checagem.
+func _test_nenufar_pisa_o_plano_da_agua() -> bool:
+	var h: Dictionary = _campo("vida")
+	if h.is_empty():
+		return _check(false, "nenufar pisa o plano da agua", _signature("campo de prova ausente"))
+	var veg: Variant = h["veg"]
+	var w: VoxelWorld = h["world"]
+	var nenufar: int = _int_do(VEG_PATH, "V_NENUFAR")
+	var nada: int = _nada()
+	var grid_w: int = int(veg.call("grid_w"))
+	var n: int = grid_w * int(veg.call("grid_h"))
+	if nenufar < 0 or nada < 0 or grid_w <= 0 or n <= 0:
+		return _check(false, "nenufar pisa o plano da agua",
+				_signature("V_NENUFAR=%d V_NADA=%d grid=%d" % [nenufar, nada, grid_w]))
+	var vivas: int = 0
+	var ninfas: int = 0
+	var fora_do_plano: int = 0
+	var na_lama: int = 0
+	var solos: int = 0
+	var solos_ok: int = 0
+	var folga_min: float = 0.0
+	var folga_max: float = 0.0
+	var pior := ""
+	var censo_ninfas: int = int(veg.call("stats").get("nenufar", -1))
+	for i: int in n:
+		var sp: int = int(veg.call("species_at", i))
+		if sp <= nada:
+			continue
+		vivas += 1
+		var b: float = float(veg.call("base_y", i))
+		var lama: float = float(veg.call("ground_at", i)) + 1.0
+		if sp != nenufar:
+			solos += 1
+			if absf(b - lama) <= 0.001:
+				solos_ok += 1
+			elif pior.is_empty():
+				pior = "solo i=%d b=%.3f lama=%.3f" % [i, b, lama]
+			continue
+		var x: int = i % grid_w
+		var z: int = i / grid_w
+		var plano: float = w.water_surface_y(x, z)
+		ninfas += 1
+		if absf(b - plano) > 0.001:
+			fora_do_plano += 1
+			if pior.is_empty():
+				pior = "plano i=%d col=%d,%d b=%.3f mundo=%.3f" % [i, x, z, b, plano]
+		if b <= lama + 0.001:
+			na_lama += 1
+			if pior.is_empty():
+				pior = "lama i=%d col=%d,%d b=%.3f lama=%.3f" % [i, x, z, b, lama]
+		var folga: float = b - lama
+		if ninfas == 1 or folga < folga_min:
+			folga_min = folga
+		if ninfas == 1 or folga > folga_max:
+			folga_max = folga
+	var corpo_fx: String = _cor_do_script(FX_PATH)
+	var usa_carimbo: bool = corpo_fx.contains("veg.base_y(")
+	var ainda_pisa_lama: bool = corpo_fx.contains("veg.ground_at(")
+	return _check(ninfas > 0 and fora_do_plano == 0 and na_lama == 0
+			and solos > 0 and solos_ok == solos
+			and usa_carimbo and not ainda_pisa_lama,
+			"nenufar pisa o plano da agua",
+			"ninfas=%d censo=%d fora_do_plano=%d na_lama=%d folga=%.3f..%.3f | solos=%d ok=%d | " % [
+				ninfas, censo_ninfas, fora_do_plano, na_lama, folga_min, folga_max, solos, solos_ok]
+			+ "fx_base_y=%s fx_ground_at=%s vivas=%d/%d | %s" % [
+				str(usa_carimbo), str(ainda_pisa_lama), vivas, n,
+				pior if not pior.is_empty() else "-"])
+
+
 # ---------------------------------------------------------------------- harness
 
 ## Mundo de prova independente: grid + campo, sem HUD, sem malha de mundo inteiro e sem lobos. A peça
@@ -1155,6 +1262,23 @@ func _mapa(path: String) -> Dictionary:
 		if scr != null:
 			out = scr.get_script_constant_map()
 	_mapas[path] = out
+	return out
+
+
+## O corpo de um script, **sem as linhas de comentário**, lido e memoizado uma vez. A checagem 16 precisa
+## distinguir "o desenhador chama `ground_at`" de "o desenhador explica por que deixou de chamá-lo": a
+## prosa do conserto menciona o nome velho de propósito, e a sentinela da casa é o nome **no código**.
+func _cor_do_script(path: String) -> String:
+	if _corpus.has(path):
+		return _corpus[path]
+	var out: String = ""
+	if ResourceLoader.exists(path, "GDScript"):
+		var txt: String = FileAccess.get_file_as_string(path)
+		for linha: String in txt.split("\n"):
+			if not linha.lstrip(" \t").begins_with("#"):
+				out += linha
+				out += "\n"
+	_corpus[path] = out
 	return out
 
 
