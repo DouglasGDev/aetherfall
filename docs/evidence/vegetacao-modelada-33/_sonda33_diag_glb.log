@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+V33 boot fx=true(Node3D) veg=true(RefCounted)
+V33 nodes = 10
+V33 instancias = 2583
+V33 tetos = [2600, 32, 3400, 6400, 128, 128, 128, 192, 640, 1536]
+V33 teto_soma = 15184
+V33 alem_teto = 0
+V33 frames = 16
+V33 transform_escritos = 2614
+V33 pior_us = 12949
+V33 us_por_quadro = 853.4375
+V33 realocacoes = 0
+V33 capacidade = [2600, 32, 3400, 6400, 128, 128, 128, 192, 640, 1536]
+V33 desenhadas = [612, 4, 604, 1006, 49, 13, 2, 22, 1, 270]
+V33 tri_malha = [36, 76, 32, 16, 76, 76, 76, 276, 48, 52]
+V33 surf_malha = [1, 1, 1, 1, 2, 2, 2, 1, 2, 2]
+V33 tri_em_cena = 82784
+V33 tri_pior_caso = 500000
+V33 ram_kib = 949
+V33 bytes_por_vaga = 64
+V33 canal_custom = true
+V33 canal_cor_mm = false
+V33 asset_ausente = 0
+V33 malha_de_asset = true
+V33 cor_de_asset = true
+V33 vento_uniform = 0.45
+V33 fases_vento = 32
+V33 tem_mundo = false
+V33 tem_eter = false
+V33 tem_jogador = false
+V33 resync_andamento = false
+V33 instancias_capim = 612
+V33 instancias_samambaia = 4
+V33 instancias_junco = 604
+V33 instancias_musso = 1006
+V33 instancias_flor_vermelha = 49
+V33 instancias_flor_amarela = 13
+V33 instancias_flor_roxa = 2
+V33 instancias_taipa = 22
+V33 instancias_cogumelo = 1
+V33 instancias_nenufar = 270
+V33 DONE

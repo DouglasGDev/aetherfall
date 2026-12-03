@@ -15,7 +15,8 @@ Pedido do dono, 2026-12-02, que abre a perna:
 
 Este arquivo é a testemunha das **seis corridas** que a
 [`docs/planos/33-vegetacao-modelada-idade-e-vento.md`](../../planos/33-vegetacao-modelada-idade-e-vento.md)
-publica **e das corridas do gate do estado, que o §6 acrescenta**. Nada aqui é número de cabeça: cada linha literal abaixo está no arquivo de log do mesmo nome,
+publica **e das corridas do gate do estado, que o §6 acrescenta, e das duas corridas do desenhador, que o
+§7 acrescenta**. Nada aqui é número de cabeça: cada linha literal abaixo está no arquivo de log do mesmo nome,
 e os instrumentos estão copiados para dentro desta pasta porque `.tools/` é gitignored — é a regra
 que o **#243** deixou, paga antes de precisar dela de novo.
 
@@ -376,6 +377,89 @@ tiveram o carimbo de nascimento **re-escrito pelo `_amostrar`** antes do fim dos
 re-carimbo do plano é código exercido, e não a guarda decorativa que um leitor (com razão) suspeitaria de
 um campo que já nasceu com a base certa.
 
+## 7. O desenhador: dez pools de `.glb`, um canal por instância e o vento no shader
+
+As duas corridas desta seção julgam a árvore de **`dee011f`**, o commit que carrega os dois arquivos. A
+identidade é conferida por bytes, não por adjetivo: `git diff --name-only dee011f --
+src/rendering/vegetation_fx.gd tests/vegetation_world_test.gd` devolve **vazio** e os dois `md5sum` do
+disco batem com os dos blobs do commit — desenhador `75022068f7c6a1c77548ad15d89739f0` (808 linhas, CR 0),
+runner `d8f6766def5160258fc504ca8f30ace6` (1 434 linhas, CR 0). A sujeira da outra frente continua sendo
+os mesmos quatro arquivos de sempre e nenhum dos dois braços escreve neles.
+
+**Gate (`_gate33_fx_verde.log`).** O censo **continua em 24**, e isso é decisão de escopo, não esquecimento:
+as doze checagens novas do §10 da pauta vêm no commit seguinte, porque a regra da casa é um assunto por
+commit com suíte verde entre eles. O que corre aqui é a adaptação aos nomes novos.
+
+```
+OK estado e desenhador expoe o contrato por nome estado=26/26 desenhador=9/9
+OK instancias tem teto e numero pools=10 tetos=[2600, 32, 3400, 6400, 128, 128, 128, 192, 640, 1536]
+  teto_soma_lido=15184 teto_soma_publicado=15184 instancias=2565/2565 escritos=2588 alem_teto=0 |
+  capim=607/2600 samambaia=4/32 junco=597/3400 musso=999/6400 flor_vermelha=49/128 flor_amarela=13/128
+  flor_roxa=2/128 taipa=23/192 cogumelo=1/640 nenufar=270/1536 pior_us=11038 us_por_quadro=991.8
+  janela_us=33300 (colhido, nao asserido)
+OK quadro de realocacao reescreve o pool pools=10 janela=40 | realocacoes=0 riscados=0 reescritos=0
+  deficit_pior_quadro=0 deficit_da_janela=0 | escritos=573 quadros_com_escrita=40 vivos=2565->2965 |
+  cap=[2600, 32, 3400, 6400, 128, 128, 128, 192, 640, 1536] des=[746, 4, 741, 1090, 52, 13, 2, 22, 1, 294]
+  tetos=[2600, 32, 3400, 6400, 128, 128, 128, 192, 640, 1536] chaves=true
+24 checagens 0 falhas 17/17 testes concluidos 27.727 s
+```
+
+`SCRIPT ERROR` **0** e `SHADER ERROR` **0** no log inteiro (27,7 s no rodapé, 28,7 s de parede). As duas
+checagens que a reescrita tocou são a 9 e a 13: a 9 passa a ler o **vetor** `tetos()` e confere contra a
+soma aritmética feita dentro dela mesma (`teto_soma_lido == teto_soma_publicado == 15184`), e a 13 compara
+a capacidade de cada pool com `TETOS[k]` da espécie em vez de um escalar compartilhado. O teto por espécie
+é o que a pauta derivou por portador (§9), e nenhum dos dez foi estourado na sessão real: o mais cheio é
+`musso=999/6400`.
+
+**Sonda (`_sonda33_diag_glb.log`, instrumento em `_sonda33_diag.gd`).** A pergunta que o gate não responde
+headless — *a malha veio do `.glb` ou é `null`?* — tem três testemunhas e as três batem:
+
+```
+V33 boot fx=true(Node3D) veg=true(RefCounted)
+V33 nodes = 10        V33 instancias = 2583     V33 alem_teto = 0    V33 realocacoes = 0
+V33 tri_malha = [36, 76, 32, 16, 76, 76, 76, 276, 48, 52]
+V33 surf_malha = [1, 1, 1, 1, 2, 2, 2, 1, 2, 2]
+V33 tri_em_cena = 82784   V33 tri_pior_caso = 500000
+V33 ram_kib = 949     V33 bytes_por_vaga = 64
+V33 canal_custom = true   V33 canal_cor_mm = false   V33 asset_ausente = 0
+V33 malha_de_asset = true V33 cor_de_asset = true
+V33 vento_uniform = 0.45  V33 fases_vento = 32
+V33 tem_mundo = false V33 tem_eter = false V33 tem_jogador = false
+```
+
+`asset_ausente = 0` com `malha_de_asset = true` é o negativo do **#44**: um pool com malha ausente desenharia
+nada e o censo de instâncias continuaria verde, e é por isso que a sonda existe ao lado do gate. O desenhador
+não tem caminho procedural — se o `.glb` falta, ele conta e não desenha.
+
+As quatro somas conferem por aritmética, não por adjetivo:
+
+- `instancias = 2583` = Σ `desenhadas` (612+4+604+1006+49+13+2+22+1+270);
+- `tri_em_cena = 82 784` = Σ `desenhadas × tri_malha`
+  (612·36 + 4·76 + 604·32 + 1006·16 + 49·76 + 13·76 + 2·76 + 22·276 + 1·48 + 270·52);
+- `tri_pior_caso = 500 000` = Σ `tetos × tri_malha`, que é o número que a pauta propõe como teto do lote;
+- `ram_kib = 949` = `teto_soma × bytes_por_vaga / 1024` = 15 184 × 64 / 1024.
+
+E a identidade entre corridas, que é o sentido de a sonda existir: os dez `tri_malha` são **os mesmos dez**
+`tri=` e os dez `surf_malha` são **os mesmos dez** `surf_total=` do `_veg33_mat.log` do passo dos assets. A
+malha que o pool carrega é a que a sonda de banco mediu — não uma forma montada à mão dentro do desenhador. Contra o mundo, a razão
+é a que a pauta publica: **82 784** de flora em cena contra **219 696** de malha do mundo (o número do pin
+da 29), e no pior caso dos tetos 500 000 — razão 2,3× o mundo, motivo de os dez tetos virem de portador e
+não de gosto.
+
+**O que a sonda não prova.** Headless não acorda o `RenderingDevice`, então nenhuma destas duas corridas
+afirma que o shader compila — essa é a prova da sonda com janela, que corre no braço da pauta §10 e é o
+próximo passo desta perna. Não há régua de volume para `MultiMeshInstance3D` (**#241**/**#244**), e o
+`resync_andamento = false` da sonda diz só que o boot não estava fatiando naquele quadro, não que o
+caminho do load está vigiado — o braço `loadflora` da 30b continua sendo a testemunha desse caminho.
+
+**O preço, das duas mãos.** Contra as janelas verdes da 30b (`pior_us` 5 806–10 137 µs, `us_por_quadro`
+510–874 µs, quatro pools), o desenhador de dez pools mede `pior_us=11038` / `us_por_quadro=991,8` no gate e
+`pior_us=12949` / `us_por_quadro=853,4` na sonda. Ou seja: o pior quadro subiu **~9–28 %** e a média por
+quadro **~2–23 %**, com **6** pools a mais escrevendo transform e custom data — e o teto continua a
+**33 300 µs**, com folga de **2,6×** no pior caso medido. Nada aqui se vende como otimização: a cláusula
+da perna é *visual*, e o número que ela cobra é que o custo do corpo modelado caiba no quadro que a 30b
+já tinha aberto.
+
 ## Furos que estas seis corridas abrem
 
 - **#253** — as duas sondas medem a **mesma** malha e divergem em 0,05 m: `_veg33_load.gd:96` lê
@@ -388,11 +472,19 @@ um campo que já nasceu com a base certa.
   `--import`. Dono: a passada que escreve o `_transforme` com malha `.glb` — e a régua dele é
   `chao_plantado`, que lê o vértice mais baixo **da instância** e exige que ele fique abaixo do topo
   do bloco.
-- **#252** — `com_canal_de_cor=0` em onze de onze: nenhum asset traz cor de vértice, então o único
-  canal por planta é `set_instance_color`, e ele está **duplamente** fechado em
-  [`src/rendering/vegetation_fx.gd:146`](../../../src/rendering/vegetation_fx.gd#L146)
-  (`use_colors = false`) e [`:451`](../../../src/rendering/vegetation_fx.gd#L451)
-  (`vertex_color_use_as_albedo = false`). Dono: perna 33, que é a primeira compradora.
+- **#252** — `com_canal_de_cor=0` em onze de onze: nenhum asset traz cor de vértice, então a cor por planta
+  tinha de escolher um canal. O desenhador escolhe **um só** — `INSTANCE_CUSTOM` (`use_custom_data = true`,
+  [`src/rendering/vegetation_fx.gd:237`](../../../src/rendering/vegetation_fx.gd#L237), escrito em
+  [`:369`](../../../src/rendering/vegetation_fx.gd#L369)) carregando fase **e** tom — e o `use_colors` do
+  `MultiMesh` continua `false` ([`:236`](../../../src/rendering/vegetation_fx.gd#L236)). A cor **base** por
+  espécie não vem de material nem de instância: vem do `COLOR` gravado na malha pelo `_assar`
+  ([`:609`](../../../src/rendering/vegetation_fx.gd#L609)) e lido no `fragment()`
+  ([`:116`](../../../src/rendering/vegetation_fx.gd#L116)), que é o precedente da água.
+  *Ponteiros re-derivados nesta passada:* a folha escrevia `:146` e `:451`, e o `:451` era o
+  `vertex_color_use_as_albedo = false` do `StandardMaterial3D` velho — peça que a reescrita **aposentou**,
+  porque o material agora é um `ShaderMaterial` compartilhado. A segunda fechadura deixou de ser código e
+  passou a ser testemunha publicada: `canal_custom=true`, `canal_cor_mm=false`, `cor_de_asset=true` no
+  `diagnostics()` (§7). Dono: perna 33, que é a primeira compradora — e paga.
 - **#251** — `COPA lida pelo estado colunas=929` contra `SOMBRA_DO_VIZINHO=613`: o estado só chama
   `copa` do pilar da própria coluna ([`vegetation.gd:659-667`](../../../src/world/vegetation.gd#L659-L667);
   `9680fea:src/world/vegetation.gd:501-505` na base da pauta)
@@ -475,6 +567,13 @@ python docs/evidence/vegetacao-modelada-33/_veg33_instala.py
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_nicho_probe33.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_pocket.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . tests/smoke_test.tscn
+
+# o que a malha importada traz (§7): as constantes da engine, o fmt= decodificado por superfície,
+# a cadeia do nó contra a caixa crua — e o diagnostics() do desenhador na sessão real
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_bits.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_mat.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_peso.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://.tools/_veg33_diag.gd
 ```
 
 Os arquivos `.tools/` estão **fora** do git por design (a bancada é `.tools/`): as cópias desta
