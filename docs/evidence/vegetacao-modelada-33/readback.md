@@ -599,7 +599,65 @@ testemunha em vez de adjetivo.
   mutante que finge o tick ignorado ali **passa verde**: quem decide é o lado novo do par (**#266**). Um
   `TICK_VELHO` abaixo de `max(VIDA_PASSOS) - 1 = 6999` reabre o braço — e o número que o reabre é esse.
 
-## Furos que estas seis corridas abrem
+## 9. As três dentes do desenhador: censo 36 → 39, com vermelho por mutação
+
+A queixa do dono — *"essas cópias não tá legal"* (copiaço de uma cor só) e *"trabalhar o physics ...
+mato se debatendo"* (a taipa varrendo ~15× o capim) — é o **#268/#270/#271/#272**, e nenhuma das
+checagens 19–28 do §8 a julgava. Entram três dentes no runner (censo **36 → 39**), cada um com o par
+verde↔vermelho e a mutação que o faz falhar **pelo motivo certo**, como manda a regra da casa.
+
+**O verde** (log `v33_gate39_verde.log`, exit 0, `SCRIPT ERROR` **0**, `39 checagens 0 falhas
+32/32 testes concluidos 32,649 s`) — as três linhas literais:
+
+```
+OK cor da folha troca a generica pools=10 genericas_vivas=0 cores_distintas=12 (piso=10)
+OK altura e no metro do mundo pools=10 assado_bate=10/10 cru_fora_do_metro=9/10 vao_cru_min=0.040
+OK vento e proporcional a altura pools=10 canal_b_bate=10/10 taipa=2.00 capim=0.50 razao=4.0 shader_b=true shader_cor=true
+```
+
+**A mutação M-A** — troca do `FOLHA` desligada (`vegetation_fx.gd:672` → `var final_cor: Color = cor`),
+a folha fica no menta genérico do pacote. A 29 sai vermelha pelas **duas** cláusulas ao mesmo tempo
+(`v33_gate39_mut_corgenerica.log`), e as 30/31 ficam verdes:
+
+```
+FALHA cor da folha troca a generica pools=10 genericas_vivas=1184 cores_distintas=8 (piso=10)
+39 checagens 2 falhas 31/32 testes concluidos 32,750 s
+```
+
+**A mutação M-B** — reescalamento desligado (`vegetation_fx.gd:660` → `var esc: float = 1.0`), a
+altura do mundo some e a folha volta aos 14–55 cm crus. A 30 sai vermelha por `assado_bate`, **zero** de
+dez batendo com o design dentro de 1 mm (`v33_gate39_mut_semescala.log`); as 29/31 ficam verdes:
+
+```
+FALHA altura e no metro do mundo pools=10 assado_bate=0/10 cru_fora_do_metro=9/10 vao_cru_min=0.040
+39 checagens 2 falhas 31/32 testes concluidos 32,560 s
+```
+
+**A mutação M-C** — o canal de altura virando constante (`vegetation_fx.gd:587` →
+`return Color(fase, g, 0.5, jit)`), o `.b` deixando de ser `ALTURA[sp]`. A 31 sai vermelha pelas duas
+cláusulas de grandeza (`v33_gate39_mut_canalbconst.log`): só os dois pools cujo design é 0,50 batem, e a
+razão taipa/capim desaba de 4,0 para 1,0. As 29/30 ficam verdes, porque o assado da **malha** não passa
+pelo `_costume`:
+
+```
+FALHA vento e proporcional a altura pools=10 canal_b_bate=2/10 taipa=0.50 capim=0.50 razao=1.0 shader_b=true shader_cor=true
+39 checagens 2 falhas 31/32 testes concluidos 32,628 s
+```
+
+Cada mutação move **um** arquivo em **uma** linha e derrube **uma** dente sem tocar as outras duas — é a
+prova de que os três julgam coisas diferentes (cor, geometria, canal), não a mesma premissa repetida.
+
+### O `cru_fora` é `> 0`, não `== pools` (o #249 pago com a régua na mão)
+
+A primeira versão da dente 30 pedia que **toda** espécie chegasse do `.glb` a mais de 5 cm do design. A
+corrida devolveu `cru_fora_do_metro=9/10`: uma erva mínima do pacote tem vão cru de **0,040 m** contra
+design de **0,08 m** — **4 cm**, dentro da janela, e não é defeito de código, é propriedade do pacote.
+Exigir 10/10 é afirmar algo sobre o conjunto de `.glb` (que nenhum veio perto da altura do mundo) e não
+sobre o #271 — é a face geométrica do **#44** invertida: o verde dependeria de um acidente do asset. A
+cláusula honesta é `cru_fora > 0` — ao menos uma espécie muda de escala, o que prova que o reescalamento
+move geometria — e `vao_cru_min > 0`, que é a leitura tendo acontecido. O número que reabre o `== pools`
+é um pacote em que nenhuma espécie nasça perto do design, e ele não é este.
+
 
 - **#253** — as duas sondas medem a **mesma** malha e divergem em 0,05 m: `_veg33_load.gd:96` lê
   `m.get_aabb()` (a geometria crua) e imprime `y=0.00..0.14` para o capim, enquanto

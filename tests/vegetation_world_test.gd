@@ -114,8 +114,11 @@ const TESTS: Array[StringName] = [
 	&"_test_riparia_exige_portador",
 	&"_test_sombra_do_vizinho_tem_numero",
 	&"_test_tri_de_flora_tem_testemunha",
+	&"_test_cor_folha_troca_generica",
+	&"_test_altura_no_mundo",
+	&"_test_vento_proporcional",
 ]
-# 5 abertura + 28 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 31 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -209,7 +212,21 @@ const TESTS: Array[StringName] = [
 # mundo percorre `chunks` e nada mais, então a flora modelada era o único corpo triangulado da cena sem
 # número. A checagem confere a soma que o desenhador publica contra a que o runner refaz a partir do `.glb`,
 # espécie a espécie, e contra o teto do §9, e imprime o `mundo=` do lado cego ao lado do `flora=`.
-const EXPECTED_CHECKS: int = 36
+#
+# A vigésima nona (`cor da folha troca a generica`), a trigésima (`altura e no metro do mundo`) e a
+# trigésima primeira (`vento e proporcional a altura`) são os três furos do desenhador que a queixa do dono
+# ("essas copias nao ta legal", "mato se debatendo") nomeou e que as checagens 19–28 não julgam. A 29 lê o
+# censo de cor que `_colhe_geometria` publica no `diagnostics()`: `genericas_vivas == 0` é o **#268/#270** —
+# todo vértice num dos três mentas foi trocado pelo verde da espécie — e `cores_distintas >= pools` é o
+# "copiaço" virado número: a cena não pode carregar um albedo só. A 30 é o **#271**: confere `altura_mundo[k]`
+# (vão assado, lido do mesh já transformado) contra `ALTURA[sp]` **metro a metro** e exige que **ao menos uma**
+# espécie chegue do `.glb` (14–55 cm) com vão diferente do design, senão o reescalamento seria no-op e a régua
+# passaria sem o corte existir (**#44** do lado geométrico). A régua é `> 0`, não `== pools`, porque uma erva
+# mínima do pacote já vem a 4 cm do seu design (**#249**, medido `cru_fora=9/10`). A 31 é o **#272**: o `.b` do
+# `_costume` tem de ser `ALTURA[sp]` (não a coordenada crua) — `canal_b_bate == pools` —, a taipa tem de
+# balançar ao menos 3× o capim, e o programa tem de tortar por `tom_inst.b * curv` (altura viva × fração), não
+# por `VERTEX.y`.
+const EXPECTED_CHECKS: int = 39
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -1978,6 +1995,125 @@ tri_por_planta=%.1f vivas=%d mundo=%d (colhido, nao asserido: triangle_count e c
 				int(d.get("instancias", -1)), mundo])
 
 
+## 29 — a cor **não pode** ser o ciano genérico do pacote em lugar nenhum do campo (**#268/#270**). A queixa
+## do dono — "essas copias nao ta legal" — tinha causa medida: o `.glb` vem sem textura e as partes verdes
+## compartilham um único albedo menta-água, então capim, junco e taipa saíam da mesma cor. O desenhador troca
+## cada superfície genérica por `FOLHA[sp]` e publica dois contadores no `diagnostics()`. Os dentes:
+##
+## - `genericas_vivas == 0`: nenhum vértice **sobrou** num dos três `CANAIS_GENERICOS` depois da troca — é a
+##   régua do #270, e a única que pega um `_canal_generico` que devolvesse falso por índice torto;
+## - `cores_distintas >= pools`: a cena carrega ao menos uma cor por pool, não um albedo só. Sem esta, um
+##   `FOLHA` todo igual passaria com `genericas_vivas` zerado por acaso — o copiaço voltaria pela porta do
+##   verde-uniforme;
+## - os dois números são **impressos**, e `pools > 0` é a não-vacuidade (**#44**): censo sobre zero pools é
+##   verdade sem medir nada.
+func _test_cor_folha_troca_generica() -> bool:
+	if not _session_ok():
+		return _check(false, "cor da folha troca a generica", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	if fx == null:
+		return _check(false, "cor da folha troca a generica", _signature("desenhador ausente"))
+	var d: Dictionary = fx.call("diagnostics")
+	if _keys_in(d, ["cores_distintas", "genericas_vivas"]) < 2:
+		return _check(false, "cor da folha troca a generica", _signature("censo de cor ausente no diagnostics"))
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var pools: int = decen.size()
+	var gen_vivas: int = int(d.get("genericas_vivas", -1))
+	var cores: int = int(d.get("cores_distintas", -1))
+	return _check(pools > 0 and gen_vivas == 0 and cores >= pools,
+			"cor da folha troca a generica",
+			"pools=%d genericas_vivas=%d cores_distintas=%d (piso=%d)" % [pools, gen_vivas, cores, pools])
+
+
+## 30 — a planta tem **altura do mundo**, não os 14–55 cm do `.glb` cru (**#271**). Um quad de folha de 30 cm
+## some ao lado de um voxel de 1 m: é o "copiaço" raso que o dono viu. `_malha()` reescala o vão vertical cru
+## para `ALTURA[sp]` metros e `_colhe_geometria()` publica o vão **assado** (lido do mesh já transformado, pelo
+## predicado do #253/#256 — não `get_aabb()` do `MultiMesh`, que headless não lê). Os dentes:
+##
+## - `assado_bate == pools`: o vão colhido de cada pool é `ALTURA[sp]` metro a metro, dentro de 1 mm — é o
+##   #271 em si, e o dente que a mutação `esc = 1.0` derruba (sem reescalar, o assado fica no cru de 0,04 a
+##   0,55 m e nenhum deles bate com o design dentro de 1 mm);
+## - `cru_fora_do_metro > 0`: ao menos **uma** espécie chega do `.glb` com vão diferente do design em mais de
+##   5 cm — é a não-vacuidade (**#44** geométrico) que prova que o reescalamento move geometria de verdade e
+##   não é no-op. A régua é `> 0`, **não** `== pools`, porque o pacote tem uma erva mínima cujo cru (~0,04 m)
+##   já cai a 4 cm do seu design (0,08 m): exigir que *toda* espécie differs é afirmação sobre o pacote de
+##   asset, não sobre o código, e morde o vazio pelo motivo errado (**#249**, medido: `cru_fora=9/10`);
+## - `vao_cru_min > 0`: a leitura do cru aconteceu (malha ausente devolveria −1, e −1 não passa).
+func _test_altura_no_mundo() -> bool:
+	if not _session_ok():
+		return _check(false, "altura e no metro do mundo", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	if fx == null:
+		return _check(false, "altura e no metro do mundo", _signature("desenhador ausente"))
+	var d: Dictionary = fx.call("diagnostics")
+	if not d.has("altura_mundo"):
+		return _check(false, "altura e no metro do mundo", _signature("altura_mundo ausente no diagnostics"))
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var altura := _vetor_float_do(FX_PATH, "ALTURA")
+	var alt_mundo := _vetor_de_float(d.get("altura_mundo", null))
+	var dir: String = String(_mapa(FX_PATH).get("DIR_ASSET", ""))
+	var nomes := _nomes_do_gaveteiro()
+	var pools: int = decen.size()
+	var bate: int = 0
+	var cru_fora: int = 0
+	var vao_cru_min: float = 9e9
+	for k: int in pools:
+		var sp: int = int(decen[k])
+		if k < alt_mundo.size() and sp < altura.size() \
+				and absf(float(alt_mundo[k]) - float(altura[sp])) <= 0.001:
+			bate += 1
+		var cru: Dictionary = _asset_cru(fx, dir, nomes[sp] if sp < nomes.size() else "")
+		var vao: float = _vao_da_malha(cru["mesh"]) if bool(cru["ok"]) else -1.0
+		if vao >= 0.0:
+			vao_cru_min = minf(vao_cru_min, vao)
+			if sp < altura.size() and absf(vao - float(altura[sp])) > 0.05:
+				cru_fora += 1
+	return _check(pools > 0 and bate == pools and cru_fora > 0 and vao_cru_min > 0.0,
+			"altura e no metro do mundo",
+			"pools=%d assado_bate=%d/%d cru_fora_do_metro=%d/%d vao_cru_min=%.3f" % [
+				pools, bate, pools, cru_fora, pools, vao_cru_min])
+
+
+## 31 — o vento é **proporcional à altura viva**, não à coordenada crua do `.glb` (**#272**). Antes o
+## `vertex()` tortava `max(VERTEX.y,0)²` sobre o centímetro do pacote, e como as alturas cruas variavam de
+## 0,14 a 0,55 m a taipa varria ~15× o capim — o "mato se debatendo" da queixa. Agora o `.b` do canal custom
+## carrega `ALTURA[sp]` (o `_costume`) e o programa multiplica `vento * tom_inst.b * curv`, com `curv = f²` e
+## `f = clamp(COLOR.a)` a fração de altura assada. Os dentes:
+##
+## - `canal_b_bate == pools`: `_costume(·, sp).b == ALTURA[sp]` para todo pool — o `.b` é a altura do mundo,
+##   não um escalado da coordenada; se alguém voltasse a pôr `.b = VERTEX.y` cru, a igualdade morde;
+## - `taipa.b > capim.b * 3.0`: a espécie alta ganha amplitude **maior** pelo canal, lida no próprio
+##   `_costume`, e não só da tabela — é a proporcionalidade em duas espécies concretas;
+## - o programa lê `vento * tom_inst.b * curv` **e** `clamp(COLOR.a`: o deslocamento vem do canal de altura ×
+##   a fração, não da coordenada crua. Trocar o `tom_inst.b` por `VERTEX.y` no shader deixa os dois falsos.
+func _test_vento_proporcional() -> bool:
+	if not _session_ok():
+		return _check(false, "vento e proporcional a altura", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	if fx == null or not _has_method_in(fx, "_costume"):
+		return _check(false, "vento e proporcional a altura", _signature("desenhador/_costume ausente"))
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var altura := _vetor_float_do(FX_PATH, "ALTURA")
+	var pools: int = decen.size()
+	var bate: int = 0
+	for k: int in pools:
+		var sp: int = int(decen[k])
+		var c: Color = fx.call("_costume", 0, sp)
+		if sp < altura.size() and absf(c.b - float(altura[sp])) <= 0.0001:
+			bate += 1
+	var taipa: Color = fx.call("_costume", 0, _int_do(VEG_PATH, "V_TAIPA"))
+	var capim: Color = fx.call("_costume", 0, _int_do(VEG_PATH, "V_CAPIM"))
+	var sh: Variant = _mapa(FX_PATH).get("_SH_VENTO", null)
+	var txt: String = String(sh) if sh is String else ""
+	var usa_altura: bool = txt.contains("vento * tom_inst.b * curv")
+	var usa_fracao: bool = txt.contains("clamp(COLOR.a")
+	return _check(pools > 0 and bate == pools and taipa.b > capim.b * 3.0 and usa_altura and usa_fracao,
+			"vento e proporcional a altura",
+			"pools=%d canal_b_bate=%d/%d taipa=%.2f capim=%.2f razao=%.1f shader_b=%.1s shader_cor=%.1s" % [
+				pools, bate, pools, taipa.b, capim.b, taipa.b / maxf(capim.b, 0.001),
+				str(usa_altura), str(usa_fracao)])
+
+
 # ---------------------------------------------------------------------- harness
 
 ## Mundo de prova independente: grid + campo, sem HUD, sem malha de mundo inteiro e sem lobos. A peça
@@ -2627,6 +2763,24 @@ func _chao_da_malha(m: Mesh) -> float:
 			for p: Vector3 in (v as PackedVector3Array):
 				melhor = minf(melhor, p.y)
 	return melhor
+
+
+## O **vão vertical cru** de uma malha: `max(y) − min(y)` somado sobre todas as superfícies, lido do array
+## de vértices antes de qualquer assado. É a grandeza que o #271 reescala para `ALTURA[sp]` metro. A sentinela
+## `-1.0` = malha ausente, que a checagem 30 lê como "a leitura não aconteceu" (`vao_cru_min > 0`), nunca como
+## "o vão faz zero com o design" — um `−1` passando por "diferente de 0,5 m" contaria o vazio como prova.
+func _vao_da_malha(m: Mesh) -> float:
+	if m == null:
+		return -1.0
+	var mn: float = 9e9
+	var mx: float = -9e9
+	for sf: int in m.get_surface_count():
+		var v: Variant = m.surface_get_arrays(sf)[Mesh.ARRAY_VERTEX]
+		if v is PackedVector3Array:
+			for p: Vector3 in (v as PackedVector3Array):
+				mn = minf(mn, p.y)
+				mx = maxf(mx, p.y)
+	return (mx - mn) if mn < 9e8 else -1.0
 
 
 ## A sombra como o **chão do vizinho** a vê: o bloco que está no topo da coluna ao lado é LEAVES/WOOD. É a
