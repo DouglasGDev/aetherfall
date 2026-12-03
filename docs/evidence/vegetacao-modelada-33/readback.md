@@ -15,11 +15,11 @@ Pedido do dono, 2026-12-02, que abre a perna:
 
 Este arquivo é a testemunha das **seis corridas** que a
 [`docs/planos/33-vegetacao-modelada-idade-e-vento.md`](../../planos/33-vegetacao-modelada-idade-e-vento.md)
-publica. Nada aqui é número de cabeça: cada linha literal abaixo está no arquivo de log do mesmo nome,
+publica **e das corridas do gate do estado, que o §6 acrescenta**. Nada aqui é número de cabeça: cada linha literal abaixo está no arquivo de log do mesmo nome,
 e os instrumentos estão copiados para dentro desta pasta porque `.tools/` é gitignored — é a regra
 que o **#243** deixou, paga antes de precisar dela de novo.
 
-**Revésão medida.** Cinco das seis corridas rodam na árvore de trabalho de `feat/vegetacao-modelada-33`
+**Revisão medida.** Cinco das seis corridas rodam na árvore de trabalho de `feat/vegetacao-modelada-33`
 com `HEAD = 9680fea7a8f4fcdb0637753372dd2131e22c6d26` (= `main` = `origin/main`) e os quatro arquivos
 sujos da outra frente (`src/entities/player.gd`, `src/rendering/water_fx.gd`, `src/world/voxel_world.gd`,
 `tests/water_world_test.gd`) intactos — nenhum dos instrumentos escreve no mundo, todos só leem,
@@ -33,6 +33,22 @@ existir depois da instalação — roda em `2594fd4c3c90dff6dde00de78c156dad4ef4
 `src_tree=5b622c04dab4eb9dcca4794e81cf09eeea78df64`, **idêntico** ao de `9680fea`
 (`git diff --name-only 9680fea 2594fd4 -- src tests` devolve **vazio**), então as linhas dela se comparam
 com as das cinco anteriores por **identidade de árvore de código**, não por coincidência de janela.
+
+**Revisão das checagens de estado (§6).** Dezessete testemunhas: **onze** corridas do gate, **quatro**
+do `_nicho_probe33.gd`, a sonda `_veg33_pocket.gd` e a suíte da casa. O censo do runner divide as onze em
+três famílias, e cada família tem a sua árvore:
+
+| censo | corridas | árvore |
+| --- | --- | --- |
+| **22** | `_gate33_ordemD.log` | a de trabalho **antes** de a checagem da ordem entrar no runner (o vermelho desta checagem antes do conserto é ela) |
+| **23** | `_gate33_ordemD_c15{,_docs,_final}.log` verdes, `_gate33_mutante_ordemA{,_final}.log` vermelhos | a árvore que virou **`039a80d`** (`EXPECTED_CHECKS = 23` em `git show 039a80d:tests/…:106`) |
+| **24** | `_gate33_nenufar_vivo.log` e os dois mutantes vermelhos, `_gate33_nenufar_verde.log` e `_restaurado.log` verdes | **em cima de `039a80d`** (`src_tree=9b362dbd968d…`, `tests_tree=197c2183b890…`), com `src/world/vegetation.gd` **+58/−4** (md5 `a1df143d…`), `src/rendering/vegetation_fx.gd` **+10/−6** (`0e2ca06e…`) e o runner **+127/−3** (`d30fcdb1…`) ainda sem commit |
+
+O commit que carregar esta linha é o pin das cinco de 24 — é a pena que a casa cobra desde o erratum do
+pouso da 30b, onde cinco verdes foram medidos 11 s antes do commit que os citava. Os quatro arquivos
+sujos da outra frente continuam intactos nesta janela: nenhum gate do §6 escreve no mundo, todos só lêem,
+e o `world.edits` aparece na linha `desenhador nao escreve o mundo edits=0->0 pending_meshes=0->0
+triangles=219696->219696` de cada uma das cinco.
 
 **Engine.** `Godot Engine v4.7.2.stable.official.ed1daf0bf` (primeira linha de cada log), headless,
 `--path .`, semente única `Main.SEED = 20261116`.
@@ -109,10 +125,13 @@ canal de cor de vértice, então a variação de tom por instância **não** tem
 só vindo de `set_instance_color`, que é o **#252**. E `mats=1` ou `2` com `texslot=0` em todos: a
 perna troca geometria, não material com textura.
 
-`musso_plao` e `musso_bush` são os **dois braços** do pool do musso corridos na mesma janela: o plão é
-a forma que já existe em código (`ALTURA[4] = 0,1` com `DEITADA[4] = true`, um quad deitado de 1 × 1 m
-e altura **zero**), trocá-lo por ele mesmo não é "modelo", e o `plant_bushSmall` é o que a perna
-escolhe. O rejeitado fica na mesa com número (2 tri contra 16, `ay=0,00` contra `ay=0,21`).
+`musso_plao` e `musso_bush` são os **dois braços** do pool do musso corridos na mesma janela: o plano é a
+forma que já existe em código — a perna `DEITADA[k]` de `_malha()`
+([`vegetation_fx.gd:407-414`](../../../src/rendering/vegetation_fx.gd#L407-L414)), com `LARGURA[3] = 0,92`
+e a chapa de `ALTURA_PLANO = 0,02` ([`:42`](../../../src/rendering/vegetation_fx.gd#L42) e
+[`:46`](../../../src/rendering/vegetation_fx.gd#L46)) — e o asset `ground_grass` do banco é a mesma ideia
+vinda de arquivo (`tri=2 ax=1,00 ay=0,00`): trocá-la por ela mesma não é "modelo", e o `plant_bushSmall`
+é o que a perna escolhe. O rejeitado fica na mesa com número (2 tri contra 16, `ay=0,00` contra `ay=0,21`).
 
 ## 2b. A mesma régua no caminho rastreado
 
@@ -225,6 +244,138 @@ O custo do plantio do boot rodou **duas vezes** nesta árvore, meia hora apartad
 `us=133125 / us_por_varridura=26.79` e `us=133659 / 26.90` — mesmo número, e é o que paga o **#249**
 (a palavra "boot" nunca teve testemunha de custo).
 
+## 6. As checagens do estado: a ordem da aptidão, a idade do mundo e a ninfa no plano
+
+Esta seção não é das seis corridas do título — é a testemunha do que o código do estado mudou, e entra
+aqui porque os logs nasceram em `.tools/`, que é gitignored (**#243**). O censo do runner sobe em três
+saltos, cada um com o par vermelho↔verde e a mutação: **21 → 22** (`idade do boot segue o tempo do
+mundo`, paga o **#250** do §6 da pauta), **22 → 23** (`ordem da aptidao da coluna propria`, paga o braço
+D do fork do §11) e **23 → 24** (`nenufar pisa o plano da agua`, que é o **#263** aberto e pago aqui).
+
+### 6a. A ordem: quatro braços corridos antes de escolher
+
+O instrumento é `_nicho_probe33.gd`, em quatro versões. A **v1 está arquivada como desqualificada** e não
+como prova: o `SCRIPT ERROR` dentro de `_aptidao` (`res://src/world/vegetation.gd:681`) truncou a corrida
+no meio e o rodapé imprimiria um censo de uma árvore que não rodou inteira — `P1 censo_apos_boot
+capim=0 samambaia=0 junco=0 musso=2238` é o estado de um plantio abortado, não do mundo. É a cobrança do
+mandato 1 com o rosto desta perna: contagem conferida **antes** do lote.
+
+A v2 responde quantas colunas **passam** em cada aptidão e quem **leva** quando duas passam na mesma
+coluna; a v3 roda os braços A/B/C e a v4 o D. As linhas que decidem a ordem, literais da v4:
+
+```
+P3 ordem=D(flor antes da taipa) vencedores: capim=2326 samambaia=15 junco=2184 musso=3748
+   flor_vermelha=149 flor_amarela=60 flor_roxa=8 taipa=99 cogumelo=5 nenufar=959
+P4 ordem=D(flor antes da taipa) previsao_boot(postas=2500): capim~355 samambaia~2 junco~333 musso~572
+   flor_vermelha~23 flor_amarela~9 flor_roxa~1 taipa~15 cogumelo~1 nenufar~146
+P5 portador_taipa band>=0_ou_encostada=1945 solo_seco=167 umid_ok=167 piso=120 teto=255
+```
+
+Contra o braço A (a ordem que estava em código antes desta perna), a diferença é **flor_amarela=60** e
+**flor_roxa=8**: eles existiam como aptidão e não venciam coluna nenhuma, porque o capim e o musso
+julgam antes. O D é o que pousa. As quatro corridas do gate (`_gate33_ordemD.log` com 22, depois
+`_c15`, `_c15_docs` e `_c15_final` com 23) dão a linha `ordem da aptidao ... especies_com_nicho=10/10
+esmagadas=-` nas três grandezas de `ms` (**1 294 / 1 480 / 1 501**).
+
+A prova de que a checagem morde pelo motivo certo é a mutação `_gate33_mutante_ordemA.log` (e a
+re-corrida `_mutante_ordemA_final.log`, depois do instrumento ganhar a soma): **23 checagens 2 falhas
+15/16** com
+
+```
+FALHA ordem da aptidao da coluna propria ... esmagadas=flor_vermelha(passa=149 vence=0 comida_soma=149 ...
+```
+
+ou seja, trocar a ordem de volta não quebra o mundo — quebra **uma** espécie, e a checagem nomeia qual,
+com a contagem de quem a comeu.
+
+### 6b. A ninfa: o balde que era vermelho e a classe que o pocket mediu
+
+Vermelho (`_gate33_nenufar_vivo.log`, exit 1, a checagem escrita antes do conserto):
+
+```
+FALHA nenufar pisa o plano da agua ninfas=320 censo=320 fora_do_plano=0 na_lama=1 folga=-2.120..0.880
+  | solos=3153 ok=3153 | fx_base_y=true fx_ground_at=false vivas=3473/16384
+  | lama i=1192 col=40,9 b=31.880 lama=34.000
+24 checagens 2 falhas 16/17 testes concluidos 27.365 s
+```
+
+Uma ninfa em **1 471** colunas pisava lama, não plano: o carimbo `b=31.880` é o plano da água e `34.000`
+é o topo do chão da coluna. O `_veg33_pocket.gd` abre a coluna `40,9` célula a célula e a resposta está
+no despejo (`_veg33_pocket.log`) — **não é um pântano raso, é uma bacia fechada de nascente sob uma laje**:
+
+```
+P4 COL 40,9 surface_height=33 bot=31 q=4 cells=1 level=32.000 plano=31.880
+P4  y=33 id= 3 pedra    solid=true
+P4  y=32 id= 0 ar       solid=false
+P4  y=31 id= 8 agua     solid=false
+P4  y=30 id= 1 grama    solid=true
+```
+
+Uma célula de água (`cells=1`) com **pedra em cima e ar embaixo d'ela** — o inverso do que "lâmina rasa"
+evoca. Isso é projeto do reconstrutor do campo, não defeito: a busca desce do teto até a **primeira**
+célula de água e **não para no primeiro sólido**, justamente para copa de árvore não marcar como seca uma
+coluna molhada ([`voxel_world.gd:313-318`](../../src/world/voxel_world.gd#L313-L318)). Quem consome o
+portador depois dele, porém, tem de saber que `plano < topo do terreno` é possível. A régua do mundo
+inteiro, na mesma corrida:
+
+```
+P4 MUNDO molhadas=3584 lamina1=1471 a_vista=1453 tampada=18 pior_folga=-10.120 em=9,6
+```
+
+**18 de 1 471 (1,2 %)** — classe não-vazia, então a cláusula é código exercido e não especulação. O
+conserto entra no **estado** (a aptidão passa a exigir lâmina rasa **à vista**: `_e_lamina == 1` **e**
+`_e_agua > _e_topo + 1.0`), não numa guarda do desenhador, porque a ninfa não boia onde tem laje: a folha
+ficaria dentro da pedra. As duas metades ficam no mesmo balde `REC_NENUFAR_FORA` — renomeado para
+`"nenufar fora da lamina rasa a vista"` — porque o portador recusado é o mesmo; um balde novo (`REC_COUNT
+10 → 11`) **não** entra, e o motivo é uma checagem que já existe: a 5 assere `vivos == rec_count`, então um
+balde que só dispara em 1,2 % das colunas deixaria o gate intermitente com causa.
+
+Verde, duas vezes e com a mutação no meio (`_gate33_nenufar_verde.log` e, depois dos dois mutantes,
+`_gate33_nenufar_restaurado.log` — a restauração é re-corrida porque um mutante revertido sem re-corrida
+é afirmação, não fato):
+
+```
+OK nenufar pisa o plano da agua ninfas=319 censo=319 fora_do_plano=0 na_lama=0 folga=0.880..0.880
+  | solos=3153 ok=3153 | fx_base_y=true fx_ground_at=false vivas=3472/16384 | -
+24 checagens 0 falhas 17/17 testes concluidos 27.216 s
+```
+
+`folga` agora é um **ponto** (0.880 = o `WATER_TOP_DROP` de 0,120 mais a folga de uma célula de ar), e a
+coluna `40,9` deixou de ser ninfa: a população cai de **320** para **319** e o balde sobe de
+`nenufar fora da lamina rasa=2659` (vermelho) para `nenufar fora da lamina rasa a vista=2661` (verde). As
+duas grandezas **não** se subtraem — o censo de ninfas é por **coluna viva** e o balde conta **amostras
+recusadas** (a mesma coluna pode ser amostrada em mais de um passo, e o espalhamento tenta quatro
+vizinhas por mudança) — então os +2 e o −1 são duas leituras do mesmo conserto, não um par que devesse
+bater.
+
+Os dois mutantes, cada um mordendo uma cláusula diferente:
+
+- `_gate33_nenufar_mutanteA.log` — `_pôr()` carimbando solo para toda espécie (`_base[i] = _e_topo + 1.0`):
+  **2 falhas**, `fora_do_plano=101 na_lama=101 folga=0.000..0.880` com o nome da primeira
+  (`plano i=14 col=14,0 b=31.000 mundo=31.880`). Cai a cláusula do plano.
+- `_gate33_nenufar_mutanteB.log` — o desenhador voltando a ler `ground_at(i) + 1.0` em vez do carimbo:
+  **2 falhas**, com as três contagens de mundo **intactas** (`fora_do_plano=0 na_lama=0 folga=0.880..0.880`)
+  e só as duas de texto vermelhas (`fx_base_y=false fx_ground_at=true`). Cai a cláusula de fonte — que é a
+  que existe porque headless não lê transform (**#254**/**#257**).
+
+A suíte da casa na mesma árvore (`_suite33_nenufar.log`): **279 checagens 0 falhas 78.5 s**, exit 0,
+`SCRIPT ERROR` **0**, `pior passo=18.97 ms` contra a régua de 25, e o balde novo chegando ao `diagnostics()`
+de `main.gd` com a letra trocada (`recusa_nenufar fora da lamina rasa a vista":5268`) — ou seja, a string
+que o F3 imprime é a do estado, não uma cópia no runner.
+
+**Re-corrido no commit do conserto** (`b879169`), porque os logs acima são da árvore de trabalho e o
+mandato 3 da casa é número medido na revisão: gate **24 checagens / 0 falhas / 17 de 17 testes /
+27,573 s** (`_gate33_base_y_final.log`) e suíte **279 / 0 / 77,5 s** (`_suite33_base_y.log`), os dois com
+`SCRIPT ERROR` **0**, `pior passo=18,96 ms` e o mesmo balde no `diagnostics()` (`5268`). Os dois mutantes
+foram re-corridos na árvore do commit e saem **linha por linha iguais** aos arquivados —
+`_gate33_nenufar_mutanteA2_por.log` com `fora_do_plano=101 na_lama=101 folga=0.000..0.880 plano i=14
+col=14,0 b=31.000 mundo=31.880` e `_gate33_nenufar_mutanteB2_fx.log` com as contagens de mundo intactas e
+só `fx_base_y=false fx_ground_at=true` — o que confere a atribuição de cada braço à linha que ele toca.
+E o A2 devolve uma leitura que o log velho não permitia ver: **101, não 319**. Das 319 ninfas, **218**
+tiveram o carimbo de nascimento **re-escrito pelo `_amostrar`** antes do fim dos 4 680 passos — o
+re-carimbo do plano é código exercido, e não a guarda decorativa que um leitor (com razão) suspeitaria de
+um campo que já nasceu com a base certa.
+
 ## Furos que estas seis corridas abrem
 
 - **#253** — as duas sondas medem a **mesma** malha e divergem em 0,05 m: `_veg33_load.gd:96` lê
@@ -240,15 +391,17 @@ O custo do plantio do boot rodou **duas vezes** nesta árvore, meia hora apartad
 - **#252** — `com_canal_de_cor=0` em onze de onze: nenhum asset traz cor de vértice, então o único
   canal por planta é `set_instance_color`, e ele está **duplamente** fechado em
   [`src/rendering/vegetation_fx.gd:146`](../../../src/rendering/vegetation_fx.gd#L146)
-  (`use_colors = false`) e [`:447`](../../../src/rendering/vegetation_fx.gd#L447)
+  (`use_colors = false`) e [`:451`](../../../src/rendering/vegetation_fx.gd#L451)
   (`vertex_color_use_as_albedo = false`). Dono: perna 33, que é a primeira compradora.
 - **#251** — `COPA lida pelo estado colunas=929` contra `SOMBRA_DO_VIZINHO=613`: o estado só chama
-  `copa` do pilar da própria coluna ([`vegetation.gd:501-505`](../../../src/world/vegetation.gd#L501-L505))
+  `copa` do pilar da própria coluna ([`vegetation.gd:659-667`](../../../src/world/vegetation.gd#L659-L667);
+  `9680fea:src/world/vegetation.gd:501-505` na base da pauta)
   e a coroa que faz sombra no trecho **ao lado** não entra nela. Dono: perna 33 §7.
 - **#250** — nenhum portador de **idade do mundo**: `clock.tick` é gravado
-  ([`main.gd:1171`](../../../src/main.gd#L1171)) e restaurado ([`:1319`](../../../src/main.gd#L1319)),
-  mas `plantar_boot()` é chamado antes da restauração e `_pôr()` zera `_age[i]`
-  ([`vegetation.gd:655`](../../../src/world/vegetation.gd#L655)) — a planta nasce com zero idade em um
+  ([`main.gd:1171`](../../../src/main.gd#L1171)) e restaurado (`9680fea:src/main.gd:1319`, hoje
+  [`:1325`](../../../src/main.gd#L1325)), mas `plantar_boot()` é chamado antes da restauração e `_pôr()`
+  zerava `_age[i]` (`9680fea:src/world/vegetation.gd:655`, hoje o carimbo está em
+  [`:965`](../../../src/world/vegetation.gd#L965)) — a planta nascia com zero idade em um
   mundo de 10 568 ticks. Dono: perna 33 §6.
 - **#249** — o plantio do boot nunca teve testemunha de custo; pago por esta corrida.
 - **#248** — [`vegetation_fx.gd:150-152`](../../../src/rendering/vegetation_fx.gd#L150-L152) publica
@@ -260,6 +413,48 @@ O custo do plantio do boot rodou **duas vezes** nesta árvore, meia hora apartad
   `SCRIPT ERROR` aborta antes do `quit()` o `SceneTree` seguiu rodando — **quatro** processos
   strandaram nesta bancada antes de o instrumento ganhar vigia de `process_frame`. É o **#216** com o
   mecanismo nomeado. Dono: a casa (instrumento), pago por esta folha com o vigia dentro do `_veg33_load.gd`.
+- **#263** — `water_surface_y()` pode devolver um plano **abaixo** do topo do terreno: **18 de 1 471**
+  colunas com lâmina de uma célula têm o plano tampado por um bloco sólido (`pior_folga=-10,120`, a
+  coluna `40,9` é `grama 30 / água 31 / ar 32 / pedra 33`), porque o reconstrutor do campo desce até a
+  primeira célula de água e **não para no primeiro sólido** de propósito
+  ([`voxel_world.gd:313-318`](../../src/world/voxel_world.gd#L313-L318)). Quem lê o portador como "há
+  lâmina rasa logo acima do chão" erra nessas 18: o `nenufar` nasceu nelas por espalhamento e ficou com a
+  folha **dentro da pedra**. Dono: perna 33, pago pela cláusula `a vista` do `_recusa_motivo` e pela
+  checagem `nenufar pisa o plano da agua` (§6b). O número é **263** e não 261, e a correção é a face do
+  costume da casa: esta ficha nasceu escrita como **#261** depois de uma varredura que achou **#259** e
+  **#260** tomados em `feat/relogio-clima-ceu-32` — e a **mesma** branch tomou **#261** e **#262** depois
+  dela (`47e293e`, 2026-12-02 23:58), sem que nenhuma das duas mãos se visse. Re-varrido nesta árvore
+  pelo verbo e por ref: **137** refs naquela hora e **138** na re-corrida desta linha, e nenhum token
+  `#2NN` acima de **#262** existe em `*.md` de uma delas — **#263 em diante** está livre à hora desta
+  ficha, que é o que o registro do pouso da 26 chama de foto de índice.
+- **#264** — **erro de unidade**, não de adjetivo: a fórmula do §6 da pauta dividia o relógio do mundo pela
+  cadência de amostragem (`idade = min(VIDA_PASSOS[sp], tick // 96)`) quando `clock.tick` **já é** passo
+  de 20 Hz, a mesma grandeza das duas tabelas de ciclo. Para o `tick = 10 568` do rodapé a conta devolvia
+  **62**, e 62 está abaixo do `CRESCER_PASSOS` mais baixo das dez espécies (**140**, o piso lido pelo
+  gate) — ou seja, estágio **0** para sempre, exatamente o *"não evolui"* que o dono descreveu, consertado
+  no documento que o publicou. A fórmula errada tinha uma família, e ela é lida nos dois números: o **170**
+  está declarado no comentário de `9680fea:src/world/vegetation.gd:179` (hoje
+  [`:270`](../../../src/world/vegetation.gd#L270)), que diz "a coluna é olhada, em média, a cada
+  `n / AMOSTRAS_POR_PASSO` ≈ 170 passos", e o **96** é o valor da própria constante
+  (`9680fea:src/world/vegetation.gd:50`, hoje [`:92`](../../../src/world/vegetation.gd#L92)) — nem uma
+  conversão cabe entre cadência de leitura e idade de planta. Dono: perna 33, pago por
+  `_idade_do_boot()` ([`:951`](../../../src/world/vegetation.gd#L951)) e pela checagem
+  `idade do boot segue o tempo do mundo` com as três cláusulas (teto pelo mundo, piso existindo,
+  parâmetro chegando ao estado).
+- **#265** — `musso` **não é erro de digitação de documento**: a palavra é chave viva em quatro lugares —
+  `SP_NOMES` ([`vegetation.gd:45`](../../../src/world/vegetation.gd#L45)), `NOMES`
+  ([`vegetation_fx.gd:57`](../../../src/rendering/vegetation_fx.gd#L57)), a string do F3
+  ([`hud.gd:280-282`](../../../src/ui/hud.gd#L280-L282), que lê `vg.get("musso", -1)`) e a lista de chaves
+  do gate ([`vegetation_world_test.gd:56`](../../../tests/vegetation_world_test.gd#L56)) — então trocá-la é
+  mexer no contrato de `diagnostics()` publicado, e **esta perna não faz isso dentro do commit do nenufar**.
+  A mesma classe tem segundo membro, este só em comentário e **pago por esta folha**: `plão` por `plano`,
+  uma vez em cada linha de [`vegetation_fx.gd:43-44`](../../../src/rendering/vegetation_fx.gd#L43-L44),
+  trocado na mesma passada do nenufar porque é linha neutra — o `wc -l` do arquivo não se moveu e nenhum
+  ponteiro da pauta envelheceu com ele.
+  Proveniência medida: `git log -1 -S musso -- src/world/vegetation.gd` = `314e89d`, ou seja, **já estava
+  na `main`** quando a 33 abriu — é furo da casa com dono, não defeito desta folha; o que ela paga é a
+  ficha com o write-set nomeado, porque um leitor que corrige a palavra no documento perde a chave que o
+  F3 imprime.
 
 ## Como re-correr
 
@@ -274,9 +469,15 @@ O custo do plantio do boot rodou **duas vezes** nesta árvore, meia hora apartad
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_base.gd
 # a proveniência, sem engine: exit 1 se algum arquivo divergir do membro do zip
 python docs/evidence/vegetacao-modelada-33/_veg33_instala.py
+
+# o gate do estado (§6), a sonda que explicou o vermelho da ninfa e a suíte da casa
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/vegetation_world_test.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_nicho_probe33.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_pocket.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . tests/smoke_test.tscn
 ```
 
-Os seis arquivos `.tools/` estão **fora** do git por design (a bancada é `.tools/`): as cópias desta
+Os arquivos `.tools/` estão **fora** do git por design (a bancada é `.tools/`): as cópias desta
 pasta são a testemunha do instrumento, os números entram na pauta como números do mundo, não do arquivo.
 Diferente das outras cinco, a sexta régua lê o caminho **rastreado** — os onze `.glb` de
 `assets/vegetation/` estão **no git**, cada um com o `.import` ao lado, e a origem, a licença CC0 e o

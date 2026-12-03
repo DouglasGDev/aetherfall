@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+P0 boot postas=2500 varridas=4969
+P1 censo_apos_boot capim=581 samambaia=4 junco=614 musso=986 flor_vermelha=49 flor_amarela=0 flor_roxa=0 taipa=0 cogumelo=1 nenufar=265
+P2 sp=taipa(8) passa=167 | bioma=3409 copa=4968 taipa fora da beira do canal=763 nenufar fora da lamina rasa=7077
+P3 sp=taipa passa_e_leva: junco=167
+P2 sp=flor_amarela(6) passa=60 | bioma=3409 copa=4968 umidade abaixo do piso=47 umidade acima do teto=7031 junco fora do canal=106 taipa fora da beira do canal=763
+P3 sp=flor_amarela passa_e_leva: junco=60
+P2 sp=flor_roxa(7) passa=8 | bioma=3409 copa=4968 umidade abaixo do piso=47 umidade acima do teto=7091 junco fora do canal=98 taipa fora da beira do canal=763
+P3 sp=flor_roxa passa_e_leva: junco=8
+P2 sp=flor_vermelha(5) passa=149 | bioma=3409 copa=4968 umidade abaixo do piso=47 umidade acima do teto=6882 junco fora do canal=166 taipa fora da beira do canal=763
+P3 sp=flor_vermelha passa_e_leva: flor_vermelha=149
+P2 sp=cogumelo(9) passa=7 | bioma=3409 copa=4968 umidade abaixo do piso=165 umidade acima do teto=7072 taipa fora da beira do canal=763
+P3 sp=cogumelo passa_e_leva: junco=2 cogumelo=5
+P2 sp=nenufar(10) passa=10584 | bioma=5794 copa=6
+P3 sp=nenufar passa_e_leva: nenufar=959
+P2 sp=junco(3) passa=3307 | bioma=893 copa=4968 coluna molhada e a especie nao aceita agua=7216
+P3 sp=junco passa_e_leva: junco=2351 nenufar=956
+P4 portador_taipa band>=0_ou_encostada=1945 solo_seco=167 umid_ok=167 piso=120 teto=255
