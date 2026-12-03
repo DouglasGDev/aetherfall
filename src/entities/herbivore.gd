@@ -238,7 +238,7 @@ func _forage() -> bool:
 		_speed = 0.0
 		intent = "graze"
 		var eaten: int = _vegetation.colher(_food_cell.x, _food_cell.y, Vegetation.COLHER_SRC_FAUNA)
-		if _edible(eaten):
+		if Vegetation.e_comida(eaten):
 			hunger = maxf(0.0, hunger - (0.2 if species == "deer" else 0.28))
 			grazed += 1
 			mind.remember(_clock.tick, "fed", target, -1, 0.2)
@@ -250,13 +250,9 @@ func _food_position(cell: Vector2i) -> Vector3:
 	if not _vegetation.in_bounds(cell.x, cell.y):
 		return Vector3.INF
 	var i: int = cell.x + cell.y * _vegetation.grid_w()
-	if not _edible(_vegetation.species_at(i)):
+	if not Vegetation.e_comida(_vegetation.species_at(i)):
 		return Vector3.INF
 	return Vector3(cell.x + 0.5, _vegetation.ground_at(i) + 1.02, cell.y + 0.5)
-
-
-static func _edible(kind: int) -> bool:
-	return kind == Vegetation.V_CAPIM or kind == Vegetation.V_SAMAMBAIA
 
 
 func _target_ok(target: Vector3) -> bool:

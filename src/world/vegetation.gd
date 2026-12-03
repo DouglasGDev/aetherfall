@@ -46,6 +46,21 @@ const SP_NOMES: PackedStringArray = [
 	"flor_vermelha", "flor_amarela", "flor_roxa", "taipa", "cogumelo", "nenufar",
 ]
 
+## O que um herbívoro mastiga: **toda folha vascular que nasce em coluna seca** — capim, samambaia, as
+## três flores e a taipa. A lista mora aqui e não no bicho porque a porta é desta classe: quem planta,
+## quem recusa e quem tem o censo por espécie é o campo, e um predado em `herbivore.gd` envelheceria no
+## segundo em que a pauta 18 acrescentasse folha. Cada exclusão tem o motivo da própria regra de plantio,
+## lido em `ORDEM_APTIDAO` acima e nos portadores da pauta 33: **junco** e **nenufar** são os dois
+## ripários (beira *ou* água vizinha, umidade 150 a 255, e o nenufar nasce **dentro** da lâmina), então o
+## bicho não tem onde parar em cima deles; **musso** é tapete sem folha; **cogumelo** é fungo, e o
+## predado do `e_comida` para ele é o mesmo que a casa cobra em toda checagem — um nome, não um palpite.
+const COMIDA: Array[int] = [V_CAPIM, V_SAMAMBAIA, V_FLOR_VERM, V_FLOR_AMAR, V_FLOR_ROXA, V_TAIPA]
+
+
+static func e_comida(kind: int) -> bool:
+	return kind in COMIDA
+
+
 ## A **ordem** em que `_aptidao` julga, e não a lista das espécies (§7 da pauta 33). Ela não pode ser o
 ## `range(V_CAPIM, SP_COUNT)` que o HEAD tinha, por um motivo aritmético e não estético: o conjunto de
 ## colunas que o capim aceita — não-copa, solo de terra, bioma 2/3, umidade 70 a 235 — é **superconjunto**

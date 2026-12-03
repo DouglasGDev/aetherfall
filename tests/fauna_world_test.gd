@@ -2,12 +2,12 @@ extends SceneTree
 
 const Main = preload("res://src/main.gd")
 const TESTS: Array[StringName] = [
-	&"_test_setup", &"_test_boot", &"_test_spawn_gates", &"_test_grazing",
+	&"_test_setup", &"_test_boot", &"_test_spawn_gates", &"_test_food_set", &"_test_grazing",
 	&"_test_nonfood", &"_test_flee", &"_test_arena", &"_test_predator",
 	&"_test_cub", &"_test_carcass", &"_test_loot", &"_test_hash",
 	&"_test_state", &"_test_invalid_state", &"_test_respawn_legacy", &"_test_budget",
 ]
-const EXPECTED_CHECKS: int = 169
+const EXPECTED_CHECKS: int = 173
 const DT: float = SimClock.STEP
 const PHYSICS_DT: float = 1.0 / 60.0
 const ARENA_Y: int = VoxelConfig.CHUNK_SIZE_Y - 8
@@ -271,6 +271,95 @@ func _reject_spawn(kind: String, feet: Vector3, reason: String) -> void:
 		{"antes": before, "depois": after, "recusas": _probe.diagnostics()["refusals_since_load"]})
 
 
+## A mesa do que é mastigável mora em `Vegetation.COMIDA` desde que a 33 alargou a flora, e sem esta
+## checagem a largura dela é **hipótese**: o predado já foi `Herbivore._edible` lendo cinco espécies
+## quando o campo tinha dez, e nada no código obriga a lista a acompanhar o censo. As quatro dentes
+## abaixo são cada uma uma pergunta diferente — a forma da tabela, o que fica **fora** dela, se a
+## folha alargada tem onde o bicho pisar, e se ela vira refeição **pela porta da fauna**.
+##
+## A terceira dente exige **ao menos uma** das quatro alargadas e não as quatro, por número lido e não
+## por comodidade: a pauta 33 mede `flor_roxa` com **8** colunas aptas e a taipa com **12** vagas no
+## portador, então "as quatro nascem no boot" fecharia verde numa árvore em que a espécie existe e
+## murcha antes de ser amostrada — é a régua errada do **#44**, a que passa quando nada foi medido.
+## O censo por nome vai junto para o leitor ver **qual** caiu sem re-correr nada.
+func _test_food_set() -> bool:
+	var nomes: PackedStringArray = Vegetation.SP_NOMES
+	var marcadas: Dictionary = {}
+	var duplicadas: int = 0
+	var fora_da_faixa: int = 0
+	var rotulos: Array[String] = []
+	for id: int in Vegetation.COMIDA:
+		if id < Vegetation.V_CAPIM or id >= Vegetation.SP_COUNT:
+			fora_da_faixa += 1
+			continue
+		if marcadas.has(id):
+			duplicadas += 1
+		marcadas[id] = true
+		rotulos.append(nomes[id])
+	_check(Vegetation.COMIDA.size() == 6 and duplicadas == 0 and fora_da_faixa == 0
+		and Vegetation.e_comida(Vegetation.V_CAPIM) and Vegetation.e_comida(Vegetation.V_SAMAMBAIA),
+		"mesa de comida tem seis folhas distintas dentro do censo",
+		{"tamanho": Vegetation.COMIDA.size(), "distintas": marcadas.size(),
+			"duplicadas": duplicadas, "fora_da_faixa": fora_da_faixa, "folhas": rotulos})
+
+	var ditas: Array[String] = []
+	var estranhas: Array[String] = []
+	for id: int in range(Vegetation.SP_COUNT):
+		if not Vegetation.e_comida(id):
+			continue
+		ditas.append(nomes[id])
+		if not (id in Vegetation.COMIDA):
+			estranhas.append(nomes[id])
+	var vazaram: Array[String] = []
+	for id: int in [Vegetation.V_NADA, Vegetation.V_JUNCO, Vegetation.V_MUSSO,
+			Vegetation.V_COGUMELO, Vegetation.V_NENUFAR]:
+		if Vegetation.e_comida(id):
+			vazaram.append(nomes[id])
+	_check(ditas.size() == Vegetation.COMIDA.size() and estranhas.is_empty() and vazaram.is_empty(),
+		"ripario, tapete e fungo ficam fora da mesa de comida",
+		{"pelo_predicado": ditas, "fora_da_mesa": estranhas, "vazaram": vazaram})
+
+	var eleita: Vector2i = Vector2i(-1, -1)
+	var eleita_nome: String = ""
+	var colunas: Dictionary = {}
+	for sp: int in [Vegetation.V_FLOR_VERM, Vegetation.V_FLOR_AMAR,
+			Vegetation.V_FLOR_ROXA, Vegetation.V_TAIPA]:
+		var cell: Vector2i = _find_plant(sp, "rabbit")
+		colunas[nomes[sp]] = cell
+		if eleita.x < 0 and cell.x >= 0:
+			eleita = cell
+			eleita_nome = nomes[sp]
+	if not _check(eleita.x >= 0,
+			"ao menos uma folha alargada tem coluna seca onde o bicho pisa",
+			{"colunas": colunas, "censo": _censo_por_nome()}):
+		return false
+
+	var feet: Vector3 = Herbivore.ground_feet(_world, _vegetation, eleita.x, eleita.y)
+	_park_player(feet)
+	var rabbit: Herbivore = _new_herbivore("rabbit", feet)
+	rabbit.body.move_and_collide(0.0)
+	var antes_fome: float = rabbit.hunger
+	var antes_colheita: int = int(_vegetation.stats()["colher_fauna"])
+	_herb_tick(rabbit)
+	_check(rabbit.intent == "graze" and rabbit.grazed == 1
+		and int(_vegetation.stats()["colher_fauna"]) == antes_colheita + 1
+		and is_equal_approx(rabbit.hunger, antes_fome + 0.0025 * DT - 0.28)
+		and _vegetation.species_at(eleita.x + eleita.y * _vegetation.grid_w()) == Vegetation.V_NADA,
+		"folha alargada vira refeicao pela porta da fauna",
+		{"especie": eleita_nome, "coluna": eleita, "ground": rabbit.body.on_ground,
+			"water": rabbit.body.in_water, "antes": antes_fome, "depois": rabbit.hunger,
+			"colher_fauna": int(_vegetation.stats()["colher_fauna"]), "censo": _censo_por_nome()})
+	return true
+
+
+func _censo_por_nome() -> Dictionary:
+	var vivos: Array[int] = _vegetation.census()
+	var out: Dictionary = {}
+	for sp: int in range(Vegetation.SP_COUNT):
+		out[Vegetation.SP_NOMES[sp]] = vivos[sp]
+	return out
+
+
 func _test_grazing() -> bool:
 	for kind: String in ["rabbit", "deer"]:
 		var cell: Vector2i = _find_plant(Vegetation.V_CAPIM, kind)
@@ -313,7 +402,7 @@ func _test_nonfood() -> bool:
 			if not _vegetation.in_bounds(x, z):
 				continue
 			var species: int = _vegetation.species_at(x + z * _vegetation.grid_w())
-			if species == Vegetation.V_CAPIM or species == Vegetation.V_SAMAMBAIA:
+			if Vegetation.e_comida(species):
 				_vegetation.colher(x, z, Vegetation.COLHER_SRC_SONDA)
 	var feet: Vector3 = Herbivore.ground_feet(_world, _vegetation, cell.x, cell.y)
 	_park_player(feet)
