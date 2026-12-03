@@ -41,17 +41,20 @@ const VEG_METHODS: Array[String] = [
 const FX_METHODS: Array[String] = [
 	"setup", "frame", "diagnostics", "species_of", "instances_of", "teto_por_especie",
 	"instancias_totais", "resync_em_andamento"]
-## As sete consts que o §7 item 1 exige lidas **por nome**: a régua do gate é feita delas, e
-## re-digitá-las aqui é o que faria o verde sobreviver a uma mudança de teto.
+## As oito consts que o §7 item 1 exige lidas **por nome**: a régua do gate é feita delas, e
+## re-digitá-las aqui é o que faria o verde sobreviver a uma mudança de teto. `JANELA_SOMBRA` entrou com a
+## 33 porque é dela que o teto de leituras por coluna agora depende (ver `VIZINHOS`).
 const VEG_CONSTS: Array[String] = [
 	"AMOSTRAS_POR_PASSO", "MUDANCAS_POR_PASSO", "DISTURBIOS_MAX", "SUJO_MAX",
-	"BOOT_VARRIDURAS", "BOOT_PLANTAS", "REC_COUNT"]
+	"BOOT_VARRIDURAS", "BOOT_PLANTAS", "REC_COUNT", "JANELA_SOMBRA"]
 ## As chaves do `stats()` que o gate lê. `mortas_pastos` e `colhidas` só existem depois da porta do
-## pastagem; `amostras_vazias` é a que fecha a conta do item 5.
+## pastagem; `amostras_vazias` é a que fecha a conta do item 5. As seis espécies novas entram com o nome
+## da tabela: é o que torna a checagem 10 capaz de apontar **qual** delas saiu zero.
 const VEG_STATS: Array[String] = [
 	"vivas", "passos", "nascidas", "crescidas", "espalhadas", "mortas_idade", "mortas_seca",
 	"mortas_disturbio", "mortas_pastos", "colhidas", "amostradas", "amostras_vazias", "leituras",
-	"podadas", "transbordos", "capim", "samambaia", "junco", "musso"]
+	"podadas", "transbordos", "capim", "samambaia", "junco", "musso",
+	"flor_vermelha", "flor_amarela", "flor_roxa", "taipa", "cogumelo", "nenufar"]
 ## O `diagnostics()` do desenhador: as três testemunhas de custo que o #204 manda **colher** e não
 ## asserir, e os três booleans da cláusula "só visual".
 const FX_STATS: Array[String] = [
@@ -75,8 +78,10 @@ const TESTS: Array[StringName] = [
 	&"_test_morrer_tem_testemunha",
 	&"_test_disturbio_mata_a_coluna",
 	&"_test_quadro_de_realocacao_escreve_o_pool_inteiro",
+	&"_test_idade_carimba_o_tempo_do_mundo",
+	&"_test_ordem_da_aptidao_da_coluna",
 ]
-# 5 abertura + 13 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 15 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -87,17 +92,37 @@ const TESTS: Array[StringName] = [
 # nisso"). A causa foi medida em janela — escrever `MultiMesh.instance_count` descarta os transform já
 # gravados — e headless não vê transform nenhum, então a checagem julga o casal que o desenhador
 # publica (`capacidade` × `desenhadas`) e a conta de quantos corpos uma realocação reescreveu.
-const EXPECTED_CHECKS: int = 21
+#
+# A décima quarta é o carimbo de idade do dono (2026-12-02: "dependendo do tempo de mapa ou que o jogo
+# considerar ele ja nascer com x tamnho pra estimar idade dele"): ela sobe porque o `plantar_boot` passou a
+# receber o tick do mundo, e o número que a decide só existe com as duas pontas corridas na mesma árvore.
+#
+# A décima quinta é a **ordem** em que `_aptidao` julga. Ela entra porque a checagem 10 — a que existe
+# justamente para nenhuma espécie sair zero em silêncio — ficou **verde** com `taipa=0 flor_amarela=0
+# flor_roxa=0`: testemunhar a recusa líder não vê uma espécie que *passa* e perde a coluna para outra que
+# também passa. Contra o `range(V_CAPIM, SP_COUNT)` do HEAD o mapa é `taipa(passa=167 vence=0
+# comida_por:junco=99 capim=68)` — a sonda da pauta 33, julgando outra ordem, dava as 167 todas no junco.
+# Esta checagem é o que impede a volta, sem depender de censo de boot.
+const EXPECTED_CHECKS: int = 23
 
 const AIR: int = BlockDefs.Block.AIR
 
-## O teto de leituras por coluna, lido do §11 **#206**: `_ler_ambiente` custa `9 + k` consultas, com
-## `k` o comprimento do pilar descido, e `k = 8` é a árvore gerada mais alta (tronco de 4 a 6 mais a
-## coroa). É o **pior por coluna**, não a média: a média selada da shape velha é **9,34** leituras por
-## coluna (`boot_leituras=46512` / `varridas=4980`, linha 92 e 94 de
-## `docs/evidence/vegetacao-habitat-30/readback.md`), e uma régua na média deixaria o pilar de oito
-## voxéis passar sem ninguém ter olhado.
-const PIOR_LEITURAS_POR_COL: int = 17
+## O teto de leituras **dentro de `_ler_ambiente`**, lido do §11 **#206**: `_ler_ambiente` custa `9 + k`
+## consultas, com `k` o comprimento do pilar descido, e `k = 8` é a árvore gerada mais alta (tronco de 4 a
+## 6 mais a coroa). É o **pior por coluna**, não a média: a média selada da shape velha é **9,34** leituras
+## por coluna (`boot_leituras=46512` / `varridas=4980`, linha 92 e 94 de
+## `docs/evidence/vegetacao-habitat-30/readback.md`), e uma régua na média deixaria o pilar de oito voxéis
+## passar sem ninguém ter olhado.
+const PIOR_LEITURAS_NO_AMBIENTE: int = 17
+## As quatro vizinhas que `_VIZ4` percorre, e o multiplicador das **três perguntas de vizinho** que ficam
+## fora do `_ler_ambiente`: o junco pergunta água (`_tem_agua_vizinha`), a taipa pergunta faixa do rio
+## (`_vizinha_canal`) e o cogumelo pergunta copa na janela acima do próprio chão (`_sombra_vizinha`, com
+## `JANELA_SOMBRA` voxéis por vizinho). Uma coluna seca de terra em temperate **fora** da faixa passa pelas
+## três na mesma varredura de `_aptidao`, porque são três espécies testadas em sequência — então o teto por
+## coluna é a **soma** dos três braços, e não o maior deles. Os três carimbam `_leituras` dentro do laço:
+## um laço que consulta o mundo sem carimbar deixa a régua surda exatamente no braço que ela julga (**#44**
+## na forma de contador).
+const VIZINHOS: int = 4
 ## Quantas vezes uma única amostra pode chamar `_ler_ambiente`: a vida da coluna lê a própria (1) e o
 ## espalhamento lê a vizinha escolhida (2). É lido do corpo de `_amostrar`, e reimplementá-lo em número
 ## solto é o que faria a checagem 3 assentir com uma varredura nova entrando no passo.
@@ -119,6 +144,17 @@ const PASSOS_SEMENTE: int = 300
 ## então `VIDA_PASSOS` passos de relógio não são `VIDA_PASSOS` passos de idade para uma planta que
 ## ninguém olhou. Quatro períodos é ~98 % de probabilidade de ao menos um olhar por coluna viva.
 const FOLGA_PERIODOS: int = 4
+## O tick de um mundo **que já viveu**, tomado de número medido e não chutado: é o rodapé da perna 12
+## (**10 568** passos com `sim_step` integral, registrado em `AGENTS.md` na seção do leitor de rastros) e a
+## ordem de grandeza do "tempo de mapa" de que o dono falou em 2026-12-02. Serve de testemunha do carimbo
+## porque a fórmula do §6 da pauta 33 — dividir o tick pela cadência de amostragem — devolve **62** aqui,
+## e 62 está abaixo do piso da casa: é o *"não evolui"* que a emenda do **#259** nomeia.
+const TICK_VELHO: int = 10568
+## Um tick **entre** o piso (`min(CRESCER_PASSOS)` = 140, o cogumelo) e o maior `CRESCER_PASSOS` (420, a
+## taipa): é o único regime em que o teto do carimbo morde **e** o `mini(CRESCER, teto)` do piso cai no
+## tick para pelo menos uma espécie. Abaixo de `TICK_VELHO` para o braço ter dentes: se o estado ignoresse
+## o tick, as idades chegariam a `VIDA_PASSOS - 1` (3 999 no capim) e estourariam os 300.
+const TICK_CARIMBO: int = 300
 ## Colunas que a varredura de habitat examina antes de desistir de achar o caso: 4 096 sondas ≈ 70 000
 ## consultas ao mundo, e é o preço de a checagem **procurar** o habitat em vez de assumir que ele existe
 ## — assumir é o #44 da família (testemunha-constante).
@@ -298,10 +334,14 @@ func _test_boot_por_cota() -> bool:
 	var mudancas: int = _int_do(VEG_PATH, "MUDANCAS_POR_PASSO")
 	var colunas: int = int(veg.call("grid_w")) * int(veg.call("grid_h"))
 	# O teto é **derivado** das consts lidas: cada amostra lê no máximo duas colunas, a fila de
-	# distúrbio lê no máximo `MUDANCAS_POR_PASSO`, e cada coluna custa o pior do #206. A grandeza é por
-	# **passo**, e a comparação é com a média do passo: conferir o total de duzentos passos contra o
-	# budget de um é o verde pelo motivo errado — a régua passaria com o teto 200× maior.
-	var teto_leituras: int = (amostras * LEITURAS_POR_AMOSTRA + mudancas) * PIOR_LEITURAS_POR_COL
+	# distúrbio lê no máximo `MUDANCAS_POR_PASSO`, e cada coluna custa o pior do #206 **mais** as três
+	# perguntas de vizinho (duas de `VIZINHOS` consultas e uma de `VIZINHOS × JANELA_SOMBRA`, lida por nome
+	# exatamente para o teto encolher junto se a janela de sombra for cortada). A grandeza é por **passo**,
+	# e a comparação é com a média do passo: conferir o total de duzentos passos contra o budget de um é o
+	# verde pelo motivo errado — a régua passaria com o teto 200× maior.
+	var janela: int = _int_do(VEG_PATH, "JANELA_SOMBRA")
+	var pior_col: int = PIOR_LEITURAS_NO_AMBIENTE + VIZINHOS * (2 + maxi(janela, 0))
+	var teto_leituras: int = (amostras * LEITURAS_POR_AMOSTRA + mudancas) * pior_col
 	var leituras: int = int(h["leituras"])
 	var por_passo: float = float(leituras) / float(PASSOS_VIDA)
 	return _check(r.has("varridas") and r.has("postas") and r.has("teto")
@@ -311,8 +351,8 @@ func _test_boot_por_cota() -> bool:
 			"boot planta por cota e nao varre",
 			"varridas=%d postas=%d teto=%d cota_lida=%d | passos=%d leituras=%d por_passo=%.1f " % [
 				varridas, postas, int(r.get("teto", -1)), cota, PASSOS_VIDA, leituras, por_passo]
-			+ "teto_leituras=%d colunas=%d amostras_por_passo=%d" % [
-				teto_leituras, colunas, amostras])
+			+ "teto_leituras=%d colunas=%d amostras_por_passo=%d pior_col=%d (ambiente=%d + %d x (2+%d))" % [
+				teto_leituras, colunas, amostras, pior_col, PIOR_LEITURAS_NO_AMBIENTE, VIZINHOS, janela])
 
 
 ## 4 — aptidão julga a coluna **lida**, não a última visitada. Dois fatos de habitat opostos — uma
@@ -342,7 +382,7 @@ func _test_aptidao_le_o_ambiente() -> bool:
 				int(hb.get("chao_pilar", -1)), int(hb.get("altura_pilar", -1)), delta])
 
 
-## 5 — nenhuma recusa é anônima: os **oito** baldes têm testemunha depois do boot e de duzentos passos,
+## 5 — nenhuma recusa é anônima: os **dez** baldes têm testemunha depois do boot e de duzentos passos,
 ## a conta fecha com a dimensão do vetor e as amostras vazias cabem nas amostradas. Um balde em zero é
 ## o mesmo defeito da testemunha-constante (#44): a régua que passa porque não pode falhar.
 func _test_recusa_nomeia_tudo() -> bool:
@@ -509,6 +549,12 @@ func _test_instancias_tem_teto() -> bool:
 ## 10 — a espécie em zero tem de sair **com a causa nomeada**: a sonda achou `samambaia=0` no boot e
 ## depois de 60 s com `vivas=6220` e não conseguiu dizer por quê, porque o vetor agregava por motivo
 ## sobre as quatro espécies (#205). É a dimensão motivo × espécie que responde.
+##
+## A varredura é das **dez espécies**, não só da samambaia, desde que a tabela passou a onze. O motivo é
+## o mesmo que exige a `ORDEM_APTIDAO` no estado: se a régua assentir apenas para uma planta, as outras
+## nove voltam ao zero silencioso que a ordem combate, e o gate fica verde com seis espécies que nunca
+## existiram (**#44** com o rosto de censo). Cada espécie precisa de censo **> 0** ou de recusa líder
+## **nomeada > 0**, e o `-1` de chave ausente em `stats()` não conta como testemunha de nada.
 func _test_censo_por_especie() -> bool:
 	var h: Dictionary = _campo("vida")
 	if h.is_empty():
@@ -518,23 +564,34 @@ func _test_censo_por_especie() -> bool:
 	var sp_count: int = _int_do(VEG_PATH, "SP_COUNT")
 	var rec_count: int = _int_do(VEG_PATH, "REC_COUNT")
 	var st: Dictionary = veg.call("stats")
-	var samambaia: int = int(st.get("samambaia", -1))
 	# O índice da espécie vem do **estado**, lido por nome: a sonda perguntou pelo zero da samambaia e o
 	# `2` re-digitado aqui continuaria verde se a tabela de espécies fosse reordenada, respondendo então
 	# pela recusa líder de outra planta.
 	var sp_sam: int = _int_do(VEG_PATH, "V_SAMAMBAIA")
-	var lider: Array = veg.call("recusa_lider", sp_sam) if sp_sam >= 0 else []
-	var nome_lider: String = String(lider[0]) if lider.size() == 2 else ""
-	var n_lider: int = int(lider[1]) if lider.size() == 2 else -1
-	# A asserção é **condicional** de propósito: espécie ausente sem causa legível é o vermelho, e
-	# espécie presente continua verde sem precisar de recusa líder.
-	var coerente: bool = samambaia > 0 or (not nome_lider.is_empty() and n_lider > 0)
-	return _check(rec.size() == rec_count * sp_count and coerente and samambaia >= 0,
+	var nomes_ok: bool = sp_count > 1 and _const_size(VEG_PATH, "SP_NOMES") == sp_count
+	var com_testemunha: int = 0
+	var sem_testemunha: String = ""
+	var prosa: String = ""
+	if nomes_ok:
+		for sp: int in range(1, sp_count):
+			var nome: String = _sp_nome(sp)
+			var n: int = int(st.get(nome, -1))
+			var lider: Array = veg.call("recusa_lider", sp)
+			var motivo: String = String(lider[0]) if lider.size() == 2 else ""
+			var qtd: int = int(lider[1]) if lider.size() == 2 else -1
+			if n > 0 or (n == 0 and not motivo.is_empty() and qtd > 0):
+				com_testemunha += 1
+			else:
+				sem_testemunha += "%s(n=%d,lider=%s=%d) " % [
+					nome, n, motivo if not motivo.is_empty() else "-", qtd]
+			prosa += "%s=%d%s " % [nome, n,
+				("/" + motivo + "=" + str(qtd)) if n == 0 else ""]
+	return _check(rec.size() == rec_count * sp_count and nomes_ok and sp_sam >= 0
+			and int(st.get("samambaia", -1)) >= 0 and com_testemunha == sp_count - 1,
 			"censo por especie tem testemunha",
-			"buckets=%d/%d | capim=%d samambaia=%d junco=%d musso=%d | idx_samambaia=%d lider=%s=%d" % [
-				rec.size(), rec_count * sp_count, int(st.get("capim", -1)), samambaia,
-				int(st.get("junco", -1)), int(st.get("musso", -1)), sp_sam,
-				nome_lider if not nome_lider.is_empty() else "-", n_lider])
+			"buckets=%d/%d especies=%d com_testemunha=%d/%d | idx_samambaia=%d | %s| sem_testemunha=%s" % [
+				rec.size(), rec_count * sp_count, sp_count, com_testemunha, sp_count - 1, sp_sam,
+				prosa, sem_testemunha if not sem_testemunha.is_empty() else "-"])
 
 
 ## 11 — a folha "morrer" nunca correu: 1 200 passos de campo vivo deram as três causas em zero. Esta
@@ -719,12 +776,155 @@ func _test_quadro_de_realocacao_escreve_o_pool_inteiro() -> bool:
 				str(cap_ult), str(des_ult), teto, str(tem_chaves)])
 
 
+## 14 — a idade do boot vem do **tempo do mundo**, no pedido do dono de 2026-12-02: *"dependendo do tempo
+## de mapa ou que o jogo considerar ele ja nascer com x tamnho pra estimar idade dele"*. Três braços, cada
+## um com o defeito que ele recusa:
+##
+## - **carimbo** (`TICK_CARIMBO` = 300 passos de mundo, zero `step`): nenhum pé pode ter idade acima do
+##   tick — é o teto que a emenda do **#259** escreveu em prosa e nenhum número conferia;
+## - **maduro** (`TICK_VELHO` = 10 568, também com zero passo): a idade **acompanha** o tick. Sem este
+##   braço o teto de cima fica verde sob a fórmula do §6 da pauta 33, que dividia o tick pela cadência de
+##   amostragem e dava **62** para 10 568 passos — e 62 cabe abaixo de 300. Verde pelo motivo errado é o
+##   **#44**;
+## - **novo** (o boot do campo `vida`, `tick 0`): o piso é `min(CRESCER_PASSOS[1..])` **lido por nome**, e é
+##   ele que impede um mundo nunca vivido de nascer inteiro em broto — sem adulto não há `_espalhar`, e a
+##   checagem 6 (`semente exige adulto`) voltaria vermelha por causa do carimbo.
+##
+## A conversão idade → estágio não é re-digitada aqui: quem a julga é o estado, e uma segunda implementação
+## em número no runner é o que faria o verde sobreviver a uma mudança de regra. Esta checagem assere as
+## **bordas** do carimbo, lidas coluna a coluna por `age_at()`, com a contagem de vivas ao lado — um campo
+## vazio satisfaz `idade_max <= tick` sem nenhum pé plantado, que é a régua que passa por não poder falhar.
+func _test_idade_carimba_o_tempo_do_mundo() -> bool:
+	var novo: Dictionary = _campo("carimbo")
+	var maduro: Dictionary = _campo("maduro")
+	var vida: Dictionary = _campo("vida")
+	if novo.is_empty() or maduro.is_empty() or vida.is_empty():
+		return _check(false, "idade do boot segue o tempo do mundo",
+			_signature("campo de prova ausente"))
+	var piso: int = _piso_de_crescer()
+	var teto_vida: int = _teto_de_vida()
+	var a: Dictionary = _idade_no_campo(novo["veg"])
+	var b: Dictionary = _idade_no_campo(maduro["veg"])
+	var ba: Dictionary = novo["boot"]
+	var bb: Dictionary = maduro["boot"]
+	var bv: Dictionary = vida["boot"]
+	var minima_nova: int = int(bv.get("idade_minima", -1))
+	# O parâmetro **chegou** ao estado: a chave devolvida é a que foi passada. Sem esta cláusula, um
+	# `_novo_campo` que chamasse `plantar_boot()` sem argumento deixaria os dois braços com tick zero e o
+	# teto de 300 continuaria verde porque nenhuma planta passou dele — a testemunha-constante da régua.
+	var passou: bool = int(ba.get("tick_de_mundo", -1)) == TICK_CARIMBO \
+		and int(bb.get("tick_de_mundo", -1)) == TICK_VELHO
+	var plantou: bool = int(ba.get("postas", -1)) > 0 and int(bb.get("postas", -1)) > 0
+	return _check(piso > 0 and teto_vida > 0 and passou and plantou
+			and int(a["vivas"]) > 0 and int(a["min"]) >= piso and int(a["max"]) <= TICK_CARIMBO
+			and int(b["vivas"]) > 0 and int(b["max"]) >= piso and int(b["max"]) <= teto_vida
+			and minima_nova >= piso,
+		"idade do boot segue o tempo do mundo",
+		"piso_crescer=%d teto_vida=%d | carimbo: tick=%d postas=%d vivas=%d idade=[%d..%d] " % [
+			piso, teto_vida, TICK_CARIMBO, int(ba.get("postas", -1)), int(a["vivas"]),
+			int(a["min"]), int(a["max"])]
+		+ "maduro: tick=%d postas=%d vivas=%d idade=[%d..%d] | novo(tick 0): minima_lida=%d postas=%d" % [
+			TICK_VELHO, int(bb.get("postas", -1)), int(b["vivas"]), int(b["min"]), int(b["max"]),
+			minima_nova, int(bv.get("postas", -1))])
+
+
+## 15 — a **ordem** da aptidão é parte da regra, e o gate não a media. Com a ordem que pousou com a 30 —
+## o `range(V_CAPIM, SP_COUNT)` — o censo saiu `taipa=0 flor_amarela=0 flor_roxa=0` **verde**: a checagem
+## 10 testemunha a recusa líder, e uma espécie esmagada por outra que *também passa* tem recusa líder
+## **vazia** — ela passa. É o **#44** na forma de censo, e o par que o gate não via apareceu escrito nesta
+## linha, correndo contra o `range` do HEAD: `taipa(passa=167 vence=0 comida_por:junco=99 capim=68)`, as
+## três flores todas comidas pelo capim, o cogumelo dividido `capim=1 junco=1 samambaia=5` e
+## `nenufar=3/959`. As 2 543 colunas aptas ao capim contêm inteiras as das três flores, e as 3 307 do
+## junco cobrem os 99 em que a taipa escapa do capim. A sonda da pauta 33, julgando outra ordem, imputava
+## as 167 inteiras ao junco — o mapa desta linha é que decide. A régua é a implicação que faltava, coluna
+## a coluna no mapa inteiro: **quem passa em alguma coluna tem de vencer alguma**. As duas asserções
+## separadas, porque são duas premissas diferentes e um vermelho tem de dizer qual caiu —
+## `especies_com_nicho` é a regra *satisfazível* (o nicho não morreu da tabela), `esmagadas` é a *ordem*.
+## O par `vence/passa` por espécie sai inteiro no log para o vermelho nomear o comedor sem re-correr a
+## sonda.
+func _test_ordem_da_aptidao_da_coluna() -> bool:
+	var h: Dictionary = _campo("vida")
+	if h.is_empty():
+		return _check(false, "ordem da aptidao da coluna propria", _signature("campo de prova ausente"))
+	var veg: Variant = h["veg"]
+	var sp_count: int = _int_do(VEG_PATH, "SP_COUNT")
+	var w: int = int(veg.call("grid_w"))
+	var hh: int = int(veg.call("grid_h"))
+	if sp_count < 2 or w <= 0 or hh <= 0:
+		return _check(false, "ordem da aptidao da coluna propria",
+				_signature("SP_COUNT=%d grid=%dx%d" % [sp_count, w, hh]))
+	var passa: Array = []
+	var vence: Array = []
+	var comido: Array = []
+	for k: int in sp_count:
+		passa.append(0)
+		vence.append(0)
+		comido.append({})
+	var colunas: int = 0
+	var sem_campo: int = 0
+	var t0: int = Time.get_ticks_usec()
+	for z: int in hh:
+		for x: int in w:
+			var s: Dictionary = veg.call("sonda", x, z)
+			if s.is_empty():
+				continue
+			colunas += 1
+			if not s.has("vence"):
+				sem_campo += 1
+				continue
+			var vencedor: String = String(s["vence"])
+			var recusas: Dictionary = s.get("recusas", {})
+			for sp: int in range(1, sp_count):
+				var nome: String = _sp_nome(sp)
+				# Chave ausente é `?`, nunca "": uma espécie fora do `recusas` significaria ordem sem a
+				# espécie, e contá-la como "passa" daria vitória a ela no censo da régua.
+				if String(recusas.get(nome, "?")) != "":
+					continue
+				passa[sp] += 1
+				if vencedor == nome:
+					vence[sp] += 1
+				else:
+					var balde: Dictionary = comido[sp]
+					var quem: String = vencedor if not vencedor.is_empty() else "ninguem"
+					balde[quem] = int(balde.get(quem, 0)) + 1
+	var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
+	var nicho: int = 0
+	var esmagadas: String = ""
+	var prosa: String = ""
+	for sp: int in range(1, sp_count):
+		if int(passa[sp]) > 0:
+			nicho += 1
+		prosa += "%s=%d/%d " % [_sp_nome(sp), int(vence[sp]), int(passa[sp])]
+		if int(passa[sp]) > 0 and int(vence[sp]) == 0:
+			var comida: String = ""
+			var soma: int = 0
+			for quem: String in comido[sp]:
+				comida += "%s=%d " % [quem, int(comido[sp][quem])]
+				soma += int(comido[sp][quem])
+			# `soma` ao lado de `passa` é o que impede a linha de vermelho ser meia: se o laço de
+			# contagem perdesse uma coluna apta, `comida_por` fecharia abaixo do total e o motivo nomeado
+			# pareceria suficiente para um buraco que continua existindo.
+			esmagadas += "%s(passa=%d vence=0 comida_soma=%d comida_por:%s) " % [
+				_sp_nome(sp), int(passa[sp]), soma, comida.strip_edges()]
+	return _check(colunas == w * hh and sem_campo == 0
+			and nicho == sp_count - 1 and esmagadas.is_empty(),
+			"ordem da aptidao da coluna propria",
+			"colunas=%d/%d sem_vence=%d especies_com_nicho=%d/%d esmagadas=%s| ms=%.0f | vence/passa %s" % [
+				colunas, w * hh, sem_campo, nicho, sp_count - 1,
+				esmagadas if not esmagadas.is_empty() else "-", ms, prosa])
+
+
 # ---------------------------------------------------------------------- harness
 
 ## Mundo de prova independente: grid + campo, sem HUD, sem malha de mundo inteiro e sem lobos. A peça
 ## entra por `load` para que a ausência do arquivo derrube apenas a checagem que a exige, nunca a
 ## compilação do runner inteiro.
-func _novo_campo(rotulo: String, boot: bool, passos: int) -> Dictionary:
+##
+## `tick_boot` é o tempo de mundo que o cenário finge ter vivido, passado **por argumento** e nunca escrito
+## à mão no estado: o load do jogo faz a mesma coisa (`main.gd:1242` entrega `d.get("tick", 0)`), e um
+## carimbo montado por atribuição direta de campo criaria estado que nenhum passo seguinte espera. Default
+## **0** = o boot de um mundo novo, que é o que `vida`, `semente`, `velho` e o par reprodutível plantam.
+func _novo_campo(rotulo: String, boot: bool, passos: int, tick_boot: int = 0) -> Dictionary:
 	if _stage == null or not ResourceLoader.exists(VEG_PATH, "GDScript"):
 		return {}
 	var scr: GDScript = load(VEG_PATH)
@@ -749,7 +949,7 @@ func _novo_campo(rotulo: String, boot: bool, passos: int) -> Dictionary:
 	w.block_changed.connect(func(pos: Vector3i, prev: int, now: int) -> void:
 		blog.append([pos, prev, now]))
 	if boot:
-		out["boot"] = veg.call("plantar_boot")
+		out["boot"] = veg.call("plantar_boot", tick_boot)
 	var l0: int = int(veg.call("stats").get("leituras", 0))
 	var t0: int = Time.get_ticks_usec()
 	for k: int in passos:
@@ -782,6 +982,13 @@ func _campo(nome: String) -> Dictionary:
 				out["alvo"] = alvo
 				out["vida"] = vida
 				out["folga"] = periodo * FOLGA_PERIODOS
+	elif nome == "carimbo":
+		# **Zero** passos, e é a premissa da checagem 14: a idade anda por amostra (`_age[i] += desde`
+		# só dentro de `_amostrar`), então qualquer passo do relógio somaria ao carimbo do mundo e a
+		# régua do teto passaria a julgar a cadência de sorteio em vez do tick.
+		out = _novo_campo("carimbo", true, 0, TICK_CARIMBO)
+	elif nome == "maduro":
+		out = _novo_campo("maduro", true, 0, TICK_VELHO)
 	_campos[nome] = out
 	return out
 
@@ -790,15 +997,56 @@ func _campo(nome: String) -> Dictionary:
 ## publicado", e mover a vida de uma espécie sem mover a checagem é exatamente o que faria o verde
 ## sobreviver a uma mudança de escala.
 func _vida_minima() -> int:
-	var v = _mapa(VEG_PATH).get("VIDA_PASSOS", null)
+	return _extremo_do_mapa("VIDA_PASSOS", true)
+
+
+## `min(CRESCER_PASSOS[1..])`, lido por nome: é o **piso** que `_idade_do_boot` garante a toda espécie (o
+## `mini(CRESCER, teto)` da fórmula) e o número que a regra do §6 da pauta 33 violava — 62 abaixo de 140 é
+## o estágio zero para sempre.
+func _piso_de_crescer() -> int:
+	return _extremo_do_mapa("CRESCER_PASSOS", true)
+
+
+## `max(VIDA_PASSOS[1..]) - 1`: acima disto o boot nasceria **já morto**, porque a cláusula de morte em
+## `_amostrar` é `>=` e o `-1` do teto existe justamente por causa dela.
+func _teto_de_vida() -> int:
+	var v: int = _extremo_do_mapa("VIDA_PASSOS", false)
+	return v - 1 if v > 0 else -1
+
+
+func _extremo_do_mapa(nome: String, menor: bool) -> int:
+	var v = _mapa(VEG_PATH).get(nome, null)
 	if not (v is Array) or (v as Array).size() < 2:
 		return -1
 	var melhor: int = -1
 	for k: int in range(1, (v as Array).size()):
 		var n: int = int((v as Array)[k])
-		if n > 0 and (melhor < 0 or n < melhor):
+		if n <= 0:
+			continue
+		if melhor < 0 or (n < melhor if menor else n > melhor):
 			melhor = n
 	return melhor
+
+
+## As três testemunhas de idade de um campo: quantas colunas vivas, a mais jovem e a mais velha, lidas do
+## array por `age_at()` e não de um agregado que o próprio estado inventa. `vivas` acompanha de propósito:
+## um campo vazio satisfaz `idade_max <= tick` sem nenhum pé, e a casa chama isso de régua que passa por
+## não poder falhar (**#44**).
+func _idade_no_campo(veg: Variant) -> Dictionary:
+	var n: int = int(veg.call("grid_w")) * int(veg.call("grid_h"))
+	var nada: int = _nada()
+	var vivas: int = 0
+	var mais_jovem: int = -1
+	var mais_velha: int = -1
+	for i: int in n:
+		if int(veg.call("species_at", i)) > nada:
+			var k: int = int(veg.call("age_at", i))
+			vivas += 1
+			if mais_jovem < 0 or k < mais_jovem:
+				mais_jovem = k
+			if mais_velha < 0 or k > mais_velha:
+				mais_velha = k
+	return {"vivas": vivas, "min": mais_jovem, "max": mais_velha}
 
 
 ## Os três habitats da checagem 4, colhidos numa passada só e memoizados: cada sonda custa uma leitura
