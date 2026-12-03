@@ -1,7 +1,32 @@
 # 31 — Necessidades do lobo e a fauna que fecha a cadeia
 
-Dossiê de **leitura de código**, não de corrida: nenhuma engine rodou aqui, nenhum número publicado
-foi re-medido por este arquivo, e **nenhuma linha de `src/` ou `tests/` foi escrita** (mandato 4 de
+## Recorte implementado em 2026-12-03
+
+A autorização posterior do dono pediu fauna jogável em branch separada, com cadeia
+alimentar, modelos, alimento e cabeças. O recorte em `feat/fauna-cadeia-alimentar-31`
+é capim/samambaia → coelho/cervo → lobo, com estoque finito de carcaça, carne consumível
+e uma cabeça por abate do jogador. A exceção de ordem foi registrada antes do código
+no [status](../melhorias-status.md), sem incorporar as frentes de água, céu ou vegetação modelada.
+
+As peças reais são [AnimalBase](../../src/entities/animal_base.gd),
+[Herbivore](../../src/entities/herbivore.gd), [Fauna](../../src/world/fauna.gd) e
+[AnimalVisual](../../src/rendering/animal_visual.gd). O lobo preserva suas rotinas
+anteriores e ganha a escolha de presa; o controlador novo tem teto de oito herbívoros,
+decisão a cada 0,5 s e persistência aditiva. A procedência dos modelos está em
+[THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md). Os contratos executáveis são
+[fauna_world_test](../../tests/fauna_world_test.gd),
+[fauna_items_test](../../tests/fauna_items_test.gd) e o save/load da
+[suíte](../../tests/smoke_test.gd); os resultados e limites ficam no status.
+
+Energia/social/sono do lobo, fertilização, necrófago, aves, urso, reprodução dos
+herbívoros e escavação de câmaras continuam alvos, não entregas deste recorte.
+Os §§1–10 abaixo são a análise histórica da base `ce29250`, não descrição da árvore
+atual; seus números de linha e afirmações de ausência pertencem àquela revisão.
+
+## Leitura histórica da pauta
+
+Dossiê de **leitura de código**, não de corrida: nenhuma engine rodou naquela leitura, nenhum número publicado
+foi re-medido por ela, e **nenhuma linha de `src/` ou `tests/` foi escrita** (mandato 4 de
 [`AGENTS.md`](../../AGENTS.md)). A folha está na branch `docs/pauta-fauna-31`, aberta da `main` no
 ponto atual — `ce29250`, o fecho do pouso da 29 — e todas as citações `arquivo:linha` foram
 re-derivadas contra **essa** árvore, não contra as folhas que descrevem as pernas antigas.

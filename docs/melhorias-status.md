@@ -9,6 +9,109 @@ de Furos e Fechamento de Gates", que diz *o que falta*; as "Instruções de Trab
 Crescimento", que diz *quanto custa*. Este arquivo tem uma tabela por prompt, na mesma
 ordem.
 
+## Fauna — recorte autorizado em 2026-12-03 (mandato 4: a folha antes da linha)
+
+O dono pediu fauna jogável, no mínimo cadeia alimentar e modelos, alimento e cabeças de
+troféu, em branch separada com entrega na `main`. A branch `feat/fauna-cadeia-alimentar-31`
+abre da `main` `9680fea`, em worktree próprio (`.qoder/worktrees/fauna-31`). Esta é a exceção
+de ordem registrada antes do código: o recorte de 20/31 entra agora; os demais elos da fila não
+estão declarados concluídos. A integração da fauna precede a dos pontos sobrepostos de 32/33,
+que precisarão incorporar a `main` resultante e revalidar os gates deles. Nenhuma linha da
+árvore primária (vegetação 33 e os quatro arquivos da água) foi incorporada ou descartada por
+esta perna.
+
+### O que é recorte e o que fica de fora
+
+Recorte: capim → coelho/cervo → lobo; pastagem pela porta `Vegetation.colher(..., COLHER_SRC_FAUNA)`,
+fuga, ataque com alcance e visada, carcaça com estoque finito; modelos reais licenciados; carne
+consumível e cabeças por espécie. A opção mínima para o troféu é uma cabeça por abate do
+jogador, sem sorteio nem contador oculto: resolve a contradição da pauta 20 entre limiar
+acumulado e teste de cabeça por morte. Predação não recompensa o inventário do jogador.
+Inventário cheio informa o que não coube; a sobra não vira objeto no chão nem sucesso silencioso.
+
+Estado novo pertence ao controlador de fauna (`src/world/fauna.gd`, `RefCounted`), não a um
+segundo simulador de mundo: teto de **8** herbívoros (`RABBIT_CAP 5`, `DEER_CAP 3`), decisão a
+cada **0,5 s**, movimento no passo de física, colheita de até 24 células por animal por decisão.
+A projeção do `TickJournal` mantém o formato (`FORMAT_VERSION` **1**) e passa a receber o roster
+das três espécies via `animals_roster()`; `Channel.COUNT` (**3**) e `GEN_VERSION` ficam intactos.
+`Fauna.state_dict()` é aditivo (`"fauna"` no save) e `valid_state()` recusa estado inválido
+**antes** de regenerar o mundo. Saves anteriores continuam sem herbívoros; load não inventa
+população. Aves, urso, hibernação, social/sono/energia do lobo, fertilização, necrófago,
+reprodução dos herbívoros e escavação de câmaras **não** são entregas deste recorte.
+
+### O que caiu em código, com a corrida que sustenta cada número
+
+Árvore da bateria: `code_sha256=94da2bcf42b6…` (os **onze** braços na mesma mesa de bytes,
+`unchanged=True` em todos, `SCRIPT ERROR` **0** em todos os logs).
+
+| Braço | Rodapé | Veredito |
+| --- | --- | --- |
+| `tests/fauna_items_test.gd` | **88 checagens / 0 falhas / 9/9 etapas / 2,688 s** | exit 0 |
+| `tests/fauna_world_test.gd` | **169 checagens / 0 falhas / 16/16 etapas / 3,125 s** | exit 0 |
+| `tests/audio_test.gd` | **84 / 0 / 9,982 s** | exit 0 |
+| `tests/block_physics_test.gd` | **16 / 0 / 9/9 / 35,768 s** | exit 0 |
+| `tests/water_world_test.gd` | **36 / 0 / 29/29 / 48,201 s** | exit 0 |
+| `tests/vegetation_world_test.gd` | **21 / 0 / 14/14 / 29,242 s** | exit 0 (a `main` anda para **39** no re-rome) |
+| `tests/tick_journal_test.gd` | **128 / 0 / 7/7 / 9,356 s** | exit 0 |
+| `tests/simulation_rng_test.gd` | **27 / 0 / 4,268 s** | exit 0 |
+| `tests/af_bakeoff.gd` A / C | **12 / 0 / 15,274 s** e **12 / 0 / 15,408 s** | exit 0 |
+| `tests/smoke_test.tscn` | **290 / 1 / 72,9 s** e, na mesma janela, **290 / 0 / 79,5 s** | ver o par de régua abaixo |
+| `tests/aether_reactions_test.gd` | **367 / 3 / 83,371 s** | os três nomes são de famílias já fichadas |
+
+As checagens novas mordem a cadeia inteira por transição real, não por campo escrito à mão:
+`sim_step decide e pasta rabbit | rabbit #22 graze hp=12.0/12.0 fome=0.07 decisoes=1 pastos=1`,
+`pasto reduz fome {"antes":0.35,"depois":0.070125}` (coelho) e `{"antes":0.35,"depois":0.15009}`
+(cervo), `lobo vivo tem prioridade sobre pasto`,
+`sim_step escolhe caca de herbivoro | lobo28 adulto hunt_prey hp 42/42 presa alcancavel=1.00 |
+fome de carne=0.88 | seguranca para cacar=1.00`, `sim_step consome porcao finita da carcaca
+{"hunger":0.7075,"eaten":0.25,"remaining":0.75}`, `carcaca esgotada nao recompensa outro
+consumidor {"hunger":0.9503,"eaten":0.0,"remaining":0.0}` e `identidade repetida recusada` com
+os dez motivos de recusa contados um a um (`species/bounds/ground/biome/player_distance/
+player_los/solid/water/occupied/identity`).
+
+Ledro de itens: `MEAT 23`, `WOLF_HEAD 24`, `RABBIT_HEAD 25`, `DEER_HEAD 26` (`COUNT 27`), os
+quatro tiles anexados **ao fim** da fila de pintores do atlas — a ordem do RNG é o #68 da 26, e
+nenhum id em `9…18` foi tocado. Carne não é colocável; cabeça é. Família de passo sem asset novo:
+carne `soft` + `step_dirt`, cabeças `soft` + `step_grass`, o que mantém o censo de 51 `.ogg` da
+perna 08 e a checagem de família órfã do áudio verdes.
+
+### Os vermelhos que esta perna não silenciou
+
+1. **Par de régua da suíte, mesma janela, mesmo código.** A primeira corrida fecha
+   `290 checagens 1 falha 72,9 s` com
+   `[FAIL] espalhamento_nao_estoura_o_passo  perdidos=0 pior passo=25.11 ms (regua 25)`;
+   a segunda, minutos depois e sem nenhuma linha alterada entre elas,
+   `[PASS] … pior passo=22.07 ms`. `perdidos=0` nos dois. É a regra de 2026-12-01 (2) — as
+   réguas de timing desta máquina não se comparam entre janelas — e o teto de 25 ms **não**
+   foi movido por causa disso.
+2. **`dreno_nao_passa_do_teto_com_as_pecas_atomicas | worst_frame_ms=16.68 teto_dreno_ms=37.20
+   budget=8.00 nivel=20.93 scan=6.47 commit=1.80 frames=34/256 janela_hitch=33.30`** — o
+   **#194**: o frame do lote cabe, o teto montado com as peças não. Dono: arrumação da régua.
+3. **`budget_do_oraculo | trips_antes=0 trips_depois=3 narradas=5`** e
+   **`nenhum estouro de subtree no budget | trips_solo=0 trips_matilha=1`** (BT da matilha
+   `soma=98852 pico=588 trips=1`, contra o guard de 400 µs; `passos=1341`, `sim_tick`
+   `total=4 732 812 µs`, `pico=20 859 µs`) — a família **#20**, intermitente, com o roster novo
+   dentro do mesmo passo de 20 Hz. Esta perna não renumera o guard nem o teto.
+
+### Fica escrito como débito, não como feito
+
+- **Pasto comido não sobrevive ao load.** `Vegetation` não tem snapshot e o disco não tem chave
+  `vegetacao`: o load chama `vegetation.clear()` + `plantar_boot()`
+  ([src/main.gd:1313-1314](../../src/main.gd#L1313-L1314)), que replanta **por semente**. Uma
+  coluna colhida pelo herbívoro renasce intacta depois do load. Número que reabre: a perna que
+  der a `Vegetation` um estado serializado (a pauta 30 §6 já o nomeia) — até lá o contrato
+  publicado é "a fauna come o campo vivo da sessão, não o campo do disco".
+- **`Herbivore._edible()` é uma lista fechada de duas espécies** (capim e samambaia) e a `main`
+  do pouso da 33 tem **onze** espécies com pasto ralo de 21,47 % das colunas. Re-derivar no
+  re-rome do merge, por predicado nomeado e com censo impresso por espécie.
+- **Prova de mutante** para as checagens novas do gate da fauna ainda não existe (regra da casa:
+  checagem que não pode falhar é remoção de código adiada).
+- **Observação em janela**: nada desta perna foi visto em GPU real. Sonda com janela para caça
+  autônoma, animação de comer e cabeça colocada é débito, não feito.
+- **A `main` andou depois da base desta branch**, então o número pineado tem de ser re-corrido
+  na árvore resultante (item 5 de "Branches") e re-pinado em clone limpo com `--import` frio
+  (item 6 do ciclo) antes de qualquer publicação.
+
 Referência histórica das medições de golpe: `9c6b722` (furo #6 abaixo).
 Bloco atual: o bioma passou a existir como código. `WorldGen.biome_of(x, z, h)` devolve um de quatro
 identificadores (`FROZEN`, `ARID`, `TEMPERATE`, `WETLAND`) a partir das mesmas duas ruídos e da mesma
