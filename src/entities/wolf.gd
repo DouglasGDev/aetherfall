@@ -1,5 +1,5 @@
 class_name Wolf
-extends Node3D
+extends AnimalBase
 ## Mente local completa (docs/design/04): percepcao via campo de Eter (O(1), sem
 ## raycast por frame) -> utilidade escolhe a acao -> Behavior Tree executa -> memoria
 ## grava o que aconteceu e muda a decisao do proximo encontro.
@@ -166,12 +166,13 @@ const FUR_COLORS: Array[Color] = [
 
 var world: VoxelWorld = null
 var aether: AetherField = null
-var mind: Mind = null
-var body: VoxelBody = VoxelBody.new()
-var identity: int = 0
 var hp: float = MAX_HP
-var alive: bool = true
-var intent: String = "patrol"
+var prey_provider: Callable = Callable()
+var _prey: Herbivore = null
+var _prey_scan: float = 0.0
+var _meal_cd: float = 0.0
+var prey_bites: int = 0
+var carcass_eaten: float = 0.0
 var hunger: float = 0.35
 var home := Vector3.ZERO
 var home_biome: int = WorldGen.Biome.TEMPERATE
@@ -277,7 +278,6 @@ var _dig_accum: float = 0.0
 ## load e o commit (f) que paga).
 var _dig_scent: Vector3i = DIG_NONE
 var _heading: float = 0.0
-var _gait: float = 0.0
 var _wander_cd: float = 0.0
 var _saw_cd: float = 0.0
 var _bite_cd: float = 0.0
@@ -295,8 +295,7 @@ var _cross_target: Vector3 = Vector3.ZERO
 var _cross_intent: String = ""
 var _stagger: float = 0.0
 var _swim_phase: float = 0.0
-var _visual: Node3D = null
-var _legs: Array = []
+var _visual: AnimalVisual = null
 var _fur: StandardMaterial3D = null
 
 
@@ -307,6 +306,7 @@ func setup(p_world: VoxelWorld, p_aether: AetherField, p_player: Player,
 	_player = p_player
 	_sim_clock = p_clock
 	identity = p_identity
+	species = "wolf"
 	home = p_spawn
 	# Uma pergunta por lobo, sem cadencia: o bioma de onde o lobo nasceu ja esta
 	# nos ruidos que geraram aquela coluna, e nao em dado novo do mundo.
@@ -448,10 +448,72 @@ func _build_tree() -> void:
 		BtTree.Condition.new().init("ha rastro", _cond_scent),
 		BtTree.Action.new().init("seguir rastro", _leaf_investigate),
 	])
+	var prey_hunt := BtTree.Sequence.new().with([
+		BtTree.Condition.new().init("intento=hunt_prey", _cond_intent("hunt_prey")),
+		BtTree.Action.new().init("cacar herbivoro", _leaf_prey),
+	])
 	var patrol := BtTree.Action.new().init("patrulhar", _leaf_wander)
 	_guard = BtTree.SubtreeGuard.new().init("mente.lobo",
-		BtTree.Selector.new().with([flee, hunt, sniff, patrol]), 400)
+		BtTree.Selector.new().with([flee, prey_hunt, hunt, sniff, patrol]), 400)
 	_tree = _guard
+
+
+func _sense_prey(dt: float) -> void:
+	_prey_scan = maxf(0.0, _prey_scan - dt)
+	_meal_cd = maxf(0.0, _meal_cd - dt)
+	if _prey_scan > 0.0:
+		return
+	_prey_scan = 0.5
+	_prey = null
+	if not prey_provider.is_valid() or hunger <= 0.6 or phase == Phase.CUB:
+		return
+	var best: float = 24.0
+	for candidate: Herbivore in prey_provider.call():
+		if candidate.finished():
+			continue
+		var distance := center().distance_to(candidate.center())
+		if distance < best and world.line_of_sight(center(), candidate.center()):
+			best = distance
+			_prey = candidate
+
+
+func _prey_available() -> bool:
+	return is_instance_valid(_prey) and not _prey.finished() and hunger > 0.6 \
+		and phase != Phase.CUB and center().distance_to(_prey.center()) < 24.0
+
+
+func _leaf_prey(_ctx: Dictionary) -> bool:
+	if not _prey_available():
+		return false
+	var distance := center().distance_to(_prey.center())
+	_move_target = _prey.body.feet_pos
+	_speed = SPEED_WALK * 0.55 if distance > 8.0 and _prey.alive else SPEED_RUN
+	_reaction = "espreitando presa" if distance > 8.0 else "perseguindo presa"
+	if distance > BITE_RANGE:
+		return true
+	_speed = 0.0
+	if not world.line_of_sight(center(), _prey.center()):
+		return true
+	if not _prey.alive:
+		_reaction = "comendo carcaca"
+		if _meal_cd <= 0.0:
+			var eaten := _prey.consume_carcass(0.25)
+			if eaten > 0.0:
+				hunger = maxf(0.0, hunger - eaten)
+				carcass_eaten += eaten
+				mind.remember(_sim_clock.tick, "fed", _prey.center(), _prey.identity, eaten)
+			_meal_cd = 1.0
+		return true
+	if _bite_cd <= 0.0:
+		_bite_cd = BITE_COOLDOWN
+		_prey.take_damage(bite_damage(), identity + 2, center())
+		prey_bites += 1
+		acted.emit("blood", _prey.center())
+		if not _prey.alive:
+			kills += 1
+			mind.remember(_sim_clock.tick, "win", _prey.center(), _prey.identity, 1.0)
+			mind.bandit_vitoria(intent)
+	return true
 
 
 func _cond_intent(p_intent: String) -> Callable:
@@ -845,6 +907,17 @@ func _build_scorer() -> void:
 			return 0.0 if phase == Phase.CUB else 1.0,
 			0.0, 1.0, ResponseCurve.Type.LINEAR, 1.0, 0.0, 0.0, true)
 
+	var prey_hunt := _scorer.add_option("hunt_prey")
+	prey_hunt.add("presa alcancavel", func(_c: Dictionary) -> float:
+		return 1.0 if _prey_available() else 0.0,
+		0.0, 1.0, ResponseCurve.Type.LINEAR, 1.0, 0.0, 0.0, true)
+	prey_hunt.add("fome de carne", func(_c: Dictionary) -> float: return hunger,
+		0.6, 1.0, ResponseCurve.Type.LINEAR, 1.0, 0.0, 1.8, false)
+	prey_hunt.add("seguranca para cacar", func(_c: Dictionary) -> float: return 1.0 - _fear_level,
+		0.25, 1.0, ResponseCurve.Type.LINEAR, 1.0, 0.0, 1.3, false)
+	prey_hunt.add("sem ameaca imediata", func(_c: Dictionary) -> float: return 1.0 - _threat,
+		0.5, 1.0, ResponseCurve.Type.LINEAR, 1.0, 0.0, 0.0, true)
+
 	var sniff := _scorer.add_option("investigate")
 	sniff.add("rastro no ar", func(_c: Dictionary) -> float: return _scent_strength,
 			0.05, 1.0, ResponseCurve.Type.SATURATING, 2.4, 0.0, 1.6, false)
@@ -917,6 +990,7 @@ func sim_step(elapsed: float, dt: float) -> void:
 		_swim_time = 0.0
 	_read_pack()
 	_sense()
+	_sense_prey(dt)
 	_think(elapsed)
 	if intent != "investigate":
 		_inspect_left = 0.0
@@ -1216,7 +1290,7 @@ func _physics_process(delta: float) -> void:
 	if not alive:
 		_corpse_timer -= delta
 		if _visual:
-			_visual.rotation.z = lerpf(_visual.rotation.z, 1.45, clampf(delta * 6.0, 0.0, 1.0))
+			_visual.animate(0.0, delta, false)
 			if _corpse_timer <= 0.0:
 				_visual.visible = false
 		return
@@ -1272,27 +1346,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _animate(delta: float) -> void:
-	if _visual:
-		_visual.rotation.y = _heading
+	_visual.rotation.y = _heading
+	var speed := Vector3(body.velocity.x, 0.0, body.velocity.z).length()
+	var action := "eat" if intent == "hunt_prey" and is_instance_valid(_prey) \
+		and not _prey.alive and speed < 0.15 else ""
 	if body.in_water:
-		# nado: patas remando em pares e o corpo sobe e desce com a flutuacao,
-		# mesmo parado na agua (o gait de terra depende da velocidade horizontal)
 		_swim_phase += delta * 6.5
-		for i in _legs.size():
-			var swing: float = _swim_phase + (PI if (i == 1 or i == 2) else 0.0)
-			(_legs[i] as Node3D).rotation.x = sin(swing) * 0.38
 		_visual.position.y = sin(_swim_phase * 0.5) * 0.05
-		return
-	_visual.position.y = 0.0
-	var sp := Vector3(body.velocity.x, 0.0, body.velocity.z).length()
-	if sp > 0.2:
-		_gait += delta * (2.6 + sp * 1.5)
-		for i in _legs.size():
-			var swing: float = _gait + (PI if (i == 1 or i == 2) else 0.0)
-			(_legs[i] as Node3D).rotation.x = sin(swing) * minf(0.7, 0.18 + sp * 0.08)
-	elif _visual:
-		for leg in _legs:
-			leg.rotation.x = lerpf(leg.rotation.x, 0.0, clampf(delta * 8.0, 0.0, 1.0))
+		speed = maxf(speed, 1.0)
+		action = ""
+	else:
+		_visual.position.y = 0.0
+	_visual.animate(speed, delta, alive, action)
 
 
 # ------------------------------------------------------------------ combate & memoria
@@ -1300,6 +1365,7 @@ func _animate(delta: float) -> void:
 func take_damage(amount: float, from_actor: int, hit_from: Vector3) -> void:
 	if not alive:
 		return
+	last_attacker = from_actor
 	hp = maxf(hp - amount, 0.0)
 	_threat = 1.0
 	_stagger = STAGGER_TIME
@@ -1390,6 +1456,10 @@ func state_dict() -> Dictionary:
 
 
 func load_state(d: Dictionary) -> void:
+	_prey = null
+	_prey_scan = 0.0
+	_meal_cd = 0.0
+	last_attacker = -1
 	home = Vector3(float(d["home"][0]), float(d["home"][1]), float(d["home"][2]))
 	# O load move o `home` sem reconstruir o visual: sem re-derivar o bioma aqui,
 	# o lobo voltaria com a cor do ponto sorteado nesta sessao e nao do seu lar.
@@ -1449,55 +1519,21 @@ func load_state(d: Dictionary) -> void:
 	_cross_cd = 0.0
 	_cross_intent = ""
 	if _visual:
-		_visual.rotation.z = 0.0
+		_visual.visible = true
+		_visual.position.y = 0.0
+		_visual.animate(0.0, 0.0, true)
 	if not alive:
 		intent = "morto"
 		_speed = 0.0
 		_corpse_timer = CORPSE_SECONDS
 		if _visual:
-			_visual.rotation.z = 1.45
-			_visual.visible = true
+			_visual.animate(0.0, CORPSE_SECONDS, false)
 
-
-# ------------------------------------------------------------------ visual (sem assets binarios)
 
 func _build_visual() -> void:
-	_visual = Node3D.new()
+	_visual = AnimalVisual.new()
 	_visual.name = "Visual"
 	add_child(_visual)
-	_fur = StandardMaterial3D.new()
+	_visual.setup("wolf", DIMS)
+	_fur = _visual.fur_material
 	_fur.albedo_color = FUR_COLORS[home_biome]
-	_fur.roughness = 0.95
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.16, 0.15, 0.14)
-	dark.roughness = 0.95
-	var eye := StandardMaterial3D.new()
-	eye.albedo_color = Color(0.95, 0.72, 0.22)
-	eye.emission_enabled = true
-	eye.emission = Color(0.9, 0.65, 0.2)
-	_box(_visual, Vector3(0.55, 0.44, 1.05), Vector3(0, 0.74, 0.05), _fur)
-	_box(_visual, Vector3(0.36, 0.34, 0.34), Vector3(0, 0.92, -0.62), _fur)
-	_box(_visual, Vector3(0.18, 0.15, 0.24), Vector3(0, 0.84, -0.88), dark)
-	_box(_visual, Vector3(0.10, 0.15, 0.06), Vector3(-0.13, 1.12, -0.60), dark)
-	_box(_visual, Vector3(0.10, 0.15, 0.06), Vector3(0.13, 1.12, -0.60), dark)
-	_box(_visual, Vector3(0.06, 0.06, 0.05), Vector3(-0.11, 0.97, -0.79), eye)
-	_box(_visual, Vector3(0.06, 0.06, 0.05), Vector3(0.11, 0.97, -0.79), eye)
-	_box(_visual, Vector3(0.12, 0.12, 0.50), Vector3(0, 0.88, 0.72), dark)
-	# Perna = pivot no quadril + malha deslocada para baixo: o balanco gira no lugar certo.
-	for p in [Vector3(-0.20, 0.52, -0.34), Vector3(0.20, 0.52, -0.34),
-			Vector3(-0.20, 0.52, 0.42), Vector3(0.20, 0.52, 0.42)]:
-		var pivot := Node3D.new()
-		pivot.position = p
-		_visual.add_child(pivot)
-		_box(pivot, Vector3(0.16, 0.52, 0.16), Vector3(0, -0.26, 0), dark)
-		_legs.append(pivot)
-
-
-func _box(p_parent: Node, size: Vector3, pos: Vector3, mat: Material) -> void:
-	var m := BoxMesh.new()
-	m.size = size
-	m.material = mat
-	var mi := MeshInstance3D.new()
-	mi.mesh = m
-	mi.position = pos
-	p_parent.add_child(mi)
