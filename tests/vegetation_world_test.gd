@@ -30,6 +30,23 @@ const MAIN_SCENE: PackedScene = preload("res://src/main.tscn")
 const VEG_PATH: String = "res://src/world/vegetation.gd"
 const FX_PATH: String = "res://src/rendering/vegetation_fx.gd"
 const WORLD_PATH: String = "res://src/world/voxel_world.gd"
+const MAIN_PATH: String = "res://src/main.gd"
+## A folha que a perna 33 escreveu para a origem dos `.glb`. O caminho é nomeado e não derivado de nada:
+## é ele que a checagem 18 parseia, e um `-1` de documento ausente tem de ser vermelho, não indiferença.
+const DOC_PATH: String = "res://docs/vegetation-provenance.md"
+## Extensões de imagem que **não** podem morar em `assets/vegetation/`: o pacote entra como geometria pura
+## (`texslot=0` em 11/11 medido em `docs/vegetation-provenance.md`), e a linha "nenhuma textura de terceiro
+## existe" continua sendo asserção desta casa, não do catálogo do autor.
+const EXT_TEX: Array[String] = ["png", "jpg", "jpeg", "tga", "webp", "ktx", "bmp"]
+## O piso de triângulos que separa corpo modelado de cruzeta: a flora procedural da 30 desenhava
+## `tri_malha=[6, 8, 4, 2]` por espécie (dossie 33 §9, linha `B sp=1 tri_malha=6` do `v33_base_boot.log`) e
+## a **menor** das dez malhas `.glb` tem 16 (`plant_bushSmall`). Entre 8 e 16 não há caso conhecido, então a
+## régua pega o quad cruzado pelo nome que o dono deu a ele: "caixa verde".
+const TRI_MINIMO_ACIMA_DE_QUAD: int = 16
+## O teto de triângulos do §9 da pauta 33: `Σ teto_por_especie × tri_da_malha` com os dez pools **cheios**.
+## É orçamento digitado de propósito — a checagem 28 confere contra ele o número que o desenhador deriva do
+## nó, e a divergência dos dois é o que avisa que alguém encheu um pool sem mexer na folha.
+const TETO_TRI_PIOR_CASO: int = 500_000
 
 ## O contrato de nomes que este gate exige. A página grava a mesma lista no §7: quem implementar com
 ## outro nome recebe o vermelho **por nome**, não um `call` que aborta o passo.
@@ -85,8 +102,20 @@ const TESTS: Array[StringName] = [
 	&"_test_idade_carimba_o_tempo_do_mundo",
 	&"_test_ordem_da_aptidao_da_coluna",
 	&"_test_nenufar_pisa_o_plano_da_agua",
+	&"_test_assets_estao_no_git",
+	&"_test_proveniencia_bate_por_arquivo",
+	&"_test_malha_vem_de_glb_e_nao_de_quad",
+	&"_test_chao_plantado",
+	&"_test_instancias_tem_teto_por_especie",
+	&"_test_canal_custom_paga_ram",
+	&"_test_tom_vem_de_canal_unico",
+	&"_test_idade_sobrevive_ao_load",
+	&"_test_nasce_com_tamanho_da_idade",
+	&"_test_riparia_exige_portador",
+	&"_test_sombra_do_vizinho_tem_numero",
+	&"_test_tri_de_flora_tem_testemunha",
 ]
-# 5 abertura + 16 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 28 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -115,7 +144,71 @@ const TESTS: Array[StringName] = [
 # água. A checagem julga as duas pontas na mesma varredura: a folha pisa o plano (`water_surface_y`, lido
 # do mundo **pelo runner**, que tem a referência), e o solo pisa o bloco — com `ninfas > 0` e `solos > 0`
 # ao lado para nenhuma das duas passar por campo vazio.
-const EXPECTED_CHECKS: int = 24
+#
+# ————— as doze da pauta 33 (§10), cada uma com o número que a decide e com a mutação que a prova capaz
+#
+# A décima sétima (`assets estao no git`) e a décima oitava (`proveniencia bate por arquivo`) entram juntas
+# porque são as duas metades do pedido do dono — "o mato essas copisas nao ta legal" só se resolve com
+# modelo de verdade, e modelo de verdade só existe se **viajar** no repositório. A 17 julga o gaveteiro
+# contra o git: arquivo sem sidecar `.import` ao lado é carga no disco que nunca chega ao jogo, e arquivo no
+# disco sem linha no git nunca chega ao clone limpo de ninguém. A 18 julga o arquivo contra a folha de
+# origem, byte a byte — é o contrato do som (`docs/audio-provenance.md`) copiado para a flora, e o motivo vale
+# igual aqui: retopologizar o CC0 alheio mataria a conferência de proveniência. As duas na árvore antes da
+# instalação: `glb=0` e `doc=NAO` (o braço que o §10 previa como "roda na árvore antes da instalação: 0/11").
+#
+# A décima nona (`malha vem de glb e nao de quad`) é o que impede o quad cruzado de voltar por dentro do
+# código novo: compara a malha que o **nó** publica (`tri_malha`, `surf_malha`) com a que o runner carrega do
+# `.glb` e conta sozinho. Com o procedural da 30 no lugar os dois lados divergem em contagem e em superfície
+# — `tri_malha=[6, 8, 4, 2]` contra `[36, 76, 32, 16, ...]` — e o piso de 16 triângulos pega a lâmina que o
+# dono chamou de "caixa verde".
+#
+# A vigésima (`chao plantado`) é o **#253** pago em vértice: o glTF chega como `Node3D` com um filho em
+# `origin=(0,-0,05,0)` e o `MultiMesh` só aceita o `Mesh`, então o transform do nó tem de ser assado nos
+# vértices. Duas pontas: o `Δ` entre o mínimo assado e o cru bate com o `origin.y` do nó, e o pé de **cada
+# coluna viva** fica estritamente abaixo da face de topo do bloco — ou do plano da água, para a ninfa. Sem o
+# assado a folha não some: anda 5 cm para o ar, e só a segunda ponta vê isso.
+#
+# A vigésima primeira (`instancias tem teto por especie`) refaz a régua do teto para o gaveteiro de dez. A
+# checagem 9 confere a conta fechada (`instancias == Σ pools ≤ Σ tetos`, `alem_teto=0`) e não pode ver um teto
+# herdado: a 30 tinha `TETO_POR_ESPECIE = 4096` para quatro pools, e dez pools com o mesmo número dariam
+# 40 960 vagas e 2 560 KiB com o censo verde. As cláusulas são `com_4096=0`, `const_velha=ausente` e
+# `soma < colunas`.
+#
+# A vigésima segunda (`canal custom paga RAM`) e a vigésima terceira (`tom vem de canal unico`) são as duas
+# faces do §5: vento e tom custam 16 B por vaga **e** só podem morar em um canal. A 22 deriva o KiB do
+# `instance_count` real do nó contra o par `BYTES_TRANSFORME`/`BYTES_CUSTOM` lido da const — é a régua que
+# pega o **#248** (a folha da 30 publicava 786 KiB para o que são 768) e nomeia o preço do canal (949 com
+# custom contra 711 sem). A 23 lê `use_colors`/`use_custom_data` vaga a vaga **no `MultiMesh`**, pelo runner,
+# e confere o material único: o braço D foi corrido e recusado com `frac_mudou=0,0000`, então os dois canais
+# ligados juntos é o defeito que ela impede (**#252**).
+#
+# A vigésima quarta (`idade sobrevive ao load`) fecha a metade do **#250** que ainda não tinha testemunha: a
+# checagem 14 julga o carimbo do boot, e o caminho do load — `vegetation.clear()` seguido de
+# `vegetation.plantar_boot(int(d.get("tick", 0)))` — não era julgado. A forma é um **par** por motivo
+# medido: `_idade_do_boot` limita pelo tick e nunca o levanta, então correr o load com `plantar_boot(0)` deu
+# `36 checagens 0 falhas` na primeira passada do mutante — o `idade=[150..6995]` é o mesmo com ou sem o
+# disco. Com `TICK_VELHO` de um lado e `TICK_CARIMBO` do outro, `idade_max` difere e o mutante morde. O braço
+# com save de verdade continua débito **#247**.
+#
+# A vigésima quinta (`nasce com tamanho da idade`) é o "ele ja nascer com x tamnho" virado aritmética:
+# `stage_at(i)` bate com `_estagio_da_idade(sp, age_at(i))` coluna a coluna, a tabela de escala do desenhador
+# tem `ESTAGIOS` entradas crescentes terminando em 1,0, e o campo tem de conter plantas **adultas** — um
+# mundo só de brotos satisfaz as duas primeiras sem o "x tamanho" existir.
+#
+# A vigésima sexta (`riparia exige portador`) e a vigésima sétima (`sombra do vizinho tem numero`) são as
+# duas regras novas do estado julgadas pelo **portador**, não pela regra. A 26 pergunta ao mundo
+# (`gen.river_band`, `water_cells_at`, `water_surface_y`) por cada coluna onde taipa, junco e ninfa nasceram,
+# e publica a grade inteira: `banda=1540 lamina1=1471 (dentro=1325 fora=146)` — os 146 são a lagoa que o dono
+# pediu e que este mundo já tem como mar raso, sem `GEN_VERSION` novo. A 27 é o **#251** com as três leituras
+# separadas: `copa_propria=929`, `vizinho_pelo_instrumento_do_dossie=613` e
+# `vizinho_pelo_estado_em_solo_de_capim=281` — o último é o que a cláusula `COPA_OK == 3` consulta, e a
+# igualdade entre qualquer par deles é o defeito que a checagem pega.
+#
+# A vigésima oitava (`tri de flora tem testemunha`) é o **#204** pago para instância: `triangle_count()` do
+# mundo percorre `chunks` e nada mais, então a flora modelada era o único corpo triangulado da cena sem
+# número. A checagem confere a soma que o desenhador publica contra a que o runner refaz a partir do `.glb`,
+# espécie a espécie, e contra o teto do §9, e imprime o `mundo=` do lado cego ao lado do `flora=`.
+const EXPECTED_CHECKS: int = 36
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -197,6 +290,9 @@ var _reprod: Dictionary = {}
 ## Os três habitats que a checagem 4 exige, colhidos numa passada só (uma sonda por coluna). O nome é
 ## diferente do da função que o preenche de propósito: `var` e `func` com a mesma letra não compilam.
 var _habit_colhido: Dictionary = {}
+## Os portadores por coluna (checagens 15, 26 e 27), colhidos numa varredura só de `sonda()`. O nome é
+## separado do da função pelo mesmo motivo do de cima: `var` e `func` com as mesmas letras não compilam.
+var _port_colhido: Dictionary = {}
 ## O corpo de cada script lido, sem as linhas de comentário, uma vez cada. A checagem 16 julga **chamada**
 ## no desenhador, e dois dos scripts que ela abre têm o nome velho escrito de propósito na prosa que explica
 ## o conserto — ler o arquivo cru faria a cláusula vermelha na árvore boa.
@@ -533,10 +629,14 @@ func _test_instancias_tem_teto() -> bool:
 	# A cota é lida como **vetor** desde que os dez pools têm tamanhos diferentes (§9 da pauta 33): um
 	# escalar não responde a pergunta que a checagem faz — *esta* espécie cabe? O cast único sobre
 	# `PackedInt32Array` devolve null (#44 da casa, a régua que passa porque a leitura nunca aconteceu),
-	# por isso a confereência é por `is` e o tamanho contra os pools **antes** de indexar.
-	var tv: Variant = fx.call("tetos")
+	# por isso a confereência é por `is` e o tamanho contra os pools **antes** de indexar. O `has_method`
+	# diante do `call` não é cerimônia: no braço da árvore antes da 33 (`9680fea`, com o `teto_por_especie()`
+	# escalar da 30) o `call` num nome ausente imprimiu `SCRIPT ERROR: Invalid call` e **abortou o passo** —
+	# o censo saiu 33/36 com 27 falhas em 2 testes concluídos, que é exatamente como uma checagem se perde
+	# em silêncio (mandato 1).
+	var tv: Variant = fx.call("tetos") if _has_method_in(fx, "tetos") else null
 	var tetos: PackedInt32Array = tv if tv is PackedInt32Array else PackedInt32Array()
-	var soma_lida: int = int(fx.call("teto_soma"))
+	var soma_lida: int = int(fx.call("teto_soma")) if _has_method_in(fx, "teto_soma") else -1
 	# O número de pools é a decisão **do desenhador** (`ESP_DECEN`), não `SP_COUNT - 1` re-derivado
 	# daqui: se a perna decidir que uma espécie não tem corpo, a checagem tem de contar os pools que
 	# existem e não os que eu supposei.
@@ -735,7 +835,7 @@ func _test_quadro_de_realocacao_escreve_o_pool_inteiro() -> bool:
 	# A capacidade esperada é **por pool** desde os dez corpos da pauta 33: com cotas de 32 a 6 400, um
 	# escalar diria "capacidade errada" em nove dos dez pools de propósito. O `-1` de índice fora do
 	# vetor nunca casa com uma capacidade real, então a régua morde vermelha em vez de ler torto.
-	var tv: Variant = fx.call("tetos")
+	var tv: Variant = fx.call("tetos") if _has_method_in(fx, "tetos") else null
 	var tetos: PackedInt32Array = tv if tv is PackedInt32Array else PackedInt32Array()
 	var d0: Dictionary = fx.call("diagnostics")
 	var tem_chaves: bool = d0.has("capacidade") and d0.has("desenhadas") and d0.has("realocacoes") \
@@ -871,53 +971,21 @@ func _test_idade_carimba_o_tempo_do_mundo() -> bool:
 ## separadas, porque são duas premissas diferentes e um vermelho tem de dizer qual caiu —
 ## `especies_com_nicho` é a regra *satisfazível* (o nicho não morreu da tabela), `esmagadas` é a *ordem*.
 ## O par `vence/passa` por espécie sai inteiro no log para o vermelho nomear o comedor sem re-correr a
-## sonda.
+## sonda. A varredura em si mora em `_portadores()` desde que as checagens 26 e 27 passaram a julgar o mesmo
+## mapa — o número impresso é o da colheita, não o de uma leitura de cache.
 func _test_ordem_da_aptidao_da_coluna() -> bool:
-	var h: Dictionary = _campo("vida")
-	if h.is_empty():
-		return _check(false, "ordem da aptidao da coluna propria", _signature("campo de prova ausente"))
-	var veg: Variant = h["veg"]
-	var sp_count: int = _int_do(VEG_PATH, "SP_COUNT")
-	var w: int = int(veg.call("grid_w"))
-	var hh: int = int(veg.call("grid_h"))
-	if sp_count < 2 or w <= 0 or hh <= 0:
-		return _check(false, "ordem da aptidao da coluna propria",
-				_signature("SP_COUNT=%d grid=%dx%d" % [sp_count, w, hh]))
-	var passa: Array = []
-	var vence: Array = []
-	var comido: Array = []
-	for k: int in sp_count:
-		passa.append(0)
-		vence.append(0)
-		comido.append({})
-	var colunas: int = 0
-	var sem_campo: int = 0
-	var t0: int = Time.get_ticks_usec()
-	for z: int in hh:
-		for x: int in w:
-			var s: Dictionary = veg.call("sonda", x, z)
-			if s.is_empty():
-				continue
-			colunas += 1
-			if not s.has("vence"):
-				sem_campo += 1
-				continue
-			var vencedor: String = String(s["vence"])
-			var recusas: Dictionary = s.get("recusas", {})
-			for sp: int in range(1, sp_count):
-				var nome: String = _sp_nome(sp)
-				# Chave ausente é `?`, nunca "": uma espécie fora do `recusas` significaria ordem sem a
-				# espécie, e contá-la como "passa" daria vitória a ela no censo da régua.
-				if String(recusas.get(nome, "?")) != "":
-					continue
-				passa[sp] += 1
-				if vencedor == nome:
-					vence[sp] += 1
-				else:
-					var balde: Dictionary = comido[sp]
-					var quem: String = vencedor if not vencedor.is_empty() else "ninguem"
-					balde[quem] = int(balde.get(quem, 0)) + 1
-	var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
+	var p: Dictionary = _portadores()
+	if p.is_empty():
+		return _check(false, "ordem da aptidao da coluna propria", _signature("mapa de portadores ausente"))
+	var sp_count: int = int(p["sp_count"])
+	var w: int = int(p["gw"])
+	var hh: int = int(p["gh"])
+	var passa: Array = p["passa"]
+	var vence: Array = p["vence"]
+	var comido: Array = p["comido"]
+	var colunas: int = int(p["colunas"])
+	var sem_campo: int = int(p["sem_vence"])
+	var ms: float = float(p["ms"])
 	var nicho: int = 0
 	var esmagadas: String = ""
 	var prosa: String = ""
@@ -1039,6 +1107,786 @@ func _test_nenufar_pisa_o_plano_da_agua() -> bool:
 				pior if not pior.is_empty() else "-"])
 
 
+# ------------------------------------------------------------ §10 da pauta 33: as doze checagens novas
+
+## 17 — os onze `.glb` têm de estar **no repositório**, não nesta máquina. A queixa do dono (2026-12-02:
+## "o mato essas copisas nao ta legal") só se resolve com modelo importado, e um arquivo que mora fora do git
+## não chega nem ao clone limpo onde a casa pine número, nem ao `Rodar.bat` de quem clonar depois. A régua
+## tem **quatro** dentes e cada um recusa um defeito diferente:
+##
+## - `no_disco > 0` e `usados == no_disco` — não-vacuidade (**#44**) e gaveteiro fechado: um pool apontando
+##   para nome ausente é planta invisível com censo dizendo o contrário (é o `asset_ausente` da checagem 9);
+## - `sem_import == 0` — o sidecar `.import` é o que o engine produz no `--import`, e `.glb` sem sidecar é
+##   carga no disco que **nunca** vira recurso: foi exatamente o **#45** com os PNGs da 23;
+## - `nao_rastreados == 0` — `git ls-files` bate com o disco nos dois tipos de arquivo, então um `.glb`
+##   esquecido fora do commit aparece aqui e não no próximo pouso;
+## - `imagens == 0` — o pacote entra como geometria pura (`texslot=0` em 11/11, medido na folha de
+##   proveniência), e "nenhuma textura de terceiro" deixa de ser afirmação de catálogo para ser contagem.
+##
+## O `gaveteiro_fora=1` impresso ao lado é o `ground_grass`: instalado, medido em 2 tri e **recusado** pelo
+## §5 da pauta porque `ay=0,00` não tem curvatura para o vento morder. Ele fica no disco porque a contagem da
+## folha de proveniência é 11 e rejeitar arquivo sem rejeitar a linha do gate seria uma das duas mentiras.
+func _test_assets_estao_no_git() -> bool:
+	var dir: String = String(_mapa(FX_PATH).get("DIR_ASSET", ""))
+	if dir.is_empty():
+		return _check(false, "assets estao no git", _signature("DIR_ASSET ausente em vegetation_fx.gd"))
+	var nomes := _nomes_do_gaveteiro()
+	if nomes.is_empty():
+		return _check(false, "assets estao no git", _signature("ASSET ausente ou de tipo inesperado"))
+	var usados: int = 0
+	var ausentes: String = ""
+	for nome: String in nomes:
+		if nome.is_empty():
+			continue
+		usados += 1
+		if not FileAccess.file_exists(dir + nome + ".glb"):
+			ausentes += nome + " "
+	var d: DirAccess = DirAccess.open(dir)
+	var no_disco: int = 0
+	var sem_import: int = 0
+	var imagens: int = 0
+	if d != null:
+		d.list_dir_begin()
+		var f: String = d.get_next()
+		while f != "":
+			if f.ends_with(".glb"):
+				no_disco += 1
+				if not FileAccess.file_exists(dir + f + ".import"):
+					sem_import += 1
+			elif EXT_TEX.has(f.get_extension().to_lower()):
+				imagens += 1
+			f = d.get_next()
+		d.list_dir_end()
+	var saida: Array[String] = []
+	var rc: int = _git(PackedStringArray(["ls-files", dir.trim_prefix("res://")]), saida)
+	var rast_glb: int = 0
+	var rast_import: int = 0
+	for l: String in _linhas(saida):
+		if l.ends_with(".glb"):
+			rast_glb += 1
+		elif l.ends_with(".glb.import"):
+			rast_import += 1
+	return _check(no_disco > 0 and usados > 0 and ausentes.is_empty() and sem_import == 0 and imagens == 0
+			and rc == 0 and rast_glb == no_disco and rast_import == no_disco,
+			"assets estao no git",
+			"glb=%d usados=%d/%d sem_import=%d nao_rastreados=%d/%d imagens=%d git_rc=%d pasta=%s \
+gaveteiro_fora=%d ausentes=%s" % [no_disco, usados, no_disco, sem_import, no_disco - rast_glb, no_disco,
+				imagens, rc, "sim" if d != null else "NAO", no_disco - usados,
+				ausentes if not ausentes.is_empty() else "-"])
+
+
+## 18 — a licença só vale se o arquivo for **o arquivo do autor**. A folha
+## [`docs/vegetation-provenance.md`](../docs/vegetation-provenance.md) publica, por `.glb`, os bytes e o
+## SHA-256 do membro dentro do zip da Kenney, e a regra do §3 dela é "cópia byte a byte, sem reexport" —
+## mexer no mesh depois de instalado mudaria o hash e a promessa deixaria de ser conferível. A checagem lê a
+## tabela da folha, re-hashia o disco com o mesmo instrumento (`FileAccess.get_sha256`) e exige as quatro
+## colunas batendo linha a linha, mais o **agregado** que a própria folha publica (`bytes_soma=74916`): o
+## agregado é o dente que impede um arquivo trocado passar porque "a maioria bate".
+##
+## O que ela **não** faz, e está dito na linha em vez de no comentário: o `no_zip=11/11` conta a coluna
+## "vs. membro do zip" da folha, não o zip. O zip de fonte (`C:/tmp/veg/kenney_nature-kit.zip`) é gitignored
+## e é o `_veg33_instala.py` quem o re-hashia — o instrumento da igualdade com o membro existe, é do dono da
+## máquina, e a casa não publica número de corrida que não rodou no clone limpo.
+func _test_proveniencia_bate_por_arquivo() -> bool:
+	var dir: String = String(_mapa(FX_PATH).get("DIR_ASSET", ""))
+	if dir.is_empty():
+		return _check(false, "proveniencia bate por arquivo", _signature("DIR_ASSET ausente"))
+	if not FileAccess.file_exists(DOC_PATH):
+		return _check(false, "proveniencia bate por arquivo", _signature("doc=NAO em %s" % DOC_PATH))
+	var txt: String = FileAccess.get_file_as_string(DOC_PATH)
+	var linhas: int = 0
+	var sha_ok: int = 0
+	var bytes_ok: int = 0
+	var import_ok: int = 0
+	var membro_ok: int = 0
+	var sha_fora: int = 0
+	var bytes_soma: int = 0
+	for l0: String in txt.split("\n", false):
+		var l: String = l0.strip_edges()
+		if not l.begins_with("| `") or not l.contains(".glb`"):
+			continue
+		var cel: PackedStringArray = l.trim_prefix("|").trim_suffix("|").split("|")
+		if cel.size() < 6:
+			continue
+		var arquivo: String = cel[0].strip_edges().trim_prefix("`").trim_suffix("`")
+		if not arquivo.ends_with(".glb"):
+			continue
+		linhas += 1
+		var bytes_doc: int = int(cel[2].strip_edges())
+		var sha_doc: String = cel[3].strip_edges().trim_prefix("`").trim_suffix("`")
+		var caminho: String = dir + arquivo
+		var sha_disco: String = FileAccess.get_sha256(caminho)
+		if not _eh_hex(sha_disco) or not _eh_hex(sha_doc):
+			sha_fora += 1
+		if not sha_disco.is_empty() and sha_disco == sha_doc:
+			sha_ok += 1
+		var f: FileAccess = FileAccess.open(caminho, FileAccess.READ)
+		var bytes_disco: int = f.get_length() if f != null else -1
+		if f != null:
+			f.close()
+		if bytes_disco == bytes_doc and bytes_doc > 0:
+			bytes_ok += 1
+			bytes_soma += bytes_disco
+		if cel[4].strip_edges() == "sim" and FileAccess.file_exists(caminho + ".import"):
+			import_ok += 1
+		if cel[5].strip_edges() == "IGUAL":
+			membro_ok += 1
+	var soma_declara: int = _int_na_folha(txt, "bytes_soma=")
+	return _check(linhas > 0 and sha_fora == 0 and sha_ok == linhas and bytes_ok == linhas
+			and import_ok == linhas and membro_ok == linhas and soma_declara == bytes_soma,
+			"proveniencia bate por arquivo",
+			"linhas=%d sha_iguais=%d/%d bytes_iguais=%d/%d import=%d/%d no_zip=%d/%d sha_fora_do_formato=%d \
+bytes_soma=%d/%d" % [linhas, sha_ok, linhas, bytes_ok, linhas, import_ok, linhas, membro_ok, linhas,
+				sha_fora, soma_declara, bytes_soma])
+
+
+## 19 — a malha é a do pacote, e não uma cruzeta montada em código. O desenhador publica `tri_malha` e
+## `surf_malha` colhidos do recurso carregado; esta checagem **refaz a contagem pelo caminho inverso** — o
+## runner carrega o `.glb`, acha o `MeshInstance3D`, conta os triângulos do array cru — e exige as três
+## igualdades (cru == assado == publicado) espécie a espécie, com o piso do §9 ao lado. É o **#204** na
+## forma de origem: um número de malha que ninguém refaz por fora é o número que a folha escreve.
+##
+## Os dois dentes que nenhuma das igualdades dá:
+## - `tri_min >= 16` pega o quad cruzado pelo tamanho, não pelo nome: as quatro malhas procedurais da 30
+##   tinham `[6, 8, 4, 2]` triângulos (linha `B sp=1 tri_malha=6` do `v33_base_boot.log`) e a **menor** das
+##   dez importadas tem 16 (`plant_bushSmall`, o musso que substituiu o `ground_grass` de 2 tri);
+## - `usados == pools` fecha o gaveteiro: espécie com nome no `ASSET` sem pool, ou pool sem nome, é planta
+##   invisível — o `asset_ausente=0` ao lado é a testemunha de que nenhum dos dois aconteceu nesta corrida.
+func _test_malha_vem_de_glb_e_nao_de_quad() -> bool:
+	if not _session_ok():
+		return _check(false, "malha vem de glb e nao de quad", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	var falta19: String = _faltam_em(fx, ["_malha", "_ache_mesh", "_tri_de", "diagnostics"])
+	if not falta19.is_empty():
+		return _check(false, "malha vem de glb e nao de quad",
+				_signature("desenhador sem: " + falta19))
+	var dir: String = String(_mapa(FX_PATH).get("DIR_ASSET", ""))
+	var nomes := _nomes_do_gaveteiro()
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var d: Dictionary = fx.call("diagnostics")
+	var pub_tri := _vetor_de(d.get("tri_malha", null))
+	var pub_surf := _vetor_de(d.get("surf_malha", null))
+	var pools: int = decen.size()
+	var iguais_tri: int = 0
+	var iguais_surf: int = 0
+	var iguais_pub: int = 0
+	var sem_malha: int = 0
+	var tri_min: int = -1
+	var tri_max: int = -1
+	var tri: String = ""
+	var surf: String = ""
+	for k: int in pools:
+		var sp: int = int(decen[k])
+		var nome: String = nomes[sp] if sp < nomes.size() else ""
+		var cru: Dictionary = _asset_cru(fx, dir, nome)
+		var ass: Mesh = fx.call("_malha", sp)
+		if not bool(cru["ok"]) or ass == null:
+			sem_malha += 1
+			continue
+		var mc: Mesh = cru["mesh"]
+		var t_cru: int = int(fx.call("_tri_de", mc))
+		var t_ass: int = int(fx.call("_tri_de", ass))
+		var s_cru: int = mc.get_surface_count()
+		var s_ass: int = ass.get_surface_count()
+		if t_cru == t_ass:
+			iguais_tri += 1
+		if s_cru == s_ass:
+			iguais_surf += 1
+		if k < pub_tri.size() and k < pub_surf.size() and pub_tri[k] == t_ass and pub_surf[k] == s_ass:
+			iguais_pub += 1
+		tri_min = t_ass if tri_min < 0 else mini(tri_min, t_ass)
+		tri_max = t_ass if tri_max < 0 else maxi(tri_max, t_ass)
+		tri += "%d " % t_ass
+		surf += "%d " % s_ass
+	var usados: int = 0
+	for nome: String in nomes:
+		if not nome.is_empty():
+			usados += 1
+	return _check(pools > 0 and usados == pools and sem_malha == 0 and iguais_tri == pools
+			and iguais_surf == pools and iguais_pub == pools
+			and tri_min >= TRI_MINIMO_ACIMA_DE_QUAD and int(d.get("asset_ausente", -1)) == 0
+			and bool(d.get("cor_de_asset", false)),
+			"malha vem de glb e nao de quad",
+			"pools=%d gaveteiro=%d sem_malha=%d cru==assin(tri)=%d/%d (surf)=%d/%d publicado=%d/%d \
+tri_min=%d tri_max=%d tri_malha=[%s] surf_malha=[%s] cor_de_asset=%s" % [
+				pools, usados, sem_malha, iguais_tri, pools, iguais_surf, pools, iguais_pub, pools,
+				tri_min, tri_max, tri.strip_edges(), surf.strip_edges(), str(bool(d.get("cor_de_asset", false)))])
+
+
+## 20 — o pé da planta **crava** no chão. Cada pacote chega como `Node3D` raiz com um `MeshInstance3D` filho
+## em `origin=(0,-0,05,0)` (**#253**, medido nó a nó em `.tools/_veg33_assets.log`: os dez têm `nos=2
+## meshes=1 trc origin=(0.0000,-0.0500,0.0000)`), o `MultiMesh` só aceita o `Mesh`, e o deslocamento do nó se
+## perderia se o `_assar()` não existisse — a folha não desapareceria, andaria 5 cm para o ar, que é o tipo
+## de defeito que nenhuma régua de contagem vê. Daí os **quatro** dentes:
+##
+## - `bate_assado == pools`: o mínimo assado é o cru **mais** o `origin.y` do nó, lido do próprio pacote
+##   nesta corrida — é a asserção de que o transform foi assado e não chutado;
+## - `cru_na_face == pools`: o cru tem o pé **na** origem do nó (`min >= 0`), e é justamente por isso que a
+##   perda do offset flutua; um asset que já viesse cravado tornaria a cláusula anterior indiferente, e a
+##   checagem diria isso em vez de passar muda;
+## - `assin_cravado == pools`: depois do assado o mínimo é estritamente negativo;
+## - `em_cima == 0` na coluna viva: o pé **instaciado** (`base_y + escala×min`) fica abaixo da face de topo
+##   do bloco para as nove de solo e abaixo do plano para a ninfa — lido no `world.water_surface_y` que só o
+##   runner tem, porque o desenhador não segura referência ao mundo (**#250**, cláusula "só visual").
+##
+## Headless não lê transform de `MultiMesh` (`.tools/_mm_headless_probe.gd`, `P4 iguais=false
+## origin=(0,0,0)`), então esta é a régua de **geometria + carimbo do estado**, não de pixels: o efeito em
+## pixels é da sonda em janela (§10, braço `vento`).
+func _test_chao_plantado() -> bool:
+	if not _session_ok():
+		return _check(false, "chao plantado", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	var falta20: String = _faltam_em(fx, ["_malha", "_ache_mesh", "_tr_de"])
+	if not falta20.is_empty():
+		return _check(false, "chao plantado", _signature("desenhador sem: " + falta20))
+	var h: Dictionary = _campo("vida")
+	if h.is_empty():
+		return _check(false, "chao plantado", _signature("campo de prova ausente"))
+	var veg: Variant = h["veg"]
+	var w: VoxelWorld = h["world"]
+	var dir: String = String(_mapa(FX_PATH).get("DIR_ASSET", ""))
+	var nomes := _nomes_do_gaveteiro()
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var tinta := _vetor_float_do(FX_PATH, "TINTA")
+	var pools: int = decen.size()
+	if pools <= 0 or tinta.is_empty():
+		return _check(false, "chao plantado", _signature("pools=%d tinta=%d" % [pools, tinta.size()]))
+	var mins: Array = []
+	var bate_assado: int = 0
+	var cru_na_face: int = 0
+	var assin_cravado: int = 0
+	var delta_min: float = 0.0
+	var delta_max: float = 0.0
+	var delta_feito := false
+	for k: int in pools:
+		var sp: int = int(decen[k])
+		var cru: Dictionary = _asset_cru(fx, dir, nomes[sp] if sp < nomes.size() else "")
+		var ass: Mesh = fx.call("_malha", sp)
+		var m_cru: float = float(cru["min"]) if bool(cru["ok"]) else 9e9
+		var m_ass: float = _chao_da_malha(ass)
+		mins.append(m_ass)
+		var dy: float = float(cru["y"])
+		if absf(m_ass - (m_cru + dy)) <= 0.0001:
+			bate_assado += 1
+		if m_cru >= -0.000001:
+			cru_na_face += 1
+		if m_ass < 0.0:
+			assin_cravado += 1
+		var dd: float = m_ass - m_cru
+		if dd < 9e8:
+			delta_min = dd if not delta_feito else minf(delta_min, dd)
+			delta_max = dd if not delta_feito else maxf(delta_max, dd)
+			delta_feito = true
+	var n: int = int(veg.call("grid_w")) * int(veg.call("grid_h"))
+	var nada: int = _nada()
+	var gw: int = int(veg.call("grid_w"))
+	var nenufar: int = _int_do(VEG_PATH, "V_NENUFAR")
+	var vivas: int = 0
+	var em_cima: int = 0
+	var nulos: int = 0
+	var fenda_min: float = 0.0
+	var fenda_max: float = 0.0
+	var fenda_feita := false
+	for i: int in n:
+		var sp: int = int(veg.call("species_at", i))
+		if sp <= nada or sp - 1 >= mins.size():
+			continue
+		vivas += 1
+		var m: float = float(mins[sp - 1])
+		if m >= 9e8:
+			nulos += 1
+			continue
+		var e: float = float(tinta[clampi(int(veg.call("stage_at", i)), 0, tinta.size() - 1)])
+		var x: int = i % gw
+		var z: int = i / gw
+		var alvo: float = float(veg.call("ground_at", i)) + 1.0 if sp != nenufar \
+				else float(w.water_surface_y(x, z))
+		var pe: float = float(veg.call("base_y", i)) + e * m
+		var fenda: float = alvo - pe
+		if pe >= alvo - 0.0005:
+			em_cima += 1
+		fenda_min = fenda if not fenda_feita else minf(fenda_min, fenda)
+		fenda_max = fenda if not fenda_feita else maxf(fenda_max, fenda)
+		fenda_feita = true
+	return _check(vivas > 0 and bate_assado == pools and cru_na_face == pools and assin_cravado == pools
+			and em_cima == 0 and nulos == 0,
+			"chao plantado",
+			"bake_bate=%d/%d (origin do no) cru_na_face=%d/%d assin_cravado=%d/%d delta=[%.4f..%.4f] \
+em_cima=%d vivas=%d nulos=%d fenda=[%.4f..%.4f]" % [
+				bate_assado, pools, cru_na_face, pools, assin_cravado, pools, delta_min, delta_max,
+				em_cima, vivas, nulos, fenda_min, fenda_max])
+
+
+## 21 — dez pools têm **dez tetos**, e o §9 da pauta 33 os derivou de portadores, não do número velho. A
+## checagem 9 já fecha a conta agregada (`instancias == Σ pools ≤ Σ tetos`, `alem_teto=0`) e é exatamente por
+## isso que ela não vê a herança: copiar o `TETO_POR_ESPECIE = 4096` da 30 para os dez pools daria 40 960
+## vagas, 2 560 KiB e censo **verde**. Os dentes daqui são os que a 9 não tem:
+##
+## - `com_4096 == 0` e `const_velha == ausente` — o teto único da 30 sai do arquivo junto com a palavra, e a
+##   checagem lê as duas formas (a const e o valor repetido no vetor);
+## - `soma < colunas` — o §9 promete **menos** instâncias que a 30 (15 184 contra 16 384) porque cada cota é
+##   o censo do predicado que planta aquela espécie, com folga; se alguém encher o gaveteiro de 4096, a
+##   soma passa a ser o teto do mundo e a cláusula cai;
+## - `capacidade == teto` por pool e `instancias <= teto` por pool — a capacidade nasce no teto uma vez
+##   (contrato da 30b) e a população cabe **dentro** dele, espécie a espécie;
+## - `distintos > 1` ao lado do vetor impresso, para o vermelho nomear o pool herdado sem re-correr a sonda.
+func _test_instancias_tem_teto_por_especie() -> bool:
+	if not _session_ok():
+		return _check(false, "instancias tem teto por especie", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	var falta21: String = _faltam_em(fx, ["tetos", "teto_soma", "instances_of", "diagnostics"])
+	if not falta21.is_empty():
+		return _check(false, "instancias tem teto por especie",
+				_signature("desenhador sem: " + falta21))
+	var h: Dictionary = _campo("vida")
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var const_tetos := _vetor_int_do(FX_PATH, "TETOS")
+	var d: Dictionary = fx.call("diagnostics")
+	var pub := _vetor_de(d.get("tetos", null))
+	var cap := _vetor_de(d.get("capacidade", null))
+	var pools: int = decen.size()
+	if pools <= 0 or pub.size() != pools or const_tetos.size() != pools:
+		return _check(false, "instancias tem teto por especie",
+				_signature("pools=%d tetos_no=%d tetos_const=%d" % [pools, pub.size(), const_tetos.size()]))
+	var com_4096: int = 0
+	var soma_const: int = 0
+	var soma_pub: int = 0
+	var distintos: Array = []
+	var prosa: String = ""
+	var nao_cabe: int = 0
+	var cap_fora: int = 0
+	var prosa_teto: String = ""
+	for k: int in pools:
+		var t: int = int(pub[k])
+		com_4096 += 1 if t == 4096 else 0
+		soma_const += int(const_tetos[k]) if k < const_tetos.size() else 0
+		soma_pub += t
+		if not distintos.has(t):
+			distintos.append(t)
+		if int(fx.call("instances_of", k)) > t:
+			nao_cabe += 1
+		if k >= cap.size() or int(cap[k]) != t:
+			cap_fora += 1
+		prosa += "%s=%d/%d " % [_sp_nome(int(decen[k])), int(fx.call("instances_of", k)), t]
+		prosa_teto += "%s=%d " % [_sp_nome(int(decen[k])), t]
+	var soma_no: int = int(fx.call("teto_soma"))
+	var colunas: int = int(h["veg"].call("grid_w")) * int(h["veg"].call("grid_h")) if not h.is_empty() else 0
+	var velha: int = _const_count(FX_PATH, ["TETO_POR_ESPECIE"])
+	var instancias: int = int(d.get("instancias", -1))
+	return _check(soma_pub == soma_const and soma_pub == soma_no and soma_pub < colunas
+			and com_4096 == 0 and velha == 0 and distintos.size() > 1 and nao_cabe == 0 and cap_fora == 0
+			and int(d.get("alem_teto", -1)) == 0 and instancias > 0,
+			"instancias tem teto por especie",
+			"pools=%d tetos=[%s] distintos=%d com_4096=%d const_velha=%d soma=%d/%d/%d colunas=%d \
+cabem=%d/%d capacidade_iguala_teto=%d/%d alem_teto=%d instancias=%d | populacao=%s" % [
+				pools, prosa_teto.strip_edges(), distintos.size(), com_4096, velha, soma_pub, soma_const,
+				soma_no, colunas, pools - nao_cabe, pools, pools - cap_fora, pools,
+				int(d.get("alem_teto", -1)), instancias, prosa.strip_edges()])
+
+
+## 22 — o canal custom **tem preço em RAM e o preço tem nome**. O §5 da pauta escolheu `INSTANCE_CUSTOM`
+## porque o braço D (`set_instance_color`) foi corrido e devolveu `frac_mudou=0,0000` em janela; a escolha
+## custa 16 B por vaga além dos 48 B do transform, e o **#248** é a prova de que um número de RAM digitado à
+## mão envelhece torto (a folha da 30 publicava 786 KiB para `4 × 4096 × 48 B`, que são 768). A régua daqui é
+## a **derivada**: o runner soma `Σ instance_count × (48 + 16)` lido do nó, e o que assere é a igualdade com
+## o `ram_kib` publicado — não o valor de memória, que pertence à folha de orçamento.
+##
+## Os dois números ao lado fazem a frase "o custom paga" ser medida e não adjetivo: `sem_custom` é o mesmo
+## cálculo com `BYTES_TRANSFORME` sozinho (711 KiB com os dez pools) e `preco_custom` é a diferença (238 KiB).
+## Se alguém reescrever a cota sem mexer no comentário do §9, a divergência aparece aqui primeiro.
+func _test_canal_custom_paga_ram() -> bool:
+	if not _session_ok():
+		return _check(false, "canal custom paga RAM", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	if fx == null:
+		return _check(false, "canal custom paga RAM", _signature("desenhador ausente"))
+	var bt: int = _int_do(FX_PATH, "BYTES_TRANSFORME")
+	var bc: int = _int_do(FX_PATH, "BYTES_CUSTOM")
+	var d: Dictionary = fx.call("diagnostics")
+	var cap := _vetor_de(d.get("capacidade", null))
+	var vagas: int = 0
+	for k: int in cap.size():
+		vagas += int(cap[k])
+	if bt <= 0 or bc <= 0 or vagas <= 0:
+		return _check(false, "canal custom paga RAM",
+				_signature("BYTES_TRANSFORME=%d BYTES_CUSTOM=%d vagas=%d" % [bt, bc, vagas]))
+	var ram_no: int = int(d.get("ram_kib", -1))
+	var ram_calc: int = int(float(vagas * (bt + bc)) / 1024.0)
+	var sem_custom: int = int(float(vagas * bt) / 1024.0)
+	var por_vaga: int = int(d.get("bytes_por_vaga", -1))
+	return _check(por_vaga == bt + bc and absi(ram_no - ram_calc) <= 1 and bool(d.get("canal_custom", false))
+			and ram_no > sem_custom,
+			"canal custom paga RAM",
+			"vagas=%d bytes_por_vaga=%d (%d+%d) ram_kib=%d derivado=%d delta=%d sem_custom=%d \
+preco_custom=%d pools=%d" % [vagas, por_vaga, bt, bc, ram_no, ram_calc, ram_no - ram_calc,
+				sem_custom, ram_no - sem_custom, cap.size()])
+
+
+## 23 — **um** canal por instância (**#252**). O desenhador declara `use_colors = false` e
+## `use_custom_data = true` nos dez pools, e o `fragment()` lê `COLOR.rgb` do **atributo da malha** (assado
+## pelo `_assar()` a partir do `albedo_color` do material) e o tom de `INSTANCE_CUSTOM`. Ligados os dois, a
+## cena desenharia uma cor que ninguém pediu sobre a cor do pacote; ligado só o de cor, o vento e o tom
+## morreriam no meio-termo do braço D. A checagem lê os dois flags **vaga a vaga no `MultiMesh`**, pelo
+## runner, e não do `diagnostics()` do nó: a testemunha é o recurso, e o `canal_custom`/`canal_cor_mm`
+## publicado tem de bater com ela (aí sim o `mm_vs_no` fecha o par).
+##
+## Os outros dois dentes são a unidade do material e o programa: `materiais_distintos == 1` é o que impede a
+## cor de voltar a morar em material por espécie, e `shader_le_custom`/`shader_le_cor` conferem que o
+## `vertex()` lê `INSTANCE_CUSTOM` e o `fragment()` lê `COLOR.rgb` — a string do §8 da pauta 23, que é o
+## único `.gdshader` do projeto (a régua de arquivos continua 0).
+func _test_tom_vem_de_canal_unico() -> bool:
+	if not _session_ok():
+		return _check(false, "tom vem de canal unico", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	if fx == null:
+		return _check(false, "tom vem de canal unico", _signature("desenhador ausente"))
+	var mms: Variant = fx.get("_mm")
+	var mmi: Variant = fx.get("_mmi")
+	if not (mms is Array) or not (mmi is Array):
+		return _check(false, "tom vem de canal unico",
+				_signature("_mm/%s em_%s" % [str(mms is Array), str(mmi is Array)]))
+	var pools: int = (mms as Array).size()
+	if pools <= 0:
+		return _check(false, "tom vem de canal unico", _signature("pools=0"))
+	var custom_mm: int = 0
+	var cor_mm: int = 0
+	var shader_ok: int = 0
+	var mats: Array = []
+	for k: int in pools:
+		var mm: Variant = (mms as Array)[k]
+		if mm is MultiMesh:
+			if (mm as MultiMesh).use_custom_data:
+				custom_mm += 1
+			if (mm as MultiMesh).use_colors:
+				cor_mm += 1
+		if k < (mmi as Array).size():
+			var mi: Variant = (mmi as Array)[k]
+			if mi is MultiMeshInstance3D and (mi as MultiMeshInstance3D).material_override is ShaderMaterial:
+				shader_ok += 1
+				var id: int = (mi as MultiMeshInstance3D).material_override.get_instance_id()
+				if not mats.has(id):
+					mats.append(id)
+	var d: Dictionary = fx.call("diagnostics")
+	var sh: Variant = _mapa(FX_PATH).get("_SH_VENTO", null)
+	var txt: String = String(sh) if sh is String else ""
+	var le_custom: bool = txt.contains("INSTANCE_CUSTOM")
+	var le_cor: bool = txt.contains("COLOR.rgb")
+	return _check(pools > 0 and custom_mm == pools and cor_mm == 0 and shader_ok == pools
+			and mats.size() == 1 and bool(d.get("canal_custom", false))
+			and not bool(d.get("canal_cor_mm", true)) and le_custom and le_cor
+			and int(d.get("fases_vento", -1)) > 1 and float(d.get("vento_uniform", -1.0)) > 0.0,
+			"tom vem de canal unico",
+			"pools=%d custom_mm=%d/%d cor_mm=%d/%d materiais_distintos=%d shader_override=%d/%d \
+canal_no=%s/%s shader_le_custom=%s shader_le_cor=%s vento_uniform=%.2f fases_vento=%d" % [
+				pools, custom_mm, pools, cor_mm, pools, mats.size(), shader_ok, pools,
+				str(bool(d.get("canal_custom", false))), str(bool(d.get("canal_cor_mm", true))),
+				str(le_custom), str(le_cor), float(d.get("vento_uniform", -1.0)),
+				int(d.get("fases_vento", -1))])
+
+
+## 24 — a idade tem de sobreviver ao **load** **e** o tempo do disco tem de chegar nela. O carimbo do mundo
+## novo é julgado pela checagem 14 (`carimbo: tick=300 … idade=[180..300]`), e o **#250** continua aberto no
+## outro caminho: o `main.gd` restaura o mundo, `clear()` derruba o campo e **então**
+## `plantar_boot(int(d.get("tick", 0)))` replanta.
+##
+## O par é a checagem, e ele existe por um motivo medido: `_idade_do_boot` **limita** pelo tick e nunca o
+## levanta ([`vegetation.gd:951-955`](../../src/world/vegetation.gd#L951)), e `max(VIDA_PASSOS) - 1` é
+## **6999** — abaixo dos 10 568 passos de `TICK_VELHO`. Correr o load velho com `plantar_boot(0)` é, por
+## aritmética, indistinguível de correr com o tick: o mutante saiu **verde** (`36 checagens 0 falhas`,
+## `.tools/_gate33_mut_loadtick0_velho.log`) e isso é o **#266** com número na mesa. Quem morde o carimbo no
+## load é o lado novo — `TICK_CARIMBO = 300`, teto que oito das dez espécies ultrapassam, devolvendo
+## `idade=[180..300]` contra os `[150..6995]` do velho.
+##
+## Os dentes, então: `ordem=certa` (as duas linhas do `main.gd` lidas no arquivo **cru**, com o tab de código
+## à frente da âncora — a prosa do mesmo arquivo cita os nomes, e buscar no corpo sem comentários daria
+## número de linha errado: a pena do **#28**), `com_idade == vivas` nos dois palcos com `vivas > 0` ao lado
+## (**#44**), `idade_max <= tick` em cada ponta e `par_diferente`. O braço com arquivo de save de verdade
+## continua **#247**:
+## instrumento nenhum desta casa escreve no `SLOT="alpha"` do dono, e dizer "load" sem o disco está escrito
+## aqui em vez de no comentário.
+func _test_idade_sobrevive_ao_load() -> bool:
+	var velho: Dictionary = _campo("load")
+	var jovem: Dictionary = _campo("load_jovem")
+	if velho.is_empty() or jovem.is_empty():
+		return _check(false, "idade sobrevive ao load", _signature("campos de load ausentes"))
+	var va: Variant = velho["veg"]
+	var vb: Variant = jovem["veg"]
+	var falta24: String = _faltam_em(va, ["clear", "plantar_boot", "grid_w"])
+	if not falta24.is_empty():
+		return _check(false, "idade sobrevive ao load", _signature("estado sem: " + falta24))
+	# Os dois dicionários são a forma do `main.gd:1242`, não um inteiro solto: `d.get("tick", 0)` é o que o
+	# disco entrega, e a checagem passa o valor **lido do dicionário** para o replantio. A âncora do corpo é
+	# lida no arquivo cru com o tab de código à frente (`\t\tvegetation.clear()`), porque a prosa do `main.gd`
+	# cita os mesmos nomes — buscar no corpo sem comentários e imprimir a linha contada ali daria um ponteiro
+	# para a linha errada, que é a pena do **#28** com cara de testemunha.
+	var bruto: String = FileAccess.get_file_as_string(MAIN_PATH)
+	var i_clear: int = bruto.find("\t\tvegetation.clear()")
+	var busca: String = "\t\tvegetation.plantar_boot(int(d.get(\"tick\", 0)))"
+	var i_boot: int = bruto.find(busca, i_clear) if i_clear >= 0 else -1
+	var da_velho: Dictionary = {"tick": TICK_VELHO}
+	var da_jovem: Dictionary = {"tick": TICK_CARIMBO}
+	va.call("clear")
+	var ba: Dictionary = va.call("plantar_boot", int(da_velho.get("tick", 0)))
+	vb.call("clear")
+	var bj: Dictionary = vb.call("plantar_boot", int(da_jovem.get("tick", 0)))
+	var a: Dictionary = _idade_no_campo(va)
+	var b: Dictionary = _idade_no_campo(vb)
+	var tick_a: int = int(da_velho.get("tick", -1))
+	var tick_b: int = int(da_jovem.get("tick", -1))
+	return _check(i_clear >= 0 and i_boot > i_clear and tick_a > 0 and tick_b > 0
+			and int(a["vivas"]) > 0 and int(a["com_idade"]) == int(a["vivas"])
+			and int(b["com_idade"]) == int(b["vivas"])
+			and int(a["min"]) >= 1 and int(a["max"]) <= tick_a and int(b["max"]) <= tick_b
+			and int(a["max"]) != int(b["max"]),
+			"idade sobrevive ao load",
+			"load tick=%d: postas=%d vivas=%d com_idade=%d/%d idade=[%d..%d] | load tick=%d: vivas=%d \
+com_idade=%d/%d idade=[%d..%d] par_diferente=%s | main: clear@linha_%d replanta@linha_%d ordem=%s" % [
+				tick_a, int(ba.get("postas", -1)), int(a["vivas"]), int(a["com_idade"]), int(a["vivas"]),
+				int(a["min"]), int(a["max"]), tick_b, int(b["vivas"]), int(b["com_idade"]), int(b["vivas"]),
+				int(b["min"]), int(b["max"]), str(int(a["max"]) != int(b["max"])),
+				_linha_do(bruto, i_clear), _linha_do(bruto, i_boot),
+				str(i_boot > i_clear and i_clear >= 0)])
+
+
+## 25 — "ele ja nascer com x tamnho pra estimar idade dele" (dono, 2026-12-02) tem de ser **aritmética do
+## estado**, não escala chutada no desenhador. A peça é `_estagio_da_idade(sp, idade)`, que é a mesma
+## desigualdade que `_amostrar` usa para subir estágio (`_age >= (st+1)·CRESCER_PASSOS`) resolvida de uma vez
+## — e a metade geométrica é a `TINTA[stage]` do desenhador, que entra no `scaled()` do transform. Daí os
+## **quatro** dentes:
+##
+## - `discrepantes == 0` coluna a coluna, com o estágio lido pela **função do estado** (não reimplementada
+##   aqui: reimplementar é o que faria o verde sobreviver a uma mudança de regra — a pena do **#44**);
+## - `tinta_bate_estagios` e `tinta_crescente_ate_1`: a tabela do desenhador tem `ESTAGIOS` entradas, sobe e
+##   termina em 1,0 — uma escala maior que 1 seria o "exagerado" que ele vetou, e uma tabela de três entradas
+##   para quatro estágios nasceria planta invisível;
+## - `adultos > 0` é a não-vacuidade do "x tamanho": num campo só de brotos as duas cláusulas acima passam
+##   sem que o mundo tenha nunca visto uma planta crescida;
+## - `estagios_lidos` impresso, para o vermelho dizer se o campo inteiro está em 0 (carimbo morto) ou se a
+##   discrepância é de um estágio só (regra divergente).
+func _test_nasce_com_tamanho_da_idade() -> bool:
+	var h: Dictionary = _campo("vida")
+	if h.is_empty():
+		return _check(false, "nasce com tamanho da idade", _signature("campo de prova ausente"))
+	var veg: Variant = h["veg"]
+	if not _has_method_in(veg, "_estagio_da_idade"):
+		return _check(false, "nasce com tamanho da idade", _signature("_estagio_da_idade ausente no estado"))
+	var n: int = int(veg.call("grid_w")) * int(veg.call("grid_h"))
+	var nada: int = _nada()
+	var estagios: int = _int_do(VEG_PATH, "ESTAGIOS")
+	var tinta := _vetor_float_do(FX_PATH, "TINTA")
+	var vivas: int = 0
+	var discrepantes: int = 0
+	var adultos: int = 0
+	var vistos: Array = []
+	for i: int in n:
+		var sp: int = int(veg.call("species_at", i))
+		if sp <= nada:
+			continue
+		vivas += 1
+		var st: int = int(veg.call("stage_at", i))
+		if int(veg.call("_estagio_da_idade", sp, int(veg.call("age_at", i)))) != st:
+			discrepantes += 1
+		if not vistos.has(st):
+			vistos.append(st)
+		if estagios > 0 and st == estagios - 1:
+			adultos += 1
+	var crescente: bool = tinta.size() == estagios and estagios > 0
+	for k: int in range(1, tinta.size()):
+		crescente = crescente and float(tinta[k]) > float(tinta[k - 1])
+	var ate_um: bool = not tinta.is_empty() and absf(float(tinta[tinta.size() - 1]) - 1.0) <= 0.0001
+	return _check(vivas > 0 and discrepantes == 0 and adultos > 0 and crescente and ate_um
+			and vistos.size() >= 2,
+			"nasce com tamanho da idade",
+			"vivas=%d discrepantes=%d adultos=%d estagios_lidos=%d/%d | estado_ESTAGIOS=%d \
+tinta=[%s] tinta_bate_estagios=%s cresce_ate_1=%s" % [
+				vivas, discrepantes, adultos, vistos.size(), maxi(estagios, 0), estagios,
+				_tinta_prosa(tinta), str(tinta.size() == estagios), str(crescente and ate_um)])
+
+
+## 26 — as três espécies ripárias têm de estar **onde o portador diz**, e o portador é do mundo, não da
+## regra. A checagem pergunta a `gen.river_band`, a `water_cells_at` e a `water_surface_y` por cada coluna em
+## que taipa, junco ou ninfa foram plantadas — lidos do mapa de portadores colhido **uma vez** na mesma
+## varredura da checagem 15 (**#206**: julgar uma coluna exige tê-la lido) — e fecha a grade inteira ao lado:
+##
+## - `banda=1540`: a faixa do rio como o gerador a define (§7 da pauta: `CANAL band>=0=1540`), com a taipa e
+##   o junco morando nela ou **encostada** — `encostada` é a mesma pergunta que o estado faz aos quatro
+##   vizinhos, refeita aqui pelo mapa;
+## - `lamina1=1471 (dentro=1325 fora=146)`: os 146 fora da faixa são o mar raso e as poças de banco — a
+##   metade do pedido do dono que **não** exige `GEN_VERSION` novo, e a identidade `1471 == 1325 + 146` é o
+##   que impede a contagem de perder coluna;
+## - `tampadas == 0`: nenhuma ninfa plantada tem o plano de água abaixo da face de topo (**#263**), que é a
+##   cláusula "à vista" do estado conferida pelo lado do mundo;
+## - `plantadas > 0` por espécie, senão as três igualdades são satisfazidas por campo vazio (**#44**).
+func _test_riparia_exige_portador() -> bool:
+	var p: Dictionary = _portadores()
+	if p.is_empty():
+		return _check(false, "riparia exige portador", _signature("mapa de portadores ausente"))
+	var h: Dictionary = _campo("vida")
+	var veg: Variant = h["veg"]
+	var w: VoxelWorld = h["world"]
+	var gw: int = int(veg.call("grid_w"))
+	var n: int = gw * int(veg.call("grid_h"))
+	var taipa: int = _int_do(VEG_PATH, "V_TAIPA")
+	var junco: int = _int_do(VEG_PATH, "V_JUNCO")
+	var nenufar: int = _int_do(VEG_PATH, "V_NENUFAR")
+	var plantadas: Dictionary = {}
+	var fora: Dictionary = {}
+	for sp: int in [taipa, junco, nenufar]:
+		if sp <= 0:
+			return _check(false, "riparia exige portador", _signature("id de especie ausente"))
+		plantadas[_sp_nome(sp)] = 0
+		fora[_sp_nome(sp)] = 0
+	var tampadas: int = 0
+	for i: int in n:
+		var sp: int = int(veg.call("species_at", i))
+		if sp != taipa and sp != junco and sp != nenufar:
+			continue
+		var nome: String = _sp_nome(sp)
+		plantadas[nome] = int(plantadas[nome]) + 1
+		var x: int = i % gw
+		var z: int = i / gw
+		var dentro_banda: bool = int(p["banda"][i]) >= 0
+		if sp == taipa:
+			if not dentro_banda and not _vizinha_no_mapa(p, "banda", x, z, 0):
+				fora[nome] = int(fora[nome]) + 1
+		elif sp == junco:
+			if not dentro_banda and not _vizinha_no_mapa(p, "lamina", x, z, 1):
+				fora[nome] = int(fora[nome]) + 1
+		else:
+			if int(p["lamina"][i]) != 1:
+				fora[nome] = int(fora[nome]) + 1
+			elif float(w.water_surface_y(x, z)) <= float(int(p["chao"][i])) + 1.0:
+				tampadas += 1
+	var n_l1: int = int(p["n_lamina1"])
+	var n_l1_dentro: int = int(p["n_lamina1_dentro"])
+	var n_l1_fora: int = int(p["n_lamina1_fora"])
+	return _check(int(plantadas[_sp_nome(taipa)]) > 0 and int(plantadas[_sp_nome(junco)]) > 0
+			and int(plantadas[_sp_nome(nenufar)]) > 0 and int(p["n_banda"]) > 0 and n_l1 > 0
+			and n_l1 == n_l1_dentro + n_l1_fora and int(fora[_sp_nome(taipa)]) == 0
+			and int(fora[_sp_nome(junco)]) == 0 and int(fora[_sp_nome(nenufar)]) == 0 and tampadas == 0,
+			"riparia exige portador",
+			"plantadas: taipa=%d(junta=%d) junco=%d(junta=%d) nenufar=%d(junta=%d) tampadas=%d | grade: \
+banda=%d lamina1=%d (dentro=%d fora=%d) colunas=%d" % [
+				int(plantadas[_sp_nome(taipa)]), int(fora[_sp_nome(taipa)]),
+				int(plantadas[_sp_nome(junco)]), int(fora[_sp_nome(junco)]),
+				int(plantadas[_sp_nome(nenufar)]), int(fora[_sp_nome(nenufar)]), tampadas,
+				int(p["n_banda"]), n_l1, n_l1_dentro, n_l1_fora, int(p["colunas"])])
+
+
+## 27 — o **#251** tem de continuar sendo **duas perguntas**, e as três leituras de "vizinho" têm de sair
+## separadas. O §7 mediu `COPA=929` colunas com copa na própria coluna contra `SOMBRA_DO_VIZINHO=613` colunas
+## secas de solo de capim com **LEAVES/WOOD no topo do vizinho** — e o `COPA_OK == 3` do cogumelo responde por
+## outra: `_sombra_vizinha` varre `JANELA_SOMBRA` voxéis acima do **próprio** chão e, no mesmo conjunto (seca
+## ∧ `SOLO_OK[V_CAPIM]`), devolve **281**. Os três números estão no log porque a igualdade deles é exatamente
+## o defeito que se quer pegar: se a cláusula passar a ler o pilar próprio, 281 colapsa em 929 e a regra vira
+## duplicata com censo verde — o mesmo formato de buraco que a checagem 15 fechou para a ordem. Os dentes:
+##
+## - `n_copa != n_do_estado` e `n_copa != n_do_instrumento`: as duas perguntas de vizinho ficam **ambas**
+##   longe da pergunta da própria coluna, conferidas na grade inteira e não no censo de espécie (o cogumelo
+##   planta **uma** coluna neste mundo, e uma coluna não julga um predicado);
+## - `caso3 == 1` com o nome impresso: a tabela `COPA_OK` lida do estado tem exatamente uma espécie no caso 3,
+##   e é ela que a cláusula julga — dois casos 3 significaria regra nova sem checagem nova;
+## - `recusa_copa_com_sombra == 0`: nenhuma coluna em que o cogumelo foi recusado por copa **tendo** sombra no
+##   vizinho pelo predicado do estado. É o dente que morde a troca: se a cláusula voltar a ler só `_e_copa`,
+##   as colunas de clareira sombreada caem aqui contadas;
+## - `portador <= teto`: o §9 dá ao cogumelo a cota 640 sobre o portador, então a régua confere que o número
+##   que a cláusula usa continua **dentro** da cota que ele justifica — crescer o portador sem crescer a cota
+##   é o que o `alem_teto` do desenhador nomearia depois de tarde.
+func _test_sombra_do_vizinho_tem_numero() -> bool:
+	var p: Dictionary = _portadores()
+	if p.is_empty():
+		return _check(false, "sombra do vizinho tem numero", _signature("mapa de portadores ausente"))
+	var copa_ok := _vetor_int_do(VEG_PATH, "COPA_OK")
+	var rec_copa: int = _int_do(VEG_PATH, "REC_COPA")
+	var caso3: Array = []
+	for sp: int in copa_ok.size():
+		if int(copa_ok[sp]) == 3:
+			caso3.append(sp)
+	var n_copa: int = int(p["n_copa"])
+	var n_sombra: int = int(p["n_sombra"])
+	var n_sombra_seca: int = int(p["n_sombra_seca_grama"])
+	var n_sombra_capim: int = int(p["n_sombra_solo_capim"])
+	var n_do_estado: int = int(p["n_sombra_topo_do_vizinho"])
+	var n_caso3: int = int(p["n_caso3_passa"])
+	var recusa_com_sombra: int = int(p["n_caso3_recusa_copa_com_sombra"])
+	var cogumelo: int = _int_do(VEG_PATH, "V_COGUMELO")
+	var tetos := _vetor_int_do(FX_PATH, "TETOS")
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var teto_cog: int = -1
+	for k: int in decen.size():
+		if int(decen[k]) == cogumelo and k < tetos.size():
+			teto_cog = int(tetos[k])
+	return _check(n_copa > 0 and n_do_estado > 0 and n_copa != n_do_estado and n_sombra_capim > 0
+			and n_copa != n_sombra_capim and caso3.size() == 1 and recusa_com_sombra == 0
+			and teto_cog > 0 and n_sombra_capim <= teto_cog,
+			"sombra do vizinho tem numero",
+			"copa_propria=%d | vizinho_pelo_instrumento_do_dossie=%d (o 613 do §7) \
+vizinho_pelo_estado_em_solo_de_capim=%d (o que a clausula usa) topo_grama=%d sombra_vizinha_toda=%d | \
+caso3=%d(%s) passa_pelo_caso3=%d recusa_copa_tendo_sombra=%d teto_cogumelo=%d" % [
+				n_copa, n_do_estado, n_sombra_capim, n_sombra_seca, n_sombra, caso3.size(),
+				_sp_nome(int(caso3[0])) if caso3.size() > 0 else "-", n_caso3, recusa_com_sombra,
+				teto_cog])
+
+
+## 28 — a flora modelada deixa de ser o único corpo triangulado da cena **sem número** (**#204**). O
+## `triangle_count()` do mundo percorre `chunks` e nada mais, e `mesh_frame_worst()` nem isso: instância não
+## aparece em lugar nenhum da régua de malha. O desenhador passou a publicar `tri_em_cena` (Σ `tri_malha ×
+## vivos`), `tri_pior_caso` (Σ `tri_malha × teto`) e os dois vetores por pool, e esta checagem é a que confere
+## a publicação **refazendo a conta por fora**: o runner carrega cada `.glb`, conta os triângulos do array e
+## multiplica pela contagem do nó.
+##
+## As quatro cláusulas, e o que cada uma recusa:
+## - `tri_do_asset == pools`: o número publicado é o do pacote, não o de um literal no arquivo — sem esta,
+##   um `tri_malha=[12, 12, ...]` digitado passaria com o `.glb` trocado por outro;
+## - `em_cena == soma_runner`: a agregação exposta bate com a multiplicação refeita, e `> 0` é a
+##   não-vacuidade (**#44**) que a `pop_in` da 30b ensinou a exigir ao lado de todo `== 0`;
+## - `pior_caso == soma_tetos` e `pior_caso <= TETO_TRI_PIOR_CASO`: a cota do §9 existe como orçamento **com
+##   nome nesta folha**, e a igualdade dos dois lados é o que impede o teto de virar adjetivo;
+## - `mundo=` impresso e **não asserido**: é a face medida do #204 — a régua do mundo continua cega a
+##   instância, e o número ao lado é o que diz que a flora não está dentro dela.
+func _test_tri_de_flora_tem_testemunha() -> bool:
+	if not _session_ok():
+		return _check(false, "tri de flora tem testemunha", _signature("sessao ausente"))
+	var fx: Variant = _main.vegetation_fx
+	var falta28: String = _faltam_em(fx, ["_malha", "_tri_de", "instances_of"])
+	if not falta28.is_empty():
+		return _check(false, "tri de flora tem testemunha",
+				_signature("desenhador sem: " + falta28))
+	var d: Dictionary = fx.call("diagnostics")
+	var chaves: Array[String] = ["tri_malha", "surf_malha", "tri_em_cena", "tri_pior_caso"]
+	var faltam: int = chaves.size() - _keys_in(d, chaves)
+	var pub_tri := _vetor_de(d.get("tri_malha", null))
+	var tetos := _vetor_int_do(FX_PATH, "TETOS")
+	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
+	var nomes := _nomes_do_gaveteiro()
+	var dir: String = String(_mapa(FX_PATH).get("DIR_ASSET", ""))
+	var pools: int = decen.size()
+	var iguais_asset: int = 0
+	var soma_cena: int = 0
+	var soma_pior: int = 0
+	for k: int in pools:
+		var sp: int = int(decen[k])
+		var cru: Dictionary = _asset_cru(fx, dir, nomes[sp] if sp < nomes.size() else "")
+		if bool(cru["ok"]) and k < pub_tri.size() \
+				and int(fx.call("_tri_de", cru["mesh"])) == int(pub_tri[k]):
+			iguais_asset += 1
+		if k < pub_tri.size():
+			soma_cena += int(pub_tri[k]) * int(fx.call("instances_of", k))
+			if k < tetos.size():
+				soma_pior += int(pub_tri[k]) * int(tetos[k])
+	var em_cena: int = int(d.get("tri_em_cena", -1))
+	var pior: int = int(d.get("tri_pior_caso", -1))
+	var mundo: int = _world.triangle_count() if _has_method_in(_world, "triangle_count") else -1
+	return _check(pools > 0 and faltam == 0 and iguais_asset == pools and em_cena == soma_cena
+			and em_cena > 0 and pior == soma_pior and pior <= TETO_TRI_PIOR_CASO and em_cena < pior,
+			"tri de flora tem testemunha",
+			"pools=%d chaves_faltando=%d tri_do_asset=%d/%d em_cena=%d/%d pior_caso=%d/%d teto=%d \
+tri_por_planta=%.1f vivas=%d mundo=%d (colhido, nao asserido: triangle_count e cego a instancia)" % [
+				pools, faltam, iguais_asset, pools, em_cena, soma_cena, pior, soma_pior,
+				TETO_TRI_PIOR_CASO, float(em_cena) / float(maxi(int(d.get("instancias", 1)), 1)),
+				int(d.get("instancias", -1)), mundo])
+
+
 # ---------------------------------------------------------------------- harness
 
 ## Mundo de prova independente: grid + campo, sem HUD, sem malha de mundo inteiro e sem lobos. A peça
@@ -1114,6 +1962,16 @@ func _campo(nome: String) -> Dictionary:
 		out = _novo_campo("carimbo", true, 0, TICK_CARIMBO)
 	elif nome == "maduro":
 		out = _novo_campo("maduro", true, 0, TICK_VELHO)
+	elif nome == "load":
+		# O palco da checagem 24 é um campo **novo** (tick 0) porque a checagem corre nele as duas linhas do
+		# load do jogo — `clear()` e `plantar_boot(int(d.get("tick", 0)))` — e um palco já carimbado não
+		# distingue "o carimbo sobreviveu" de "o carimbo nunca saiu do boot".
+		out = _novo_campo("load", true, 0, 0)
+	elif nome == "load_jovem":
+		# A outra ponta do par: mesmo caminho, outro tempo de mundo. `_idade_do_boot` **limita** pelo tick e
+		# nunca o levanta, então um mundo de `tick = 0` já nasce adulto (`idade=[150..6995]`, linha `novo
+		# (tick 0)` da checagem 14) — sem o par não há como ver se o tick do disco chegou na planta.
+		out = _novo_campo("load_jovem", true, 0, 0)
 	_campos[nome] = out
 	return out
 
@@ -1161,17 +2019,20 @@ func _idade_no_campo(veg: Variant) -> Dictionary:
 	var n: int = int(veg.call("grid_w")) * int(veg.call("grid_h"))
 	var nada: int = _nada()
 	var vivas: int = 0
+	var com_idade: int = 0
 	var mais_jovem: int = -1
 	var mais_velha: int = -1
 	for i: int in n:
 		if int(veg.call("species_at", i)) > nada:
 			var k: int = int(veg.call("age_at", i))
 			vivas += 1
+			if k > 0:
+				com_idade += 1
 			if mais_jovem < 0 or k < mais_jovem:
 				mais_jovem = k
 			if mais_velha < 0 or k > mais_velha:
 				mais_velha = k
-	return {"vivas": vivas, "min": mais_jovem, "max": mais_velha}
+	return {"vivas": vivas, "com_idade": com_idade, "min": mais_jovem, "max": mais_velha}
 
 
 ## Os três habitats da checagem 4, colhidos numa passada só e memoizados: cada sonda custa uma leitura
@@ -1221,6 +2082,174 @@ func _habitats() -> Dictionary:
 		"umid_molhada": u_molhada, "umid_seca": u_seca,
 		"chao_pilar": chao_p, "altura_pilar": altura_p}
 	return _habit_colhido
+
+
+## Os portadores por coluna, colhidos **uma vez** e servindo às checagens 15, 26 e 27. É a mesma varredura de
+## `sonda()` que a checagem 15 já pagava sozinha — 16 384 leituras de ambiente, `ms=1431` medido no
+## `_gate33_fx_verde.log` — e três checagens varrerem o banco separadamente seria cobrar o instrumento três
+## vezes pelo mesmo mapa. O `ms` impresso na 15 continua sendo o da colheita real, não o de uma leitura de
+## cache, justamente porque a colheita é memoizada antes da primeira asserção.
+##
+## O que sai por coluna é o que as duas checagens novas julgam **sem** chamar `sonda()` de novo: `banda`
+## (`-2` = nunca sondada, para ausência não virar zero — a pena do **#44** em vetor), `lamina`, `chao`,
+## `solo`, `copa`, `sombra`, `molhada` e as duas testemunhas do caso 3 de `COPA_OK` (passou / recusou por
+## copa). A sonda **não** marca bucket de recusa (folio do estado), então o censo de recusas da checagem 5 não
+## se move com esta colheita — que é o que permite rodá-la 16 384 vezes num passo de teste.
+func _portadores() -> Dictionary:
+	if _port_colhido.has("banda"):
+		return _port_colhido
+	var h: Dictionary = _campo("vida")
+	if h.is_empty():
+		return {}
+	var veg: Variant = h["veg"]
+	var w: VoxelWorld = h["world"]
+	if not _has_method_in(veg, "sonda"):
+		return {}
+	var sp_count: int = _int_do(VEG_PATH, "SP_COUNT")
+	var gw: int = int(veg.call("grid_w"))
+	var gh: int = int(veg.call("grid_h"))
+	if sp_count < 2 or gw <= 0 or gh <= 0:
+		return {}
+	var n: int = gw * gh
+	var passa: Array = []
+	var vence: Array = []
+	var comido: Array = []
+	for k: int in sp_count:
+		passa.append(0)
+		vence.append(0)
+		comido.append({})
+	var banda := PackedInt32Array()
+	var lamina := PackedInt32Array()
+	var chao := PackedInt32Array()
+	var solo := PackedInt32Array()
+	var copa := PackedByteArray()
+	var sombra := PackedByteArray()
+	var molhada := PackedByteArray()
+	var caso3_passa := PackedByteArray()
+	var caso3_copa := PackedByteArray()
+	banda.resize(n)
+	banda.fill(-2)
+	lamina.resize(n)
+	lamina.fill(-1)
+	chao.resize(n)
+	chao.fill(-1)
+	solo.resize(n)
+	solo.fill(-1)
+	copa.resize(n)
+	sombra.resize(n)
+	molhada.resize(n)
+	caso3_passa.resize(n)
+	caso3_copa.resize(n)
+	var caso3: Array = []
+	var copa_ok := _vetor_int_do(VEG_PATH, "COPA_OK")
+	for sp: int in copa_ok.size():
+		if int(copa_ok[sp]) == 3:
+			caso3.append(sp)
+	# O "solo de capim" do §7 da pauta 33 é a **máscara** `SOLO_OK[V_CAPIM]`, não o bloco GRASS: é o
+	# predicado que o estado usa para o capim, lido da tabela. As duas contagens saem no log porque a
+	# diferença entre elas (grama no topo × solo que o capim aceita) é exatamente o que fez o #251 ter dois
+	# números em vez de um.
+	var capim: int = _int_do(VEG_PATH, "V_CAPIM")
+	var solo_ok := _vetor_int_do(VEG_PATH, "SOLO_OK")
+	var mascara_capim: int = int(solo_ok[capim]) if capim >= 0 and capim < solo_ok.size() else 0
+	var rec_copa_nome: String = _motivo_nome(_int_do(VEG_PATH, "REC_COPA"))
+	var colunas: int = 0
+	var sem_campo: int = 0
+	var t0: int = Time.get_ticks_usec()
+	for z: int in gh:
+		for x: int in gw:
+			var i: int = x + z * gw
+			var s: Dictionary = veg.call("sonda", x, z)
+			if s.is_empty():
+				continue
+			colunas += 1
+			banda[i] = int(s.get("banda", -2))
+			lamina[i] = int(s.get("lamina", -1))
+			chao[i] = int(s.get("chao", -1))
+			solo[i] = int(s.get("solo", -1))
+			copa[i] = 1 if bool(s.get("copa", false)) else 0
+			sombra[i] = 1 if bool(s.get("sombra", false)) else 0
+			molhada[i] = 1 if bool(s.get("molhada", false)) else 0
+			if not s.has("vence"):
+				sem_campo += 1
+				continue
+			var vencedor: String = String(s["vence"])
+			var recusas: Dictionary = s.get("recusas", {})
+			for sp: int in range(1, sp_count):
+				var nome: String = _sp_nome(sp)
+				# Chave ausente é `?`, nunca "": uma espécie fora do `recusas` significaria ordem sem a
+				# espécie, e contá-la como "passa" daria vitória a ela no censo da régua.
+				if String(recusas.get(nome, "?")) != "":
+					continue
+				passa[sp] += 1
+				if vencedor == nome:
+					vence[sp] += 1
+				else:
+					var balde: Dictionary = comido[sp]
+					var quem: String = vencedor if not vencedor.is_empty() else "ninguem"
+					balde[quem] = int(balde.get(quem, 0)) + 1
+			for sp3: int in caso3:
+				var r: String = String(recusas.get(_sp_nome(sp3), "?"))
+				if r == "":
+					caso3_passa[i] = 1
+				elif r == rec_copa_nome:
+					caso3_copa[i] = 1
+	var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
+	var n_banda: int = 0
+	var n_l1: int = 0
+	var n_l1_dentro: int = 0
+	var n_l1_fora: int = 0
+	var n_copa: int = 0
+	var n_sombra: int = 0
+	var n_sombra_seca: int = 0
+	var n_sombra_solo_capim: int = 0
+	var n_sombra_topo_vizinho: int = 0
+	var n_caso3_passa: int = 0
+	var n_caso3_recusa_com_sombra: int = 0
+	for i: int in n:
+		if banda[i] >= 0:
+			n_banda += 1
+		if lamina[i] == 1:
+			n_l1 += 1
+			if banda[i] >= 0:
+				n_l1_dentro += 1
+			else:
+				n_l1_fora += 1
+		if copa[i] == 1:
+			n_copa += 1
+		if sombra[i] == 1:
+			n_sombra += 1
+			if molhada[i] == 0 and solo[i] == BlockDefs.Block.GRASS:
+				n_sombra_seca += 1
+		# O par do §7 é contado **fora** do ramo `sombra`: a pergunta do instrumento é "o topo do vizinho é
+		# folha?", e uma coluna pode ter o vizinho-folha sem ter nada na janela de cinco acima do próprio
+		# chão. Contar dentro do ramo daria um subconjunto com a letra do número velho.
+		if molhada[i] == 0 and mascara_capim != 0 and (mascara_capim & (1 << solo[i])) != 0:
+			if sombra[i] == 1:
+				n_sombra_solo_capim += 1
+			var tx: int = i % gw
+			var tz: int = i / gw
+			if _sombra_no_topo_do_vizinho(w, tx, tz):
+				n_sombra_topo_vizinho += 1
+		if caso3_passa[i] == 1:
+			n_caso3_passa += 1
+		if caso3_copa[i] == 1 and sombra[i] == 1:
+			n_caso3_recusa_com_sombra += 1
+	_port_colhido = {
+		"colunas": colunas, "sem_vence": sem_campo, "ms": ms,
+		"passa": passa, "vence": vence, "comido": comido,
+		"banda": banda, "lamina": lamina, "chao": chao, "solo": solo,
+		"copa": copa, "sombra": sombra, "molhada": molhada,
+		"caso3_passa": caso3_passa, "caso3_copa": caso3_copa,
+		"n_banda": n_banda, "n_lamina1": n_l1, "n_lamina1_dentro": n_l1_dentro,
+		"n_lamina1_fora": n_l1_fora, "n_copa": n_copa, "n_sombra": n_sombra,
+		"n_sombra_seca_grama": n_sombra_seca, "n_sombra_solo_capim": n_sombra_solo_capim,
+		"n_sombra_topo_do_vizinho": n_sombra_topo_vizinho,
+		"n_caso3_passa": n_caso3_passa,
+		"n_caso3_recusa_copa_com_sombra": n_caso3_recusa_com_sombra,
+		"gw": gw, "gh": gh, "sp_count": sp_count,
+	}
+	return _port_colhido
 
 
 func _umid_min(sp: int) -> int:
@@ -1366,6 +2395,209 @@ func _nome_do(const_name: String, k: int, sentinela_fmt: String) -> String:
 	return sentinela_fmt % k
 
 
+## Os onze nomes do gaveteiro, lidos do `ASSET` do desenhador **por índice de espécie** — o mesmo índice
+## que o nó usa em `_malha(sp)`. Os dois ramos (packed e `Array`) existem porque `(x as Array)` sobre um
+## `PackedStringArray` devolve null em silêncio: é a testemunha-constante do **#44**, a régua que passa
+## porque a leitura nunca aconteceu.
+func _nomes_do_gaveteiro() -> PackedStringArray:
+	var out := PackedStringArray()
+	var v = _mapa(FX_PATH).get("ASSET", null)
+	if v is PackedStringArray:
+		return v as PackedStringArray
+	if v is Array:
+		for a: Variant in (v as Array):
+			out.append(String(a))
+	return out
+
+
+## Uma constante-array lida como `Array` de int, com os dois ramos de cast pelas mesmas razões de cima. É
+## por ela que o gate lê `TETOS`, `ESP_DECEN` e `COPA_OK` sem assumir o tipo que o arquivo usa hoje.
+func _vetor_int_do(path: String, nome: String) -> Array:
+	return _vetor_de(_mapa(path).get(nome, null))
+
+
+func _vetor_float_do(path: String, nome: String) -> Array:
+	return _vetor_de_float(_mapa(path).get(nome, null))
+
+
+func _vetor_de(v: Variant) -> Array:
+	var out: Array = []
+	if v is Array:
+		for a: Variant in (v as Array):
+			out.append(int(a))
+	elif v is PackedInt32Array:
+		for a: int in (v as PackedInt32Array):
+			out.append(a)
+	return out
+
+
+func _vetor_de_float(v: Variant) -> Array:
+	var out: Array = []
+	if v is Array:
+		for a: Variant in (v as Array):
+			out.append(float(a))
+	elif v is PackedFloat64Array:
+		for a: float in (v as PackedFloat64Array):
+			out.append(a)
+	elif v is PackedFloat32Array:
+		for a: float in (v as PackedFloat32Array):
+			out.append(a)
+	return out
+
+
+## O git dentro do processo, no formato da casa (`-C` na raiz do projeto, stdout capturado). Precedente:
+## `tests/wolf_multiseed_census_test.gd:112` e `tests/hot_budget_test.gd:133`, ambos do elo P0/P1.
+func _git(args: PackedStringArray, saida: Array[String]) -> int:
+	var argv := PackedStringArray(["-C", ProjectSettings.globalize_path("res://")])
+	argv.append_array(args)
+	return OS.execute("git", argv, saida, true)
+
+
+## `OS.execute` entrega o stdout inteiro em **um** elemento com as linhas separadas por `\n` (medido no HOT
+## e repetido na sonda desta perna: `GIT rc=0 elementos=1 linhas=22`), então `saida.size()` não é o número
+## de respostas do comando — é a armadilha que faria a checagem 17 contar 1 arquivo rastreado.
+func _linhas(saida: Array[String]) -> PackedStringArray:
+	var texto: String = ""
+	for s: String in saida:
+		texto += s
+	return texto.split("\n", false)
+
+
+## SHA-256 em formato: 64 hex minúsculas. A cláusula existe porque um arquivo ausente devolve **string
+## vazia**, e uma célula vazia na folha de proveniência também — as duas bateriam entre si e a régua viraria
+## verde por ausência (**#44**).
+func _eh_hex(s: String) -> bool:
+	if s.length() != 64:
+		return false
+	for k: int in s.length():
+		var c: int = s.unicode_at(k)
+		if not ((c >= 48 and c <= 57) or (c >= 97 and c <= 102) or (c >= 65 and c <= 70)):
+			return false
+	return true
+
+
+## O inteiro que segue uma chave no texto da folha (`bytes_soma=74916`), lido em vez de re-digitado: a
+## agregação publicada é conferida contra a soma dos arquivos do disco, e `-1` diz que a folha não publica
+## mais aquele agregado.
+func _int_na_folha(txt: String, chave: String) -> int:
+	var i: int = txt.find(chave)
+	if i < 0:
+		return -1
+	var resto: String = txt.substr(i + chave.length())
+	var num: String = ""
+	for k: int in resto.length():
+		var c: String = resto[k]
+		if c >= "0" and c <= "9":
+			num += c
+		else:
+			break
+	return int(num) if not num.is_empty() else -1
+
+
+## O pacote cru como o import entrega: o `Mesh` do primeiro `MeshInstance3D`, o `origin.y` do nó que o
+## carrega (o **#253**: `origin=(0,-0,05,0)` nos dez) e o vértice mais baixo do array **antes** de qualquer
+## assado. A instância é liberada na saída; o `Mesh` pertence ao cache do `load()`, como no desenhador.
+func _asset_cru(fx: Variant, dir: String, nome: String) -> Dictionary:
+	var out: Dictionary = {"ok": false, "mesh": null, "y": 0.0, "min": 9e9}
+	if dir.is_empty() or nome.is_empty() or not _has_method_in(fx, "_ache_mesh") \
+			or not _has_method_in(fx, "_tr_de"):
+		return out
+	var ps: PackedScene = load(dir + nome + ".glb")
+	if ps == null:
+		return out
+	var no: Node = ps.instantiate()
+	if no == null or not (no is Node3D):
+		if no != null:
+			no.free()
+		return out
+	var raiz: Node3D = no
+	var mi: MeshInstance3D = fx.call("_ache_mesh", raiz)
+	if mi == null or mi.mesh == null:
+		raiz.free()
+		return out
+	var tr: Transform3D = fx.call("_tr_de", mi, raiz)
+	out["ok"] = true
+	out["mesh"] = mi.mesh
+	out["y"] = tr.origin.y
+	out["min"] = _chao_da_malha(mi.mesh)
+	raiz.free()
+	return out
+
+
+## Y do vértice mais baixo de uma malha, somado sobre todas as superfícies. `9e9` = malha ausente, lido como
+## ausência pela checagem 20 (`nulos`), nunca como "o pé está no chão".
+func _chao_da_malha(m: Mesh) -> float:
+	if m == null:
+		return 9e9
+	var melhor: float = 9e9
+	for sf: int in m.get_surface_count():
+		var v: Variant = m.surface_get_arrays(sf)[Mesh.ARRAY_VERTEX]
+		if v is PackedVector3Array:
+			for p: Vector3 in (v as PackedVector3Array):
+				melhor = minf(melhor, p.y)
+	return melhor
+
+
+## A sombra como o **chão do vizinho** a vê: o bloco que está no topo da coluna ao lado é LEAVES/WOOD. É a
+## definição do instrumento `_veg33_carriers.gd` (log `v33_carriers.log`, linha
+## `SOMBRA_DO_VIZINHO (seca, solo do capim, coluna ao lado com LEAVES/WOOD no topo)=613`) e **não** é a
+## pergunta que o estado faz: `_sombra_vizinha` varre `JANELA_SOMBRA` voxéis acima do **próprio** chão. Os
+## dois números saem na checagem 27 porque o §10 promete "929 vs 613" e o que a cláusula `COPA_OK == 3` usa é
+## o do estado — esconder a diferença entre as duas leituras é o **#28** com cara de régua.
+func _sombra_no_topo_do_vizinho(w: VoxelWorld, x: int, z: int) -> bool:
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var a: int = x + d.x
+		var b: int = z + d.y
+		if a < 0 or b < 0 or a >= VoxelConfig.world_size_x() or b >= VoxelConfig.world_size_z():
+			continue
+		var h: int = w.surface_height(a, b)
+		var t: int = w.get_block_xyz(a, h, b)
+		if t == BlockDefs.Block.LEAVES or t == BlockDefs.Block.WOOD:
+			return true
+	return false
+
+
+## A linha de um índice de caracteres dentro de um texto — é assim que a checagem 24 imprime **linhas** do
+## `main.gd` em vez de offsets, para o vermelho apontar para onde olhar no arquivo.
+func _linha_do(txt: String, idx: int) -> int:
+	if idx < 0:
+		return -1
+	var linha: int = 1
+	for k: int in idx:
+		if txt[k] == "\n":
+			linha += 1
+	return linha
+
+
+func _tinta_prosa(tinta: Array) -> String:
+	var out: String = ""
+	for k: int in tinta.size():
+		out += "%.2f" % float(tinta[k])
+		if k < tinta.size() - 1:
+			out += ", "
+	return out
+
+
+## Os quatro vetores do `_VIZ4` do estado, para a pergunta de vizinho refeita no mapa colhido. Copiados com
+## nome próprio de propósito: quem mudar a vizinhança no estado muda a régua aqui **junto**, e a checagem 26
+## imprime a contagem que o portador passou a ter.
+func _vizinha_no_mapa(p: Dictionary, campo: String, x: int, z: int, minimo: int) -> bool:
+	var v: Variant = p.get(campo, null)
+	if not (v is PackedInt32Array):
+		return false
+	var arr: PackedInt32Array = v
+	var gwx: int = int(p.get("gw", 0))
+	var gwh: int = int(p.get("gh", 0))
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var nx: int = x + d.x
+		var nz: int = z + d.y
+		if nx < 0 or nz < 0 or nx >= gwx or nz >= gwh:
+			continue
+		if int(arr[nx + nz * gwx]) >= minimo:
+			return true
+	return false
+
+
 ## A assinatura da ausência: o que falta, e o estado lido de onde a peça deveria estar.
 func _signature(extra: String) -> String:
 	var veg: Variant = _main.vegetation if _session_ok() else null
@@ -1396,6 +2628,19 @@ func _has_method_in(obj: Object, m: String) -> bool:
 	return obj != null and obj.has_method(m)
 
 
+## Os nomes que **faltam** numa peça, listados um a um. A checagem que exige três nomes não pode dizer
+## "os três ausentes" quando a árvore tem um deles: na árvore antes da 33 o desenhador tinha `_malha` (era o
+## quad procedural, [`9680fea:src/rendering/vegetation_fx.gd:399`](../../src/rendering/vegetation_fx.gd)) e
+## não tinha `_ache_mesh` nem `_tri_de`. Uma mensagem conjuntiva afirmaria ausência de uma peça que estava
+## lá — que é o mandato 1 morando dentro do instrumento.
+func _faltam_em(obj: Object, nomes: Array[String]) -> String:
+	var out: String = ""
+	for nome: String in nomes:
+		if obj == null or not obj.has_method(nome):
+			out += nome + " "
+	return out.strip_edges()
+
+
 # ------------------------------------------------------------------ fechamento
 
 func _cleanup() -> bool:
@@ -1415,6 +2660,7 @@ func _cleanup() -> bool:
 	_campos = {}
 	_reprod = {}
 	_habit_colhido = {}
+	_port_colhido = {}
 	_mapas = {}
 	_log = []
 	Input.mouse_mode = _mouse_mode

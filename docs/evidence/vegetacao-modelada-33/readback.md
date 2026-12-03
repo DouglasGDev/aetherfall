@@ -16,7 +16,8 @@ Pedido do dono, 2026-12-02, que abre a perna:
 Este arquivo é a testemunha das **seis corridas** que a
 [`docs/planos/33-vegetacao-modelada-idade-e-vento.md`](../../planos/33-vegetacao-modelada-idade-e-vento.md)
 publica **e das corridas do gate do estado, que o §6 acrescenta, e das duas corridas do desenhador, que o
-§7 acrescenta**. Nada aqui é número de cabeça: cada linha literal abaixo está no arquivo de log do mesmo nome,
+§7 acrescenta, e da bateria de gate que o §8 acrescenta — o verde de 36 checagens, o braço da árvore antes
+da perna e os doze mutantes**. Nada aqui é número de cabeça: cada linha literal abaixo está no arquivo de log do mesmo nome,
 e os instrumentos estão copiados para dentro desta pasta porque `.tools/` é gitignored — é a regra
 que o **#243** deixou, paga antes de precisar dela de novo.
 
@@ -460,6 +461,144 @@ quadro **~2–23 %**, com **6** pools a mais escrevendo transform e custom data 
 da perna é *visual*, e o número que ela cobra é que o custo do corpo modelado caiba no quadro que a 30b
 já tinha aberto.
 
+## 8. O gate das doze: censo 36, o braço da árvore antes da perna e doze mutantes
+
+O §10 da pauta prometia **24 → 36** — mais doze checagens, cada uma com o número que a decide e cada uma
+capaz de falhar pelo motivo certo. Esta seção é as três coisas corridas: o **verde**, o **braço da árvore
+antes da perna** e os **doze mutantes**. A aritmética do censo não mudou de forma: `_test_setup` são
+**5** checagens de abertura, **28** entradas de `TESTS` depois dela julgam uma cada, e `_finish` fecha com
+**3** ⇒ `EXPECTED_CHECKS = 36` ([`tests/vegetation_world_test.gd:211`](../../tests/vegetation_world_test.gd#L211)).
+
+**STAMP da bateria.** Os catorze logs correm serialmente (`_veg33_bateria.sh`, copiado para esta pasta),
+cada um com a própria linha `STAMP gate33` dentro — `head=d2e9332bc`, `src_tree=992201e581bc`,
+`tests_tree=f1e2fc43c359`, `runner_md5=6daaf397e5b9672a2337715b9a70e40d`, `porcelain_src_tests=5`. O
+`porcelain=5` é a sujeira da **outra** frente mais o runner desta perna ainda sem commit naquela janela; os
+três arquivos de `src` sujos (`git diff --name-only HEAD -- src` → `player.gd`, `water_fx.gd`,
+`voxel_world.gd`) não são escritos por esta perna e nenhuma das doze checagens novas chama `set_block`,
+remalha ou lê chunk — a única grandeza de mundo que elas tocam é leitura (`surface_height`,
+`water_cells_at`, `water_surface_y`, `gen.river_band`) e `world.edits` continua `0->0` na linha
+`desenhador nao escreve o mundo` do mesmo log. O relógio da linha é **local** (**#58**); o vínculo é o
+`STAMP`, não a hora. `SCRIPT ERROR` **0** em catorze logs.
+
+### As doze linhas, verbatim do verde
+
+`v33_gate36_verde.log`, rodapé `36 checagens 0 falhas 29/29 testes concluidos 33,425 s`:
+
+```
+OK assets estao no git glb=11 usados=10/11 sem_import=0 nao_rastreados=0/11 imagens=0 git_rc=0 pasta=sim gaveteiro_fora=1 ausentes=-
+OK proveniencia bate por arquivo linhas=11 sha_iguais=11/11 bytes_iguais=11/11 import=11/11 no_zip=11/11 sha_fora_do_formato=0 bytes_soma=74916/74916
+OK malha vem de glb e nao de quad pools=10 gaveteiro=10 sem_malha=0 cru==assin(tri)=10/10 (surf)=10/10 publicado=10/10 tri_min=16 tri_max=276 tri_malha=[36 76 32 16 76 76 76 276 48 52] surf_malha=[1 1 1 1 2 2 2 1 2 2] cor_de_asset=true
+OK chao plantado bake_bate=10/10 (origin do no) cru_na_face=10/10 assin_cravado=10/10 delta=[-0.0500..-0.0500] em_cima=0 vivas=3472 nulos=0 fenda=[0.0225..0.0500]
+OK instancias tem teto por especie pools=10 tetos=[capim=2600 samambaia=32 junco=3400 musso=6400 flor_vermelha=128 flor_amarela=128 flor_roxa=128 taipa=192 cogumelo=640 nenufar=1536] distintos=8 com_4096=0 const_velha=0 soma=15184/15184/15184 colunas=16384 cabem=10/10 capacidade_iguala_teto=10/10 alem_teto=0 instancias=2965
+OK canal custom paga RAM vagas=15184 bytes_por_vaga=64 (48+16) ram_kib=949 derivado=949 delta=0 sem_custom=711 preco_custom=238 pools=10
+OK tom vem de canal unico pools=10 custom_mm=10/10 cor_mm=0/10 materiais_distintos=1 shader_override=10/10 canal_no=true/false shader_le_custom=true shader_le_cor=true vento_uniform=0.45 fases_vento=32
+OK idade sobrevive ao load load tick=10568: postas=2500 vivas=2500 com_idade=2500/2500 idade=[150..6995] | load tick=300: vivas=2500 com_idade=2500/2500 idade=[180..300] par_diferente=true | main: clear@linha_1242 replanta@linha_1243 ordem=true
+OK nasce com tamanho da idade vivas=3472 discrepantes=0 adultos=2375 estagios_lidos=3/3 | estado_ESTAGIOS=3 tinta=[0.45, 0.75, 1.00] tinta_bate_estagios=true cresce_ate_1=true
+OK riparia exige portador plantadas: taipa=21(junta=0) junco=946(junta=0) nenufar=319(junta=0) tampadas=0 | grade: banda=1540 lamina1=1471 (dentro=1325 fora=146) colunas=16384
+OK sombra do vizinho tem numero copa_propria=929 | vizinho_pelo_instrumento_do_dossie=613 (o 613 do §7) vizinho_pelo_estado_em_solo_de_capim=281 (o que a clausula usa) topo_grama=281 sombra_vizinha_toda=1170 | caso3=1(cogumelo) passa_pelo_caso3=7 recusa_copa_tendo_sombra=0 teto_cogumelo=640
+OK tri de flora tem testemunha pools=10 chaves_faltando=0 tri_do_asset=10/10 em_cena=94812/94812 pior_caso=500000/500000 teto=500000 tri_por_planta=32.0 vivas=2965 mundo=219696 (colhido, nao asserido: triangle_count e cego a instancia)
+```
+
+Quatro números da pauta voltam **por corrida** e não por memória, que é o que o §10 pedia na régua final:
+`banda=1540` e `lamina1=1471 (dentro=1325 fora=146)` do §7; `ram_kib=949` e os `971 776 B` do §9;
+`tri_pior_caso=500000`; e o `mundo=219696` — que é o número do pin da 29 **re-medido** nesta árvore pelo
+`triangle_count()` do mundo, batendo com o publicado, o que nenhuma das doze checagens novas precisava mexer.
+
+E a testemunha de que o refatoramento não moveu régua nenhuma: a checagem 15 saiu
+`colunas=16384/16384 sem_vence=0 especies_com_nicho=10/10 esmagadas=-` com
+`vence/passa capim=2326/2543 samambaia=15/20 junco=2184/3307 musso=3748/6303 flor_vermelha=149/149
+flor_amarela=60/60 flor_roxa=8/8 taipa=99/167 cogumelo=5/7 nenufar=956/956` — **byte a byte** a linha do
+`_gate33_fx_verde.log` de 24 checagens, com o `ms` indo de `1431` a `1523`. A checagem agora lê o mapa
+memoizado de `_portadores()` em vez de varrer sozinha, e o par `1431 → 1523` é o preço de o mapa carregar
+junto os cinco vetores por coluna que as checagens 26 e 27 julgam.
+
+### O braço da árvore antes da perna
+
+O §10 previa, para a checagem 1, que o vermelho viesse de "roda na árvore antes da instalação: **0/11**".
+Ele veio, e veio para as doze de uma vez: o worktree desacoplado de `9680fea` (a ponta da `main` antes de
+`bdd2ed5` abrir a 33) tem `assets/vegetation/` **inexistente**, `docs/vegetation-provenance.md`
+**inexistente**, o desenhador da 30 com `TETO_POR_ESPECIE = 4096` e `_malha()` **procedural**, e o estado
+sem `base_y`. Log: `v33_gate36_arvore_antes_da_33.log`, rodapé
+`35 checagens 29 falhas 2/29 testes concluidos 23,500 s`, `SCRIPT ERROR` **0**.
+
+| checagem | a linha do vermelho na árvore de `9680fea` |
+| --- | --- |
+| 17 | `ausencia: DIR_ASSET ausente em vegetation_fx.gd` |
+| 18 | `ausencia: DIR_ASSET ausente` (o doc não é alcançado: a ausência da pasta decide antes) |
+| 19 | `ausencia: desenhador sem: _ache_mesh _tri_de` |
+| 20 | `ausencia: desenhador sem: _ache_mesh _tr_de` |
+| 21 | `ausencia: desenhador sem: tetos teto_soma` |
+| 22 | `ausencia: BYTES_TRANSFORME=-1 BYTES_CUSTOM=-1 vagas=16384` |
+| 23 | `pools=4 custom_mm=0/4 cor_mm=0/4 materiais_distintos=0 shader_override=0/4` (vermelho **por número**, não por ausência: os quatro pools da 30 existiam e pintavam material por espécie) |
+| 24 | `ausencia: campos de load ausentes` (o `_campo("load")` não monta: o estado da 30 não tem `base_y`, e `_novo_campo` recusa contrato incompleto) |
+| 25 | `ausencia: campo de prova ausente` |
+| 26 | `ausencia: mapa de portadores ausente` |
+| 27 | `ausencia: mapa de portadores ausente` |
+| 28 | `ausencia: desenhador sem: _tri_de` |
+
+Duas coisas este braço ensinou e as duas viraram código nesta mesma folha:
+
+1. **`call` sem nome conferido derruba o passo.** A primeira corrida do braço imprimiu
+   `SCRIPT ERROR: Invalid call. Nonexistent function 'tetos'` em duas checagens **velhas** (a 9 e a 13,
+   heranças da 30 que nunca precisaram perguntar porque `tetos()` nasceu com a 33) e o censo caiu para
+   **33/36** com `2/29 testes concluidos` — vinte e sete falhas em que dezenove checagens simplesmente
+   **não existiram**. É o mandato 1 na sua forma medida, e a régua é contar antes de assentar. O conserto são
+   três linhas de `_has_method_in` nos dois `fx.call("tetos")`/`fx.call("teto_soma")` e uma chave nova,
+   `_faltam_em()`, que nomeia **só** os ausentes: a mensagem conjuntiva antiga diria "`_malha` ausente" numa
+   árvore onde `_malha` existia — era o quad procedural, exatamente a peça que esta perna removeu.
+2. **`_malha` existir não é a malha ser do pacote.** Na mesma árvore a checagem 19 não caiu por ausência de
+   `_malha`, e sim por `_ache_mesh`/`_tri_de`: o procedural da 30 **devolve** `ArrayMesh`. Foi isso que obrigou
+   a cláusula `tri_min >= 16` a existir — a única que distingue as dez formas de 36–276 triângulos das quatro
+   de 2–8 sem depender de nenhum nome de função.
+
+### Os doze mutantes
+
+Gerados por `_veg33_mutantes.py` (cópia na pasta): cada mutante é uma cópia do runner com **exatamente uma**
+linha trocada, conferida pelo gerador — `linhas_tocadas=1` nos doze, e o gerador recusa âncora ambígua
+(`MUTANTE … linhas_tocadas=` é a única testemunha de que o arquivo mutants não divergiu do runner). A
+lista fechada está em `v33_gate36_mutantes_gerados.log`. Cada log carrega o próprio `STAMP` e o rodapé;
+**onze** saem com `36 checagens 2 falhas` — a checagem visada e `todos os testes devolveram true`, que é
+consequência dela — e o censo **não** se move, que é a prova de que cada teste emite uma checagem também no
+vermelho.
+
+| mutante | o que a linha trocada finge | a linha FALHA |
+| --- | --- | --- |
+| `byteflip` | um byte do `grass_leafs.glb` invertido no espelho `.tools/veg33mut/` | `sha_iguais=10/11 bytes_iguais=11/11 import=11/11 bytes_soma=74916/74916` |
+| `quad` | a superfície esperada fixada em `1` (a forma da cruzeta) | `cru==assin(tri)=10/10 (surf)=5/10` — as cinco de duas superfícies |
+| `semoffset` | o `origin.y` do nó ignorado no assado | `bake_bate=0/10 (origin do no)` |
+| `teto4096` | os dez pools com o teto herdado da 30 | `tetos=[capim=4096 samambaia=4096 …]`, `distintos=1` |
+| `ramsemcustom` | a RAM derivada sem os 16 B do canal | `ram_kib=949 derivado=711 delta=238` |
+| `coron` | os dois canais de cor ligados (**#252**) | `custom_mm=10/10 cor_mm=10/10` |
+| `loadtick0_jovem` | o load replantando com tick **0** no mundo de 300 passos | `idade=[180..300]` vira `[150..6995]`, `par_diferente=false` |
+| `loadtick0_velho` | o load replantando com tick **0** no mundo de 10 568 passos | **verde** — os `36 checagens 0 falhas`. É o **#266** |
+| `estagio0` | todo estágio lido como broto | `discrepantes=2455` |
+| `ripario` | a ninfa aceita lâmina de **três** células | `nenufar(319 junta=319)` |
+| `sombraunida` | a pergunta do vizinho unificada na própria coluna | `vizinho_pelo_instrumento_do_dossie=929` contra `copa_propria=929` |
+| `trifora` | a contagem do pacote trocada por `+1` | `tri_do_asset=0/10` |
+
+O `byteflip` não toca em arquivo rastreado: o espelho é `.tools/veg33mut/` (gitignored), montado por
+`_veg33_byteflip.py`, que imprime `sha_original=8bc4c0b17c2e64c3 sha_espejo=d64fbb68a362c296 diferentes=True`
+e a expectativa `sha_iguais=10/11 bytes_iguais=11/11 import=11/11` — conferida linha a linha contra o log do
+mutante. Os dois vereditos são a mesma grandeza lida por dois caminhos, que é o que a casa chama de
+testemunha em vez de adjetivo.
+
+### O que o gate das doze **não** prova
+
+- **Shader.** Headless não acorda o `RenderingDevice`: `vento_uniform=0.45`, `shader_le_custom=true` e
+  `shader_le_cor=true` são a **string** do programa e os flags do `MultiMesh`, não um pixel. A cláusula
+  "sem shader não é prova" do §10 continua pertencendo à sonda com janela — `vento_e_tom_em_janela` e
+  `shaders_error_falha_a_sonda` (**#255**) — e ela é o próximo passo desta perna.
+- **Transform.** `chao plantado` julga o vértice mais baixo da **malha** contra o carimbo do estado
+  (`base_y`), não a vaga instanciada: headless não lê `get_instance_transform`
+  (`.tools/_mm_headless_probe.gd`, `P4 iguais=false origin=(0,0,0)`), que é a mesma limitação com que a
+  checagem 13 foi desenhada na 30b.
+- **Disco.** A checagem 24 corre `clear()` + `plantar_boot(tick)` — as duas linhas do `main.gd` — mas o
+  **save** não entra: `SLOT="alpha"` é o arquivo do dono e instrumento nenhum desta casa escreve nele.
+  Débito **#247**, com a `world.edits` do arquivo e a recusa por `GEN_VERSION` sem testemunha de janela.
+- **Portador do load.** `idade=[150..6995]` no lado velho é a mesma caixa que `tick = 0` devolve, e o
+  mutante que finge o tick ignorado ali **passa verde**: quem decide é o lado novo do par (**#266**). Um
+  `TICK_VELHO` abaixo de `max(VIDA_PASSOS) - 1 = 6999` reabre o braço — e o número que o reabre é esse.
+
 ## Furos que estas seis corridas abrem
 
 - **#253** — as duas sondas medem a **mesma** malha e divergem em 0,05 m: `_veg33_load.gd:96` lê
@@ -547,6 +686,27 @@ já tinha aberto.
   na `main`** quando a 33 abriu — é furo da casa com dono, não defeito desta folha; o que ela paga é a
   ficha com o write-set nomeado, porque um leitor que corrige a palavra no documento perde a chave que o
   F3 imprime.
+- **#266** — **o tick do load é invisível para o mundo velho.** `_idade_do_boot`
+  ([`vegetation.gd:951-955`](../../../src/world/vegetation.gd#L951)) faz `teto = min(VIDA_PASSOS[sp] - 1, tick)`
+  — **limita**, nunca levanta — e `max(VIDA_PASSOS) - 1 = 6999` fica abaixo dos `10 568` passos de
+  `TICK_VELHO`. Correr o load com `plantar_boot(0)` nesse palco devolve o **mesmo** `idade=[150..6995]` de
+  correr com o tick: a checagem 24 na primeira forma (`com_idade == vivas`, `max <= tick`) saiu **verde** com
+  o mutante que ignorava o disco — `v33_gate36_mut_loadtick0_velho.log`, `36 checagens 0 falhas`. Medido, não
+  deduzido, e pago na mesma passada: a checagem vira **par** (`TICK_VELHO` × `TICK_CARIMBO`), o mutante do
+  lado novo morde (`idade=[180..300]` → `[150..6995]`, `par_diferente=false`) e a cláusula que decide passa a
+  ser a **diferença** entre os dois, não a existência da idade. Consequência para quem vier: um `TICK_VELHO`
+  abaixo de 6999 reabre o braço simples, e o número que nomeia a fronteira é esse. Dono: pago por esta
+  passada, com a face do **#250** que restou aberta no disco — **#247**.
+- **#267** — **`SOMBRA_DO_VIZINHO=613` e `_sombra_vizinha` não são a mesma pergunta.** A ficha do **#251** no
+  §7 da pauta compara `COPA=929` com `613`, e o `613` vem de `_veg33_carriers.gd:110-120`: "o bloco no **topo
+  da coluna vizinha** é LEAVES/WOOD?" — `surface_height` do vizinho. O predicado que o `COPA_OK == 3` consulta
+  é outro: `_sombra_vizinha` varre `JANELA_SOMBRA = 5` voxéis acima do **próprio** chão
+  ([`vegetation.gd:828-845`](../../../src/world/vegetation.gd#L828)). No mesmo conjunto (seca ∧ solo do
+  capim) os dois devolvem **613** e **281**. A folha publicava um como se fosse o outro, e o gate agora imprime
+  os três na mesma linha — `v33_gate36_verde.log`: `copa_propria=929 | vizinho_pelo_instrumento_do_dossie=613
+  (o 613 do §7) vizinho_pelo_estado_em_solo_de_capim=281 (o que a clausula usa) … sombra_vizinha_toda=1170`.
+  Dono: a re-derivação do §7/§9 da pauta no commit de documentos desta perna, com o portador do teto do
+  cogumelo nomeado como a leitura que a cláusula usa (281 ≤ 640), não a que o instrumento mediu.
 
 ## Como re-correr
 
@@ -574,6 +734,19 @@ python docs/evidence/vegetacao-modelada-33/_veg33_instala.py
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_mat.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_peso.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://.tools/_veg33_diag.gd
+
+# o gate das doze (§8): a sonda de projeto, o gerador de mutantes, o espelho com um byte trocado e a
+# bateria serial (verde + braço da árvore antes da 33 + doze mutantes, cada log com o próprio STAMP)
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://.tools/_veg33_api_probe.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://.tools/_veg33_gate_probe.gd
+python docs/evidence/vegetacao-modelada-33/_veg33_mutantes.py
+python docs/evidence/vegetacao-modelada-33/_veg33_byteflip.py
+bash docs/evidence/vegetacao-modelada-33/_veg33_bateria.sh
+# o braço da árvore antes da perna precisa de worktree próprio, porque a bancada roda no res:// do projeto:
+#   git worktree add C:/tmp/veg33-pre 9680fea --detach
+#   cp tests/vegetation_world_test.gd C:/tmp/veg33-pre/tests/
+#   cd C:/tmp/veg33-pre && <binário> --headless --path . --import
+#   cd C:/tmp/veg33-pre && <binário> --headless --path . --script res://tests/vegetation_world_test.gd
 ```
 
 Os arquivos `.tools/` estão **fora** do git por design (a bancada é `.tools/`): as cópias desta
