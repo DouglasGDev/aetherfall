@@ -1,0 +1,53 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+P33 api xform=false append=false commit_to_arrays=true add_surface=true
+P33 k=0 nome=capim nos=2 surf=1
+P33 k=0 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=0 bruto_pe=-0.0000 bruto_top=0.1425 composto_pe=-0.0500 composto_top=0.0925
+P33 k=0 nome=capim soma_bate=true delta_pe=0.00000
+P33 k=0 cozinha=SEM_API
+P33 k=1 nome=samambaia nos=2 surf=1
+P33 k=1 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=1 bruto_pe=0.0000 bruto_top=0.4271 composto_pe=-0.0500 composto_top=0.3771
+P33 k=1 nome=samambaia soma_bate=true delta_pe=0.00000
+P33 k=1 cozinha=SEM_API
+P33 k=2 nome=junco nos=2 surf=1
+P33 k=2 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=2 bruto_pe=0.0000 bruto_top=0.2843 composto_pe=-0.0500 composto_top=0.2343
+P33 k=2 nome=junco soma_bate=true delta_pe=0.00000
+P33 k=2 cozinha=SEM_API
+P33 k=3 nome=musso nos=2 surf=1
+P33 k=3 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=3 bruto_pe=0.0000 bruto_top=0.2073 composto_pe=-0.0500 composto_top=0.1573
+P33 k=3 nome=musso soma_bate=true delta_pe=0.00000
+P33 k=3 cozinha=SEM_API
+P33 k=4 nome=flor_vermelha nos=2 surf=2
+P33 k=4 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=4 bruto_pe=0.0000 bruto_top=0.2925 composto_pe=-0.0500 composto_top=0.2425
+P33 k=4 nome=flor_vermelha soma_bate=true delta_pe=0.00000
+P33 k=4 cozinha=SEM_API
+P33 k=5 nome=flor_amarela nos=2 surf=2
+P33 k=5 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=5 bruto_pe=0.0000 bruto_top=0.1925 composto_pe=-0.0500 composto_top=0.1425
+P33 k=5 nome=flor_amarela soma_bate=true delta_pe=0.00000
+P33 k=5 cozinha=SEM_API
+P33 k=6 nome=flor_roxa nos=2 surf=2
+P33 k=6 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=6 bruto_pe=0.0000 bruto_top=0.2425 composto_pe=-0.0500 composto_top=0.1925
+P33 k=6 nome=flor_roxa soma_bate=true delta_pe=0.00000
+P33 k=6 cozinha=SEM_API
+P33 k=7 nome=taipa nos=2 surf=1
+P33 k=7 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=7 bruto_pe=0.0000 bruto_top=0.5490 composto_pe=-0.0500 composto_top=0.4990
+P33 k=7 nome=taipa soma_bate=true delta_pe=0.00000
+P33 k=7 cozinha=SEM_API
+P33 k=8 nome=cogumelo nos=2 surf=2
+P33 k=8 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=8 bruto_pe=0.0000 bruto_top=0.1539 composto_pe=-0.0500 composto_top=0.1039
+P33 k=8 nome=cogumelo soma_bate=true delta_pe=0.00000
+P33 k=8 cozinha=SEM_API
+P33 k=9 nome=nenufar nos=2 surf=2
+P33 k=9 cadeia_y=-0.0500 escala=(1.0000,1.0000,1.0000) euler=(-0.0,0.0,0.0) trivial=true det=1.0000
+P33 k=9 bruto_pe=0.0000 bruto_top=0.0400 composto_pe=-0.0500 composto_top=-0.0100
+P33 k=9 nome=nenufar soma_bate=true delta_pe=0.00000
+P33 k=9 cozinha=SEM_API

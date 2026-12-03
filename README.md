@@ -619,6 +619,8 @@ src/
 tests/           smoke do slice + contratos headless de hash/journal, rastros, RNG e som;
                  sonda de oráculo vivo e sonda do boot do hospedeiro (duas cenas próprias)
 assets/audio/    os 51 arquivos CC0 e o levels.json com o nível medido de cada um
+assets/vegetation/ os 11 .glb CC0 da flora (Nature Kit, Kenney) com o .import ao lado;
+                 origem, licença e SHA por arquivo em docs/vegetation-provenance.md
 tools/           fetch de packs de IA local + servidor do oráculo (PowerShell)
 docs/design/     design completo (pitch, IA, progressão, arquitetura, roadmap)
 docs/melhorias-status.md  o que está feito, o que falta e o que foi medido

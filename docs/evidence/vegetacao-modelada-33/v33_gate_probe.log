@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ASSET sp=1 nome=grass_leafs nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=-0.0000 cru_max=0.1425 assin_min=-0.0500 assin_max=0.0925 surf_cru=1 surf_assin=1 tri=36 delta=-0.0500 cor=true
+ASSET sp=2 nome=crops_leafsStageA nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.4271 assin_min=-0.0500 assin_max=0.3771 surf_cru=1 surf_assin=1 tri=76 delta=-0.0500 cor=true
+ASSET sp=3 nome=plant_flatTall nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.2843 assin_min=-0.0500 assin_max=0.2343 surf_cru=1 surf_assin=1 tri=32 delta=-0.0500 cor=true
+ASSET sp=4 nome=plant_bushSmall nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.2073 assin_min=-0.0500 assin_max=0.1573 surf_cru=1 surf_assin=1 tri=16 delta=-0.0500 cor=true
+ASSET sp=5 nome=flower_redA nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.2925 assin_min=-0.0500 assin_max=0.2425 surf_cru=2 surf_assin=2 tri=76 delta=-0.0500 cor=true
+ASSET sp=6 nome=flower_yellowA nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.1925 assin_min=-0.0500 assin_max=0.1425 surf_cru=2 surf_assin=2 tri=76 delta=-0.0500 cor=true
+ASSET sp=7 nome=flower_purpleA nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.2425 assin_min=-0.0500 assin_max=0.1925 surf_cru=2 surf_assin=2 tri=76 delta=-0.0500 cor=true
+ASSET sp=8 nome=crops_bambooStageA nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.5490 assin_min=-0.0500 assin_max=0.4990 surf_cru=1 surf_assin=1 tri=276 delta=-0.0500 cor=true
+ASSET sp=9 nome=mushroom_tan nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.1539 assin_min=-0.0500 assin_max=0.1039 surf_cru=2 surf_assin=2 tri=48 delta=-0.0500 cor=true
+ASSET sp=10 nome=lily_small nos=1 origin=(0.0000,-0.0500,0.0000) cru_min=0.0000 cru_max=0.0400 assin_min=-0.0500 assin_max=-0.0100 surf_cru=2 surf_assin=2 tri=52 delta=-0.0500 cor=true
+ASSET asset_ausente=0
+GIT rc=0 elementos=1 linhas=22 glb=11 import=11
+DISCO glb=11 import=11 imagens=0 pasta=sim
+DOC arquivo=grass_leafs.glb bytes_disco=4608 bytes_doc=4608 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=crops_leafsStageA.glb bytes_disco=7144 bytes_doc=7144 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=plant_flatTall.glb bytes_disco=3480 bytes_doc=3480 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=ground_grass.glb bytes_disco=1576 bytes_doc=1576 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=flower_redA.glb bytes_disco=7104 bytes_doc=7104 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=flower_yellowA.glb bytes_disco=7120 bytes_doc=7120 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=flower_purpleA.glb bytes_disco=7112 bytes_doc=7112 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=crops_bambooStageA.glb bytes_disco=22092 bytes_doc=22092 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=mushroom_tan.glb bytes_disco=5804 bytes_doc=5804 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=lily_small.glb bytes_disco=5664 bytes_doc=5664 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC arquivo=plant_bushSmall.glb bytes_disco=3212 bytes_doc=3212 sha_igual=true import=sim/sim sha_len=64 hex_ok=true
+DOC linhas=11 iguais_sha=11 iguais_bytes=11 import_bate=11
+CAMPO vivas=3469 flutuantes=0 nulos=0 pior_flut=0.0000 pe=[14.9500..53.9500]
+IDADE discrepantes=0 estagios=[0..2]
+PORTADORES colunas=16384 taipas=21 fora=0 ninfas=319 fora=0 juncos=945 fora=0 cogumelos=1 fora=0
+COPA propria=929 sombra_vizinha=1170 diferentes=true
+RAM ram_kib=949 derivado=949 delta=0 tetos_soma=15184 bytes_por_vaga=64
+TRI tri_em_cena=109800 tri_pior_caso=500000 tri_malha=[36, 76, 32, 16, 76, 76, 76, 276, 48, 52] surf_malha=[1, 1, 1, 1, 2, 2, 2, 1, 2, 2] desenhadas=[897, 4, 945, 1215, 52, 13, 2, 21, 1, 319]
+CANAIS custom=true cor=false malha_asset=true cor_asset=true ausente=0 instancias=3469

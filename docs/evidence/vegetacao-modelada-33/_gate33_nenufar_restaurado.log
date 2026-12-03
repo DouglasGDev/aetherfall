@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real montou campo e desenhador veg=true fx=true tick=0
+OK estado e desenhador expoe o contrato por nome estado=26/26 desenhador=8/8
+OK block_changed tem o campo como terceira leitora conexoes=4 na_vegetacao=1
+OK consts do estado tem nome e valor AMOSTRAS_POR_PASSO=96 MUDANCAS_POR_PASSO=12 DISTURBIOS_MAX=1024 SUJO_MAX=4096 BOOT_VARRIDURAS=8192 BOOT_PLANTAS=2500 REC_COUNT=10 JANELA_SOMBRA=5 MESH_FRAME_BUDGET_US=8000
+OK campo reprodutivel pela semente semente=20261116 censo_a=[13884, 581, 4, 576, 986, 49, 13, 2, 23, 1, 265] censo_b=[13884, 581, 4, 576, 986, 49, 13, 2, 23, 1, 265] divergentes=0
+OK boot planta por cota e nao varre varridas=4969 postas=2500 teto=2500 cota_lida=2500 | passos=200 leituras=74863 por_passo=374.3 teto_leituras=9180 colunas=16384 amostras_por_passo=96 pior_col=45 (ambiente=17 + 4 x (2+5))
+OK aptidao le o ambiente da coluna recusa_molhada=solo recusa_seca=umidade abaixo do piso motivos_unicos=2 umid=255_vs_68 | chao_descido=38 surface_height=39 delta=1
+OK recusa nomeia toda amostra buckets=110/110 motivos_com_testemunha=10/10 somatorio=48156 amostradas=19170 vazias=15631 | sem adulto vizinho=10384 solo=6374 bioma=12115 copa=1895 umidade abaixo do piso=10502 umidade acima do teto=99 junco fora do canal=1938 coluna molhada e a especie nao aceita agua=299 taipa fora da beira do canal=1889 nenufar fora da lamina rasa a vista=2661 
+OK semente exige adulto vizinho passos=300 colunas_sem_pai=28800 nascidas_sem_adulto=0 vivas=0 | nascidas_com_adulto=746
+OK desenhador nao escreve o mundo edits=0->0 pending_meshes=0->0 triangles=219696->219696 | instancias=2207 frames=0+12
+OK vegetacao nao escreve o mundo edits_na_janela=0 emissoes=0 pastos=4 viva_antes=2565 viva_depois=2767 canais=3
+OK instancias tem teto e numero pools=4 teto_lido=4096 teto_publicado=4096 instancias=2207/2207 escritos=2209 alem_teto=0 | capim=607 samambaia=4 junco=597 musso=999 pior_us=8465 us_por_quadro=728.6 janela_us=33300 (colhido, nao asserido)
+OK censo por especie tem testemunha buckets=110/110 especies=11 com_testemunha=10/10 | idx_samambaia=2 | capim=897 samambaia=4 junco=945 musso=1215 flor_vermelha=52 flor_amarela=13 flor_roxa=2 taipa=21 cogumelo=1 nenufar=319 | sem_testemunha=-
+OK morrer tem testemunha passos=1880 alvo=1880 vida_minima=1200 folga=680 | mortas_idade=867 mortas_seca=0 idade_lida=6975 vivas=7178 ms=4090
+OK disturbio mata a coluna cavou=true col=22,0 y=30 altura_antes=30 altura_depois=29 especie_antes=1 depois=0 mortas_disturbio=0->1 due=0->0
+OK quadro de realocacao reescreve o pool pools=4 janela=40 | realocacoes=0 riscados=0 reescritos=0 deficit_pior_quadro=0 deficit_da_janela=0 | escritos=405 quadros_com_escrita=40 vivos=2207->2581 | cap=[4096, 4096, 4096, 4096] des=[746, 4, 741, 1090] teto=4096 chaves=true
+OK idade do boot segue o tempo do mundo piso_crescer=140 teto_vida=6999 | carimbo: tick=300 postas=2500 vivas=2500 idade=[180..300] maduro: tick=10568 postas=2500 vivas=2500 idade=[150..6995] | novo(tick 0): minima_lida=150 postas=2500
+OK ordem da aptidao da coluna propria colunas=16384/16384 sem_vence=0 especies_com_nicho=10/10 esmagadas=-| ms=1447 | vence/passa capim=2326/2543 samambaia=15/20 junco=2184/3307 musso=3748/6303 flor_vermelha=149/149 flor_amarela=60/60 flor_roxa=8/8 taipa=99/167 cogumelo=5/7 nenufar=956/956 
+OK nenufar pisa o plano da agua ninfas=319 censo=319 fora_do_plano=0 na_lama=0 folga=0.880..0.880 | solos=3153 ok=3153 | fx_base_y=true fx_ground_at=false vivas=3472/16384 | -
+OK limpeza somente dos nós deste runner palco_livre=true
+OK todos os testes devolveram true 17/17
+OK censo de checagens 24/24
+24 checagens 0 falhas 17/17 testes concluidos 27.216 s

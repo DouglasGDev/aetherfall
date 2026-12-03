@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+P0 boot postas=2500 varridas=4969
+P1 censo_apos_boot capim=581 samambaia=4 junco=614 musso=986 flor_vermelha=49 flor_amarela=0 flor_roxa=0 taipa=0 cogumelo=1 nenufar=265
+P2 sp=capim(1) passa=2543 soma_baldes=16384/16384 | solo=3409 bioma=4968 copa=47 umidade abaixo do piso=4556 umidade acima do teto=98 coluna molhada e a especie nao aceita agua=763
+P2 sp=samambaia(2) passa=20 soma_baldes=16384/16384 | solo=3409 bioma=4968 copa=7197 umidade abaixo do piso=26 umidade acima do teto=1 coluna molhada e a especie nao aceita agua=763
+P2 sp=junco(3) passa=3307 soma_baldes=16384/16384 | solo=893 bioma=4968 junco fora do canal=7216
+P2 sp=musso(4) passa=6303 soma_baldes=16384/16384 | solo=881 bioma=6 umidade abaixo do piso=5347 umidade acima do teto=278 coluna molhada e a especie nao aceita agua=3569
+P2 sp=flor_vermelha(5) passa=149 soma_baldes=16384/16384 | solo=3409 bioma=4968 copa=47 umidade abaixo do piso=6882 umidade acima do teto=166 coluna molhada e a especie nao aceita agua=763
+P2 sp=flor_amarela(6) passa=60 soma_baldes=16384/16384 | solo=3409 bioma=4968 copa=47 umidade abaixo do piso=7031 umidade acima do teto=106 coluna molhada e a especie nao aceita agua=763
+P2 sp=flor_roxa(7) passa=8 soma_baldes=16384/16384 | solo=3409 bioma=4968 copa=47 umidade abaixo do piso=7091 umidade acima do teto=98 coluna molhada e a especie nao aceita agua=763
+P2 sp=taipa(8) passa=167 soma_baldes=16384/16384 | solo=3409 bioma=4968 coluna molhada e a especie nao aceita agua=763 taipa fora da beira do canal=7077
+P2 sp=cogumelo(9) passa=7 soma_baldes=16384/16384 | solo=3409 bioma=4968 copa=165 umidade abaixo do piso=7072 coluna molhada e a especie nao aceita agua=763
+P2 sp=nenufar(10) passa=959 soma_baldes=16384/16384 | solo=5794 bioma=6 nenufar fora da lamina rasa=9625
+P3 ordem=A(atual) vencedores: capim=2326 samambaia=15 junco=2351 musso=3748 flor_vermelha=149 cogumelo=5 nenufar=959
+P4 ordem=A(atual) previsao_boot(postas=2500): capim~355 samambaia~2 junco~359 musso~572 flor_vermelha~23 cogumelo~1 nenufar~146
+P3 ordem=B(so taipa) vencedores: capim=2326 samambaia=15 junco=2184 musso=3748 flor_vermelha=149 taipa=167 cogumelo=5 nenufar=959
+P4 ordem=B(so taipa) previsao_boot(postas=2500): capim~355 samambaia~2 junco~333 musso~572 flor_vermelha~23 taipa~25 cogumelo~1 nenufar~146
+P3 ordem=C(especificidade) vencedores: capim=2326 samambaia=15 junco=2184 musso=3748 flor_vermelha=149 taipa=167 cogumelo=5 nenufar=959
+P4 ordem=C(especificidade) previsao_boot(postas=2500): capim~355 samambaia~2 junco~333 musso~572 flor_vermelha~23 taipa~25 cogumelo~1 nenufar~146
+P3 ordem=D(flor antes da taipa) vencedores: capim=2326 samambaia=15 junco=2184 musso=3748 flor_vermelha=149 flor_amarela=60 flor_roxa=8 taipa=99 cogumelo=5 nenufar=959
+P4 ordem=D(flor antes da taipa) previsao_boot(postas=2500): capim~355 samambaia~2 junco~333 musso~572 flor_vermelha~23 flor_amarela~9 flor_roxa~1 taipa~15 cogumelo~1 nenufar~146
+P5 portador_taipa band>=0_ou_encostada=1945 solo_seco=167 umid_ok=167 piso=120 teto=255

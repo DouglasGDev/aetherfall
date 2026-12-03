@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+V33 semente=20261116 colunas=16384
+COPA lida pelo estado colunas=929  por bioma [frozen,arid,temperate,wetland]=[9, 0, 896, 24]
+TAIPA (seca, grama, no canal ou encostada) dentro_band=0 encostada=167  -> soma=167
+FLOR (seca, grama, sem copa, temperate/wetland) ok=217  abaixo_da_faixa=6882  acima=98
+COGUMELO (seca, grama, com copa) umid>=150: frozen=0 temperate=6 wetland=0  abaixo=41
+NENUFAR (molhada, lamina==1 celula) no_canal=1325 fora_do_canal=146  -> soma=1471
+APTAS pela regra embarcada (_recusa_motivo==REC_OK): capim=2543 samambaia=20 junco=3307 musso=6303
+SOMBRA_DO_VIZINHO (seca, solo do capim, coluna ao lado com LEAVES/WOOD no topo)=613

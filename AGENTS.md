@@ -2128,6 +2128,134 @@ arquivo rastreado (`git show 9e60ff8:docs/evidence/flora-popin-30b/artifacts.sha
 o **#243** não morde aqui como mordeu na véspera, e a aritmética do delta é 4, não 22, porque a régua conta
 entradas e a passada acrescentou quatro arquivos.
 
+**Registro de 2026-12-02 (4), autorizada pelo dono na própria conversa — a vegetação modelada entra como
+pauta, e nenhuma linha de `src/` ou `tests/` foi escrita por este registro.** O pedido é o dele, lido na
+folha: *"o mato essas copisas nao ta legal mas ja arrumou o bug, eu preciso que a logica dos matos ele
+renderizae na area mas que seja amtos mesmo, pegar alguns modelso de amtos, grams na internet pra trazer e
+nao esse modelo e atrebhlhar esses amtos mas que pro player ele nao fique crescendo assim do nada, ele
+renderize na area e depois de x tempo vai evoluindo, algo masi real sacou? trablhar o phisics tbm nessas
+coisas mas simpels e se algum bloco de terra com grama tiver na agua nascer outros tipos de vegitacao, mas
+isso se for caracterizado rio, lagoa e assim vai... preciso de algo modelado e leve... dependendo do tempo
+de mapa ou que o jogo considerar ele ja nascer com x tamnho pra estimar idade dele, tamanho, cor, ciclo de
+vida mesmo"*. Entra no "dentro" como
+[`docs/planos/33-vegetacao-modelada-idade-e-vento.md`](docs/planos/33-vegetacao-modelada-idade-e-vento.md),
+branch `feat/vegetacao-modelada-33` — a pauta e o código no mesmo ref, aberta da `main` em `9680fea`, na
+**árvore primária** — a primeira linha de `git worktree list` é a raiz `C:/Aetherfall` checkoutada nesta
+branch (em `bdd2ed5` quando esta folha foi escrita), sem worktree separado, porque é o `Rodar.bat` do dono
+que tem de mostrar o fruto — dono o agente `vegetacao-modelada-33`.
+Prova de que isto é registro e não código: `git diff --name-only main...HEAD -- src tests` devolve **0**
+arquivos e `git rev-list --count main..HEAD` vale **1** (o commit da pauta com as testemunhas), com a `main`
+local **e** publicada em `9680fea` — o gap entre `refs/heads/main` e `origin/main` é **zero**, conferido por
+`git ls-remote --heads origin main`.
+
+**O número 33 não é o próximo livre da árvore de trabalho, e a varredura que decide isso é por ref.**
+`docs/planos/32-relogio-de-dia-clima-e-ceu.md` existe e está comitada — `1751839`, 2026-12-02 14:32 local, em
+`docs/pauta-relogio-clima-ceu-32`, com `feat/relogio-clima-ceu-32` checkoutada em worktree vivo — só não mora
+nesta árvore, então a 33 não a linka daqui e também não gasta o número dela. É a regra do índice de furo
+(Registro de 2026-11-26, o **#243**) aplicada a número de dossiê: confere-se com
+`git log --all --diff-filter=A -- 'docs/planos/32-*'`, não com `ls`. O índice diz isso na linha própria.
+
+**As seis corridas de mundo e a sonda em janela, todas arquivadas — nenhum número abaixo é de cabeça.** O
+banco (`_veg32_measure.gd`): **26** candidatas `.glb` do pacote, `tri_soma=2 609`, `kb_soma=213`,
+`us=62 051` de carga, `tex=0` em **26 de 26** e **todas** fechando em `y=-0,05`. A carga dos onze escolhidos
+(`_veg33_load.gd`): `tri_soma=766`, `kb_soma=66`, `carga_us=12 986`, `por_carga_us=1 180` e
+`com_canal_de_cor=0` em **onze de onze** — e a **sexta** corrida refaz a mesma régua no caminho
+**rastreado**, depois de os arquivos estarem em `assets/vegetation/` (`_veg33_instalado.gd`,
+`head=2594fd4` com `src_tree` idêntico ao do `9680fea`): `iguais_ao_banco=11` de 11, os mesmos
+`tri_soma=766 kb_soma=66`, `carga_us=13 211`, `por_carga_us=1 201` e `com_canal_de_cor=0` — que é a
+testemunha de que o `--import` não retopologizou nem reescalou nada e de que o `.import` gerado carrega.
+A classe de água (`_veg32_deep.gd`, braço `c5`): `rio=1 540`,
+`mar=2 044`, **`lagoa=0`**, `AGUA_PARADA_FORA_DO_CANAL` por bioma `[0, 0, 0, 2 044]`, e a pergunta afirmativa
+da margem — coluna seca com grama em cima **com água parada vizinha** — devolve **0**. Os portadores por
+espécie nova (`_veg33_carriers.gd`, cada um pelo predicado dela e não por subtração): taipa
+`encostada=167` com `dentro_band=0`, nenufar `1 325 + 146 = 1 471`, flor `ok=217`, cogumelo **6** pelo pilar
+da própria coluna contra **613** pela sombra do vizinho, samambaia **20** (honesto, não inflado), e aptas
+lidas pelo código embarcado: `capim=2 543 samambaia=20 junco=3 307 musso=6 303`. A base da troca
+(`_veg33_base.gd`): hoje `soma_pop=2 500 soma_tri=9 338` em quatro pools com `ram_kib=768`; a proposta soma
+**pela máquina** `pools=10 instancias=15 184 tri_pior_caso=500 000 ram_kib=949` — **181 KiB** é o preço do
+canal custom de 16 B por instância — e o mesmo campo com a malha nova e a população de hoje dá
+`mix_boot_tri=67 024 razao_vs_hoje=7,18`. O custo do plantio do boot, que nunca tinha tido testemunha, rodou
+duas vezes meia hora apartada: `us=133 125 / 26,79` e `us=133 659 / 26,90`.
+
+**A questão do tom e do vento está fechada em pixels, não em documentação.** Quatro braços na mesma janela,
+mesma semente, GPU real ligada: **A** (`INSTANCE_CUSTOM` num `ShaderMaterial`, o adotado) `SHADER ERROR 0`,
+`vermelho=1 745 verde=1 061`, `frac_mudou=0,0100`; **B** (`get_multimesh_color()`) é **API que não existe no
+4.7.2** e saiu `exit=0` com `Shader compilation failed` no stdout e o quadro todo em fundo — é o **#255**, e o
+braço fica arquivado como controle negativo proposital; **C** (sem fase por instância) `frac_mudou=0,0180`
+com as buckets de cor vazias, que é a prova de que a régua se move; **D** (sem shader, com
+`vertex_color_use_as_albedo`) `1 729/885/0,0000` — a cor tem portante sem shader e não compra movimento
+nenhum. Consequência de forma: o vento mora no `vertex()`, nunca no `_transforme()` por quadro, que é
+exatamente o mecanismo do pop-in da 30b (`realocacoes=160 riscados=111 319`). E `.gdshader` no projeto:
+**0 antes, 0 depois** — o material nasce de constante `.gd`, o precedente da 23 — então a cláusula do §3.1
+daquela pauta não reabre.
+
+**O que esta perna recusa, com o número que reabre cada recusa.** Textura/atlas: `tex=0` em 26 de 26, não há
+comprador. Id de bloco novo: os `9…18` seguem reservados e o `PLANT` é da 18. Gerador novo para a lagoa:
+`lagoa=0` medido, e `GEN_VERSION` é portão de load — recusaria todos os saves existentes. Transform reescrito
+no CPU: o número do pop-in acima. LOD/`HotSet`: é P2, e o **#62** da malha ainda não fechou.
+`VegetationManager`: o gerenciador que o prompt nomeava já foi recusado pela 30 com a sonda na mesa
+(**4 980** varreduras para 2 500 postas, `162,1 ms` de boot).
+
+**Fila.** A serializada continua **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 31 → 28 → 13** e esta perna **não
+pega elo novo**: é perna de defeito/qualidade sobre peça já pousada, como a 19, a 29 e a 30b, aberta porque o
+dono apontou o mato feio e mandou modelar. O preço aceito, com a direção certa: **a 18, a 20, a 27 e a 31
+re-romam o gate** na árvore deste pouso, porque as quatro passam por
+[`src/world/vegetation.gd`](src/world/vegetation.gd) (a porta `colher()` é a compradora da 31) ou por
+`src/main.gd`. Write-set lido em arquivo: `assets/vegetation/` (os onze `.glb` CC0 **instalados e
+rastreados com o `.import` ao lado** — vieram de `models/_veg32/`, pasta coberta pela linha 21 do
+`.gitignore`, e o SHA-256 de cada um foi conferido contra o membro do zip **e** contra o arquivo
+rastreado),
+`docs/vegetation-provenance.md` (novo), `THIRD_PARTY_LICENSES.md`, `src/rendering/vegetation_fx.gd`,
+`src/world/vegetation.gd`, `tests/vegetation_world_test.gd`. **Não** encosta em `block_defs.gd`,
+`world_gen.gd`, `Channel.COUNT`, `FORMAT_VERSION`, `GEN_VERSION` nem na projeção do `TickJournal` — e a
+expectativa declarada é que uma corrida com a flora modelada **reproduza** os hashes publicados, porque
+nenhuma planta entra na projeção; se o hash se mover, o defeito é desta perna.
+
+**A licença é conferida por byte, não por adjetivo (mandato 8).**
+`zip_sha256=fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d` (10 537 521 B, **329** membros
+`.glb`, **329** nomes únicos) e os onze arquivos do disco batem **11 de 11** com o membro do zip, com o hash
+de 64 hex conferido **fora** do instrumento (`v33_sha256_disk.txt`, porque o `.py` imprime 16). A licença é a
+do próprio pacote — `License.txt` dentro do zip, impresso cru no log, CC0 — e os caracteres de CR que ela
+carrega vão escritos na folha de proveniência, não silentados. Nenhum asset do Veloren entra: o veto de
+2026-11-18 continua, e esta perna não pede áudio nem `.ron`.
+
+**Onze furos abre esta folha, com dono.** **#248** — a linha do desenhador publica `786 KiB` para 4 × 4 096 ×
+48 B, que são **768 KiB** (KB decimal lido como KiB binário), e a sonda mede `ram_kib=768`; **#249** — o
+plantio do boot nunca teve testemunha de custo, ***pago* por esta folha** com duas corridas; **#250** —
+nenhum portador de idade do mundo: `_pôr()` zera `_age[i]` em
+[`vegetation.gd:655`](src/world/vegetation.gd#L655) e o boot roda antes da restauração do `tick`; **#251** —
+a copa que sombreia o trecho **ao lado** não entra no pilar da própria coluna (`929` contra `613`); **#252** —
+`com_canal_de_cor=0` em 11/11 **e** o canal da instância duplamente fechado em
+[`vegetation_fx.gd:146`](src/rendering/vegetation_fx.gd#L146) e [`:447`](src/rendering/vegetation_fx.gd#L447);
+**#253** — duas sondas, a mesma malha, 0,05 m de divergência (AABB cru contra caixa transformada pelo nó, e
+só a segunda pousa no mundo); **#254** — `--check-only` **não** vê método inexistente: API do Godot 3 passou
+com exit 0 duas vezes, o erro apareceu em execução dentro de `_initialize` e **quatro** processos strandaram
+até o instrumento ganhar vigia de `process_frame` — é o **#216** com o mecanismo nomeado, pago por esta folha;
+**#255** — um `SHADER ERROR` não faz o processo falhar, então um gate que confere exit code mais pixels
+não-zero lê "não há shader" como "shader ok"; **#256** — não existe régua de volume para
+`MultiMeshInstance3D` (`aabb=<null>` em 4/4 braços); **#257** — o domínio **medido** do pré-gate: ele vê erro
+de **tipo** (exit 1, `Cannot assign a value of type "Vector2" as "Vector3"`) e não vê método renomeado;
+**#258** — cena montada dentro de `_initialize()` fica **fora** da árvore: `frac_mudou=0,0000` honesto para um
+quadro nunca desenhado, pago por esta folha com `_estado()` **dentro** da sonda. Dono de **#248–#253** e
+**#255**: esta perna; **#254**, **#256–#258**: a casa, com o instrumento copiado para dentro da evidência.
+
+**Fica escrito como débito, não como feito.** As doze checagens novas do gate (censo do runner
+[21 → 33](tests/vegetation_world_test.gd#L90)) **não existem ainda** — elas nascem vermelhas na passada do
+código, e nada nesta folha as antecipa. As três réguas, corridas nesta árvore com o corpus nomeado
+(`git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro, mais as folhas sujas = **48**):
+âncoras **48** arquivos · **5 867** ponteiros · **238** rótulos · **6 532** links e **63** casos objetivos,
+dos quais **2** são da folha nova e os dois são o mesmo link (`../vegetation-provenance.md`, dois
+`LINK QUEBRADO` — o arquivo que o commit do asset escreve); cites **5 439** conferidas · **59** arquivos
+inexistentes · **0** números fora, e duas das 59 são `docs/vegetation-provenance.md` (uma no AGENTS.md, outra
+no índice) — o mesmo débito com outro rosto, porque uma régua vê o `arquivo.md` nu e a outra vê o link
+relativo; ids **5 559** citados · **1 335** ausências em **45** das 48 folhas · **793** tokens distintos, e
+os nomes novos da 33 (`taipa`, `nenufar`, `flor`, `cogumelo`, `musso`, `riparia_exige_portador`,
+`idade_sobrevive_ao_load`) estão nessa lista porque a folha os nomeia antes de existirem. Publicado o
+proveniência, caem os dois `LINK QUEBRADO`, os dois `FALTA` e um punhado de ids. O selo `artifacts.sha256`
+da pasta de evidência corta-se **depois** do gate do código, não agora — é o **#202** medido em vez de
+alegado. Nenhum gate de fase se fecha aqui (mandato 4), nenhum número publicado foi re-medido por esta
+folha, e `push` continua palavra do dono, com prova em `git ls-remote --heads origin`.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do

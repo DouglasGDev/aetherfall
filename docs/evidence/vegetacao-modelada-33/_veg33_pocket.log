@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+P4 HEAD=coluna 40,9 water_ready=true
+P4 COL 40,9 surface_height=33 bot=31 q=4 cells=1 level=32.000 plano=31.880
+P4  y=36 id= 0 ar       solid=false
+P4  y=35 id= 0 ar       solid=false
+P4  y=34 id= 0 ar       solid=false
+P4  y=33 id= 3 pedra    solid=true
+P4  y=32 id= 0 ar       solid=false
+P4  y=31 id= 8 agua     solid=false
+P4  y=30 id= 1 grama    solid=true
+P4  y=29 id= 2 terra    solid=true
+P4  y=28 id= 2 terra    solid=true
+P4  y=27 id= 2 terra    solid=true
+P4  y=26 id= 3 pedra    solid=true
+P4 MUNDO molhadas=3584 lamina1=1471 a_vista=1453 tampada=18 pior_folga=-10.120 em=9,6
+P4 BOOT postas=2500 varridas=4969 no_caso_sp=0
+P4 APOS_BOOT ninfas=265 tampadas=0
+P4 APOS_400 ninfas=359 tampadas=0
+P4 FIM

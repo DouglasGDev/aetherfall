@@ -1,0 +1,12 @@
+MUTANTE byteflip checagem=18 linhas_tocadas=1 bytes=137343 arquivo=C:/Aetherfall/.tools/_veg33_mut_byteflip.gd
+MUTANTE quad checagem=19 linhas_tocadas=1 bytes=137358 arquivo=C:/Aetherfall/.tools/_veg33_mut_quad.gd
+MUTANTE semoffset checagem=20 linhas_tocadas=1 bytes=137355 arquivo=C:/Aetherfall/.tools/_veg33_mut_semoffset.gd
+MUTANTE teto4096 checagem=21 linhas_tocadas=1 bytes=137397 arquivo=C:/Aetherfall/.tools/_veg33_mut_teto4096.gd
+MUTANTE ramsemcustom checagem=22 linhas_tocadas=1 bytes=137355 arquivo=C:/Aetherfall/.tools/_veg33_mut_ramsemcustom.gd
+MUTANTE coron checagem=23 linhas_tocadas=1 bytes=137366 arquivo=C:/Aetherfall/.tools/_veg33_mut_coron.gd
+MUTANTE loadtick0_jovem checagem=24 linhas_tocadas=1 bytes=137335 arquivo=C:/Aetherfall/.tools/_veg33_mut_loadtick0_jovem.gd
+MUTANTE loadtick0_velho checagem=24 linhas_tocadas=1 bytes=137335 arquivo=C:/Aetherfall/.tools/_veg33_mut_loadtick0_velho.gd
+MUTANTE estagio0 checagem=25 linhas_tocadas=1 bytes=137297 arquivo=C:/Aetherfall/.tools/_veg33_mut_estagio0.gd
+MUTANTE ripario checagem=26 linhas_tocadas=1 bytes=137362 arquivo=C:/Aetherfall/.tools/_veg33_mut_ripario.gd
+MUTANTE sombraunida checagem=27 linhas_tocadas=1 bytes=137334 arquivo=C:/Aetherfall/.tools/_veg33_mut_sombraunida.gd
+MUTANTE trifora checagem=28 linhas_tocadas=1 bytes=137366 arquivo=C:/Aetherfall/.tools/_veg33_mut_trifora.gd
