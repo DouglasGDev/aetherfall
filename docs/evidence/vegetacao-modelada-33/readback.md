@@ -766,6 +766,109 @@ move geometria — e `vao_cru_min > 0`, que é a leitura tendo acontecido. O nú
   Dono: a re-derivação do §7/§9 da pauta no commit de documentos desta perna, com o portador do teto do
   cogumelo nomeado como a leitura que a cláusula usa (281 ≤ 640), não a que o instrumento mediu.
 
+## 10. A sonda com janela: o shader compila na GPU real, o vento move pixels e o braço inválido sai com exit 0
+
+O §7 e o §8 fecham com a mesma confissão: headless não acorda o `RenderingDevice`, então nenhuma das
+corridas acima afirma que o `_SH_VENTO` **compila** nem que o deslocamento de vértice **chega a um
+pixel**. Esta seção é a corrida que falta, no braço que a pauta §10 prometia — quatro braços num
+processo só, em janela, com a GPU real ligada (`Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD
+Radeon RX 9060 XT` impresso no banner), a `src/main.tscn` inteira e a semente `20261116`.
+
+**O instrumento** é `.tools/_veg33_janela.gd` (cópia rastreada aqui:
+[`_veg33_janela.gd`](_veg33_janela.gd)). A cena roda o boot até `tri > 100 000` com a fila de malha
+vazia, a HUD e o corpo do jogador saem do quadro, uma `Camera3D` propia entra no olho do jogador e um
+passeio de `GUINADAS = 8` escolhe o enquadro com mais folha **antes** de qualquer braço correr — os
+quatro julgam o mesmo quadro, e o que muda entre eles é só o `material_override` do mesmo nó
+([`_braco`](_veg33_janela.gd#L202), [`_aplica`](_veg33_janela.gd#L232)). As quatro réguas por braço são:
+a **testemunha de cena** (`pools`, `desenhadas`, `malha_tri`, o nome do material) impressa **antes** dos
+pixels, e três baldes sobre `176 640` amostras (`1280 × 720`, passo 2, topo e rodapé excluídos) — `frio`,
+`quente` e `fora` — mais a fração de pixels que mudou entre dois quadros `0,6 s` apartados.
+
+**As linhas, verbatim de `v33_janela.log`** (exit **0**, `SCRIPT ERROR` **0**, `SONDA33` **20** linhas):
+
+```
+SONDA33 tag=v33j frames_ate_pronto=1 tri=219696 pools=10 instancias=1623 resync=false
+SONDA33 tag=v33j PIOR yaw=0 frio=50448
+SONDA33 tag=v33j BRACO=real ESTADO camera=true current=true pools=10 desenhadas=1666 malha_tri=70648 material=ShaderMaterial/
+SONDA33 tag=v33j BRACO=real tam=1280x720 amostras=176640 frio=50425 quente=0 fora=126215 frac_mudou=0.0269
+SONDA33 tag=v33j BRACO=vento_so ESTADO camera=true current=true pools=10 desenhadas=1697 malha_tri=71744 material=ShaderMaterial/S33VentoSo
+SONDA33 tag=v33j BRACO=vento_so tam=1280x720 amostras=176640 frio=38458 quente=0 fora=138182 frac_mudou=0.1731
+SONDA33 tag=v33j BRACO=sem_shader ESTADO camera=true current=true pools=10 desenhadas=1737 malha_tri=73212 material=StandardMaterial3D/StandardMaterial3D
+SONDA33 tag=v33j BRACO=sem_shader tam=1280x720 amostras=176640 frio=51270 quente=0 fora=125370 frac_mudou=0.0034
+SONDA33 tag=v33j BRACO=api_ruim ESTADO camera=true current=true pools=10 desenhadas=1770 malha_tri=74452 material=ShaderMaterial/S33ApiRuim
+SONDA33 tag=v33j BRACO=api_ruim tam=1280x720 amostras=176640 frio=39075 quente=0 fora=137565 frac_mudou=0.0013
+SONDA33 tag=v33j FIM
+```
+
+### O que cada braço decide
+
+- **`real` — o material adotado compila e move pixels.** `material=ShaderMaterial/` (vazio depois da
+  barra porque `Shader.new()` não ganha `resource_name`, ao contrário dos dois braços sintéticos) com
+  **zero** `SHADER ERROR` e `frac_mudou=0.0269` contra o **0.0034** do braço estático: **×7,9**. É a
+  testemunha que faltava às cláusulas [`vegetation_fx.gd:172-173`](../../../src/rendering/vegetation_fx.gd#L172)
+  — `VERTEX.x/z += ... * vento * tom_inst.b * curv` — lida na GPU com as dez malhas `.glb` de verdade,
+  não um `QuadMesh` montado dentro da sonda. O `malha_tri=70648` da linha de cena é o corpo dos dez
+  pools em quadro contra os `219696` do mundo: a flora é **32 %** da geometria desenhada.
+- **`vento_so` — a régua se move com vento puro.** [`_SH_VENTO_SO`](_veg33_janela.gd#L64): mesmo
+  deslocamento de vértice, fragmento cinza chato, nenhum `INSTANCE_CUSTOM`. `frac_mudou=0.1731` prova
+  que a régua **vê** movimento de vértice, então o 0,0269 do `real` não é "sonda fraca demais" — é
+  amplitude menor, **por construção e com aritmética lida no código**: o controle usa o `uniform vento`
+  no default próprio (**0.45**, [`_veg33_janela.gd:66`](_veg33_janela.gd#L66)), o material embarcado é
+  `VENTO = 0.14` ([`vegetation_fx.gd:115`](../../../src/rendering/vegetation_fx.gd#L115), empurrado no
+  uniform em [`:852`](../../../src/rendering/vegetation_fx.gd#L852)) **e** multiplica por
+  `tom_inst.b = ALTURA[sp]` em metros, que é abaixo de 1 para quase toda espécie. 0,45 / 0,14 = **3,2×**
+  do gap; o resto é o termo de altura — que é justamente o dente 31 do gate (§9). O balde
+  `frio` cair de 50 425 para **38 458** é a outra leitura da mesma linha: o fragmento cinza tirou a
+  folha do balde verde, e **12 000 pixels** é a impressão da flora no quadro.
+- **`sem_shader` — o tom tem portante sem shader.** [`_sem_shader()`](_veg33_janela.gd#L257) troca o
+  `ShaderMaterial` por um `StandardMaterial3D` com `vertex_color_use_as_albedo = true` e **nenhum**
+  `vertex()`, o caminho do braço D da escolha de forma. `frio=51270` — **mais** verde que o braço real —
+  diz que a cor da folha vem do `COLOR` assado na malha e não do `fragment()`: se o shader caísse, a
+  idade na cor continuaria desenhada (o vento, não). E o **0.0034** é o **chão da régua neste quadro**:
+  não é zero, e esta folha **não** atribui causa — o quadro não é flora sozinha (mundo, água, céu), e o
+  que os 0,34 % são não foi medido aqui. O parâmetro honesto é que a diferença entre os braços se lê
+  **contra** o chão, não contra zero.
+- **`api_ruim` — o negativo proposital que paga o #255.**
+  [`_SH_API_RUIM`](_veg33_janela.gd#L80) chama `get_multimesh_color(INSTANCE_ID)`, que **não é**
+  built-in do 4.7.2. O veredito é a razão de o braço existir: **10** blocões de
+  `SHADER ERROR: No matching function found for: 'get_multimesh_color'.` + **10** de
+  `ERROR: Shader compilation failed.` num processo que termina com **exit 0** e ainda pinta
+  `frio=39075` pixels verdes no mesmo enquadro. Um gate que confere *(exit code, pixels não-zero)*
+  lê isto como "shader ok". A regra que o braço instala, então: **grepar o stdout**, e atribuir por
+  **linha de fonte citada** (`E   6->  cor_mm = get_multimesh_color(INSTANCE_ID);`) — os dez blocos
+  citam a linha 6 do shader ruím e **nenhum** cita as linhas do `_SH_VENTO` nem do `_SH_VENTO_SO`
+  (`grep "^SHADER ERROR" | grep -vc get_multimesh_color` → **0**).
+
+### Os dois limites desta corrida, escritos como limites
+
+**A ordem das linhas do log não é ordem de causa.** Os dez blocos de erro caem fisicamente entre as
+linhas 2085 e 2294 do arquivo — **antes** da linha de cena do próprio `api_ruim`, que está na 2302. Isso
+é intercalação de fluxo (stdout com buffer, stderr sem), não um erro do braço antes de ele existir: é a face do
+**#98** nesta corrida, e é por isso que a atribuição acima se faz pelo texto citado e pela contagem, não
+pela posição.
+
+**`quente=0` nos quatro braços não é defeito do tom.** A plataforma onde o jogador nasce é relva, e o
+braço não anda o mundo atrás de planta velha — o `passeio` escolhe o enquadro com mais **frio**. A
+afirmação da idade na cor não é julgada aqui: ela é julgada headless pelo dente 29 do gate
+(`genericas_vivas=0`, `cores_distintas=12`, §9). O que a sonda com janela compra é **compilação**,
+**movimento** e **portante**, e são essas três palavras que as linhas acima pagam.
+
+**A janela é uma só, numa semente só.** `20261116`, o olho do jogador do boot, sem slot de teste no
+disco — o **#247** da 30b continua aberto e vale para esta perna igual: o caminho do load com
+reconstrução em fatias tem testemunha no braço `loadflora` da 30b, não aqui.
+
+**STAMP da corrida.** `head=ec59a8c`, `src_tree=7b3d8860755a`, `tests_tree=6a4731447fb0`;
+`git status --porcelain -- src tests` = **4** arquivos, e são os quatro da outra frente
+(`src/entities/player.gd`, `src/rendering/water_fx.gd`, `src/world/voxel_world.gd`,
+`tests/water_world_test.gd`) — **nenhum** arquivo desta perna estava sujo quando a janela rodou, então a
+árvore julgada é a commitada. O relógio da linha é **local** (**#58**); o vínculo é o `STAMP` acima,
+conferido contra o git depois da corrida.
+
+**Os quadros.** Oito PNGs saem da corrida, o par `a`/`b` de cada braço —
+`_veg33_janela_real_{a,b}.png`, `_veg33_janela_vento_so_{a,b}.png`, `_veg33_janela_sem_shader_{a,b}.png`,
+`_veg33_janela_api_ruim_{a,b}.png` — 1 280 × 720 cada. A pasta leva `.gdignore` desde a abertura da
+perna, que é o conserto local do **#47** e a razão de nenhum deles pedir `.png.import` no clone limpo.
+
 ## Como re-correr
 
 ```sh
@@ -805,6 +908,15 @@ bash docs/evidence/vegetacao-modelada-33/_veg33_bateria.sh
 #   cp tests/vegetation_world_test.gd C:/tmp/veg33-pre/tests/
 #   cd C:/tmp/veg33-pre && <binário> --headless --path . --import
 #   cd C:/tmp/veg33-pre && <binário> --headless --path . --script res://tests/vegetation_world_test.gd
+
+# a sonda com janela (§10) — a ÚNICA testemunha de que o shader compila na GPU real. O pré-gate vem
+# antes (**#254**: um SCRIPT ERROR dentro de _initialize aborta antes do quit() e o processo strandeda):
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --check-only --script res://.tools/_veg33_janela.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --path . --script res://.tools/_veg33_janela.gd > .tools/_veg33_janela_v33j.log 2>&1
+# e a régua do #255, que é o stdout e não o exit code (exit foi 0 com dez blocos de erro dentro):
+grep -c "^SHADER ERROR" .tools/_veg33_janela_v33j.log                              # 10
+grep "^SHADER ERROR" .tools/_veg33_janela_v33j.log | grep -vc get_multimesh_color  # 0
+grep -c "SCRIPT ERROR" .tools/_veg33_janela_v33j.log                               # 0
 ```
 
 Os arquivos `.tools/` estão **fora** do git por design (a bancada é `.tools/`): as cópias desta
