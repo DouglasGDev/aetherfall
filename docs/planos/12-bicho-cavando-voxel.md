@@ -36,7 +36,7 @@ este item (h), não pelo script de re-derivação.
 | "o imprint do lobo" (não existia como caminho nomeado) | Hoje existe e já tem viés de bioma: `_imprint` do lobo ([wolf.gd:419-421](../../src/entities/wolf.gd#L419-L421), legado da perna 09), com o comentário **já escrito** de que "cavar nao troca o clima da coluna" ([`:417-418`](../../src/entities/wolf.gd#L417-L418)). O WORK do bicho usa esse caminho, não um novo |
 | "5 lobos (12 com o censo do dossiê 11)" | O censo variável pousou: `CENSUS_CAP := 12` ([main.gd:18](../../src/main.gd#L18)) e idade/fase andam no relógio da sessão dentro do `sim_step` ([wolf.gd:899-904](../../src/entities/wolf.gd#L899-L904)). **Isso muda quem cava**: um filhote na fase 0 mede 0,45 do corpo adulto ([`:89`](../../src/entities/wolf.gd#L89), `DIMS` adulto em [`:96`](../../src/entities/wolf.gd#L96)) e o alcance do degrau é derivado de `dims` ([voxel_body.gd:163](../../src/entities/voxel_body.gd#L163)) — o §3.2 decide por quem o predicado fala |
 | "`record := true` por decisão explícita" | Continua a decisão, mas as linhas do save mudaram: a lista é gravada em [main.gd:1155-1157](../../src/main.gd#L1155-L1157) com a chave `"edits"` em [`:1174`](../../src/main.gd#L1174) e reaplicada no load em [`:1216-1219`](../../src/main.gd#L1216-L1219) |
-| (nada sobre bancadas) | As bancadas do jogador são uma **lista derivada do mundo** alimentada só pelos sinais do `Player` ([main.gd:212-213](../../src/main.gd#L212-L213), [`:1080-1089`](../../src/main.gd#L1080-L1089), lida por `bench_positions()` [`:1093-1094`](../../src/main.gd#L1093-L1094)) e só se reconstrói no load ([`:1328-1332`](../../src/main.gd#L1328-L1332), chamado em [`:1255`](../../src/main.gd#L1255)). Um lobo removendo uma bancada deixaria a lista apontando para ar na sessão viva — é o **furo #22**, e o §3.2 o fecha por construção |
+| (nada sobre bancadas) | As bancadas do jogador são uma **lista derivada do mundo** alimentada só pelos sinais do `Player` ([main.gd:212-213](../../src/main.gd#L212-L213), [`:1080-1089`](../../src/main.gd#L1080-L1089), lida por `bench_positions()` [`:1093-1094`](../../src/main.gd#L1093-L1094)) e só se reconstrói no load ([`:1334-1338`](../../src/main.gd#L1334-L1338), chamado em [`:1261`](../../src/main.gd#L1261)). Um lobo removendo uma bancada deixaria a lista apontando para ar na sessão viva — é o **furo #22**, e o §3.2 o fecha por construção |
 | (nada sobre o journal) | As edições **entram** na projeção do hash: `world.edits.keys()` ordenados ([tick_journal.gd:17](../../src/persistence/tick_journal.gd#L17), gravados em [`:21`](../../src/persistence/tick_journal.gd#L21)) e `wolf.intent` também ([`:35`](../../src/persistence/tick_journal.gd#L35)). Uma corrida com cavar **não** reproduz os hashes publicados — §6 |
 
 ## 1. Premissa nomeada
@@ -194,7 +194,7 @@ que o que **alguém construiu** não é terra solta, mesmo quando é `DIRT` — 
 jogador tem o id da lista, e sem a cláusula o lobo o desfaz. É também o que fecha o **furo #22**: uma
 bancada (`BENCH`) removida por um bicho deixaria `_benches` e `bench_positions()` apontando para ar até
 o próximo load ([main.gd:1080-1089](../../src/main.gd#L1080-L1089), [`:1093-1094`](../../src/main.gd#L1093-L1094),
-[`:1316-1320`](../../src/main.gd#L1316-L1320)). No código de hoje isso cabe em uma linha — `_dig_ok`
+[`:1322-1326`](../../src/main.gd#L1322-L1326)). No código de hoje isso cabe em uma linha — `_dig_ok`
 ([wolf.gd:1065-1066](../../src/entities/wolf.gd#L1065-L1066)), com a lista em
 [`DIG_MATERIALS`](../../src/entities/wolf.gd#L110-L115).
 
@@ -243,7 +243,7 @@ Escrever em `edits` significa que a cova **sobrevive ao save**
 ([main.gd:1155-1157](../../src/main.gd#L1155-L1157) + a chave `"edits"` [`:1174`](../../src/main.gd#L1174),
 reaplicada no load [`:1216-1219`](../../src/main.gd#L1216-L1219)). O lote grava — é o mundo real do lobo, e
 um buraco que some no load é a mentira da vez — e imprime `edits.size()` no `diagnostics()`
-([main.gd:1444](../../src/main.gd#L1444), dentro do corpo [`:1440-1497`](../../src/main.gd#L1440-L1497)) para
+([main.gd:1450](../../src/main.gd#L1450), dentro do corpo [`:1446-1503`](../../src/main.gd#L1446-L1503)) para
 o crescimento do save ficar à vista. Consequência que o §5.8 cobra como número, não como adjetivo: a
 diferença de bytes do arquivo entre o mesmo cenário com e sem cavar.
 

@@ -1,0 +1,47 @@
+﻿STAMP head=dd3334829f8992e18174a815435b92fd013d18d1
+STAMP branch=main
+STAMP src_tree=7b3d8860755a4e546ad78fa7c795a466b92d81a7
+STAMP tests_tree=6a4731447fb02a238803af8b25237a5d4bb9157d
+STAMP porcelain_src_tests=0
+STAMP runner=tests\block_physics_test.gd
+STAMP runner_md5=7b2fdb04957901d3ca87a536b8beb24d
+STAMP portador=C:\Aetherfall\.qoder\worktrees\fase4b-22\tools\carga_por_janela.ps1
+STAMP portador_md5=c3c6e3eed41e7fa0dda1f620797498e6
+STAMP pids_testemunha=55612,54460,59208,47544
+STAMP dll=ausente (furo #38: bin/ esta no .gitignore)
+STAMP comando=godot --headless --path . --script res://tests/block_physics_test.gd  wrapper=C:/Aetherfall/.tools/med_run.ps1  timeout_s=420  motor=w_pouso33.ps1
+STAMP relogio=MED_RUN imprime hora LOCAL; o amostrador imprime UTC -- limite do #58
+STAMP arm=blocos  tag=pin33m-dd33348  amostras_com_pid=16  amostras_cegas=0  amostras_totais=16
+MED_RUN inicio=10:53:10 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=420
+MED_RUN args=--headless --path . --script res://tests/block_physics_test.gd
+MED_RUN pid=59208
+MED_RUN fim=10:53:44 decorrido_s=33.9 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real concluiu lobos=5 fila=0 tick=0
+OK tres mundos de prova da mesma semente gen sem malha  seed=20261116  fila_no_controle=true  fila_na_prova=true
+OK block_changed declarado e lido por este runner conexoes=4  consumidores_antes_da_perna=3
+OK queda_sem_varredura_de_mundo puro: ticks=1000 leituras=0 queued=0 | mapa=1048576 celulas, varredura teria lido 20971520 por segundo | coluna: eventos=19 leituras=64 resolucoes=17 teto=72 ticks=13 conversions=6 queued_final=0 | sessao: eventos=0 leituras=0 resolucoes=0 teto=0 | SAND=true STONE=false
+OK queda_move_a_celula N=7 N+k=14 (k=7) origem=(20,45,20)->0 destino=(20,44,20)->4 edits=0->2 queued_no_gatilho=1 drenagem=1 queued_final=0 em_voo=0 leituras=8
+OK queda_cascade_em_passos pilha=6: ticks_de_conversao=6 um_grao_por_tick=true ticks_totais=13 | flutuantes: insercao_B=52>56>60 insercao_C=60>56>52 resolvido_B=60>56>52 resolvido_C=60>56>52 ordem_Y_decrescente=true par_igual=true ordem_diferente_da_insercao=true
+OK bloco_em_queda_nao_sobe amostras_do_pe=6 ticks_ate_o_pouso=7 step_up=0.000 pe_monotono=true pousou_por_apoio=true placed=1->2 stranded=0 folga_pe_sobre_apoio=0.100 m probe_do_corpo=0.060 m | pouso=(20,45,20)=4 origem=0 acima_da_pilha=0 parede=(3,3) topo_livre=0 feet_y=46.0>45.94>45.82>45.64>45.4>45.1
+OK queda_pousa_antes_do_save em_voo_no_gatilho=5 areias: durante=2 depois_do_quiesce=6 apos_load=6 no_disco=6 fantasma_no_disco=0 | flutuantes: depois=0 apos_load=0 | edits=10->10 slot_ok=true quiesce=sim tick=28->28 (no save: 28) at_rest=true
+OK queda_nao_custou_tempo_de_ninguem A sem areia: ticks=1000 worst=15.61 ms perdidos=0 queued_final=0 | B cascata no tick 500: ticks=1000 worst=15.93 ms max_queued=1 perdidos=0 queued_final=0 overflow=0 | teto do passo=25.0 ms dos 50 ms do budget
+OK f3_e_diagnostics_mostram_a_fila diagnostics: block_updates=true dropped_ticks=true queued=1/1 leituras=176/176 | F3: linha=true rotulos=5/5 fila=1 em_voo=1 eventos=55 leituras=176 overflow=0 | ticks_ate_a_janela=1 em_voo_no_gatilho=true
+OK journal_hash_muda_so_com_movimento sem_movimento: 40 ticks hash_A=a9dd75481433456ec1d59981482868a589cb03d6ea2bfc4bebc5c491629f8a37 hash_B=a9dd75481433456ec1d59981482868a589cb03d6ea2bfc4bebc5c491629f8a37 iguais=true | com_cascata: celulas=41 ticks=8 hash_A=75c98447b26356cd9d3636411256d647c9cebd128b8efa67c4e2b79038e80dcb hash_B=8424c74e994b9effaecad016c30805687c2f2c3239668a83a1da7b9779ad1928 divergiu=true | chaves_novas_do_diario=2 ((50, 41, 50):A=-/B=0, (50, 40, 50):A=-/B=4) queued_final=0 em_voo=0
+OK limpeza somente dos nos deste runner palco_livre=true
+OK todos os testes devolveram true 9/9
+OK censo de checagens 16/16
+16 checagens 0 falhas 9/9 testes concluidos 32.887 s
+

@@ -29,15 +29,17 @@ Pedido do dono, 2026-12-02, que abre a perna:
 
 Seis cláusulas, cada uma com o que a árvore devolve **medido**, não com o que ela promete.
 
-1. **"nao esse modelo" / "nao mato dessa forma que fica feio"** — hoje a malha é **código**:
-   [`_malha()`](../../src/rendering/vegetation_fx.gd#L403) monta `ABAS[k]`
-   ([`:40`](../../src/rendering/vegetation_fx.gd#L40)) lâminas verticais cruzadas em torno de Y com
-   `LARGURA` [`:42`](../../src/rendering/vegetation_fx.gd#L42) e `ALTURA`
-   [`:41`](../../src/rendering/vegetation_fx.gd#L41), ou um plano deitado de 2 cm para o musso
-   (`DEITADA` [`:45`](../../src/rendering/vegetation_fx.gd#L45), `ALTURA_PLANO`
-   [`:46`](../../src/rendering/vegetation_fx.gd#L46)). O custo disso em triângulos é **6 / 8 / 4 / 2**
-   por espécie (`B sp=1 tri_malha=6`, `sp=2 tri_malha=8`, `sp=3 tri_malha=4`, `sp=4 tri_malha=2`). É
-   literalmente o objeto da queixa, e a perna troca **geometria**, não material com textura.
+1. **"nao esse modelo" / "nao mato dessa forma que fica feio"** — na **base** a malha era **código**: o
+   `_malha()` de `9680fea:src/rendering/vegetation_fx.gd:403` montava `ABAS[k]` (idem `:40`) lâminas
+   verticais cruzadas em torno de Y com `LARGURA` (idem `:42`) e `ALTURA` (idem `:41`), ou um plano
+   deitado de 2 cm para o musso (`DEITADA` idem `:45`, `ALTURA_PLANO` idem `:46`). As cinco constantes
+   **não existem mais** nesta árvore — `git grep -n "ABAS\|LARGURA\|DEITADA\|ALTURA_PLANO" dd33348 --
+   src/rendering/vegetation_fx.gd` devolve vazio — e o custo delas em triângulos é o número da queixa:
+   **6 / 8 / 4 / 2** por espécie (`B sp=1 tri_malha=6`, `sp=2 tri_malha=8`, `sp=3 tri_malha=4`,
+   `sp=4 tri_malha=2`, lidos na base). É literalmente o objeto da queixa, e a perna troca
+   **geometria**, não material com textura: o [`_malha()`](../../src/rendering/vegetation_fx.gd#L634)
+   de hoje ([`:634-676`](../../src/rendering/vegetation_fx.gd#L634-L676)) carrega o `.glb` da espécie,
+   assa o transform do nó e a cor do material nos vértices e devolve um `ArrayMesh`.
 2. **"pegar na internet … modelado e leve"** — o banco existe e foi **medido inteiro**: 26 candidatas de
    um pacote CC0, `V32 candidatos=26` … `F32 tri_soma=2609 kb_soma=213 us=62051`. "Leve" tem número:
    a maior das dez escolhidas tem **276 tri** e **21 KiB**; o pior caso da proposta inteira tem testemunha
@@ -52,14 +54,16 @@ Seis cláusulas, cada uma com o que a árvore devolve **medido**, não com o que
    Hoje as duas tabelas carregam os **onze** valores
    ([`:131`](../../src/world/vegetation.gd#L131)/[`:132`](../../src/world/vegetation.gd#L132)),
    `ESTAGIOS` está em [`:85`](../../src/world/vegetation.gd#L85) e `age_at(i)` em
-   [`:1067`](../../src/world/vegetation.gd#L1067) — leitura que o desenhador já escala por
+   [`:1257`](../../src/world/vegetation.gd#L1257) — leitura que o desenhador já escala por
    `TINTA [0.45, 0.75, 1.0]`
-   ([`vegetation_fx.gd:36`](../../src/rendering/vegetation_fx.gd#L36)). **O que faltava era a idade sobreviver**
+   ([`vegetation_fx.gd:108`](../../src/rendering/vegetation_fx.gd#L108)). **O que faltava era a idade sobreviver**
    — e é o que o §6 pagou: na base `_pôr()` zerava `_age[i]` (`9680fea:src/world/vegetation.gd:655`; a
-   mesma escrita hoje é [`:965`](../../src/world/vegetation.gd#L965), com `idade` por parâmetro) e o
-   `plantar_boot()` do load roda **antes** da restauração do relógio
-   ([`main.gd:1242-1243`](../../src/main.gd#L1242-L1243) contra [`:1325`](../../src/main.gd#L1325)), num
-   mundo onde o `clock.tick` é gravado ([`:1171`](../../src/main.gd#L1171)). É o **#250** e é §6.
+   mesma escrita hoje é [`:1152-1155`](../../src/world/vegetation.gd#L1152-L1155), com `idade` por
+   parâmetro) e o `plantar_boot()` do load — `9680fea:src/main.gd:1237` — rodava **antes** da restauração
+   do relógio (idem `:1319`), num mundo onde o `clock.tick` é gravado
+   ([`:1171`](../../src/main.gd#L1171)). Hoje a chamada leva o tick lido do disco
+   ([`main.gd:1249`](../../src/main.gd#L1249)) e a restauração continua mais abaixo
+   ([`:1331`](../../src/main.gd#L1331)). É o **#250** e é §6.
 4. **"trablhar o phisics tbm … mas simpels"** — vento por planta tem de viver no **GPU**. Reescrever os
    transform por quadro é exatamente o mecanismo que o contrato do pop-in proíbe: a 30b mediu o preço de
    tocar o pool (`pior_us=5 806 / 9 653 µs` num quadro de **só mudança**, contra a janela de travada de
@@ -71,14 +75,17 @@ Seis cláusulas, cada uma com o que a árvore devolve **medido**, não com o que
    mar no plano `27.00` — e a pergunta afirmativa "coluna seca com grama em cima **com água parada vizinha**"
    devolve **0**. Então a regra ripária nasce de `river_band(x, z) >= 0` (1 540 colunas, o portador que a
    26 deixou) mais a **lâmina rasa** (`water_cells_at == 1`), e não de bloco novo. §7.
-6. **"idade … tamanho, cor, ciclo de vida"** — tamanho existe (estágio → escala). **Cor por planta não tem
-   portador**, e o portador que existe está **duplamente fechado**:
-   [`vegetation_fx.gd:146`](../../src/rendering/vegetation_fx.gd#L146) `mm.use_colors = false` e
-   [`:451`](../../src/rendering/vegetation_fx.gd#L451) `m.vertex_color_use_as_albedo = false`. E o comentário
-   de [`:47-50`](../../src/rendering/vegetation_fx.gd#L47-L50) nomeia a própria condição de reabertura:
+6. **"idade … tamanho, cor, ciclo de vida"** — tamanho existe (estágio → escala). **Cor por planta não tinha
+   portador**, e o portador que existia estava **duplamente fechado**: `mm.use_colors = false` e
+   `m.vertex_color_use_as_albedo = false` (os dois em `9680fea:src/rendering/vegetation_fx.gd:146` e
+   `:447`). E o comentário de `9680fea:src/rendering/vegetation_fx.gd:47-50` nomeava a própria condição de
+   reabertura:
    *"o número que reabre aquela recusa é esta perna precisar de tint por instância — ela não precisa, porque
    estágio entra por escala e espécie por material"*. Esta perna **é** a que precisa: cor é função da
-   idade, e idade é por planta, não por espécie. É o **#252** e é §5.
+   idade, e idade é por planta, não por espécie. O canal reaberto é **um só** — `use_colors` continua
+   `false` ([`:318`](../../src/rendering/vegetation_fx.gd#L318)) e `use_custom_data` passa a
+   `true` ([`:319`](../../src/rendering/vegetation_fx.gd#L319)), com o motivo escrito em
+   [`:315`](../../src/rendering/vegetation_fx.gd#L315). É o **#252** e é §5.
 
 **Uma cláusula a leitura devolve menor do que o pedido parece**: *"pequenos detalhes"* não é escopo de
 textura. `tex=0` em **26 de 26** candidatas — o pacote traz material de cor chapada, sem `Texture2D` —
@@ -177,8 +184,8 @@ frame, e o `--import` frio do clone limpo entra aí. O rodapé fecha em `wall_us
 janela de boot medida pela casa (`4 225–4 977 ms` de malharia), e não no tick.
 
 `musso_plao` e `musso_bush` são os **dois braços** corridos na mesma janela e é assim que a escolha fica
-barata de conferir: o plano é a forma que já existe em código (`DEITADA[3]=true`, com a chapa de
-[`ALTURA_PLANO=0,02`](../../src/rendering/vegetation_fx.gd#L46)),
+barata de conferir: o plano é a forma que já existia em código na base (`DEITADA[3]=true`, com a chapa de
+`ALTURA_PLANO=0,02` em `9680fea:src/rendering/vegetation_fx.gd:46`),
 2 triângulos e `ay=0,00`; o `plant_bushSmall` é 16 triângulos e `ay=0,21`. O rejeitado fica na mesa com o
 número dele em vez de sumir da tabela.
 
@@ -214,8 +221,9 @@ S33SH arm=A tam=960x540 amostras=115200 vermelho=1745 verde=1061 frac_mudou=0.01
 ```
 
 **O que a perna adota, com isso: o braço A.** Um material por espécie com `INSTANCE_CUSTOM` carregando
-`r` = fase do vento e `g` = tom da idade, `use_custom_data` ligado em
-[`vegetation_fx.gd:147`](../../src/rendering/vegetation_fx.gd#L147) (hoje `false`). Isso abre o **#252**
+`r` = fase do vento e `g` = tom da idade, com `use_custom_data` **desligado** na base
+(`9680fea:src/rendering/vegetation_fx.gd:147`) e ligado nesta árvore em
+[`vegetation_fx.gd:319`](../../src/rendering/vegetation_fx.gd#L319). Isso abre o **#252**
 pelo lado certo: a cor por planta deixa de ser uma escolha entre shader e material, e passa a ser um canal
 que o desenhador escreve **junto** com o transform, uma vez por mudança, sem tocar `instance_count`.
 
@@ -238,35 +246,35 @@ antes de imprimir o pixel.**
 
 Medido na base: nenhuma linha da perna 30 grava idade. `clock.tick` é gravado no save
 ([`main.gd:1171`](../../src/main.gd#L1171)) e restaurado em `9680fea:src/main.gd:1319` — hoje
-[`:1325`](../../src/main.gd#L1325); o caminho do load chamava `vegetation.clear()` +
+[`:1331`](../../src/main.gd#L1331); o caminho do load chamava `vegetation.clear()` +
 `vegetation.plantar_boot()` em `9680fea:src/main.gd:1236-1237`, hoje
-[`:1242-1243`](../../src/main.gd#L1242-L1243) — **antes** da restauração; e `_pôr()` zerava `_age[i]` em
+[`:1248-1249`](../../src/main.gd#L1248-L1249) — **antes** da restauração; e `_pôr()` zerava `_age[i]` em
 `9680fea:src/world/vegetation.gd:655`, inclusive no `set_block` que replanta. Resultado no rodapé de uma corrida da 30: **10 568** passos de simulação com toda planta nascendo
 em zero — o vale é jovem para sempre, e "depois de x tempo vai evoluindo" só vale dentro da sessão.
 
 A porta já existia e não foi reescrita: `age_at(i)` vivia em `9680fea:src/world/vegetation.gd:751`, hoje
-[`:1067`](../../src/world/vegetation.gd#L1067), e é a leitura pública; `ground_at(i)` vivia em
-`9680fea:src/world/vegetation.gd:758`, hoje [`:1074`](../../src/world/vegetation.gd#L1074), e é a altura do
+[`:1257`](../../src/world/vegetation.gd#L1257), e é a leitura pública; `ground_at(i)` vivia em
+`9680fea:src/world/vegetation.gd:758`, hoje [`:1264`](../../src/world/vegetation.gd#L1264), e é a altura do
 chão **sob** a copa (o `surface_height` devolve o topo da copa, e a 30 pagou esse achado como **#206**). A
-terceira porta é nova e é o §6b: `base_y(i)` ([`:1082`](../../src/world/vegetation.gd#L1082)) — o
+terceira porta é nova e é o §6b: `base_y(i)` ([`:1272`](../../src/world/vegetation.gd#L1272)) — o
 carimbo de **onde a folha pisa**, que o desenhador não pode deduzir porque não segura referência ao mundo. O que entrou é o carimbo no plantio, e o
 "x" do dono virou aritmética do relógio da casa e não parede:
 
 - `plantar_boot()` e o `clear()`+replanta do load passam a receber a idade do mundo por argumento
-  ([`main.gd:1243`](../../src/main.gd#L1243) lê `d["tick"]`, **não** `clock.tick`, porque a restauração vem
+  ([`main.gd:1249`](../../src/main.gd#L1249) lê `d["tick"]`, **não** `clock.tick`, porque a restauração vem
   mais abaixo — o mesmo número, pela mesma porta). A conta é `_idade_do_boot()`
-  ([`:951`](../../src/world/vegetation.gd#L951)): sorteio entre `min(CRESCER_PASSOS[sp], teto)` e
+  ([`:1141`](../../src/world/vegetation.gd#L1141)): sorteio entre `min(CRESCER_PASSOS[sp], teto)` e
   `teto = min(VIDA_PASSOS[sp] - 1, tick_de_mundo)`.
 - **A fórmula publicada aqui estava errada e o gate é quem viu** — é o **#264**. Ela escrevia
   `idade = min(VIDA_PASSOS[sp], tick // AMOSTRAS_DA_COLUNA)` com a cota de amostragem (`96` em
   `9680fea:src/world/vegetation.gd:50`, hoje [`:92`](../../src/world/vegetation.gd#L92), sobre 16 384
   colunas ≈ 170 passos — o número que o comentário de `9680fea:src/world/vegetation.gd:179`, hoje
-  [`:270`](../../src/world/vegetation.gd#L270), já declarava). Para `tick = 10 568` isso devolve **62**, e 62
+  [`:330`](../../src/world/vegetation.gd#L330), já declarava). Para `tick = 10 568` isso devolve **62**, e 62
   está abaixo do `CRESCER_PASSOS` **mais baixo** das dez espécies (o piso lido pelo gate é **140**) — ou
   seja: estágio 0 para sempre, exatamente o *"não evolui"* que o dono descreveu. O erro é de **unidade**:
   `clock.tick` já é passo de 20 Hz, a mesma grandeza das duas tabelas; a cadência diz com que frequência a
   coluna é **olhada**, não com que idade ela nasce. Nenhuma conversão cabe entre elas.
-- O estágio **vem da idade** na entrada ([`_estagio_da_idade()`](../../src/world/vegetation.gd#L930)), então o
+- O estágio **vem da idade** na entrada ([`_estagio_da_idade()`](../../src/world/vegetation.gd#L1120)), então o
   dono vê o que pediu: *"ele ja nascer com x tamanho pra estimar idade dele"*. `TINTA[estagio]` já é escala;
   nasce adulta quem tem idade para isso.
 - A cor acompanha a idade pelo canal do §5 (`INSTANCE_CUSTOM.g`), e **não** por escala, porque escala é o
@@ -333,14 +341,14 @@ Então a regra ripária desta perna é:
   desce até a primeira célula de água e **não** para no primeiro sólido de propósito
   ([`voxel_world.gd:313-318`](../../src/world/voxel_world.gd#L313-L318)), então `water_surface_y()` pode
   devolver um plano **abaixo** do terreno. O conserto entra no estado — a aptidão exige a lâmina à vista
-  ([`vegetation.gd:790`](../../src/world/vegetation.gd#L790)) — e não numa guarda do desenhador, porque a
+  ([`vegetation.gd:962-963`](../../src/world/vegetation.gd#L962-L963)) — e não numa guarda do desenhador, porque a
   folha nasceria dentro da pedra.
 - **na clareira úmida** → `flor` (`FLOR ok=217`, com a testemunha da faixa `abaixo_da_faixa=6882
   acima=98` — a umidade é o que limita, não o solo) e, **com sombra do vizinho**, `cogumelo`. Medido:
   `COGUMELO umid>=150: frozen=0 temperate=6 wetland=0` contra `SOMBRA_DO_VIZINHO=613`.
 
 Essas duas linhas de cogumelo são o **#251** com número: a copa é lida pelo pilar da **própria** coluna
-([`vegetation.gd:659-667`](../../src/world/vegetation.gd#L659-L667)) e a coroa que faz sombra no trecho ao
+([`vegetation.gd:744-749`](../../src/world/vegetation.gd#L744-L749)) e a coroa que faz sombra no trecho ao
 lado não entra nela. `COPA lida pelo estado colunas=929` — o mesmo `7: 929` do topo de LEAVES no censo de
 relevo — contra 613 colunas secas de solo de capim que **têm** sombra vizinha. A perna escreve a sombra do
 vizinho como pergunta explícita no `_ler_ambiente` e o gate confere os dois números separados, porque se um
@@ -355,9 +363,9 @@ do portador, com folga pequena (§9), e o que a reabre está no §11.
 ## 8. Vento no vertex, não no `_transforme`
 
 A restrição não é estética, é o contrato do pop-in que pousou na 30b: **capacidade nasce no teto e nunca é
-reescrita** ([`vegetation_fx.gd:153`](../../src/rendering/vegetation_fx.gd#L153), com a guarda de derivação
-em [`:286`](../../src/rendering/vegetation_fx.gd#L286)), e o que varia por quadro é
-`visible_instance_count`, escrito **depois** dos transform ([`:284`](../../src/rendering/vegetation_fx.gd#L284)).
+reescrita** ([`vegetation_fx.gd:339`](../../src/rendering/vegetation_fx.gd#L339), com a guarda de derivação
+em [`:475`](../../src/rendering/vegetation_fx.gd#L475)), e o que varia por quadro é
+`visible_instance_count`, escrito **depois** dos transform ([`:473`](../../src/rendering/vegetation_fx.gd#L473)).
 Animar no CPU seria escrever `Transform3D` por planta por quadro — sobre a população de boot medida
 (`B32 soma_pop=2500`) e o teto proposto (15 184) — no mesmo caminho que hoje custa 5,8–10,1 ms por quadro
 **de só mudança**. Então:
@@ -419,9 +427,11 @@ Cada teto é o portador arredondado para cima com folga, **nenhum** é o `TETO_P
 copiado dez vezes — e é isso que faz a proposta ter **menos** instâncias que hoje (15 184 contra 16 384) e
 **mais** RAM: `ram_kib=949` contra `768`, porque o canal custom custa **16 B por instância** além dos 48 B
 do transform. O preço do §5 é esse: 181 KiB para ter vento e cor. O comentário de
-[`vegetation_fx.gd:152`](../../src/rendering/vegetation_fx.gd#L152) publica `786 KiB` para a conta
-4 × 4 096 × 48 B, que é **786 432 B = 768 KiB** — **#248**, e esta perna reescreve a linha com o número
-medido pela sonda.
+`9680fea:src/rendering/vegetation_fx.gd:152` publicava `786 KiB` para a conta 4 × 4 096 × 48 B, que é
+**786 432 B = 768 KiB** — **#248**, **pago** por esta perna: a linha viva
+([`:97-99`](../../src/rendering/vegetation_fx.gd#L97-L99)) escreve os dois portes como constantes
+([`:100-101`](../../src/rendering/vegetation_fx.gd#L100-L101)) e a régua do `ram_kib` é medida pela sonda,
+não digitada.
 
 **Triângulos, com a referência marcada como referência.** Hoje a flora desenha `9 338` tri (população de
 boot). Com a malha `.glb` e **a mesma população**, desenha `67 024` — **×7,18**. Com os dez pools cheios até
@@ -446,7 +456,8 @@ coluna varrida.
 ## 10. O gate: runner da própria perna, censo em 24, e a cláusula do "sem shader não é prova"
 
 O gate mora no runner que a 30 criou — [`tests/vegetation_world_test.gd`](../../tests/vegetation_world_test.gd),
-`EXPECTED_CHECKS: int = 24` ([`:114`](../../tests/vegetation_world_test.gd#L114)) — porque a 30 abriu a
+`EXPECTED_CHECKS: int = 24` em `d2e9332:tests/vegetation_world_test.gd:118` (na árvore do pouso a constante
+está em [`:229`](../../tests/vegetation_world_test.gd#L229) e vale **39**, §10 abaixo) — porque a 30 abriu a
 precedente de runner próprio para flora e as outras frentes estão escrevendo o `aether_reactions_test.gd`.
 A perna já subiu o censo **três vezes** e cada elo tem corrida: **21 → 22** com
 `idade do boot segue o tempo do mundo` (`piso_crescer=140 teto_vida=6999 | carimbo: idade=[180..300]`),
@@ -500,7 +511,7 @@ fácil de ver.
 | --- | --- | --- | --- |
 | Portante da cor/tom | `INSTANCE_CUSTOM` (`use_custom_data = true`), 16 B/instância — braço A do §5, `vermelho=1745 verde=1061` | `set_instance_color` + `vertex_color_use_as_albedo` — braço D, `vermelho=1729 verde=885`, mas `frac_mudou=0,0000` | se o custom precisar carregar uma **terceira** grandeza e faltar canal, D volta como portante da cor e o custom fica só com a fase |
 | Vento | vertex shader com fase por instância (A) | reescrever transform no `_grava()` | medido em janela: `pior_us` do desenhador acima da janela de 33 300 µs **com** o shader desligado — então o problema não é o shader |
-| Idade no load | replantar **depois** da restauração do `tick` ([`main.gd:1325`](../../src/main.gd#L1325)) com carimbo de idade derivado | carimbar idade determinística por **coluna** (hash da semente), independente do tick | se o par de saves do dono divergir em censo por causa da ordem das linhas, a (b) volta e o custo é o `us_por_varridura=26,90` do §9 subir |
+| Idade no load | replantar **depois** da restauração do `tick` ([`main.gd:1331`](../../src/main.gd#L1331)) com carimbo de idade derivado | carimbar idade determinística por **coluna** (hash da semente), independente do tick | se o par de saves do dono divergir em censo por causa da ordem das linhas, a (b) volta e o custo é o `us_por_varridura=26,90` do §9 subir |
 | "lagoa" do dono | `water_cells_at == 1` no mar raso e nas poças de banco (146 colunas) — portador real | nova classe de água no gerador, `GEN_VERSION` subindo de novo | **nunca** por esta perna: `GEN_VERSION` é portão de load ([`main.gd:1198-1200`](../../src/main.gd#L1198-L1200)) e mexer nele recusa todos os saves existentes. Se a lagoa vier, vem por pauta de mundo, não de flora |
 | População da samambaia | teto 32 (portador 20, folga ×1,6) | inflar para as 1 113 colunas de copa temperada | quando o **#251** fechar: sombra do vizinho é o predicado que falta, e aí o portador dela é o número que re-deriva o teto, não a copa própria |
 | Cheio dos pools | 15 184 instâncias de teto, 67 024 tri na população de hoje | LOD por distância / cota por anel | `pior_us` **em janela** passando 33 300 µs com a flora no teto, medido dentro do fatiamento (#246) |
@@ -519,13 +530,13 @@ a 20, a 31 e a 27 re-romam o gate na árvore deste pouso**, porque todas passam 
 custom, `use_custom_data`, o material com shader, `diagnostics()` com as chaves novas, o comentário do
 **#248**) e `src/world/vegetation.gd` (as tabelas por espécie crescendo de 5 → 11: `UMID_MIN/MAX`
 [`147-148`](../../src/world/vegetation.gd#L147-L148), `BIOMAS_OK` [`157-169`](../../src/world/vegetation.gd#L157-L169),
-`COPA_OK` [`183`](../../src/world/vegetation.gd#L183), `SOLO_OK` [`191-203`](../../src/world/vegetation.gd#L191-L203),
+`COPA_OK` [`192`](../../src/world/vegetation.gd#L192), `SOLO_OK` [`200-212`](../../src/world/vegetation.gd#L200-L212),
 `CRESCER_PASSOS`/`VIDA_PASSOS` [`131-132`](../../src/world/vegetation.gd#L131-L132) — **valores** novos para as
 seis espécies novas, os quatro existentes intactos — mais o carimbo de idade em `_pôr()`
-([`:965`](../../src/world/vegetation.gd#L965)), a ordem de aptidão (`ORDEM_APTIDAO`
+([`:1155`](../../src/world/vegetation.gd#L1155)), a ordem de aptidão (`ORDEM_APTIDAO`
 [`77-80`](../../src/world/vegetation.gd#L77-L80)), a cláusula "à vista" da ninfa
-([`:790`](../../src/world/vegetation.gd#L790)), o carimbo do piso de desenho `_base[]` com o leitor
-`base_y()` ([`:1082`](../../src/world/vegetation.gd#L1082)) e a sombra do vizinho em `_ler_ambiente()` —
+([`:962-963`](../../src/world/vegetation.gd#L962-L963)), o carimbo do piso de desenho `_base[]` com o leitor
+`base_y()` ([`:1272`](../../src/world/vegetation.gd#L1272)) e a sombra do vizinho em `_ler_ambiente()` —
 **+58/−4** no estado e **+10/−6** no desenhador, que passa a montar o transform sobre o carimbo),
 `tests/vegetation_world_test.gd` (as três checagens que já subiram o censo de 21 para **24** e mais as doze
 do desenhador, até **36**),
@@ -565,16 +576,35 @@ são da perna 32, e o número que esta ficha carregava antes era **#261**, que v
 medida, porque `feat/relogio-clima-ceu-32` tomou **#261** e **#262** no próprio pouso em `47e293e`
 (2026-12-02 23:58), três horas e meia depois da varredura que declarou a faixa livre. É a face do costume
 que o registro de 2026-11-26 nomeou — **índice de furo é namespace móvel, e a varredura que o declara
-livre é foto** — e as duas mãos nunca se viram. Nenhum número desta folha foi escolhido de cabeça:
-**#263 em diante** devolve **zero** ocorrências em qualquer ref, re-corrido na árvore desta linha.
+livre é foto** — e as duas mãos nunca se viram. Nenhum número desta folha foi escolhido de cabeça.
+
+**A re-corrida da varredura, na árvore deste pouso** (`merge dd33348`), com o comando e a contagem:
+`git for-each-ref --format='%(refname)' refs/heads refs/remotes` devolve **138** refs e
+`git grep -h -o -E '#2(6[6-9]|7[0-2])\b' <138 refs> -- '*.md'` devolve **#266 ×6, #267 ×2, #268 ×2,
+#270 ×2, #271 ×4, #272 ×2** — e o `-l` por ref nomeia **dois** refs apenas (`refs/heads/feat/vegetacao-modelada-33`
+e `refs/heads/main`, que é o merge desta folha) sobre **um** arquivo
+([`readback.md`](../evidence/vegetacao-modelada-33/readback.md)): nenhum ref remoto carrega um só hit, porque a
+perna nunca foi empurrada. **`#269` devolve zero em `*.md`** em todos os 138 refs e existe **três** vezes só em
+[`src/rendering/vegetation_fx.gd`](../../src/rendering/vegetation_fx.gd) — é a ficha que esta linha escreve.
+Fora de `docs/`, os **114** hits dos sete tokens caem todos em `src/`, `tests/` e nas cópias de instrumento da
+pasta de evidência desta perna. O máximo que o índice carrega em qualquer ref é **#272**, e ele é desta folha.
+
+Uma coisa a varredura obriga a escrever aqui, e não no commit: **`#268` chegou a duas famílias dentro da
+própria perna.** A passada do estado e da cota (`11a5486`) fixou o número na cláusula
+`portador <= cota < 2 × portador` da checagem 21 ([`tests/vegetation_world_test.gd:1471`](../../tests/vegetation_world_test.gd#L1471)),
+e a passada do desenhador (`73a0a41`) escreveu `#268 / #270` para o albedo genérico do pacote
+([`vegetation_fx.gd:28`](../../src/rendering/vegetation_fx.gd#L28)). As duas leituras continuam vivas e as duas
+têm medida; esta tabela as descreve **nas duas linhas**, com o outro número ao lado onde o código o escreve, em
+vez de renumerar um corpo já commitado — que é a pena do **#46/#47** (índice duplicado entre passadas) aplicada
+por dentro: renumerar agora romperia a âncora de quem cita o número no teste.
 
 | furo | o que é, com a medida | dono |
 | --- | --- | --- |
-| **#248** | [`vegetation_fx.gd:150-152`](../../src/rendering/vegetation_fx.gd#L150-L152) publica `786 KiB` para 4 × 4 096 × 48 B; a conta é **786 432 B = 768 KiB** (KB decimal lido como KiB binário) e a sonda mede `ram_kib=768` | esta perna (reescreve a linha) |
+| **#248** | `9680fea:src/rendering/vegetation_fx.gd:152` publica `786 KiB` para 4 × 4 096 × 48 B; a conta é **786 432 B = 768 KiB** (KB decimal lido como KiB binário) e a sonda mede `ram_kib=768` — **pago**: na árvore do pouso a linha é [`vegetation_fx.gd:99`](../../src/rendering/vegetation_fx.gd#L99) e o custo virou medido pela checagem `canal custom paga RAM` (`ram_kib=359 derivado=359 delta=0`, 5 744 × 64 B, [`:333`](../../src/rendering/vegetation_fx.gd#L333)) | esta perna (reescreve a linha) |
 | **#249** | "boot" nunca teve testemunha de custo no plantio | **pago** por esta folha: `us=133659`, `us_por_varridura=26.90`, duas corridas |
 | **#250** | nenhum portador de **idade do mundo**: o `_pôr()` da base zerava `_age[i]` (`9680fea:src/world/vegetation.gd:655`, assinatura em `:652`) e o boot roda antes da restauração do `tick` | esta perna §6 |
 | **#251** | `COPA lida pelo estado colunas=929` contra `SOMBRA_DO_VIZINHO=613`: a coroa que sombreia o trecho ao lado não entra no pilar da própria coluna | esta perna §7 |
-| **#252** | `com_canal_de_cor=0` em 11/11 e o canal da instância **duplamente** fechado ([`:146`](../../src/rendering/vegetation_fx.gd#L146), [`:451`](../../src/rendering/vegetation_fx.gd#L451)) | esta perna §5 |
+| **#252** | `com_canal_de_cor=0` em 11/11 e o canal da instância **duplamente** fechado na base (`9680fea:src/rendering/vegetation_fx.gd:146` e `:447`) | esta perna §5, com `use_custom_data` reaberto em [`vegetation_fx.gd:319`](../../src/rendering/vegetation_fx.gd#L319) |
 | **#253** | duas sondas, a mesma malha, 0,05 m de divergência: `get_aabb()` cru (`y=0.00..0.14`) vs a caixa transformada pelo nó (`y=-0.05..0.09`) — e só a segunda é a que pousa no mundo | esta perna, com a régua `chao_plantado` |
 | **#254** | `--check-only` **não** vê método inexistente: `get_material_count()`/`get_material_texture()` (API do Godot 3) passaram com exit 0 duas vezes, o erro apareceu em execução dentro de `_initialize` e o `SceneTree` seguiu vivo — **quatro** processos strandaram até o instrumento ganhar vigia de `process_frame`. É o **#216** com o mecanismo nomeado | a casa (instrumento); pago por esta folha com o vigia dentro do `_veg33_load.gd` |
 | **#255** | **um `SHADER ERROR` não faz o processo falhar**: o braço B saiu com `exit=0`, `Shader compilation failed` no stdout e o frame todo em fundo (`vermelho=0 verde=0`). Um gate que confere exit code + pixels não-zero lê "não há shader" como "shader ok" | esta perna, com `shaders_error_falha_a_sonda` no gate |
@@ -582,8 +612,24 @@ livre é foto** — e as duas mãos nunca se viram. Nenhum número desta folha f
 | **#257** | o domínio **medido** do pré-gate: `--check-only` vê erro de **tipo** (exit 1, `Cannot assign a value of type "Vector2" as "Vector3"`, `.tools/_veg33_preparse.gd`) e **não** vê método inexistente (exit 0, #254). Um gate que só chama `--check-only` não cobre a API renomeada entre 3 e 4 | a casa (instrumento) |
 | **#258** | cena montada dentro de `_initialize()` fica **fora** da árvore: `look_at` falha, a câmera nunca fica `current`, o frame é puro fundo, `exit=0` e `SCRIPT ERROR` 0; e `root.size` setado ali é ignorado (1280×720 contra 960×540 no caminho adiada). Régua de pixel imprimindo zero honesto para cena nunca desenhada | a casa (instrumento); pago por esta folha com `_estado()` **dentro** da sonda |
 | **#263** | **18 de 1 471** colunas com lâmina de uma célula têm o plano de água tampado por um sólido (`lamina1=1471 a_vista=1453 tampada=18 pior_folga=-10.120`): o reconstrutor do campo desce até a primeira célula de água e **não** para no primeiro sólido, de propósito, então "tem lâmina" não implica "o nenufar vê o céu" | esta perna §7, com a cláusula `a vista` e a checagem `nenufar pisa o plano da agua` |
-| **#264** | a fórmula do §6 dividia o relógio do mundo pela cadência de amostragem (`idade = min(VIDA_PASSOS[sp], tick // 96)`) quando `clock.tick` **já é** passo de 20 Hz: para o `tick=10 568` do rodapé devolvia **62**, abaixo do `CRESCER_PASSOS` mais baixo (**140**), ou seja, estágio **0** para sempre | esta perna §6, paga por `_idade_do_boot()` ([`:951`](../../src/world/vegetation.gd#L951)) |
-| **#265** | `musso` é **chave viva** de `diagnostics()` — `SP_NOMES` ([`vegetation.gd:45`](../../src/world/vegetation.gd#L45)), `NOMES` ([`vegetation_fx.gd:57`](../../src/rendering/vegetation_fx.gd#L57)), o F3 ([`hud.gd:280-282`](../../src/ui/hud.gd#L280-L282)) e a lista do gate ([`vegetation_world_test.gd:56`](../../tests/vegetation_world_test.gd#L56)) — e a régua de âncoras não vê que um rótulo reescrito perde a chave; o segundo membro da classe (`plão` por `plano`, só comentário) é pago por esta folha | a casa (nome publicado); a ficha com o write-set é desta passada |
+| **#264** | a fórmula do §6 dividia o relógio do mundo pela cadência de amostragem (`idade = min(VIDA_PASSOS[sp], tick // 96)`) quando `clock.tick` **já é** passo de 20 Hz: para o `tick=10 568` do rodapé devolvia **62**, abaixo do `CRESCER_PASSOS` mais baixo (**140**), ou seja, estágio **0** para sempre | esta perna §6, paga por `_idade_do_boot()` ([`:1141`](../../src/world/vegetation.gd#L1141)) |
+| **#265** | `musso` é **chave viva** de `diagnostics()` — `SP_NOMES` ([`vegetation.gd:44`](../../src/world/vegetation.gd#L44)), a `NOMES` da base (`9680fea:src/rendering/vegetation_fx.gd:57`, hoje a tabela **não existe** e o desenhador lê `Vegetation.SP_NOMES[sp]` em [`vegetation_fx.gd:1013`](../../src/rendering/vegetation_fx.gd#L1013)), o F3 ([`hud.gd:280-282`](../../src/ui/hud.gd#L280-L282)) e a lista do gate ([`vegetation_world_test.gd:73`](../../tests/vegetation_world_test.gd#L73)) — e a régua de âncoras não vê que um rótulo reescrito perde a chave; o segundo membro da classe (`plão` por `plano`, só comentário) é pago por esta folha | a casa (nome publicado); a ficha com o write-set é desta passada |
+| **#266** | **o tick do load é invisível para o mundo velho**: `_idade_do_boot()` ([`vegetation.gd:1141-1145`](../../src/world/vegetation.gd#L1141)) faz `teto = min(VIDA_PASSOS[sp] - 1, tick)` — **limita**, nunca levanta — e `max(VIDA_PASSOS) - 1 = 6999` fica abaixo dos `10 568` passos de `TICK_VELHO`. O mutante que ignorava o disco saiu **verde** (`v33_gate36_mut_loadtick0_velho.log`: `36 checagens 0 falhas`), porque `idade=[150..6995]` é a mesma caixa com e sem o carimbo | **pago** por esta folha: a checagem 24 virou **par** (`TICK_VELHO` × `TICK_CARIMBO`), o lado novo morde (`[180..300]`, `par_diferente=false`) e a cláusula que decide passou a ser a **diferença**. Um `TICK_VELHO` abaixo de **6999** reabre o braço simples, e o número que nomeia a fronteira é esse. Fecha a face do **#250** que restava no disco (**#247**) |
+| **#267** | **`613` e `_sombra_vizinha` não são a mesma pergunta**: o `613` do §7 veio do instrumento (`_veg33_carriers.gd:110-120` — "o bloco no **topo da coluna vizinha** é LEAVES/WOOD?", `surface_height` do vizinho), enquanto o predicado que a cláusula consulta varre `JANELA_SOMBRA = 5` voxéis acima do **próprio** chão ([`vegetation.gd:1018-1029`](../../src/world/vegetation.gd#L1018)). No mesmo conjunto (seca ∧ solo do capim) os dois devolvem **613** e **281**, e a folha publicava um como se fosse o outro | **pago** por esta folha: o gate imprime os três na mesma linha — `v33_gate36_verde.log`: `copa_propria=929 \| vizinho_pelo_instrumento_do_dossie=613 (o 613 do §7) vizinho_pelo_estado_em_solo_de_capim=281 (o que a clausula usa) … sombra_vizinha_toda=1170`. O que é constante é a **diferença entre as duas perguntas**, não o número: no pin do pouso (`pin33m_vegetacao_runner.log`) a mesma linha dá `copa_propria=929`, `1361` pelo instrumento e `1014` pelo estado — a flora modelada mudou a população, a cláusula continua lendo o **1014** (≤ 640 de cota do cogumelo re-derivada a cada censo) e o `281` velho é a leitura da árvore de `11a5486` |
+| **#268** | **duas faces, ambas medidas dentro da mesma perna.** (a) *cota*: copiar o `TETO_POR_ESPECIE = 4096` da 30 para os dez pools daria **40 960** vagas com a checagem 9 **verde** — ela só soma — e o teto herdado não deriva do estado; a cláusula `portador <= cota < 2 × portador` ([`vegetation_world_test.gd:1471`](../../tests/vegetation_world_test.gd#L1471)) foi escrita com a samambaia cotada em **32** contra um portador de **312**. (b) *cor*: o pacote CC0 vem **sem textura** (`tex=0` em 26 de 26, §2) e a única cor que carrega é um menta genérico **compartilhado** — `(0.451, 0.929, 0.863)` linear, medido superfície a superfície em `_veg33_oque_e.gd` ([`vegetation_fx.gd:28-34`](../../src/rendering/vegetation_fx.gd#L28)) — que é literalmente o copiaço de uma cor só da queixa do dono | esta perna §7/§9 pela face (a) e §5 pela face (b); as duas famílias continuam vivas no corpo commitado (`11a5486` e `73a0a41`) e esta tabela as descreve **sem renumerar** |
+| **#269** | o `COLOR` de vértice é consumido como **linear** pelo `fragment()`, mas `FOLHA` é tom de paleta escrito em sRGB: assar cru dá folha **quase branca** ao sol, e o albedo do pacote já chega linear (`baseColorFactor` do glTF) e passa cru — duas matemáticas no mesmo canal ([`vegetation_fx.gd:35-38`](../../src/rendering/vegetation_fx.gd#L35), a linha viva em [`:672`](../../src/rendering/vegetation_fx.gd#L672)). **Zero hits em `*.md` nos 138 refs** antes desta linha, apesar de o código carregá-la — é a ficha que o parágrafo acima escreve | esta perna §5; a régua é a 29 mordendo por mutação: **M-A** troca só a condicional do `:672` e a checagem cai pelas duas cláusulas (`genericas_vivas=1184 cores_distintas=8`), com o braço cru arquivado como controle |
+| **#270** | `genericas_vivas == 0` — nenhum vértice **sobrou** num dos três `CANAIS_GENERICOS` depois da troca ([`vegetation_world_test.gd:2003`](../../tests/vegetation_world_test.gd#L2003)). O par `cores_distintas >= pools` (**piso=10**) existe porque um `FOLHA` todo igual zeraria a genérica e devolveria o copiaço pela porta do adversário | esta perna §9, com o verde `pools=10 genericas_vivas=0 cores_distintas=12` e o vermelho de M-A |
+| **#271** | o `.glb` cru tem **14–55 cm** de altura real e a relva desaparecia ao lado de um voxel de 1 m: `_malha()` reescala para `ALTURA[sp]` **metros do mundo** e crava o pé `CRAVA` abaixo da origem, e o `COLOR.a` do vértice passa a ser a **fração de altura** ([`vegetation_fx.gd:39-43`](../../src/rendering/vegetation_fx.gd#L39)) | esta perna §9: `assado_bate=10/10 cru_fora_do_metro=9/10 vao_cru_min=0.040` no verde, **M-B** (`:660` → `var esc: float = 1.0`) devolve `assado_bate=0/10` |
+| **#272** | o vento era proporcional à **coordenada crua** do `.glb`, o que fazia a taipa varrer ~15× o capim — a segunda metade da queixa (*"trabalhar o phisics ... mato se debatendo"*): o `.b` do canal custom passa a ser `ALTURA[sp]`, e a curva do shader escala por metro de folha ([`vegetation_fx.gd:112`](../../src/rendering/vegetation_fx.gd#L112), [`:150-153`](../../src/rendering/vegetation_fx.gd#L150-L153), corpo em [`:582`](../../src/rendering/vegetation_fx.gd#L582)) | esta perna §9: `canal_b_bate=10/10 taipa=2.00 capim=0.50 razao=4.0 shader_b=true shader_cor=true`, **M-C** (`:587` → `return Color(fase, g, 0.5, jit)`) devolve `canal_b_bate=2/10 razao=1.0` |
+
+**E um furo velho que esta perna paga por fora do índice:** **#222** — o `STAMP runner_md5=` era o md5 de
+um caminho **fixo** no driver (`.tools/w_pouso26.ps1:74`), então os onze braços de uma bateria carimbavam o
+runner de reações e o md5 do runner da vegetação nunca entrava no carimbo. Esta folha escreve
+`w_pouso33.ps1` com `-runner` por braço, e a série do pin (`_pouso33_pin.ps1`) passa a **nomear o runner de
+cada arm** — os dois drivers correm de `.tools/` (gitignored) e a testemunha rastreada é a cópia da pasta de
+evidência: [`w_pouso33.ps1`](../evidence/vegetacao-modelada-33/w_pouso33.ps1),
+[`_pouso33_ponta.ps1`](../evidence/vegetacao-modelada-33/_pouso33_ponta.ps1) e
+[`_pouso33_pin.ps1`](../evidence/vegetacao-modelada-33/_pouso33_pin.ps1), no costume do **#243**.
 
 **Como re-correr as seis corridas de mundo** (da raiz, `HEAD=9680fea` para as cinco primeiras e
 `2594fd4` — mesmo `src_tree` — para a do caminho rastreado, nenhuma engine viva na mesa):

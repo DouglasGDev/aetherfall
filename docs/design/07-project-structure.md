@@ -22,7 +22,7 @@ simples) e separa por convenção de nome o que é código, dado, arte e nativo.
 
 | Arquivo existente | Responsabilidade neste bloco |
 |---|---|
-| [src/main.gd](../../src/main.gd) (1 515 linhas) | dona da instância do journal; grava após incrementar o tick, dentro do cronômetro ([:440-446](../../src/main.gd#L440-L446)); expõe diagnóstico ([:1440-1497](../../src/main.gd#L1440-L1497)) e `state_hash()` ([:1540-1541](../../src/main.gd#L1540-L1541)) |
+| [src/main.gd](../../src/main.gd) (1 515 linhas) | dona da instância do journal; grava após incrementar o tick, dentro do cronômetro ([:440-446](../../src/main.gd#L440-L446)); expõe diagnóstico ([:1446-1503](../../src/main.gd#L1446-L1503)) e `state_hash()` ([:1546-1547](../../src/main.gd#L1546-L1547)) |
 | [src/persistence/tick_journal.gd](../../src/persistence/tick_journal.gd) | `TickJournal`: SHA256 da projeção mínima e JSONL `[tick,hash]` sob demanda, em arquivo novo por corrida; não é replay |
 | [src/world/aether_field.gd](../../src/world/aether_field.gd) (234 linhas) | `state_bytes()` copia todos os bytes de `_cur` Float32, sem o corte usado no save ([232-234](../../src/world/aether_field.gd#L232-L234)) |
 

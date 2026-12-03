@@ -195,7 +195,7 @@ primeira é a que faz o `--api-key` entrar no desenho (§4.2): se `/health` é p
   journal, áudio e o hospedeiro do modelo ([`:9-108`](../../src/main.gd#L9-L108) cobre o bloco de
   `const` dessas donas na `main` de hoje) — **1 505 linhas** em `3faeb30`, a ponta desta folha,
   com `_exit_tree` já existente fechando só o journal
-  ([`:1593-1594`](../../src/main.gd#L1593-L1594)). É o único ponto do boot que hoje tem ciclo de vida
+  ([`:1599-1600`](../../src/main.gd#L1599-L1600)). É o único ponto do boot que hoje tem ciclo de vida
   de recurso externo — e é o encaixe da decisão 1.
 
 ## 3. O que "embutido" exige — e o que a palavra não é aqui
@@ -267,7 +267,7 @@ host lê o valor do oracle em vez de repetir `8741`, que aparece em dois lugares
 ([`mind_oracle.gd:11`](../../src/ai/mind_oracle.gd#L11) e [`ps1:19`](../../tools/run_mind_server.ps1#L19)).
 
 **4.3 — Ciclo de vida nos três pontos de saída, com os nomes certos da API.** No fecho da janela
-e em [`main.gd:_exit_tree`](../../src/main.gd#L1497-L1498) (onde o journal já é fechado — o único
+e em [`main.gd:_exit_tree`](../../src/main.gd#L1599-L1600) (onde o journal já é fechado — o único
 precedente de liberação de recurso externo que existe na casa), `OS.kill(pid)` no filho **que o
 host criou**; `pid = -1` em caso de reuso significa "nada a matar". Morte antecipada se detecta
 com `OS.is_process_running(pid)` em cadência própria, **uma** retentativa por sessão — a segunda
@@ -339,7 +339,7 @@ surpresa depois: o host mata o que ele subiu, e "não matar o que não é meu" t
 - **Frame, tick ou às vezes?** O host roda **por frame** (`_process`), não por tick: é um nó I/O
   com um `HTTPRequest` em voo, no mesmo padrão do oráculo
   ([`mind_oracle.gd:85-105`](../../src/ai/mind_oracle.gd#L85-L105)), e nada do que ele faz é
-  determinístico nem entra em `state_hash()` ([`main.gd:1540-1543`](../../src/main.gd#L1540-L1543)). Enquanto carrega: uma sonda por cadência
+  determinístico nem entra em `state_hash()` ([`main.gd:1546-1549`](../../src/main.gd#L1546-L1549)). Enquanto carrega: uma sonda por cadência
   curta (~0,2 s, **proposto**, não medido). Depois de pronto: só a verificação de vida por
   cadência de 1 s, seguindo o precedente de [`main.gd:31`](../../src/main.gd#L31). O custo pesado
   (carga do modelo, inferência) é **de outro processo**, fora dos 50 ms do passo
@@ -462,7 +462,7 @@ implementar mede, com máquina livre — medição de tempo é serial
 - Não deixar o host subir em headless "para testar": a suíte é a corriqueira; o modelo é de 2,7 GB
   e o §7 tem cena própria para isso.
 - Não botar nada disto em `_sim_tick`, em `_physics_process` do lobo, nem no hash do journal
-  ([`main.gd:352-412`](../../src/main.gd#L352-L412), [`:1446-1447`](../../src/main.gd#L1446-L1447)):
+  ([`main.gd:352-412`](../../src/main.gd#L352-L412), [`:1452-1453`](../../src/main.gd#L1452-L1453)):
   processo de oráculo não é estado de mundo.
 - Não propor GDExtension, `native/af_mind`, GBNF, embeddings ou `oracle_cache` "porque já estamos
   mexendo no oráculo": é P4 e está fora do escopo autorizado
@@ -516,7 +516,7 @@ pouso dessa fase, quando o merge da `main` na branch escreveu nas duas pontas do
 sexta na rodada do corte da malha (2026-11-25), que escreveu as seções "Em andamento", "Débitos" e
 Rodada (15) **abaixo** da linha 598 e por isso moveu só o segundo ponteiro; hoje são
 [`:587`](../../docs/melhorias-status.md#L587) e
-[`:3388`](../../docs/melhorias-status.md#L3388) (a frase sobreviveu reescrita — "perna que as lê pelo que a linha diz"); a ordem então vigente está quinze linhas abaixo da
+[`:3388`](../../docs/melhorias-status.md#L3392) (a frase sobreviveu reescrita — "perna que as lê pelo que a linha diz"); a ordem então vigente está quinze linhas abaixo da
 primeira, em [`:599-602`](../../docs/melhorias-status.md#L599-L602). Naquela re-leitura o `:534` da
 linha de cima já não descrevia o alvo — a gateira deu **BRANCO** no `:3059` e **nada** no `:502`,
 porque o número que ela substituiu caiu em prosa de outra exceção, e é exatamente essa face que o
@@ -556,9 +556,9 @@ delas muda mandato: é deriva de linha e nome de API.
   são da base `4ac5838` — ali `diagnostics()` abre na linha 444, `state_hash()` na 495 e `_exit_tree()` na 509,
   e nenhum dos 41 commits alcançáveis que tocam `src/main.gd` tem `func diagnostics()` em 954. No HEAD desta ponta (`3faeb30`), lidos por conteúdo (a
   fatia de linha confere linha a linha, sem offset adivinhado), os alvos são `diagnostics()`
-  [`:1430-1487`](../../src/main.gd#L1430-L1487), a linha do journal dentro dela
-  [`:1465`](../../src/main.gd#L1465), `state_hash()` [`:1530-1531`](../../src/main.gd#L1530-L1531), a CLI
-  [`:1534-1541`](../../src/main.gd#L1534-L1541) e `_exit_tree` [`:1583-1584`](../../src/main.gd#L1583-L1584); na árvore de trabalho em voo os cinco alvos de `main.gd` caem em 1368-1418, 1403, 1461-1464, 1465-1472 e 1514-1515 — **+10**, todos, porque `src/main.gd` tem **um** hunk contra o HEAD (`@@ -256,0 +257,10 @@ func _ready() -> void:`) e o arquivo vai de 1 505 a 1 515 linhas;
+  [`:1436-1493`](../../src/main.gd#L1436-L1493), a linha do journal dentro dela
+  [`:1471`](../../src/main.gd#L1471), `state_hash()` [`:1536-1537`](../../src/main.gd#L1536-L1537), a CLI
+  [`:1540-1547`](../../src/main.gd#L1540-L1547) e `_exit_tree` [`:1589-1590`](../../src/main.gd#L1589-L1590); na árvore de trabalho em voo os cinco alvos de `main.gd` caem em 1368-1418, 1403, 1461-1464, 1465-1472 e 1514-1515 — **+10**, todos, porque `src/main.gd` tem **um** hunk contra o HEAD (`@@ -256,0 +257,10 @@ func _ready() -> void:`) e o arquivo vai de 1 505 a 1 515 linhas;
   na suíte o passo de planar é [`:3138-3176`](../../tests/smoke_test.gd#L3138-L3176), o bloco do
   oráculo [`:3223-3248`](../../tests/smoke_test.gd#L3223-L3248) com a porta 1 fechada de propósito em
   [`:3225`](../../tests/smoke_test.gd#L3225), e os dois passos em [`:289`](../../tests/smoke_test.gd#L289)

@@ -21,7 +21,7 @@ com a cláusula de proveniência `not world.edits.has(pos)`
 ([`:653`](../../src/main.gd#L653), aplicada em [`:794`](../../src/main.gd#L794)), separação mínima
 ([`:661`](../../src/main.gd#L661), conferida em [`:724`](../../src/main.gd#L724)) e componentes
 conexos publicados no `diagnostics()` ([`:759`](../../src/main.gd#L759),
-[`:1452`](../../src/main.gd#L1452)). **Entre os dois não existe nada**: `grep -n "boca\|cav\|escav"
+[`:1458`](../../src/main.gd#L1458)). **Entre os dois não existe nada**: `grep -n "boca\|cav\|escav"
 src/main.gd` devolve zero ocorrências, e o próprio comentário da toca declara que nenhum outro
 campo é guardado ([`:145-146`](../../src/main.gd#L145-L146)). "Cavar buraco pra toca" é, portanto,
 **ligar as duas peças que já existem**, e não construir uma terceira. É isso que cabe nesta página
@@ -72,7 +72,7 @@ lido pelo jogador (WORK no Éter + voxel em `world.edits`) sem aumentar o númer
   ([`:794`](../../src/main.gd#L794)); entrada pela mordaca `_entrada()`
   ([`:828`](../../src/main.gd#L828)); sem toca, `_sem_toca()`
   ([`:839`](../../src/main.gd#L839)) deixa `den = -1` impresso. No disco a toca são **três floats**
-  ([`:1183`](../../src/main.gd#L1183), lidos em [`:1265-1267`](../../src/main.gd#L1265-L1267)). O
+  ([`:1183`](../../src/main.gd#L1183), lidos em [`:1271-1273`](../../src/main.gd#L1271-L1273)). O
   lobo guarda o **índice**: `var den: int = -1` ([wolf.gd:186](../../src/entities/wolf.gd#L186)),
   gravado em [`:1388`](../../src/entities/wolf.gd#L1388) e lido em
   [`:1421`](../../src/entities/wolf.gd#L1421).
@@ -103,7 +103,7 @@ lido pelo jogador (WORK no Éter + voxel em `world.edits`) sem aumentar o númer
   ([`:812`](../../src/world/voxel_world.gd#L812)), com o chunk fatiado devolvido à fila. A conta de
   edição existe e separa span de trabalho ([`_record_edit_cost()` `:1222`](../../src/world/voxel_world.gd#L1222),
   publicado por `edit_mesh_cost()` [`:1243`](../../src/world/voxel_world.gd#L1243) e no `diagnostics()`
-  [main.gd:1457](../../src/main.gd#L1457)); `mesh_frame_worst()`
+  [main.gd:1463](../../src/main.gd#L1463)); `mesh_frame_worst()`
   ([voxel_world.gd:1077](../../src/world/voxel_world.gd#L1077)) e `pending_meshes()`
   ([`:1063`](../../src/world/voxel_world.gd#L1063)) são as duas réguas que este gate usa. O `_mark()`
   que carimba o chunk ([`:1194-1212`](../../src/world/voxel_world.gd#L1194-L1212)) é o que transforma
@@ -190,7 +190,7 @@ A pergunta que a página tem de responder antes do código é "onde mora o progr
 a resposta é em lugar nenhum: **a boca está aberta se e somente se a célula de entrada não está em
 `DIG_MATERIALS`** — lida por `world.get_block` ([wolf.gd:1078](../../src/entities/wolf.gd#L1078)) e
 pela cláusula `not world.edits.has(pos)` do `_dig_ok`. Vantagens medidas em linhas: `_dens` continua
-três floats ([main.gd:1183](../../src/main.gd#L1183), [`:1265-1267`](../../src/main.gd#L1265-L1267)),
+três floats ([main.gd:1183](../../src/main.gd#L1183), [`:1271-1273`](../../src/main.gd#L1271-L1273)),
 o comentário que proíbe o segundo campo
 ([`:145-146`](../../src/main.gd#L145-L146)) continua verdadeiro, `FORMAT_VERSION` não se move
 ([tick_journal.gd:4](../../src/persistence/tick_journal.gd#L4)) e **não existe migração de save**.
@@ -204,7 +204,7 @@ motivo é a regra da casa: *"se a resposta da última [pergunta] for 'não exist
 é a colheita"* ([AGENTS.md](../../AGENTS.md), "As quatro perguntas"). Não existe hoje nenhum número
 publicado de **quão longe** o jogador está dos lobos, nem de quantas tocas se fundam numa sessão
 real — `den_components()` ([main.gd:759](../../src/main.gd#L759)) e `den_min_dist()`
-([`:737`](../../src/main.gd#L737)) existem e são publicados ([`:1451`](../../src/main.gd#L1451)),
+([`:737`](../../src/main.gd#L737)) existem e são publicados ([`:1457`](../../src/main.gd#L1457)),
 mas nunca foram lidos **como distribuição de presença** em corrida. Então:
 
 - **(a) Colheita primeiro**, sem gameplay novo: por lobo vivo, a distância ao jogador em cada
@@ -266,7 +266,7 @@ pousar antes, a checagem nasce com a asserção vazia **declarada vazia**, não 
   `pending_meshes()` ([voxel_world.gd:1063](../../src/world/voxel_world.gd#L1063)),
   `mesh_frame_worst()` ([`:1077`](../../src/world/voxel_world.gd#L1077)), `edit_mesh_cost()`
   ([`:1243`](../../src/world/voxel_world.gd#L1243)), `diagnostics()["dens"]/["edits"]`
-  ([main.gd:1444-1451](../../src/main.gd#L1444-L1451)). O que **não** existe é a distribuição de
+  ([main.gd:1450-1457](../../src/main.gd#L1450-L1457)). O que **não** existe é a distribuição de
   presença do jogador × lobos — por isso a colheita é o commit (a), e por isso o número de
   `worst_sim_ms` desta perna só vale publicado **com a janela ao lado** (regra do furo #31 e do
   #56, [AGENTS.md](../../AGENTS.md)).
@@ -299,7 +299,7 @@ godot --headless --path . tests/smoke_test.tscn
    (§2 da 12).
 7. **`boca_sobrevive_ao_save_sem_campo_novo`** — save/load reproduz a boca aberta **e** o dicionário
    gravado continua com a mesma forma: `keys(dens[i]).size() == 3`
-   ([main.gd:1183](../../src/main.gd#L1183), [`:1265-1267`](../../src/main.gd#L1265-L1267)); é a
+   ([main.gd:1183](../../src/main.gd#L1183), [`:1271-1273`](../../src/main.gd#L1271-L1273)); é a
    checagem que paga o **#77**.
 8. **`quatro_tocas_se_separam`** — escrita agora, **corrida só se o braço B1 do §3.4 for aceito**:
    `den_components() == 4` com `den_min_dist() >= DEN_MIN_DIST` e a soma dos `motivos` igual a
@@ -389,7 +389,7 @@ portões de spawn é esta perna (§3.4).
 - **#75 — `world.edits` não tem teto nem custo publicado por origem.** A boca soma até 18 chaves e
   o `state_hash` ordena e serializa **todas** elas por tick
   ([tick_journal.gd:17-20](../../src/persistence/tick_journal.gd#L17-L20)); hoje o `journal.worst_us`
-  ([main.gd:1482](../../src/main.gd#L1482)) é lido com o mundo quase intacto. Dono: perna 27, com o
+  ([main.gd:1488](../../src/main.gd#L1488)) é lido com o mundo quase intacto. Dono: perna 27, com o
   par `edits=0` × `edits=18` no mesmo cenário. Antes de qualquer câmara da 28 — que é quem **realmente**
   multiplica edições.
 - **#76 — o dano do jogador é um `if target is Wolf` sem else**
@@ -400,7 +400,7 @@ portões de spawn é esta perna (§3.4).
   abre o comprador abre o conserto.
 - **#77 — a boca é o primeiro atributo de mundo da toca e a casa decide derivar, não guardar.**
   Se alguém guardar `boca` em `_dens`, o `dens` do save muda de forma
-  ([main.gd:1183](../../src/main.gd#L1183), [`:1265-1267`](../../src/main.gd#L1265-L1267)) sem
+  ([main.gd:1183](../../src/main.gd#L1183), [`:1271-1273`](../../src/main.gd#L1271-L1273)) sem
   `FORMAT_VERSION` e o comentário de [`:145-146`](../../src/main.gd#L145-L146) passa a mentir. Dono:
   perna 27, com a checagem 7 pagando o número.
 - **#80 — o portão de spawn lê a coluna pelo topo atual, e topo atual pode ser copa.** Acrescentado

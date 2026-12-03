@@ -1,0 +1,8 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-33m pids=40260,47932,31892,56628
+AMOSTRA t=14:53:49 load=20% ram_livre=12277/32687 MB pid=31892:pid cpu=0% ram=7MB pid=56628:pid cpu=101% ram=121MB alheias= [QuantumEngine:14228=96%] [audiodg:4116=16%]
+AMOSTRA t=14:53:51 load=18% ram_livre=12250/32687 MB pid=31892:pid cpu=0% ram=7MB pid=56628:pid cpu=103% ram=125MB alheias= [QuantumEngine:14228=97%] [WmiPrvSE#2:50624=16%]
+AMOSTRA t=14:53:53 load=28% ram_livre=12202/32687 MB pid=31892:pid cpu=0% ram=7MB pid=56628:pid cpu=101% ram=129MB alheias= [QuantumEngine:14228=101%] [MsMpEng:5568=90%]
+AMOSTRA t=14:53:55 load=15% ram_livre=12187/32687 MB pid=31892:pid cpu=0% ram=7MB pid=56628:pid cpu=105% ram=139MB alheias= [QuantumEngine:14228=94%] [Qoder#1:39580=38%]
+AMOSTRA t=14:53:57 load=20% ram_livre=12169/32687 MB pid=31892:pid cpu=0% ram=7MB pid=56628:pid cpu=91% ram=139MB alheias= [QuantumEngine:14228=97%] [MsMpEng:5568=59%]
+AMOSTRA t=14:53:59 load=17% ram_livre=12186/32687 MB pid=31892:pid cpu=0% ram=7MB pid=56628:pid cpu=100% ram=139MB alheias= [QuantumEngine:14228=100%] [sl-browser-service:5340=15%]
+AMOSTRA t=14:54:01 load=15% ram_livre=12171/32687 MB sem-godot-no-projeto alheias= [QuantumEngine:14228=102%] [VaultPlugin:22280=10%]

@@ -1,0 +1,13 @@
+AMOSTRA t=- proj=C:\Aetherfall pids=51588,48340,53980,59064
+AMOSTRA t=14:40:03 load=29% ram_livre=12304/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=103% ram=145MB alheias= [node#29:46052=131%] [QuantumEngine:14228=103%]
+AMOSTRA t=14:40:12 load=23% ram_livre=12483/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=101% ram=148MB alheias= [QuantumEngine:14228=96%] [svchost#61:2480=64%]
+AMOSTRA t=14:40:14 load=25% ram_livre=12405/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=101% ram=152MB alheias= [QuantumEngine:14228=101%] [node#28:49792=90%]
+AMOSTRA t=14:40:16 load=49% ram_livre=12325/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=105% ram=155MB alheias= [Qoder#1:39580=173%] [QuantumEngine:14228=105%]
+AMOSTRA t=14:40:18 load=22% ram_livre=12463/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=105% ram=158MB alheias= [QuantumEngine:14228=105%] [svchost#61:2480=94%]
+AMOSTRA t=14:40:20 load=14% ram_livre=12475/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=101% ram=158MB alheias= [QuantumEngine:14228=101%] [MsMpEng:5568=53%]
+AMOSTRA t=14:40:22 load=20% ram_livre=12325/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=104% ram=160MB alheias= [QuantumEngine:14228=104%] [CrossDeviceService:10872=60%]
+AMOSTRA t=14:40:24 load=35% ram_livre=12153/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=101% ram=163MB alheias= [node#28:51800=154%] [QuantumEngine:14228=90%]
+AMOSTRA t=14:40:26 load=43% ram_livre=11947/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=103% ram=165MB alheias= [CrossDeviceService:10872=196%] [node#28:51800=175%]
+AMOSTRA t=14:40:28 load=44% ram_livre=11591/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=97% ram=167MB alheias= [node#28:51800=139%] [QuantumEngine:14228=103%]
+AMOSTRA t=14:40:30 load=29% ram_livre=12262/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=99% ram=170MB alheias= [QuantumEngine:14228=99%] [node#29:39204=88%]
+AMOSTRA t=14:40:32 load=24% ram_livre=12382/32687 MB pid=53980:pid cpu=0% ram=7MB pid=59064:pid cpu=100% ram=173MB alheias= [QuantumEngine:14228=100%] [svchost#61:2480=58%]

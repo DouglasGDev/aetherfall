@@ -30,7 +30,7 @@ estado do relógio são seis variáveis: o contador `tick` [:9](../../src/core/s
 [main.gd:441-446](../../src/main.gd#L441-L446), isso dá uma regra que quem escreve código dentro do
 passo precisa saber: durante o `_sim_tick`, `clock.tick` ainda é o índice do passo que está
 terminando, e o hash do journal entra gravado com o número seguinte. O contador atravessa o save
-[main.gd:1171](../../src/main.gd#L1171) e volta do disco [main.gd:1319](../../src/main.gd#L1319); o
+[main.gd:1171](../../src/main.gd#L1171) e volta do disco [main.gd:1325](../../src/main.gd#L1325); o
 `_accumulator` não volta — o relógio recomeça do zero e o que estava sobrando no acumulador do
 processo anterior não existe mais.
 
@@ -67,7 +67,7 @@ descartado. Por isso `clock.tick` não é função do tempo de parede decorrido 
 [:17-18](../../src/core/sim_clock.gd#L17-L18) nomeia a regra, "nunca catch-up silencioso", e o contador é
 a metade não silenciosa dela: o estouro vira número lido no F3
 [src/ui/hud.gd:265-266](../../src/ui/hud.gd#L265-L266) e no `diagnostics()`
-[src/main.gd:1465](../../src/main.gd#L1465).
+[src/main.gd:1471](../../src/main.gd#L1471).
 
 Uma precisão que a própria suíte já mede: `dropped_ticks` conta **eventos de estouro**, não passos
 perdidos. [tests/smoke_test.gd:2121-2123](../../tests/smoke_test.gd#L2121-L2123) chama `advance(1.0)` —
@@ -114,7 +114,7 @@ SHA256, a escrita e o `flush` do tick [main.gd:440-446](../../src/main.gd#L440-L
 `perdidos` do outro [hud.gd:265-266](../../src/ui/hud.gd#L265-L266), porque medem coisas diferentes.
 
 Consumidores dos dois números: `last_step_ms` só aparece no F3 [hud.gd:265](../../src/ui/hud.gd#L265);
-`worst_step_ms` sai no F3 e como `worst_sim_ms` no `diagnostics()` [main.gd:1465](../../src/main.gd#L1465),
+`worst_step_ms` sai no F3 e como `worst_sim_ms` no `diagnostics()` [main.gd:1471](../../src/main.gd#L1471),
 onde a suíte o confere [tests/smoke_test.gd:419-420](../../tests/smoke_test.gd#L419-L420) — `345-346` na
 árvore onde a frase foi escrita. A dupla é
 exercitada direto no arquivo [tests/smoke_test.gd:2125-2128](../../tests/smoke_test.gd#L2125-L2128), que abre
@@ -161,7 +161,7 @@ campo declara a convenção no comentário do método
 
 **O laço do passo não é de cinco lobos.** Ele percorre `wolves`, que nasce com `WOLF_COUNT = 5`
 [main.gd:9](../../src/main.gd#L9) e tem teto de censo em `CENSUS_CAP = 12` [main.gd:18](../../src/main.gd#L18);
-o que a suíte imprime é `wolves` do `diagnostics()` [main.gd:1445](../../src/main.gd#L1445). O custo do
+o que a suíte imprime é `wolves` do `diagnostics()` [main.gd:1451](../../src/main.gd#L1451). O custo do
 tick escala com o censo do momento, não com o número do boot. Com doze mentes a conta bruta de árvores
 é 12 × 400 µs = 4,8 ms dos 50 ms, derivado de [main.gd:18](../../src/main.gd#L18) e
 [wolf.gd:452-453](../../src/entities/wolf.gd#L452-L453) — e a soma real não está medida em log nenhum. O

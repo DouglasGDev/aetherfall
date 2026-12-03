@@ -64,7 +64,7 @@ trazia a 10 em curso, e o que ela moveu está registrado no §9.
   (`mini(saved.size(), wolves.size())`): enquanto a 11 não fechasse, um censo que crescesse
   descartaria filhote em silêncio e a árvore não teria o que gravar. **A 11 já fechou isso** — o
   load pareia por identidade e faz do censo do disco a autoridade
-  ([`main.gd:1262-1298`](../../src/main.gd#L1262-L1298)), e a árvore genealógica passa a ter o que
+  ([`main.gd:1268-1304`](../../src/main.gd#L1268-L1304)), e a árvore genealógica passa a ter o que
   gravar. Na projeção do
   journal, lobos vivos ordenados por `identity` com `mind.identity`, `mind.kind`, `intent` e crenças
   por chave ([tick_journal.gd:26-35](../../src/persistence/tick_journal.gd#L26-L35)): **chave nova de
@@ -307,7 +307,7 @@ vezes árvore variável (13) é espaço de estados maior, e nenhum número daqui
   [`:64`](../../tests/aether_reactions_test.gd#L64) com 225** (rodada 11).
 - "load com `mini()` em `main.gd:676`": **esse laço não existe mais** — a 11 trocou o pareamento por
   índice pelo pareamento por identidade, e o censo do disco passou a ser a autoridade. O load que o
-  substituiu está em [main.gd:1262-1298](../../src/main.gd#L1262-L1298); `save_game` é [`:1148-1183`](../../src/main.gd#L1148-L1183)
+  substituiu está em [main.gd:1268-1304](../../src/main.gd#L1268-L1304); `save_game` é [`:1148-1183`](../../src/main.gd#L1148-L1183)
   e `load_game` [`:1192-1322`](../../src/main.gd#L1192-L1322). O `main.gd:556` da fila caiu em `_reap_corpses` ([`:1046-1066`](../../src/main.gd#L1046-L1066)).
 - Deslocamento geral em `wolf.gd`: o briefing media +27 linhas da rodada 09 sobre uma base de
   780 linhas; hoje são 1 503 (`wc -l` nesta passada) e os alvos vieram de releitura por conteúdo, não
@@ -321,7 +321,7 @@ vezes árvore variável (13) é espaço de estados maior, e nenhum número daqui
   [:1362-1370](../../src/entities/wolf.gd#L1362-L1370), `_build_visual`
   [`:1464-1494`](../../src/entities/wolf.gd#L1464-L1494) e `load_state`
   [`:1392-1462`](../../src/entities/wolf.gd#L1392-L1462); em `main.gd`,
-  [`state_hash`](../../src/main.gd#L1540-L1542). **Os números que esta página listava como os de
+  [`state_hash`](../../src/main.gd#L1546-L1548). **Os números que esta página listava como os de
   antes saíram do parágrafo**: nem na base de 780 linhas (`f9b63b3`) nem na de 959 eles batiam com o
   símbolo nomeado — a linha 479 de `f9b63b3` é `_courage = …` e a 455 é `_swim_time = 0,0` —, então
   eram hipótese, não leitura, e a regra da casa é não deixar hipótese vestida de citação.

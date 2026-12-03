@@ -1,0 +1,65 @@
+corpus na arvore de trabalho  arquivos: 48  ponteiros conferidos: 5867  rotulos conferidos: 238  links relativos conferidos: 6532
+AGENTS.md:1122  src/world/voxel_world.gd:812-812  BRANCO
+AGENTS.md:1223  src/world/voxel_world.gd:812-812  BRANCO
+AGENTS.md:1515  src/world/voxel_world.gd:812-812  BRANCO
+AGENTS.md:155  src/world/voxel_world.gd:812-812  BRANCO
+docs/melhorias-status.md:10150  src/world/voxel_world.gd:1165-1165  BRANCO
+docs/melhorias-status.md:11323  src/world/voxel_world.gd:812-812  BRANCO
+docs/melhorias-status.md:11803  src/world/voxel_world.gd:812-812  BRANCO
+docs/melhorias-status.md:1618  src/world/voxel_world.gd:1132-1141  ROTULO FORA DO CORPO [_write_raw] em 1166-1175
+docs/melhorias-status.md:1618  src/world/voxel_world.gd:1142-1164  ROTULO FORA DO CORPO [set_block] em 1176-1198
+docs/melhorias-status.md:1798  src/world/voxel_world.gd:1097-1097  ROTULO FORA DO CORPO [triangle_count] em 1131-1143
+docs/melhorias-status.md:1802  src/world/voxel_world.gd:812-812  BRANCO
+docs/melhorias-status.md:5617  src/world/voxel_world.gd:1194-1221  ROTULO FORA DO CORPO [_mark] em 1228-1255
+docs/melhorias-status.md:5618  src/world/voxel_world.gd:1222-1242  ROTULO FORA DO CORPO [_record_edit_cost] em 1256-1276
+docs/melhorias-status.md:5619  src/world/voxel_world.gd:1243-1259  ROTULO FORA DO CORPO [edit_mesh_cost] em 1277-1293
+docs/planos/12-bicho-cavando-voxel.md:125  src/world/voxel_world.gd:1067-1067  ROTULO FORA DO CORPO [last_mesh_ms] em 1101-1110
+docs/planos/12-bicho-cavando-voxel.md:127  src/world/voxel_world.gd:1194-1212  ROTULO FORA DO CORPO [_mark] em 1228-1255
+docs/planos/12-bicho-cavando-voxel.md:128  src/world/voxel_world.gd:1222-1233  ROTULO FORA DO CORPO [_record_edit_cost] em 1256-1276
+docs/planos/12-bicho-cavando-voxel.md:129  src/world/voxel_world.gd:1243-1257  ROTULO FORA DO CORPO [edit_mesh_cost] em 1277-1293
+docs/planos/12-bicho-cavando-voxel.md:133  src/world/voxel_world.gd:1063-1064  ROTULO FORA DO CORPO [pending_meshes] em 1097-1100
+docs/planos/12-bicho-cavando-voxel.md:134  src/world/voxel_world.gd:1087-1088  ROTULO FORA DO CORPO [meshes_built] em 1121-1124
+docs/planos/12-bicho-cavando-voxel.md:58  src/entities/player.gd:696-702  ROTULO FORA DO CORPO [_progress_of] em 703-709
+docs/planos/12-bicho-cavando-voxel.md:81  src/world/voxel_world.gd:1142-1142  BRANCO
+docs/planos/12-bicho-cavando-voxel.md:83  src/world/voxel_world.gd:1132-1141  ROTULO FORA DO CORPO [_write_raw] em 1166-1175
+docs/planos/12-bicho-cavando-voxel.md:85  src/world/voxel_world.gd:1180-1193  ROTULO FORA DO CORPO [_touch_chunks_of] em 1214-1227
+docs/planos/14-convivio-da-alcateia.md:68  src/world/voxel_world.gd:1364-1372  ROTULO FORA DO CORPO [line_of_sight] em 1398-1406
+docs/planos/17-fisica-de-blocos-que-caem.md:113  src/world/voxel_world.gd:1116-1131  ROTULO FORA DO CORPO [get_block_xyz] em 1150-1165
+docs/planos/17-fisica-de-blocos-que-caem.md:216  src/world/voxel_world.gd:1124-1124  BRANCO
+docs/planos/17-fisica-de-blocos-que-caem.md:47  src/world/voxel_world.gd:1142-1164  ROTULO FORA DO CORPO [set_block] em 1176-1198
+docs/planos/17-fisica-de-blocos-que-caem.md:59  src/world/voxel_world.gd:1132-1141  ROTULO FORA DO CORPO [_write_raw] em 1166-1175
+docs/planos/17-fisica-de-blocos-que-caem.md:62  src/world/voxel_world.gd:1180-1193  ROTULO FORA DO CORPO [_touch_chunks_of] em 1214-1227
+docs/planos/18-mundo-vivo-grama-e-mato.md:33  src/world/voxel_world.gd:1318-1318  BRANCO
+docs/planos/18-mundo-vivo-grama-e-mato.md:45  src/world/voxel_world.gd:726-741  ROTULO FORA DO CORPO [apply_edits] em 760-817
+docs/planos/18-mundo-vivo-grama-e-mato.md:61  src/world/voxel_world.gd:1373-1388  ROTULO FORA DO CORPO [surface_height] em 1407-1422
+docs/planos/19-auto-pulo-de-bloco.md:108  src/entities/player.gd:464-465  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:274  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:545  src/entities/player.gd:731-731  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:774  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/23-elevacao-visual-agua.md:109  src/entities/player.gd:645-645  BRANCO
+docs/planos/23-elevacao-visual-agua.md:319  src/world/voxel_world.gd:1389-1402  ROTULO FORA DO CORPO [water_surface_y] em 1423-1436
+docs/planos/24-malha-orcamento-de-tempo.md:1178  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/24-malha-orcamento-de-tempo.md:241  src/world/voxel_world.gd:1222-1242  ROTULO FORA DO CORPO [_record_edit_cost] em 1256-1276
+docs/planos/24-malha-orcamento-de-tempo.md:247  src/world/voxel_world.gd:1243-1259  ROTULO FORA DO CORPO [edit_mesh_cost] em 1277-1293
+docs/planos/24-malha-orcamento-de-tempo.md:281  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/24-malha-orcamento-de-tempo.md:354  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/24-malha-orcamento-de-tempo.md:50  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/27-boca-da-toca.md:103  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/27-boca-da-toca.md:50  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:132  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:223  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/29-lamina-de-agua-continua.md:108  src/world/voxel_world.gd:534-534  ROTULO FORA DO CORPO [water_corner_vel] em 568-580
+docs/planos/29-lamina-de-agua-continua.md:184  src/world/voxel_world.gd:1623-1623  BRANCO
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:154  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:176  src/world/voxel_world.gd:1097-1097  ROTULO FORA DO CORPO [triangle_count] em 1131-1143
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:182  src/world/voxel_world.gd:1077-1077  ROTULO FORA DO CORPO [mesh_frame_worst] em 1111-1120
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:215  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:38  src/world/voxel_world.gd:1116-1116  ROTULO FORA DO CORPO [get_block_xyz] em 1150-1165
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:39  src/world/voxel_world.gd:1373-1373  ROTULO FORA DO CORPO [surface_height] em 1407-1422
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:796  src/world/voxel_world.gd:1097-1097  ROTULO FORA DO CORPO [triangle_count] em 1131-1143
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:801  src/world/voxel_world.gd:784-784  ROTULO FORA DO CORPO [process] em 818-875
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:801  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md:172  src/world/voxel_world.gd:812-812  BRANCO
+docs/planos/33-vegetacao-modelada-idade-e-vento.md:475  ../vegetation-provenance.md  LINK QUEBRADO
+docs/planos/33-vegetacao-modelada-idade-e-vento.md:91  ../vegetation-provenance.md  LINK QUEBRADO
+casos objetivos: 63

@@ -272,8 +272,8 @@ Três donos, e nenhum deles é `main.gd`:
 | A escrita no mundo | `VoxelWorld.set_block` | Continua a única mão que escreve voxel, com `record` e `block_changed` intactos ([`voxel_world.gd:1142-1158`](../../src/world/voxel_world.gd#L1142-L1158); lido em `95d519a` como `:302-312`) — e a própria fila do §3.5 escreve só por ela: na árvore desta perna a fila chamava `set_block` direto; na do pouso da 29 ela passa pela porta nomeada do campo ([`water_sim.gd:710`](../../src/world/water_sim.gd#L710)/[` :718`](../../src/world/water_sim.gd#L718) → `water_set_col`) e pelo projeto ([`water_sim.gd:719`](../../src/world/water_sim.gd#L719) → `water_project`), que é onde mora a única chamada de `set_block` do lado da água ([`voxel_world.gd:446`](../../src/world/voxel_world.gd#L446), corpo em [` :444`](../../src/world/voxel_world.gd#L444)) — uma mão a mais, e ela é do mundo, não do sim. |
 
 `main.gd` ganha **três linhas**: nó no `_ready`, `step` depois do `block_updates.flush` na
-[`_sim_tick` `:362-372`](../../src/main.gd#L388-L406), e uma chave no `diagnostics()`
-([`:1473`](../../src/main.gd#L1473)). O objeto-deus não vira simulador de fluido.
+[`_sim_tick` `:388-406`](../../src/main.gd#L388-L406), e uma chave no `diagnostics()`
+([`:1479`](../../src/main.gd#L1479)). O objeto-deus não vira simulador de fluido.
 
 ### 3.2 Rio: bacia por *burn-in* sobre o relevo, corte dentro de `surface_height`
 
@@ -575,10 +575,10 @@ se o lote de um flood estourar o frame, o trabalho continua no frame seguinte pe
 contrato do dossiê 24.
 
 O quiesce do save precisa do sim junto: `settle_block_updates`
-([`main.gd:1417-1427`](../../src/main.gd#L1417-L1427)) rodava a fila da areia até `queued == 0`; a água em
+([`main.gd:1423-1433`](../../src/main.gd#L1423-L1433)) rodava a fila da areia até `queued == 0`; a água em
 trânsito tinha de esvair na mesma janela, senão o save grava um estado que o jogo ainda estava mudando —
 a mesma promessa de `no_disco=6 fantasma_no_disco=0` da perna 17. A condição saiu duplicada e virou
-`_settled()` ([`:1432-1437`](../../src/main.gd#L1432-L1437)), que pergunta as três filas — areia, grãos em
+`_settled()` ([`:1438-1443`](../../src/main.gd#L1438-L1443)), que pergunta as três filas — areia, grãos em
 voo e `water_sim.stats()["queued"]` — e `diagnostics()` publica o par (`passos`, `escritas`, `fila`).
 
 ### 3.7 Textura de rio no atlas

@@ -1,10 +1,15 @@
 # Proveniência da vegetação modelada
 
 A flora do jogo é desenhada por [`src/rendering/vegetation_fx.gd`](../src/rendering/vegetation_fx.gd).
-Os **`[TARGET]`** da perna 33 ([`docs/planos/33-vegetacao-modelada-idade-e-vento.md`](planos/33-vegetacao-modelada-idade-e-vento.md))
-são suas malhas virarem os onze `.glb` de **`assets/vegetation/`** — nesta
-folha eles ainda estão em `src/rendering/vegetation_fx.gd` como cruzetas procedurais, e o commit que
-troca o gaveteiro é o da mesma perna, logo abaixo deste. O que **já é fato** é a instalação, e ela segue
+É **fato** desde `4fce49b`, o commit de assets da perna 33
+([`docs/planos/33-vegetacao-modelada-idade-e-vento.md`](planos/33-vegetacao-modelada-idade-e-vento.md)):
+as malhas viraram os onze `.glb` de **`assets/vegetation/`**, rastreados
+com o `.import` ao lado, e a cruzeta procedural saiu de
+[`src/rendering/vegetation_fx.gd`](../src/rendering/vegetation_fx.gd) — a checagem 19 do gate assina as
+duas pontas (`malha vem de glb e nao de quad pools=10 gaveteiro=10 sem_malha=0 cru==assin(tri)=10/10
+publicado=10/10 tri_min=16 tri_max=276 tri_malha=[36 76 32 16 76 76 76 276 48 52] cor_de_asset=true`,
+`v33_gate39_verde.log`). Dez dos onze estão em cena; o décimo primeiro é o `ground_grass` do gaveteiro,
+que a perna recusou por ter **2** triângulos. A instalação em si segue
 o mesmo contrato do som ([`docs/audio-provenance.md`](audio-provenance.md)): **CC0, cópia byte a byte, sem
 reexport.** O SHA-256 de `assets/vegetation/<arquivo>.glb` é o SHA-256 do membro dentro do zip que a
 Kenney publica, o que deixa a conferência mecânica:

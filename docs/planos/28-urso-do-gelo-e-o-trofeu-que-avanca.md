@@ -132,7 +132,7 @@ encontro termine **sem** morte do urso quando o jogador se desengaja — que é 
 | O que já pesa o urso no bolso? | `CENSUS_CAP := 12` ([main.gd:18](../../src/main.gd#L18), com o comentário dizendo que é teto de censo e **não** orçamento liberado [`:10-17`](../../src/main.gd#L10-L17)), o `SubtreeGuard` de 400 µs por lobo ([wolf.gd:452-453](../../src/entities/wolf.gd#L452-L453)), o passo de 50 ms ([sim_clock.gd:5-7](../../src/core/sim_clock.gd#L5-L7)) e o teto de malha de **8 000 µs** em duas guardas ([voxel_world.gd:55](../../src/world/voxel_world.gd#L55), [`:797`](../../src/world/voxel_world.gd#L797), [`:812`](../../src/world/voxel_world.gd#L812)), com chunk único custando **45,04 – 152,74 ms** (pouso da 24) |
 | O que já salva um bicho? | `state_dict()` grava `identity`, `home`, `feet`, `hp`, `alive`, `hunger`, `kills`, `phase`, `age_ticks`, `mate_cd`, `den`, `mind` ([wolf.gd:1376-1389](../../src/entities/wolf.gd#L1376-L1389)); o `load_state` **re-deriva** `home_biome` de `biome_at(home)` ([`:1392-1398`](../../src/entities/wolf.gd#L1392-L1398)) — cor pelo lar, derivada, nunca gravada |
 | O que a espécie já tem de porta? | `Mind.kind` é **string de construtor** ([mind.gd:29](../../src/ai/mind.gd#L29), [`:61-62`](../../src/ai/mind.gd#L61-L62)), `personality` é base + banda sorteada ([`:31-35`](../../src/ai/mind.gd#L31-L35), [`:67-69`](../../src/ai/mind.gd#L67-L69): agressão 0,35–0,85, cautela 0,2–0,75, curiosidade 0,25–0,9) e `kind` **já vai para o disco** ([`:303`](../../src/ai/mind.gd#L303), lido em [`:314`](../../src/ai/mind.gd#L314)) |
-| O que o urso **não** tem | Nenhum `.gd`, nenhum id, nenhum `kind`. `grep -rni "urso\|bear" docs README.md` devolve só esta página. A mordida do bicho entra no jogador por `_on_wolf_bit(w: Wolf, amount)` ([main.gd:1122-1125](../../src/main.gd#L1122-L1125)), sinal declarado com tipo de classe ([wolf.gd:13-15](../../src/entities/wolf.gd#L13-L15)); a reposição é uma fila **de lobos** ([`:110`](../../src/main.gd#L110), armada em [`:1058`](../../src/main.gd#L1058), drenada chamando `_spawn_wolves` em [`:431`](../../src/main.gd#L431)); a chave do disco é `"wolves"` ([`:1182`](../../src/main.gd#L1182)) e o loader instancia `_make_wolf` ([`:1301`](../../src/main.gd#L1301)) |
+| O que o urso **não** tem | Nenhum `.gd`, nenhum id, nenhum `kind`. `grep -rni "urso\|bear" docs README.md` devolve só esta página. A mordida do bicho entra no jogador por `_on_wolf_bit(w: Wolf, amount)` ([main.gd:1122-1125](../../src/main.gd#L1122-L1125)), sinal declarado com tipo de classe ([wolf.gd:13-15](../../src/entities/wolf.gd#L13-L15)); a reposição é uma fila **de lobos** ([`:110`](../../src/main.gd#L110), armada em [`:1058`](../../src/main.gd#L1058), drenada chamando `_spawn_wolves` em [`:431`](../../src/main.gd#L431)); a chave do disco é `"wolves"` ([`:1182`](../../src/main.gd#L1182)) e o loader instancia `_make_wolf` ([`:1307`](../../src/main.gd#L1307)) |
 | O que o jogador já ouve no gelo | O leito de ambiência troca sozinho: `AMBIENCE_SNOW_BLOCKS := 6` ([audio_director.gd:41](../../src/audio/audio_director.gd#L41)), a contagem de neve na janela do chão em [`:558-566`](../../src/audio/audio_director.gd#L558-L566) e a escolha da cama em [`:546-552`](../../src/audio/audio_director.gd#L546-L552) → `amb_wind` (`AMBIENCE["snow"]`, [`:97-101`](../../src/audio/audio_director.gd#L97-L101)). **O aviso de "este é o lugar do urso" já existe e não é HUD**, que é a regra da 14 |
 
 ## 3. O que a peça exige
@@ -230,7 +230,7 @@ lobo do mapa por causa de outro bicho. O agregado continua sem medição (§8, d
   ([tick_journal.gd:17-20](../../src/persistence/tick_journal.gd#L17-L20)); a 28 é o segundo comprador
   e é a razão pela qual o **#75** precisa fechar **antes** de qualquer câmara. A checagem
   ` edits_do_urso_soma_pouco` imprime `edits_antes`/`edits_depois` e o `journal.worst_us` do lote
-  ([main.gd:1482](../../src/main.gd#L1482)).
+  ([main.gd:1488](../../src/main.gd#L1488)).
 
 ### 3.4 Torpor: uma célula de Éter, não um scanner
 
@@ -344,7 +344,7 @@ subindo por decisão de registro e não por conveniência), `stack_max` do padr�
    (`_on_wolf_died` = `stats["wolves_felled"] += 1`, [main.gd:1128-1133](../../src/main.gd#L1128-L1133));
 7. `count_of()` como ledger de avanço ([inventory.gd:114](../../src/items/inventory.gd#L114)) — o
    inventário é salvo ([main.gd:1176](../../src/main.gd#L1176)) e restaurado aditivo
-   ([`:1251-1254`](../../src/main.gd#L1251-L1254)), ao contrário de `stats`, que é gravado
+   ([`:1257-1260`](../../src/main.gd#L1257-L1260)), ao contrário de `stats`, que é gravado
    ([`:1173`](../../src/main.gd#L1173)) e **nunca lido** no load;
 8. o `display_name`/`swatch`/`tile_for` do HUD ([block_defs.gd:202](../../src/world/block_defs.gd#L202),
    [`:209-256`](../../src/world/block_defs.gd#L209-L256), [`:260-274`](../../src/world/block_defs.gd#L260-L274));
@@ -360,7 +360,7 @@ palavra "ledger" no repositório hoje pertence ao oráculo e quer dizer *roster 
 conferem **quem está vivo**, não o que você fez. Então a 28 entrega a peça consultável (uma cabeça
 empilhável com `count_of()` lido, atravessando o load sem chave nova) e **proíbe** esta perna de
 inventar o gate. O que ela pode fazer de graça e é honesto: a cabeça do urso entra na **linha de
-diagnóstico** do censo (`diagnostics()` [main.gd:1440](../../src/main.gd#L1440)), porque observabilidade
+diagnóstico** do censo (`diagnostics()` [main.gd:1446](../../src/main.gd#L1446)), porque observabilidade
 é mandato 5 e um fato que ninguém imprime é um fato que ninguém confere.
 
 ### 3.8 Fauna e flora cirúrgicas (o "tem que ser cirúrgico com a fauna e flora")
@@ -407,8 +407,8 @@ pela porta, não pela intenção:
 - **Como sei que ficou melhor — e o log existe em headless?** Não é "ficou melhor", é "custa o que foi
   declarado": `pending_meshes()` ([voxel_world.gd:1063](../../src/world/voxel_world.gd#L1063)),
   `edit_mesh_cost()` ([`:1243-1257`](../../src/world/voxel_world.gd#L1243-L1257)), `clock.worst_step_ms`
-  via `diagnostics()` ([main.gd:1440](../../src/main.gd#L1440)) e `journal.worst_us`
-  ([`:1482`](../../src/main.gd#L1482)). Quem publicar `worst_sim_ms` de urso publica **o par
+  via `diagnostics()` ([main.gd:1446](../../src/main.gd#L1446)) e `journal.worst_us`
+  ([`:1488`](../../src/main.gd#L1488)). Quem publicar `worst_sim_ms` de urso publica **o par
   corrida↔janela** com o amostrador ligado ([tools/carga_por_janela.ps1](../../tools/carga_por_janela.ps1))
   — é o **#31** pago, com o **#56** consertado e o **#58** (relógio local × UTC) lembrado.
 
@@ -488,8 +488,8 @@ godot --headless --path . tests/smoke_test.tscn
   Reabre com decisão escrita do dono, não com esta página.
 - **Nenhuma nova chave de save para o hibernáculo**: o lugar é o `home` do bicho, que já é gravado
   ([wolf.gd:1378](../../src/entities/wolf.gd#L1378)); o que a 28 pode precisar é a **lista** dos ursos,
-  e aí o precedente é aditivo e honesto (`"inv"` [`:1176`](../../src/main.gd#L1176)/[`:1251-1254`](../../src/main.gd#L1251-L1254),
-  `"dens"` [`:1183`](../../src/main.gd#L1183)/[`:1265-1267`](../../src/main.gd#L1265-L1267)) — chave
+  e aí o precedente é aditivo e honesto (`"inv"` [`:1176`](../../src/main.gd#L1176)/[`:1257-1260`](../../src/main.gd#L1257-L1260),
+  `"dens"` [`:1183`](../../src/main.gd#L1183)/[`:1271-1273`](../../src/main.gd#L1271-L1273)) — chave
   nova, `FORMAT_VERSION` intocado, default explícito.
 - **Nenhum HP-sponge, nenhum "multiplicar vida por 4"**, nenhuma fase de chefe, nenhum script de
   arena: a definição de Chefe do doc 05 pede metas próprias, memória inter-encontro, preparação fora
@@ -505,7 +505,7 @@ godot --headless --path . tests/smoke_test.tscn
 - **Nenhuma mudança em `SPAWN_BANDS`/`DEN_COUNT`/`PACK_LEASH`** — são o terreno da 27 e da 14; a 28
   chega depois delas e **re-rome** o gate, não reescreve o número.
 - **Nenhuma fauna reagindo ao clima nesta perna** — o **#79** da 20 continua aberto com dono lá, e o
-  urso não é exceção: `--weather=` ([main.gd:1554-1562](../../src/main.gd#L1554-L1562)) não entra na
+  urso não é exceção: `--weather=` ([main.gd:1560-1568](../../src/main.gd#L1560-L1568)) não entra na
   condição de torpor.
 - **Nenhum quarto grupo de surface no mesher** e nenhuma malha própria para a cabeça: ela é `ALPHA` no
   material do vidro, como a 20 §3.7 decidiu (`Draw` tem três valores, [block_defs.gd:31-35](../../src/world/block_defs.gd#L31-L35)).
@@ -561,14 +561,14 @@ portão de lar que aceita copa de árvore como chão, com `7=69` de 1 024 na ass
   recolha de cadáver em [`:1058`](../../src/main.gd#L1058)) e o dreno chama `_spawn_wolves(1, den)`
   ([`:418-431`](../../src/main.gd#L418-L431)). Uma segunda espécie morre e **volta como lobo**: o censo
   fica certo e o mundo fica errado. Mitigação honesta que já existe: o load limpa a fila
-  ([`:1314`](../../src/main.gd#L1314)), então o defeito é de sessão, não de disco. Dono: perna 28, com a
+  ([`:1320`](../../src/main.gd#L1320)), então o defeito é de sessão, não de disco. Dono: perna 28, com a
   checagem 11 exigindo `lobos_criados == 0` no lugar do urso morto. Uma linha de espécie na entrada da
   fila, nada de fila nova.
 - **#83 — a mordida é tipada em `Wolf`, dos dois lados.** O sinal declara o parâmetro com o tipo
   ([wolf.gd:13-15](../../src/entities/wolf.gd#L13-L15): `bit_player(wolf: Wolf, ...)`,
   `died(wolf: Wolf, pos: Vector3)`) e o handler repete ([main.gd:1122-1125](../../src/main.gd#L1122-L1125),
   [`:1128`](../../src/main.gd#L1128)); o `wolves.sort_custom` do load é `func(a: Wolf, b: Wolf)`
-  ([`:1310`](../../src/main.gd#L1310)) e `on_wolf_registered(w: Wolf)` no diretor de áudio
+  ([`:1316`](../../src/main.gd#L1316)) e `on_wolf_registered(w: Wolf)` no diretor de áudio
   ([audio_director.gd:158](../../src/audio/audio_director.gd#L158)) — que **já** aprendeu a ler a
   matilha por `Callable` ([main.gd:261](../../src/main.gd#L261), `wolves_provider`), então o molde do
   conserto existe na própria casa. Dono: **perna 20**, no mesmo commit da base comum mínima do §3.10

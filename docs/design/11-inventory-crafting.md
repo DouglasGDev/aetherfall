@@ -140,7 +140,7 @@ Quatro receitas ([recipes.gd:31-43](../../src/items/recipes.gd)):
 A estação é um bloco no mundo, casado por distância, no modelo do sprite do Veloren:
 `Main._benches` mantém a lista ([main.gd:1072-1081](../../src/main.gd#L1072-L1081)) — entra no
 `block_placed`, sai no `block_broken`, e é **reconstruída do diário de edições** no load
-([main.gd:1307-1310](../../src/main.gd#L1307-L1310)), então não há estado de bancada para corromper.
+([main.gd:1313-1316](../../src/main.gd#L1313-L1316)), então não há estado de bancada para corromper.
 `Player.bench_near()` pergunta ao `bench_provider` (um `Callable` injetado, não uma
 referência de cena) e compara com `Recipes.BENCH_RANGE = 5,0`
 ([player.gd:216-225](../../src/entities/player.gd)). A varredura é de ~5 entradas, não do
