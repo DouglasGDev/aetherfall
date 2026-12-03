@@ -39,7 +39,7 @@ const VEG_METHODS: Array[String] = [
 	"live_total", "dirty_count", "dirty_at", "dirty_clear", "resync_needed", "resync_done",
 	"census", "stats", "recusas", "recusa_lider"]
 const FX_METHODS: Array[String] = [
-	"setup", "frame", "diagnostics", "species_of", "instances_of", "teto_por_especie",
+	"setup", "frame", "diagnostics", "species_of", "instances_of", "tetos", "teto_soma",
 	"instancias_totais", "resync_em_andamento"]
 ## As oito consts que o §7 item 1 exige lidas **por nome**: a régua do gate é feita delas, e
 ## re-digitá-las aqui é o que faria o verde sobreviver a uma mudança de teto. `JANELA_SOMBRA` entrou com a
@@ -56,10 +56,14 @@ const VEG_STATS: Array[String] = [
 	"podadas", "transbordos", "capim", "samambaia", "junco", "musso",
 	"flor_vermelha", "flor_amarela", "flor_roxa", "taipa", "cogumelo", "nenufar"]
 ## O `diagnostics()` do desenhador: as três testemunhas de custo que o #204 manda **colher** e não
-## asserir, e os três booleans da cláusula "só visual".
+## asserir, e os três booleans da cláusula "só visual". Com os dez pools da pauta 33 a cota deixou de ser
+## escalar — `tetos` é o vetor por pool e `teto_soma` a conta que o gate confere contra ele — e as duas
+## testemunhas de origem da forma passaram a nomear o que a peça é: `malha_de_asset` (o corpo vem de um
+## `.glb`, não de um quad cruzado) e `cor_de_asset` (o tom vem do atributo `COLOR` assado no surface, não
+## do material de cada pool).
 const FX_STATS: Array[String] = [
-	"instancias", "teto_por_especie", "alem_teto", "frames", "transform_escritos", "pior_us",
-	"us_por_quadro", "malha_de_codigo", "cor_no_material", "tem_mundo", "tem_eter", "tem_jogador"]
+	"instancias", "tetos", "teto_soma", "alem_teto", "frames", "transform_escritos", "pior_us",
+	"us_por_quadro", "malha_de_asset", "cor_de_asset", "tem_mundo", "tem_eter", "tem_jogador"]
 ## A chave do campo no `diagnostics()` da sessão — sem ela o teto é adjetivo.
 const DIAG_KEY: String = "vegetation"
 
@@ -526,18 +530,27 @@ func _test_instancias_tem_teto() -> bool:
 		return _check(false, "instancias tem teto e numero", _signature("fx ausente na sessao"))
 	var fx: Variant = _main.vegetation_fx
 	var d: Dictionary = fx.call("diagnostics")
-	var teto: int = int(fx.call("teto_por_especie"))
+	# A cota é lida como **vetor** desde que os dez pools têm tamanhos diferentes (§9 da pauta 33): um
+	# escalar não responde a pergunta que a checagem faz — *esta* espécie cabe? O cast único sobre
+	# `PackedInt32Array` devolve null (#44 da casa, a régua que passa porque a leitura nunca aconteceu),
+	# por isso a confereência é por `is` e o tamanho contra os pools **antes** de indexar.
+	var tv: Variant = fx.call("tetos")
+	var tetos: PackedInt32Array = tv if tv is PackedInt32Array else PackedInt32Array()
+	var soma_lida: int = int(fx.call("teto_soma"))
 	# O número de pools é a decisão **do desenhador** (`ESP_DECEN`), não `SP_COUNT - 1` re-derivado
 	# daqui: se a perna decidir que uma espécie não tem corpo, a checagem tem de contar os pools que
 	# existem e não os que eu supposei.
 	var pools: int = _const_size(FX_PATH, "ESP_DECEN")
-	var dentro: bool = teto > 0 and pools > 0
+	var dentro: bool = pools > 0 and tetos.size() == pools
+	var soma_tetos: int = 0
 	var out: String = ""
 	for k: int in pools:
 		var n: int = int(fx.call("instances_of", k))
-		if n > teto:
+		var teto_k: int = tetos[k] if k < tetos.size() else -1
+		if teto_k <= 0 or n > teto_k:
 			dentro = false
-		out += "%s=%d " % [_sp_nome(int(fx.call("species_of", k))), n]
+		soma_tetos += teto_k
+		out += "%s=%d/%d " % [_sp_nome(int(fx.call("species_of", k))), n, teto_k]
 	var pior: int = int(d.get("pior_us", -1))
 	# `instancias_totais` é **método** do desenhador (a soma dos pools), e chave nenhuma do
 	# `diagnostics()` com esse nome existe — asserir a chave seria assar um -1 que nunca foi pedido.
@@ -545,13 +558,14 @@ func _test_instancias_tem_teto() -> bool:
 	var soma_pools: int = 0
 	for k: int in pools:
 		soma_pools += int(fx.call("instances_of", k))
-	return _check(dentro and _keys_in(d, FX_STATS) == FX_STATS.size()
+	return _check(dentro and soma_tetos > 0 and soma_lida == soma_tetos
+			and _keys_in(d, FX_STATS) == FX_STATS.size()
 			and int(d.get("instancias", -1)) > 0 and int(d.get("transform_escritos", -1)) > 0
 			and int(d.get("alem_teto", -1)) == 0 and totais > 0 and totais == soma_pools
 			and totais == int(d.get("instancias", -1)),
 			"instancias tem teto e numero",
-			"pools=%d teto_lido=%d teto_publicado=%d instancias=%d/%d escritos=%d alem_teto=%d | %s" % [
-				pools, teto, int(d.get("teto_por_especie", -1)),
+			"pools=%d tetos=%s teto_soma_lido=%d teto_soma_publicado=%d instancias=%d/%d escritos=%d alem_teto=%d | %s" % [
+				pools, str(tetos), soma_lida, int(d.get("teto_soma", -1)),
 				int(d.get("instancias", -1)), totais,
 				int(d.get("transform_escritos", -1)), int(d.get("alem_teto", -1)), out]
 			+ "pior_us=%d us_por_quadro=%.1f janela_us=%d (colhido, nao asserido)" % [
@@ -697,7 +711,7 @@ func _test_disturbio_mata_a_coluna() -> bool:
 ## número que a casa nunca teve: quantos corpos vivos uma realocação deixou sem re-escrita **num quadro**.
 ##
 ## As cláusulas não são redundantes de propósito. `realocacoes == 0` é a promessa; `capacidade == teto`
-## é o modo como ela é cumprida — o pool nasce no `TETO_POR_ESPECIE` e nunca é reescrito, o que também
+## é o modo como ela é cumprida — o pool nasce no `TETOS[k]` da espécie e nunca é reescrito, o que também
 ## fecha a cláusula `alem_teto == 0` da checagem 9 sem comprá-la com memória; `reescritos >=
 ## vivos_na_realocacao` é o contrato de quem realocar **de fato** (paga com o pool inteiro); `desenhadas
 ## == viva` por pool é o que impede a cena ficar muda outra vez — o `visible_instance_count` é a única
@@ -718,7 +732,11 @@ func _test_quadro_de_realocacao_escreve_o_pool_inteiro() -> bool:
 	var veg: Variant = _main.vegetation
 	var fx: Variant = _main.vegetation_fx
 	var pools: int = _const_size(FX_PATH, "ESP_DECEN")
-	var teto: int = int(fx.call("teto_por_especie"))
+	# A capacidade esperada é **por pool** desde os dez corpos da pauta 33: com cotas de 32 a 6 400, um
+	# escalar diria "capacidade errada" em nove dos dez pools de propósito. O `-1` de índice fora do
+	# vetor nunca casa com uma capacidade real, então a régua morde vermelha em vez de ler torto.
+	var tv: Variant = fx.call("tetos")
+	var tetos: PackedInt32Array = tv if tv is PackedInt32Array else PackedInt32Array()
 	var d0: Dictionary = fx.call("diagnostics")
 	var tem_chaves: bool = d0.has("capacidade") and d0.has("desenhadas") and d0.has("realocacoes") \
 		and d0.has("reescritos_de_realocacao") and d0.has("vivos_na_realocacao") \
@@ -767,10 +785,10 @@ func _test_quadro_de_realocacao_escreve_o_pool_inteiro() -> bool:
 			var c: int = (cap_ult as PackedInt32Array)[k]
 			var s: int = (des_ult as PackedInt32Array)[k]
 			var viva: int = int(fx.call("instances_of", k))
-			# A capacidade nasce no teto da casa e mora lá: um pool abaixo do teto é realocação (o pop-in
-			# desta checagem) e acima dele seria a cláusula `alem_teto == 0` da checagem 9 comprada com
-			# memória nova. Os dois lados se fecham na mesma igualdade.
-			if c != teto:
+			# A capacidade nasce no teto **da espécie** e mora lá: um pool abaixo da sua cota é realocação
+			# (o pop-in desta checagem) e acima dela seria a cláusula `alem_teto == 0` da checagem 9
+			# comprada com memória nova. Os dois lados se fecham na mesma igualdade.
+			if c != (tetos[k] if k < tetos.size() else -1):
 				cap_ok = false
 			# `-1` é "todas" no engine e **não** é o que o desenhador deve publicar: quem deixa o
 			# `visible_instance_count` em -1 está dizendo que desenha tudo num quadro que riscou o pool.
@@ -784,8 +802,8 @@ func _test_quadro_de_realocacao_escreve_o_pool_inteiro() -> bool:
 				pools, FRAMES_POP, re, vv, rw, deficit_lido]
 			+ "deficit_da_janela=%d | escritos=%d quadros_com_escrita=%d vivos=%d->%d | " % [
 				deficit_pior, escritos, quadros_escritos, vivos0, int(fx.call("instancias_totais"))]
-			+ "cap=%s des=%s teto=%d chaves=%s" % [
-				str(cap_ult), str(des_ult), teto, str(tem_chaves)])
+			+ "cap=%s des=%s tetos=%s chaves=%s" % [
+				str(cap_ult), str(des_ult), str(tetos), str(tem_chaves)])
 
 
 ## 14 — a idade do boot vem do **tempo do mundo**, no pedido do dono de 2026-12-02: *"dependendo do tempo

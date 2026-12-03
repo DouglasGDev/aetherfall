@@ -1,91 +1,167 @@
 class_name VegetationFx
 extends Node3D
-## O desenhador do campo (dossie 30 §2, §3): **um** nó novo, com **quatro** `MultiMeshInstance3D` — um por
-## espécie desenhável, porque `V_NADA` não tem forma. O estado é do `Vegetation` (`RefCounted`, sem corpo
-## visual); este nó só lê o campo e escreve transform de instância.
+## O desenhador do campo (dossie 30 §2/§3, re-escrito pelo dossie 33 §2/§3): **um** nó com **dez**
+## `MultiMeshInstance3D` — um por espécie desenhável, porque `V_NADA` não tem forma — e cada pool desenha a
+## malha **modelada** da espécie, não uma lâmina montada aqui. A queixa do dono é o motivo da reescrita
+## (2026-12-02: "o mato essas copisas nao ta legal"): quatro quads cruzados por espécie pintados com uma cor
+## de material não é mato, é caixa verde. As dez malhas vêm de `.glb` CC0 (`assets/vegetation/`, origem e
+## SHA-256 em `docs/vegetation-provenance.md`).
 ##
-## O que ele **não** faz, e é o contrato que a perna assina: não chama `set_block`, não suja chunk, não
-## entra em `_dirty`, não toca em `AetherField`, `Player` nem em RNG da simulação — e não segura referência a
-## nenhum dos três. Por isso o teto dele não é o da malharia: `MESH_FRAME_BUDGET_US`
+## Duas coisas entraram junto com o corpo, e as duas têm canal próprio em vez de material novo:
+##
+## - **vento**: `INSTANCE_CUSTOM` (o canal `use_custom_data`) leva a **fase** por instância e um `uniform
+##   vento` comanda a amplitude, num `ShaderMaterial` **compartilhado** pelos dez nós. Antes não havia nada
+##   em movimento aqui, e o `aether_viz.gd:3-5` que recusou MultiMesh por "semântica de cor instanciada
+##   duvidosa" nunca precisou ser rebatido: esta perna não usa cor de instância (**#252**), usa o canal
+##   custom. O braço D (`set_instance_color`) foi corrido e **recusado com número** — `frac_mudou=0,0000` em
+##   janela (dossie 33 §5), ou seja, tinta por instância não aparece.
+## - **idade**: o mesmo canal leva o **tom** (verde → palha) derivado de `veg.age_at(i)` contra
+##   `CRESCER_PASSOS`/`VIDA_PASSOS` do estado, que é o "dependendo do tempo do mapa ele já nascer com x
+##   tamanho pra estimar idade dele" do dono. A cor de cada parte da planta **não** vem deste canal: vem do
+##   atributo `COLOR` gravado na malha em `_assar()`, por superfície, colhido do `albedo_color` do material
+##   importado — o mesmo caminho que a água já percorre (`water_surface.gd:386` lê `COLOR.a` do vértice e o
+##   usa no `fragment()`). Por isso **um** material serve aos dez pools, e a checagem `cor_de_asset` é quem
+##   diz isso em vez do comentário.
+##
+## Nenhum `.gdshader` entra no repositório: o programa mora numa constante `.gd` string, o precedente do §8
+## da pauta 23 ([`water_surface.gd:131`](../world/water_surface.gd#L131) + `build_material()`
+## [`:627-634`](../world/water_surface.gd#L627-L634)), então a régua continua dando "arquivos `.gdshader`:
+## 0 antes, 0 depois".
+##
+## O que ele **não** faz, e é o contrato que a perna assina: não chama `set_block`, não suja chunk, não entra
+## em `_dirty`, não toca em `AetherField`, `Player` nem em RNG da simulação — e não segura referência a nenhum
+## dos três. Por isso o teto dele não é o da malharia: `MESH_FRAME_BUDGET_US`
 ## ([`voxel_world.gd:55`](../world/voxel_world.gd#L55)) é perguntado dentro de `build_chunk_mesh` e nada aqui
 ## passa por lá. É o **#204** nomeado: `triangle_count()` e `mesh_frame_worst()` seguem cegos a instância, e a
-## régua desta peça é a colheita abaixo (`pior_us`, `transform_escritos`), escrita **antes** de qualquer teto
-## de tempo seu. O precedente de colheita é o `RainFx`, que já publica `us_total`, `us_por_quadro` e
-## `us_pico` ([`rain_fx.gd:95-141`](rain_fx.gd#L95-L141)).
+## régua desta peça é a colheita abaixo (`pior_us`, `transform_escritos`) mais `tri_em_cena` /
+## `tri_pior_caso`, que **esta** perna acrescenta exatamente para que a flora modelada deixe de ser o único
+## corpo triangulado da cena sem número. O precedente de colheita é o `RainFx`, que já publica `us_total`,
+## `us_por_quadro` e `us_pico` ([`rain_fx.gd:95-141`](rain_fx.gd#L95-L141)).
 ##
-## Nenhum `new()` dentro de frame: pool, malhas e materiais nascem no `setup()`, pelo mesmo motivo declarado
+## Nenhum `new()` dentro de frame: pool, malhas e material nascem no `setup()`, pelo mesmo motivo declarado
 ## pelo `WaterFx` no topo do arquivo dele (§2 da pauta 23) — a casa não tem colheita de alocação no caminho
-## quente, então não se abre fonte nova dela sem instrumento.
+## quente, então não se abre fonte nova dela sem instrumento. `load()` de `.glb` também só acontece aqui.
 
-## As quatro espécies que têm corpo. `V_NADA` fica fora de propósito: desenhar coluna vazia seria pagar
-## 16 384 transform por quadro para não mostrar nada. Os ids são lidos do **estado**, não copiados para cá:
+## As dez espécies que têm corpo. `V_NADA` fica fora de propósito: desenhar coluna vazia seria pagar o
+## transform de 16 384 colunas para não mostrar nada. Os ids são lidos do **estado**, não copiados para cá:
 ## espécie desenhada com id diferente do campo é planta invisível com o censo dizendo o contrário.
 const ESP_DECEN: Array[int] = [
 	Vegetation.V_CAPIM, Vegetation.V_SAMAMBAIA, Vegetation.V_JUNCO, Vegetation.V_MUSSO,
+	Vegetation.V_FLOR_VERM, Vegetation.V_FLOR_AMAR, Vegetation.V_FLOR_ROXA,
+	Vegetation.V_TAIPA, Vegetation.V_COGUMELO, Vegetation.V_NENUFAR,
 ]
-## A cota por espécie tem aritmética, não gosto: o banco é 128 × 128 = 16 384 colunas e são quatro
-## espécies, então **4 × 4 096 = o número de colunas** — uma espécie não come a vaga da outra, e a
-## palavra sobre a cota é o contador `alem_teto`, não o silêncio. O `SUJO_MAX` do estado é o mesmo
-## número por acaso de potência; o que decide aqui é a divisão do banco.
-const TETO_POR_ESPECIE: int = 4096
-## Colunas re-sincronizadas por quadro no caminho do load. Varrer 16 384 colunas num quadro só é o custo que
-## o `SUJO_MAX` do estado existe para impedir numa cascata de `block_changed` (§4 da pauta), e o load faz
+## Nome do pacote em `assets/vegetation/`, indexado pelo **id da espécie** — não pelo índice do pool — para
+## `_malha(sp)` não ter de traduzir nada e para uma espécie sem asset aparecer como falha contada
+## (`asset_ausente`), não como desvio de índice silencioso.
+const DIR_ASSET: String = "res://assets/vegetation/"
+const ASSET: PackedStringArray = [
+	"", "grass_leafs", "crops_leafsStageA", "plant_flatTall", "plant_bushSmall",
+	"flower_redA", "flower_yellowA", "flower_purpleA", "crops_bambooStageA",
+	"mushroom_tan", "lily_small",
+]
+## A cota por pool **tem portador, não gosto** (dossie 33 §9): cada número é o censo medido do predicado que
+## planta aquela espécie no estado — capim `APTAS capim=2543` → 2 600, samambaia `=20` → 32, junco `=3307` →
+## 3 400, musso `=6303` → 6 400, flor `FLOR ok=217` ÷ 3 cores → 128 cada, taipa `TAIPA encostada=167` → 192,
+## cogumelo `SOMBRA_DO_VIZINHO=613` → 640, nenufar `NENUFAR soma=1471` → 1 536 — arredondado com folga. A soma
+## é **15 184**, menos que os 16 384 do teto único da 30, e a palavra sobre a cota é o contador `alem_teto`,
+## não o silêncio: se o portador de uma espécie subir e a cota morder, o gate imprime.
+const TETOS: PackedInt32Array = [2600, 32, 3400, 6400, 128, 128, 128, 192, 640, 1536]
+## O custo da capacidade, em bytes por vaga: 48 B do `Transform3D` (TRANSFORM_3D) + 16 B do `Color` do canal
+## custom. É a régua do `ram_kib`, escrita como número porque a linha que ela substitui estava errada —
+## **#248**: o comentário da 30 publicava "786 KiB" para 4 × 4 096 × 48 B, que são 786 432 B = **768 KiB**.
+const BYTES_TRANSFORME: int = 48
+const BYTES_CUSTOM: int = 16
+## Colunas re-sincronizadas por quadro no caminho do load. Varrer as 16 384 colunas num quadro só é o custo
+## que o `SUJO_MAX` do estado existe para impedir numa cascata de `block_changed` (§4 da pauta 30), e o load faz
 ## exatamente isso com a porta de trás.
 const RESYNC_FATIA: int = 2048
-## Escala por estágio (`Vegetation.ESTAGIOS = 3` no estado): o broto nasce visível e pequeno, não ausente.
+## Escala por estágio (`Vegetation.ESTAGIOS = 3` no estado): o broto nasce visível e pequeno, não ausente. É
+## a metade **geométrica** da idade; a metade **cor** sai do canal custom em `_costume`.
 const TINTA: Array[float] = [0.45, 0.75, 1.0]
-## Geometria por espécie desenhável, alinhada com `ESP_DECEN`. As malhas nascem de código — sem asset e
-## sem `.tres`, pela mesma razão de [`falling_block.gd:92`](../entities/falling_block.gd#L92): uma malha com
-## o atlas precisaria de UV por face, e aqui não há face que queira textura.
-const ABAS: Array[int] = [3, 4, 2, 1]
-const ALTURA: Array[float] = [0.55, 0.9, 1.5, 0.1]
-const LARGURA: Array[float] = [0.16, 0.36, 0.11, 0.92]
-## Musso é o **plano deitado** sobre o solo — a única forma que não some quando vista de cima — e os 2 cm do
-## plano são o que separa o quad da face de topo do bloco sem virar z-fighting.
-const DEITADA: Array[bool] = [false, false, false, true]
-const ALTURA_PLANO: float = 0.02
-## Cor por espécie, vindo do **material** e não da instância. O `set_instance_color` está fora de propósito
-## (§3 da pauta): `aether_viz.gd:3-5` recusou MultiMesh por "semântica de cor instanciada duvidosa" e o
-## número que reabre aquela recusa é esta perna precisar de tint por instância — ela não precisa, porque
-## estágio entra por **escala** e espécie por **material**.
-const COR: Array[Color] = [
-	Color(0.34, 0.62, 0.24),
-	Color(0.21, 0.5, 0.28),
-	Color(0.46, 0.66, 0.4),
-	Color(0.28, 0.56, 0.42),
-]
-const NOMES: PackedStringArray = ["nada", "capim", "samambaia", "junco", "musso"]
+## Amplitude do vento, em metros de deslocamento no topo da lâmina, e o número de fases do giro: 32 porque é o
+## menor poder de dois que não deixa duas colunas vizinhas com o mesmo faseiro visível. O `VENTO` é o único
+## `uniform` do material — um por quadro, não por instância (§8 da pauta 33, "simpels").
+const VENTO: float = 0.45
+const FASES_VENTO: int = 32
+
+## O programa do vento, como string `.gd` (precedente `water_surface.gd:131`). Duas notas que só o código não
+## conta:
+##
+## - `VERTEX` aqui é o espaço **da instância**, então o deslocamento em X gira junto com o `yaw` do transform:
+##   capim virado de costas inclina de costas, que é o que se quer de um campo.
+## - `curvatura = y²` fixa a **base** da lâmina: um quad com pé cravado no solo que transla inteiro é
+##   patinagem, não vento. O `max(VERTEX.y, 0.0)` existe porque **#253** — o glTF entra com a malha em
+##   `-0,05..h-0,05` (o nó-filho vem com origem em `y=-0,05`), e `_assar()` resolve isso ao assar o transform
+##   do nó nos vértices, mas o guarda fica porque a régua de foot é do gate.
+##
+## `COLOR.rgb` no `fragment()` é o atributo da **malha** (por superfície, gravado em `_assar`), não a cor de
+## instância: `use_colors` continua `false` (**#252**). O `tom_inst.g` é o tom de idade, mixado contra a
+## palha seca.
+const _SH_VENTO := """shader_type spatial;
+render_mode cull_disabled, shadows_disabled;
+uniform float vento : hint_range(0.0, 1.0) = 0.45;
+varying vec4 tom_inst;
+
+void vertex() {
+	tom_inst = INSTANCE_CUSTOM;
+	float fase = INSTANCE_CUSTOM.r * 6.28318;
+	float curvatura = max(VERTEX.y, 0.0);
+	curvatura = curvatura * curvatura;
+	VERTEX.x += sin(TIME * 2.5 + fase) * vento * curvatura;
+}
+
+void fragment() {
+	vec3 palha = vec3(0.76, 0.70, 0.40);
+	vec3 tom = mix(palha, vec3(1.0), tom_inst.g);
+	ALBEDO = COLOR.rgb * tom;
+	ROUGHNESS = 0.85;
+}
+"""
 
 
 var veg: Vegetation = null
 
 var _mm: Array[MultiMesh] = []
 var _mmi: Array[MultiMeshInstance3D] = []
+## O **único** material dos dez nós. Nasce uma vez no `setup()` e compartilhar é a condição de a checagem "a
+## cor não vem do material" valer para a cena toda: material por espécie seria onde a cor moraria.
+var _mat: ShaderMaterial = null
 ## Espécie desenhável de cada coluna do estado (`-1` para `V_NADA` e para espécie sem corpo).
 var _k_de := PackedInt32Array()
-## Coluna → vaga no pool, e coluna → **qual** pool. Os dois juntos porque a vaga sozinha não diz de onde
-## sair: se o campo troca a espécie de uma coluna entre dois quadros, a vaga antiga é do pool velho, e
-## devolvê-la no pool novo furaria o pool.
+## Coluna → vaga no pool, e coluna → **qual** pool. Os dois juntos porque a vaga sozinha não diz de onde sair:
+## se o campo troca a espécie de uma coluna entre dois quadros, a vaga antiga é do pool velho, e devolvê-la no
+## pool novo furaria o pool.
 var _slot_de := PackedInt32Array()
 var _pk_de := PackedInt32Array()
-## Pool → coluna, plano em `k * TETO_POR_ESPECIE + vaga`. Plano, e não `Array[PackedInt32Array]`, de
-## propósito: `Packed*Array` guardado dentro de `Array` é copia-quando-modifica, então `arr[k][s] = i` não
-## escreve no elemento guardado. Nenhum vetor mutável deste nó vive dentro de Array de packed.
+## Pool → coluna, plano em `_base_de[k] + vaga`, com `_base_de` a soma prefixa de `TETOS`. Plano, e não
+## `Array[PackedInt32Array]`, de propósito: `Packed*Array` guardado dentro de `Array` é copia-quando-modifica,
+## então `arr[k][s] = i` não escreve no elemento guardado. Nenhum vetor mutável deste nó vive dentro de Array
+## de packed. Com cotas **diferentes** por pool o índice fixo `k * TETO` deixa de existir, e a base
+## pré-calculada é o que mantém o acesso uma soma e não uma busca.
+var _base_de := PackedInt32Array()
+var _teto_soma: int = 0
 var _col_de := PackedInt32Array()
 var _vivo := PackedInt32Array()
-## Pool → a última contagem desenhada que este nó escreveu no `MultiMesh`. Serve para não re-escrever a
-## mesma contagem todo quadro: escrever é notificar mudança no recurso, e o preço de uma notificação é pago
-## no render — que é justamente o que o headless não exercita e a sonda em janela mede.
+## Malha → triângulos e superfícies, colhidos do **recurso carregado**, não digitados: é a testemunha de que
+## a flora desenhada tem corpo `.glb` (`malha_de_asset`) e de quanto ele pesa (`tri_em_cena`, o **#204** pago
+## para instância).
+var _tri_malha := PackedInt32Array()
+var _surf_malha := PackedInt32Array()
+var _asset_ausente: int = 0
+## Pool → a última contagem desenhada que este nó escreveu no `MultiMesh`. Serve para não re-escrever a mesma
+## contagem todo quadro: escrever é notificar mudança no recurso, e o preço de uma notificação é pago no
+## render — que é justamente o que o headless não exercita e a sonda em janela mede.
 var _vis_publicada := PackedInt32Array()
-## Coluna → 1 quando o transform dela vence neste quadro, mais a fila por pool das colunas marcadas. A fila
-## é o que evita varrer as 16 384 colunas por quadro: varredura de banco é o caminho do load, não o quente.
+## Coluna → 1 quando o transform dela vence neste quadro, mais a fila por pool das colunas marcadas. A fila é
+## o que evita varrer as 16 384 colunas por quadro: varredura de banco é o caminho do load, não o quente.
 var _pende := PackedByteArray()
 var _pend_list: Array[Array] = []
 
 ## `-1` = nenhuma reconstrução em andamento; senão, a coluna onde termina a última fatia corrida.
 var _resync_ate: int = -1
 
-## Contadores da colheita (§3, último parágrafo) — nenhum deles é asserção de teto na primeira passada.
+## Contadores da colheita (§3 da pauta 30, último parágrafo) — nenhum deles é asserção de teto na primeira
+## passada.
 var _frames: int = 0
 var _transform_escritos: int = 0
 var _relocalizadas: int = 0
@@ -94,28 +170,28 @@ var _resyncs: int = 0
 var _us_pico: int = 0
 var _us_total: int = 0
 ## A colheita do pop-in (queixa do dono, 2026-12-02: "ta com popins, bug visual depois que foi mexido
-## nisso"). Medido em janela com o `MultiMesh` real: escrever `instance_count` **descarta** os transform
-## já gravados — a folha que sobrevive é só a que o quadro re-escreve. O conserto tira a escrita do
-## caminho quente (`setup` dá a capacidade uma vez), então estes três contadores deixam de medir o caminho
-## normal e passam a medir a **deriva**: `realocacoes` é quanto alguém voltou a mudar a capacidade,
+## nisso"). Medido em janela com o `MultiMesh` real: escrever `instance_count` **descarta** os transform já
+## gravados — a folha que sobrevive é só a que o quadro re-escreve. O conserto tira a escrita do caminho
+## quente (`setup` dá a capacidade uma vez), então estes três contadores deixam de medir o caminho normal e
+## passam a medir a **deriva**: `realocacoes` é quanto alguém voltou a mudar a capacidade,
 ## `vivos_na_realocacao` quantos corpos essa mudança riscou e `reescritos_de_realocacao` quantos o mesmo
-## quadro devolveu. Existem porque o headless não lê transform: `.tools/_mm_headless_probe.gd` confere que
-## ele **aplica e lê** as contagens (`P3 escrito_10 lido=10`, `P5 visible_escrito_4 lido=4`) e **não** lê o
-## par `set`/`get_instance_transform` (`P4 transform_escrito_ogravado iguais=false origin=(0.0, 0.0, 0.0)`),
-## então o casal de contagens é a única testemunha que a suíte tem contra a régua do quadro.
+## quadro devolveu. Existem porque o headless não lê transform: `.tools/_mm_headless_probe.gd` confere que ele
+## **aplica e lê** as contagens (`P3 escrito_10 lido=10`, `P5 visible_escrito_4 lido=4`) e **não** lê o par
+## `set`/`get_instance_transform` (`P4 transform_escrito_ogravado iguais=false origin=(0.0, 0.0, 0.0)`), então
+## o casal de contagens é a única testemunha que a suíte tem contra a régua do quadro.
 var _realocacoes: int = 0
 var _reescritos_de_realocacao: int = 0
 var _vivos_na_realocacao: int = 0
-## Maior déficit **de um quadro** entre corpos riscados e corpos re-escritos: a régua do pop-in no
-## instante em que ele acontece. A soma acumulada não serve — ela diz o total da janela e esconde se um
-## único quadro riscou mil corpos e re-escreveu dois.
+## Maior déficit **de um quadro** entre corpos riscados e corpos re-escritos: a régua do pop-in no instante em
+## que ele acontece. A soma acumulada não serve — ela diz o total da janela e esconde se um único quadro
+## riscou mil corpos e re-escreveu dois.
 var _deficit_pior_quadro: int = 0
 
 
-## Monta os quatro corpos e os índices do pool. Não recebe `world`: tudo que o desenhador precisa saber de
-## geometria (`ground_at`, `stage_at`, `species_at`) o estado já leu do mundo para si, e a ausência de
-## referência a `VoxelWorld` é o que torna a cláusula "o desenhador não escreve o mundo" verificável em vez
-## de declarada.
+## Monta os dez corpos e os índices do pool. Não recebe `world`: tudo que o desenhador precisa saber de
+## geometria (`base_y`, `stage_at`, `species_at`, `age_at`) o estado já leu do mundo para si, e a ausência de
+## referência a `VoxelWorld` é o que torna a cláusula "o desenhador não escreve o mundo" verificável em vez de
+## declarada.
 func setup(p_veg: Vegetation) -> void:
 	veg = p_veg
 	var n: int = p_veg.grid_w() * p_veg.grid_h()
@@ -130,7 +206,14 @@ func setup(p_veg: Vegetation) -> void:
 	_pk_de.fill(-1)
 	_pende.resize(n)
 	_pende.fill(0)
-	_col_de.resize(np * TETO_POR_ESPECIE)
+	# A soma prefixa das cotas antes de qualquer alocação: é ela que responde "de onde sair" quando as cotas
+	# deixam de ser iguais, e ela nasce aqui para `_grava()` não calcular nada no caminho quente.
+	_base_de.resize(np)
+	_teto_soma = 0
+	for k: int in np:
+		_base_de[k] = _teto_soma
+		_teto_soma += TETOS[k]
+	_col_de.resize(_teto_soma)
 	_col_de.fill(-1)
 	_vivo.resize(np)
 	_vivo.fill(0)
@@ -139,18 +222,29 @@ func setup(p_veg: Vegetation) -> void:
 	_pend_list.clear()
 	_mm.clear()
 	_mmi.clear()
+	_tri_malha.clear()
+	_surf_malha.clear()
+	_asset_ausente = 0
+	_mat = _material()
 	for k: int in np:
 		var sp: int = ESP_DECEN[k]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		# **#252**: um só canal por instância. `use_colors` fica **false** — o braço D (`set_instance_color`)
+		# foi corrido em janela e devolveu `frac_mudou=0,0000`, ou seja, tinta instanciada não chega ao pixel.
+		# O que chega é `INSTANCE_CUSTOM`, e ele carrega fase **e** tom.
 		mm.use_colors = false
-		mm.use_custom_data = false
-		mm.mesh = _malha(sp)
-		# A capacidade nasce **aqui** e nunca mais é escrita: medir em janela (`.tools/_pop30_run4.log`,
-		# braço `nada`) mostrou que escrever `instance_count` descarta os transform já gravados, então todo
-		# quadro que realoca desenha corpo onde ninguém escreveu nada — o pop-in que o dono viu. O preço é
-		# fixo e conhecido: 4 pools × 4 096 × 48 B = 786 KiB de CPU-side, uma vez.
-		mm.instance_count = TETO_POR_ESPECIE
+		mm.use_custom_data = true
+		var m: Mesh = _malha(sp)
+		mm.mesh = m
+		_surf_malha.append(m.get_surface_count() if m != null else 0)
+		_tri_malha.append(_tri_de(m))
+		# A capacidade nasce **aqui** e nunca mais é escrita: medir em janela (`.tools/_pop30_run4.log`, braço
+		# `nada`) mostrou que escrever `instance_count` descarta os transform já gravados, então todo quadro
+		# que realoca desenha corpo onde ninguém escreveu nada — o pop-in que o dono viu. O preço é fixo e
+		# conhecido: 15 184 vagas × (48 + 16) B = 971 776 B = **949 KiB** de CPU-side, uma vez (dossie 33 §9;
+		# 181 KiB a mais que os 768 KiB dos quatro pools da 30, que é o preço do canal custom).
+		mm.instance_count = TETOS[k]
 		# Encolher a capacidade **não** corta a contagem desenhada (`.tools/_mm_headless_probe.gd`, `P6
 		# apos_encolher_2 cap=2 visible=4`), então as duas grandezas são da responsabilidade deste nó e
 		# `visible` começa em zero: pool cheio sem nada desenhado é o estado do boot, não um número solto.
@@ -158,7 +252,7 @@ func setup(p_veg: Vegetation) -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "vegetacao_%d" % sp
 		mi.multimesh = mm
-		mi.material_override = _material(sp)
+		mi.material_override = _mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		_mm.append(mm)
@@ -170,8 +264,8 @@ func setup(p_veg: Vegetation) -> void:
 	_limpar_pool()
 
 
-## O nó se dirige sozinho, no mesmo padrão de `WaterFx` e `RainFx`: quem tem corpo de render não espera
-## chamada do `Main`. `frame()` continua público porque é por ele que o gate entra.
+## O nó se dirige sozinho, no mesmo padrão de `WaterFx` e `RainFx`: quem tem corpo de render não espera chamada
+## do `Main`. `frame()` continua público porque é por ele que o gate entra.
 func _physics_process(_delta: float) -> void:
 	if veg != null:
 		frame()
@@ -205,10 +299,10 @@ func frame() -> int:
 	return escritos
 
 
-## Reconstrução a partir do zero, em fatias de `RESYNC_FATIA` colunas por quadro. Vem primeiro porque depois
-## de um load ninguém tem vaga, e varrer o banco inteiro num quadro é o custo que o teto de sujo existe para
-## não pagar. A lista de sujo **não** é limpa aqui: o que o sim mudou durante a reconstrução continua na
-## fila e é drenado no primeiro quadro normal — perder mudança é o defeito que a casa chama de mudo.
+## Reconstrução a partir do zero, em fatias de `RESYNC_FATIA` colunas por quadro. Vem primeiro porque depois de
+## um load ninguém tem vaga, e varrer o banco inteiro num quadro é o custo que o teto de sujo existe para não
+## pagar. A lista de sujo **não** é limpa aqui: o que o sim mudou durante a reconstrução continua na fila e é
+## drenado no primeiro quadro normal — perder mudança é o defeito que a casa chama de mudo.
 func _fatia_resync() -> int:
 	var n: int = _slot_de.size()
 	var ate: int = mini(n, _resync_ate + RESYNC_FATIA)
@@ -223,7 +317,7 @@ func _fatia_resync() -> int:
 	return _grava()
 
 
-## O caminho normal: a lista de sujo do estado, que é o contrato entre as duas peças (§3 da pauta — "cada
+## O caminho normal: a lista de sujo do estado, que é o contrato entre as duas peças (§3 da pauta 30 — "cada
 ## mudança é um `set_instance_transform`"). A coluna sai do pool e re-entra só quando a **espécie** mudou;
 ## quando é a mesma, o que vence é o transform. Devolver a vaga a cada muda de folha empurraria
 ## `relocalizadas` junto com cada crescimento, e o contador deixaria de dizer o que é troca de corpo.
@@ -245,11 +339,10 @@ func _passo_sujo() -> int:
 	return _grava()
 
 
-## Escreve o que vence e publica a contagem desenhada do pool. A capacidade **não** é tocada aqui — ela
-## nasce em `setup`, e escrevê-la a cada quadro é exatamente o que criava o pop-in. A ordem das duas
-## últimas linhas é o contrato: `visible_instance_count` vai **depois** das transform, porque o engine não
-## corta o número desenhado quando o pool encolhe (probe `P6`) e desenhada acima de escrita é corpo sem
-## transform no ar.
+## Escreve o que vence e publica a contagem desenhada do pool. A capacidade **não** é tocada aqui — ela nasce
+## em `setup`, e escrevê-la a cada quadro é exatamente o que criava o pop-in. A ordem das duas últimas linhas é
+## o contrato: `visible_instance_count` vai **depois** das transform, porque o engine não corta o número
+## desenhado quando o pool encolhe (probe `P6`) e desenhada acima de escrita é corpo sem transform no ar.
 func _grava() -> int:
 	var escritos: int = 0
 	var risc_q: int = 0
@@ -267,26 +360,30 @@ func _grava() -> int:
 			if _pk_de[i] != k:
 				continue
 			var s: int = _slot_de[i]
-			if s < 0 or _col_de[k * TETO_POR_ESPECIE + s] != i:
+			if s < 0 or _col_de[_base_de[k] + s] != i:
 				continue
 			mm.set_instance_transform(s, _transforme(i, sp))
+			# Os dois vão juntos porque os dois derivam da **mesma coluna**: transform é onde e quão grande,
+			# costume é em que ponto do giro e com que tom de idade. Escrever um sem o outro deixaria a folha
+			# nova com a fase do vizinho.
+			mm.set_instance_custom_data(s, _costume(i, sp))
 			_pende[i] = 0
 			escritos += 1
 			n_k += 1
 		lista.clear()
 		if _vis_publicada[k] != _vivo[k]:
-			# Depois das transform, nunca antes: o engine não corta a contagem desenhada quando o pool
-			# encolhe (probe `P6 apos_encolher_2 cap=2 visible=4`), então desenhada maior que escrita é
-			# corpo sem transform no ar — que é o pop-in com outro nome. Provado por mutação: sem esta
-			# linha o gate devolve `des=[0, 0, 0, 0]` contra `vivos=2553->2851` e cai vermelho
-			# (`.tools/_pop30_gate_mutanteB2.log`), que é a cena muda que a cláusula `dessinc == 0` existe
-			# para pegar.
+			# Depois das transform, nunca antes: o engine não corta a contagem desenhada quando o pool encolhe
+			# (probe `P6 apos_encolher_2 cap=2 visible=4`), então desenhada maior que escrita é corpo sem
+			# transform no ar — que é o pop-in com outro nome. Provado por mutação: sem esta linha o gate
+			# devolve `des=[0, 0, 0, 0]` contra `vivos=2553->2851` e cai vermelho
+			# (`.tools/_pop30_gate_mutanteB2.log`), que é a cena muda que a cláusula `dessinc == 0` existe para
+			# pegar.
 			mm.visible_instance_count = _vivo[k]
 			_vis_publicada[k] = _vivo[k]
-		if mm.instance_count != TETO_POR_ESPECIE:
+		if mm.instance_count != TETOS[k]:
 			# Alguém voltou a mudar a capacidade do pool. A promessa do gate é `realocacoes == 0`; se ela for
-			# paga, o par riscados/re-escritos é o contrato de quem realoca **de fato** — a realocação risca
-			# o corpo inteiro e só o quadro que re-escreve o pool inteiro pode fechar vermelhos.
+			# paga, o par riscados/re-escritos é o contrato de quem realoca **de fato** — a realocação risca o
+			# corpo inteiro e só o quadro que re-escreve o pool inteiro pode fechar vermelhos.
 			_realocacoes += 1
 			_vivos_na_realocacao += _vivo[k]
 			risc_q += _vivo[k]
@@ -300,27 +397,27 @@ func _grava() -> int:
 
 
 func _põe(i: int, k: int) -> void:
-	if _vivo[k] >= TETO_POR_ESPECIE:
-		# Cota batida, contada: a planta existe no campo e não tem corpo. Sem este contador a cena ficaria
-		# muda exatamente no caso em que ela mais importa (o campo cresceu além do previsto).
+	if _vivo[k] >= TETOS[k]:
+		# Cota batida, contada: a planta existe no campo e não tem corpo. Sem este contador a cena ficaria muda
+		# exatamente no caso em que ela mais importa (o campo cresceu além do portador que §9 mediu).
 		_alem_teto += 1
 		return
 	var s: int = _vivo[k]
 	_vivo[k] = s + 1
-	_col_de[k * TETO_POR_ESPECIE + s] = i
+	_col_de[_base_de[k] + s] = i
 	_slot_de[i] = s
 	_pk_de[i] = k
 	_marcar(i, k)
 
 
-## Devolve a vaga da coluna ao pool fechando o buraco com a **última** vaga (swap-last). Vaga vazia no meio
-## do `instance_count` desenharia transform velho, e é por isso que a coluna movida entra na fila de escrita.
+## Devolve a vaga da coluna ao pool fechando o buraco com a **última** vaga (swap-last). Vaga vazia no meio do
+## `instance_count` desenharia transform velho, e é por isso que a coluna movida entra na fila de escrita.
 func _retira(i: int) -> void:
 	var k: int = _pk_de[i]
 	if k < 0:
 		return
 	var s: int = _slot_de[i]
-	var base: int = k * TETO_POR_ESPECIE
+	var base: int = _base_de[k]
 	var ultimo: int = _vivo[k] - 1
 	_slot_de[i] = -1
 	_pk_de[i] = -1
@@ -342,9 +439,9 @@ func _marcar(i: int, k: int) -> void:
 		_pend_list[k].append(i)
 
 
-## Limpa o **índice**, não a capacidade: o pool fica com o teto gravado em `setup` e quem diz o que aparece
-## é a contagem desenhada, que `_grava()` publica logo depois no mesmo quadro. Encolher aqui é o defeito de
-## volta — escrever `instance_count` risca os transform.
+## Limpa o **índice**, não a capacidade: o pool fica com o teto gravado em `setup` e quem diz o que aparece é a
+## contagem desenhada, que `_grava()` publica logo depois no mesmo quadro. Encolher aqui é o defeito de volta —
+## escrever `instance_count` risca os transform.
 func _limpar_pool() -> void:
 	_slot_de.fill(-1)
 	_pk_de.fill(-1)
@@ -355,15 +452,15 @@ func _limpar_pool() -> void:
 		_pend_list[k].clear()
 
 
-## O transform de uma coluna: centro da célula, base no **carimbo do estado** (`base_y`), e escala pelo
-## estágio. O giro vem do índice, não de RNG: duas corridas do mesmo mundo têm de desenhar o mesmo capim,
-## e o `i % 7` com `TAU/7` faz isso sem estado.
+## O transform de uma coluna: centro da célula, base no **carimbo do estado** (`base_y`), e escala pelo estágio.
+## O giro vem do índice, não de RNG: duas corridas do mesmo mundo têm de desenhar o mesmo capim, e o `i % 7`
+## com `TAU/7` faz isso sem estado.
 ##
-## A base vem do estado e não de `ground_at(i) + 1` somado aqui por dois motivos, um deles de contrato.
-## O contrato: este nó não segura referência ao `VoxelWorld` — é o que a cláusula "só visual" verifica em
-## execução — então chamar `water_surface_y` por conta própria furaria a cláusula. O motivo: a ninfa não
-## pisa um bloco, pisa a **superfície**, e `ground_at` dela devolve a lama embaixo da água; reler
-## `surface_height` aqui é o defeito que o comentário de `Vegetation.ground_at` nomeia, com outro nome.
+## A base vem do estado e não de `ground_at(i) + 1` somado aqui por dois motivos, um deles de contrato. O
+## contrato: este nó não segura referência ao `VoxelWorld` — é o que a cláusula "só visual" verifica em
+## execução — então chamar `water_surface_y` por conta própria furaria a cláusula. O motivo: a ninfa não pisa
+## um bloco, pisa a **superfície**, e `ground_at` dela devolve a lama embaixo da água; reler `surface_height`
+## aqui é o defeito que o comentário de `Vegetation.ground_at` nomeia, com outro nome.
 func _transforme(i: int, sp: int) -> Transform3D:
 	var x: int = i % veg.grid_w()
 	var z: int = i / veg.grid_w()
@@ -371,6 +468,25 @@ func _transforme(i: int, sp: int) -> Transform3D:
 	var base := Vector3(float(x) + 0.5, veg.base_y(i), float(z) + 0.5)
 	var yaw: float = float(i % 7) * (TAU / 7.0)
 	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(e, e, e)), base)
+
+
+## O canal por instância: `.r` = fase do vento, `.g` = tom de idade (1 verde vivo → 0 palha). A fase é
+## derivada do índice com duas strides coprimas para coluna vizinha não dançar junta, e **não** é RNG — o
+## mesmo mundo tem de desenhar o mesmo balanço.
+##
+## O tom é **relativo à maturidade**, não à vida: `CRESCER_PASSOS[sp] * (ESTAGIOS - 1)` é o passo em que o
+## estágio 2 se fecha (o crescimento acaba) e `VIDA_PASSOS[sp]` é a morte por idade, ambos do estado. Uma
+## fórmula em `1 - idade/VIDA_PASSOS` deixaria um mundo velho com metade da relva amarelada logo depois do
+## boot — exagero do tipo que o dono vetou ("não ficar exagerado") — enquanto esta só seca o que **de fato**
+## passou do auge.
+func _costume(i: int, sp: int) -> Color:
+	var fase: float = float((i * 7 + int(i / 13)) % FASES_VENTO) / float(FASES_VENTO)
+	var crescer: int = Vegetation.CRESCER_PASSOS[sp] * (Vegetation.ESTAGIOS - 1)
+	var vida: int = Vegetation.VIDA_PASSOS[sp]
+	var idade: int = veg.age_at(i)
+	var g: float = 1.0 - clampf(
+		float(idade - crescer) / float(maxi(vida - crescer, 1)), 0.0, 1.0)
+	return Color(fase, g, 0.0, 1.0)
 
 
 func species_of(k: int) -> int:
@@ -381,8 +497,18 @@ func instances_of(k: int) -> int:
 	return _vivo[k]
 
 
-func teto_por_especie() -> int:
-	return TETO_POR_ESPECIE
+## As cotas, expostas como **vetor**: com dez pools de tamanhos diferentes, um escalar não responde a pergunta
+## que o gate faz (esta espécie cabe?).
+func tetos() -> PackedInt32Array:
+	return TETOS
+
+
+func teto_soma() -> int:
+	return _teto_soma
+
+
+func tri_malha() -> PackedInt32Array:
+	return _tri_malha
 
 
 func instancias_totais() -> int:
@@ -396,73 +522,145 @@ func resync_em_andamento() -> bool:
 	return _resync_ate >= 0
 
 
-## Malha da espécie: `ABAS` lâminas verticais cruzadas em torno de Y, ou um plão deitado para o musso. O
-## normal é o do **plano da lâmina**, não o do céu: sem textura e sem tint por instância, a luz direcional da
-## cena é a única coisa que separa uma aba da outra, e normal vertical pintaria as quatro espécies com a
-## mesma claridade.
-func _malha(sp: int) -> ArrayMesh:
-	var k: int = _k_de[sp]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if DEITADA[k]:
-		var w: float = LARGURA[k] * 0.5
-		st.set_normal(Vector3.UP)
-		_quad(st,
-			Vector3(-w, ALTURA_PLANO, -w),
-			Vector3(w, ALTURA_PLANO, -w),
-			Vector3(w, ALTURA_PLANO, w),
-			Vector3(-w, ALTURA_PLANO, w))
-	else:
-		var n_abas: int = maxi(ABAS[k], 1)
-		var alt: float = ALTURA[k]
-		var lar: float = LARGURA[k] * 0.5
-		for a: int in n_abas:
-			var ang: float = PI * float(a) / float(n_abas)
-			var dx: float = cos(ang) * lar
-			var dz: float = sin(ang) * lar
-			st.set_normal(Vector3(-sin(ang), 0.0, cos(ang)))
-			_quad(st,
-				Vector3(-dx, 0.0, -dz),
-				Vector3(dx, 0.0, dz),
-				Vector3(dx, alt, dz),
-				Vector3(-dx, alt, -dz))
-	var mesh: ArrayMesh = st.commit()
-	return mesh
+## A malha da espécie vem do `.glb` **modelado**, e não há caminho procedural de volta: asset ausente ou que
+## não carrega conta em `asset_ausente` e devolve `null` — pool sem malha é cena visivelmente errada, que é o
+## que se quer, em vez do quad cruzado que o dono chamou de "caixa verde". Recusar a malha de código é também
+## o que impede a checagem `malha_de_asset` de ficar verde por engano.
+##
+## O `Mesh` cru do import não pode entrar num `MultiMesh` direto: cada pacote chega como `Node3D` raiz com um
+## `MeshInstance3D` filho em `origin=(0.000,-0.050,0.000)` (**#253**, medido nó a nó em
+## `.tools/_veg33_assets.log`: os dez têm `nos=2 meshes=1 trc origin=(0.0000,-0.0500,0.0000)`), o `MultiMesh`
+## só aceita o `Mesh`, e o deslocamento do nó se perderia — o pé de todas as plantas ficaria 5 cm acima do
+## carimbo do estado. Por isso o transform do nó é **assado nos vértices** e a cor do material do **surface** é
+## assada no atributo `COLOR` do mesmo surface.
+func _malha(sp: int) -> Mesh:
+	if sp < 0 or sp >= ASSET.size() or ASSET[sp] == "":
+		_asset_ausente += 1
+		return null
+	var ps: PackedScene = load(DIR_ASSET + ASSET[sp] + ".glb")
+	if ps == null:
+		_asset_ausente += 1
+		return null
+	var raiz: Node3D = ps.instantiate()
+	if raiz == null:
+		_asset_ausente += 1
+		return null
+	var mi: MeshInstance3D = _ache_mesh(raiz)
+	var m: Mesh = mi.mesh if mi != null else null
+	if m == null or m.get_surface_count() == 0:
+		raiz.free()
+		_asset_ausente += 1
+		return null
+	var tr: Transform3D = _tr_de(mi, raiz)
+	var out := ArrayMesh.new()
+	for sf: int in m.get_surface_count():
+		var cor := Color(1, 1, 1, 1)
+		var mat: Material = m.surface_get_material(sf)
+		if mat is StandardMaterial3D:
+			cor = (mat as StandardMaterial3D).albedo_color
+		out.add_surface_from_arrays(m.surface_get_primitive_type(sf),
+			_assar(m.surface_get_arrays(sf), tr, cor))
+	raiz.free()
+	return out
 
 
-## Os quatro vértices de um quad com UV próprio. `SurfaceTool` em `TRIANGLES` sem índice: 6 vértices por
-## quad, dois triângulos, sem `add_index` — o que a malharia do voxel também não precisa para o grupo opaco.
-func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	st.set_uv(Vector2(0, 0)); st.add_vertex(a)
-	st.set_uv(Vector2(1, 0)); st.add_vertex(b)
-	st.set_uv(Vector2(1, 1)); st.add_vertex(c)
-	st.set_uv(Vector2(0, 0)); st.add_vertex(a)
-	st.set_uv(Vector2(1, 1)); st.add_vertex(c)
-	st.set_uv(Vector2(0, 1)); st.add_vertex(d)
+## O primeiro `MeshInstance3D` com malha, em profundidade, do nó para baixo. Os dez pacotes têm um só (§9 da
+## pauta 33: `meshes=1` em todas as linhas), mas a busca não assume: um pacote com corpo filho dentro de grupo
+## não pode virar pool vazio.
+func _ache_mesh(no: Node) -> MeshInstance3D:
+	if no is MeshInstance3D and (no as MeshInstance3D).mesh != null:
+		return no as MeshInstance3D
+	for c: Node in no.get_children():
+		var f: MeshInstance3D = _ache_mesh(c)
+		if f != null:
+			return f
+	return null
 
 
-## Material por espécie: cor no albedo, **dupla-face** (lâmina sem `CULL_DISABLED` desaparece de costas) e
-## sem textura — o atlas exige UV por face de bloco, e a tuifa não é bloco.
-func _material(sp: int) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = COR[_k_de[sp]]
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.vertex_color_use_as_albedo = false
-	m.roughness = 0.85
-	m.metallic = 0.0
-	return m
+## O transform acumulado de `no` relativo a `raiz`, multiplicado da raiz para a folha.
+func _tr_de(no: Node3D, raiz: Node3D) -> Transform3D:
+	var out := Transform3D()
+	var atual: Node = no
+	while atual != null and atual != raiz:
+		if atual is Node3D:
+			out = (atual as Node3D).transform * out
+		atual = atual.get_parent()
+	return out
 
 
-## As três chaves `tem_*` são a **afirmação** que o gate confere, não uma pergunta feita ao nó: este arquivo
-## não declara `VoxelWorld`, `AetherField` nem `Player` em lugar nenhum. O que decide a cláusula em execução
-## é `desenhador_nao_escreve_o_mundo`, que escreve e remove blocos sob as plantas e confere `world.edits`,
+## Arranjo de surface re-assado: posição no espaço do **pool** (o `MultiMesh` aplica o transform de instância
+## por cima), `COLOR` = albedo do material daquele surface, normal re-girada pelo mesmo basis. Os arrays
+## originais do import **não** são mutados — o recurso pode estar em cache e a mesma malha servir a outro
+## comprador; aqui se devolvem arrays novos. Índices, textura e tangentes passam como vieram.
+func _assar(arrs: Array, tr: Transform3D, cor: Color) -> Array:
+	var out: Array = arrs.duplicate()
+	var vrt: Variant = arrs[Mesh.ARRAY_VERTEX]
+	if not (vrt is PackedVector3Array):
+		return out
+	var orig: PackedVector3Array = vrt
+	var pos := PackedVector3Array()
+	pos.resize(orig.size())
+	for v: int in orig.size():
+		pos[v] = tr * orig[v]
+	out[Mesh.ARRAY_VERTEX] = pos
+	var cores := PackedColorArray()
+	cores.resize(orig.size())
+	cores.fill(cor)
+	out[Mesh.ARRAY_COLOR] = cores
+	var nrm: Variant = arrs[Mesh.ARRAY_NORMAL]
+	if nrm is PackedVector3Array and (nrm as PackedVector3Array).size() == orig.size():
+		var antigos: PackedVector3Array = nrm
+		var novos := PackedVector3Array()
+		novos.resize(antigos.size())
+		for v: int in antigos.size():
+			var nn: Vector3 = tr.basis * antigos[v]
+			novos[v] = nn.normalized() if nn.length_squared() > 0.0 else antigos[v]
+		out[Mesh.ARRAY_NORMAL] = novos
+	return out
+
+
+## Triângulos de uma malha: `ARRAY_INDEX / 3` quando indexada, `ARRAY_VERTEX / 3` quando não. Mesmo cálculo do
+## instrumento que mediu os dez pacotes (`.tools/_veg33_assets.gd`), para o número do gate e o do dossiê serem
+## a mesma grandeza.
+func _tri_de(m: Mesh) -> int:
+	if m == null:
+		return 0
+	var t: int = 0
+	for sf: int in m.get_surface_count():
+		var arrs: Array = m.surface_get_arrays(sf)
+		var idx: Variant = arrs[Mesh.ARRAY_INDEX]
+		if idx is PackedInt32Array and (idx as PackedInt32Array).size() > 0:
+			t += (idx as PackedInt32Array).size() / 3
+		else:
+			var v: Variant = arrs[Mesh.ARRAY_VERTEX]
+			if v is PackedVector3Array:
+				t += (v as PackedVector3Array).size() / 3
+	return t
+
+
+## **Um** material para os dez nós, e ele é a prova de que a cor não mora no material: cada espécie sai da
+## própria malha via `COLOR`. O `cull_disabled` (lâmina de capim desaparece de costas) e o `shadows_disabled`
+## do programa substituem os dois flags que o `StandardMaterial3D` da 30 punha à mão; o `cast_shadow` do nó
+## continua desligado porque a cena não paga sombra de relva.
+func _material() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = _SH_VENTO
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("vento", VENTO)
+	return mat
+
+
+## As três chaves `tem_*` são a **afirmação** que o gate confere, não uma pergunta feita ao nó: este arquivo não
+## declara `VoxelWorld`, `AetherField` nem `Player` em lugar nenhum. O que decide a cláusula em execução é
+## `desenhador_nao_escreve_o_mundo`, que escreve e remove blocos sob as plantas e confere `world.edits`,
 ## `pending_meshes()` e `triangle_count()` do outro lado.
 func diagnostics() -> Dictionary:
 	var out: Dictionary = {
 		"nodes": _mmi.size(),
 		"instancias": instancias_totais(),
-		"teto_por_especie": TETO_POR_ESPECIE,
+		"tetos": TETOS,
+		"teto_soma": _teto_soma,
 		"alem_teto": _alem_teto,
 		"frames": _frames,
 		"transform_escritos": _transform_escritos,
@@ -479,8 +677,19 @@ func diagnostics() -> Dictionary:
 		"deficit_pior_quadro": _deficit_pior_quadro,
 		"capacidade": _capacidade(),
 		"desenhadas": _desenhadas(),
-		"malha_de_codigo": true,
-		"cor_no_material": true,
+		"tri_malha": _tri_malha,
+		"surf_malha": _surf_malha,
+		"tri_em_cena": _tri_em_cena(),
+		"tri_pior_caso": _tri_pior_caso(),
+		"ram_kib": _ram_kib(),
+		"bytes_por_vaga": BYTES_TRANSFORME + BYTES_CUSTOM,
+		"canal_custom": _canal_custom(),
+		"canal_cor_mm": _canal_cor(),
+		"asset_ausente": _asset_ausente,
+		"malha_de_asset": _malha_de_asset(),
+		"cor_de_asset": _cor_de_asset(),
+		"vento_uniform": VENTO,
+		"fases_vento": FASES_VENTO,
 		"tem_mundo": false,
 		"tem_eter": false,
 		"tem_jogador": false,
@@ -490,15 +699,93 @@ func diagnostics() -> Dictionary:
 	return out
 
 
+## Quantos triângulos a flora **tem em cena agora**: a soma de `tri_malha[k] × _vivo[k]`. É a resposta do
+## **#204** no lado do desenhador — `triangle_count()` do mundo e `mesh_frame_worst()` seguem cegos a
+## instância, então sem esta grandeza a flora modelada seria o único corpo triangulado da cena sem número.
+func _tri_em_cena() -> int:
+	var t: int = 0
+	for k: int in _tri_malha.size():
+		t += _tri_malha[k] * _vivo[k]
+	return t
+
+
+## O teto de triângulos **se** todo pool encher: Σ `tri_malha[k] × TETOS[k]`. Publicar o pior caso junto do
+## quadro vivo é o que deixa a régua de 500 000 do §9 conferível em vez de alegada.
+func _tri_pior_caso() -> int:
+	var t: int = 0
+	for k: int in _tri_malha.size():
+		t += _tri_malha[k] * TETOS[k]
+	return t
+
+
+## RAM CPU-side dos pools, lida da **capacidade real** de cada `MultiMesh` (não do `TETOS` digitado): se
+## alguém mexeu na capacidade, o número muda e o par `realocacoes` nomeia quem.
+func _ram_kib() -> int:
+	var b: int = 0
+	for k: int in _mm.size():
+		b += _mm[k].instance_count * (BYTES_TRANSFORME + BYTES_CUSTOM)
+	return int(float(b) / 1024.0)
+
+
+## Os três flags que a pauta 33 §5 decidiu com corrida em janela: o canal custom **existe nos dez pools**, a cor
+## de instância **não** existe em nenhum, e nenhum pool ficou sem malha de asset.
+func _canal_custom() -> bool:
+	if _mm.is_empty():
+		return false
+	for k: int in _mm.size():
+		if not _mm[k].use_custom_data:
+			return false
+	return true
+
+
+func _canal_cor() -> bool:
+	for k: int in _mm.size():
+		if _mm[k].use_colors:
+			return true
+	return false
+
+
+func _malha_de_asset() -> bool:
+	if _mm.size() != TETOS.size() or _asset_ausente > 0:
+		return false
+	for k: int in _mm.size():
+		if _mm[k].mesh == null:
+			return false
+	return true
+
+
+## Cada pool tem, em **toda** superfície, um `COLOR` do mesmo tamanho do seu `ARRAY_VERTEX`: é a testemunha de
+## que a cor por espécie — e por parte da planta, nos cinco pacotes de duas superfícies — veio do material
+## importado e foi assada no vértice, e não de um `albedo_color` global.
+func _cor_de_asset() -> bool:
+	if _mm.is_empty():
+		return false
+	for k: int in _mm.size():
+		var m: Mesh = _mm[k].mesh
+		if m == null or m.get_surface_count() == 0:
+			return false
+		var achou := false
+		for sf: int in m.get_surface_count():
+			var arrs: Array = m.surface_get_arrays(sf)
+			var vrt: Variant = arrs[Mesh.ARRAY_VERTEX]
+			var cor: Variant = arrs[Mesh.ARRAY_COLOR]
+			if vrt is PackedVector3Array and cor is PackedColorArray \
+					and (cor as PackedColorArray).size() == (vrt as PackedVector3Array).size():
+				achou = true
+		if not achou:
+			return false
+	return true
+
+
 ## Os dois vetores que o gate do pop-in julga. `capacidade` é o que o pool **tem** (`instance_count`) e
-## `desenhadas` é o que ele **mostra** (`visible_instance_count`, com `-1` = todas): um quadro que realoca
-## sem reescrever o corpo inteiro tem capacidade publicada e transform nenhum por trás dela. Headless
-## aplica e lê as duas contagens (`.tools/_mm_headless_probe.gd`: `P3 escrito_10 lido=10`, `P5
-## visible_escrito_4 lido=4`), mas **não lê transform** — o mesmo probe devolve base zerada no par
-## `set`/`get_instance_transform` (`P4 transform_escrito_ogravado iguais=false origin=(0.0, 0.0, 0.0)`) —
-## então o casal é a única testemunha que a suíte pode conferir. O `P6 apos_encolher_2 cap=2 visible=4`
-## do mesmo probe é por que quem escreve `visible_instance_count` tem de fazer isso **depois** da
-## capacidade: o engine não corta o número desenhado quando o pool encolhe.
+## `desenhadas` é o que ele **mostra** (`visible_instance_count`, com `-1` = todas): um quadro que realoca sem
+## reescrever o corpo inteiro tem capacidade publicada e transform nenhum por trás dela. Headless aplica e lê as
+## duas contagens (`.tools/_mm_headless_probe.gd`: `P3 escrito_10 lido=10`, `P5 visible_escrito_4 lido=4`), mas
+## **não lê transform** — o mesmo probe devolve base zerada no par `set`/`get_instance_transform` (`P4
+## transform_escrito_ogravado iguais=false origin=(0.0, 0.0, 0.0)`) — então o casal é a única testemunha que a
+## suíte pode conferir. O `P6 apos_encolher_2 cap=2 visible=4` do mesmo probe é por que quem escreve
+## `visible_instance_count` tem de fazer isso **depois** da capacidade: o engine não corta o número desenhado
+## quando o pool encolhe.
 func _capacidade() -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for k: int in _mm.size():
@@ -513,7 +800,9 @@ func _desenhadas() -> PackedInt32Array:
 	return out
 
 
+## Nome da espécie vem do **estado** (`SP_NOMES`), não de uma tabela copiada aqui: chave de diagnóstico com
+## nome divergente do censo é a queixa do dono respondida por outra planta.
 func _nome(sp: int) -> String:
-	if sp >= 0 and sp < NOMES.size():
-		return NOMES[sp]
+	if sp >= 0 and sp < Vegetation.SP_NOMES.size():
+		return Vegetation.SP_NOMES[sp]
 	return "sp%d" % sp
