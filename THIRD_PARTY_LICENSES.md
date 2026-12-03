@@ -5,11 +5,10 @@ e `.tools/` estão no `.gitignore` e são baixados por
 [tools/fetch_models.ps1](tools/fetch_models.ps1), que confere SHA256 e tamanho
 antes de instalar; download parcial nunca vira modelo.
 
-O que **acompanha** o repositório são duas coisas: o som — 51 arquivos CC0 em `assets/audio/`,
-com origem, licença lida e SHA-256 por arquivo em [`docs/audio-provenance.md`](docs/audio-provenance.md)
-— e **um** arquivo de terceiro em código: o cabeçalho de interface do GDExtension vendorado em
-[`native/af_mind/include/gdextension_interface.h`](native/af_mind/include/gdextension_interface.h),
-linha por linha na tabela abaixo.
+Acompanham o repositório o som — 51 arquivos CC0 em `assets/audio/`, com origem e
+SHA-256 em [`docs/audio-provenance.md`](docs/audio-provenance.md) —, os três modelos de
+animais atribuídos abaixo e o cabeçalho de interface do GDExtension vendorado em
+[`native/af_mind/include/gdextension_interface.h`](native/af_mind/include/gdextension_interface.h).
 
 | Pacote | Origem | Licença | Destino local |
 |---|---|---|---|
@@ -44,12 +43,16 @@ Notas:
 
 ## De onde veio a arte (e de onde ela não veio)
 
-**Nenhum modelo 3D nem textura de terceiro entra no jogo — a imagem é 100% código.** Conferido
-em 2026-11-18: `git ls-files` não devolve `.glb`, `.gltf` nem `.png` de arte. O material de
-terceiro versionado no repositório é o som (`.ogg`/`.wav` em `assets/audio/`) e o cabeçalho de ABI
-do GDExtension em `native/af_mind/include/` — um é domínio público CC0, arquivo por arquivo, com
-origem e SHA-256 em [`docs/audio-provenance.md`](docs/audio-provenance.md); o outro é MIT do Godot,
-com SHA-256 na nota acima.
+Os animais usam malhas GLB de terceiros; terreno, atlas dos blocos e troféus de cabeça
+continuam procedurais. Os GLBs são cópias dos arquivos de origem, sem edição binária.
+O código ajusta escala, orientação, pivô, metalicidade e rugosidade; o lobo recebe cor por
+bioma. Lobo e cervo usam as animações do pacote; o salto do coelho é procedural.
+
+| Arquivo | Autoria e origem | Licença | SHA-256 do GLB |
+|---|---|---|---|
+| `assets/animals/wolf.glb` | Quaternius, [Wolf](https://poly.pizza/m/P1gU3Qkr9r), [Ultimate Animated Animals](https://quaternius.com/packs/ultimateanimatedanimals.html) | CC0 | `16ac96339d06f7def9af20d5d9b27622d61e53580dab43970c9edb1bffbe8f84` |
+| `assets/animals/deer.glb` | Quaternius, [Stag](https://poly.pizza/m/tQdzbZ1Cmw), mesmo pacote | CC0 | `3c2df7c13a3d37c8660684e46aa1e5a2bf7e91a9b279983921d48bd93d0b67ed` |
+| `assets/animals/rabbit.glb` | Poly by Google, [Rabbit](https://poly.pizza/m/8_ZF1ZGRpk5) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | `f3f1efc3038cfbf9cfb703367a9991ad21d0819d4a9b7a83abe1691c316ae96b` |
 
 | O que você vê | Como é feito |
 |---|---|
@@ -57,7 +60,7 @@ com SHA-256 na nota acima.
 | Terreno, cubas, cavernas, árvores | [`src/world/world_gen.gd`](src/world/world_gen.gd) a partir da seed, com a malha montada em [`src/world/voxel_world.gd`](src/world/voxel_world.gd) |
 | Corpo do jogador em 3ª pessoa | caixas e animação procedurais em [`src/entities/player_avatar.gd`](src/entities/player_avatar.gd) |
 | Braço e bloco na mão (1ª pessoa) | [`src/entities/fp_viewmodel.gd`](src/entities/fp_viewmodel.gd) |
-| Lobo | [`src/entities/wolf.gd`](src/entities/wolf.gd), `_build_visual()` |
+| Lobo, cervo e coelho | modelos atribuídos acima, montados e animados em [`src/rendering/animal_visual.gd`](src/rendering/animal_visual.gd) |
 | Véu do Éter | [`src/rendering/aether_viz.gd`](src/rendering/aether_viz.gd) |
 | `icon.svg` | vetor do próprio projeto |
 | `docs/media/*.png` | capturas que o jogo produziu nestas máquina (harness de galeria), não material de terceiro |
