@@ -21,6 +21,10 @@ enum Block {
 	PLANK = 20,
 	GLASS = 21,
 	BENCH = 22,
+	MEAT = 23,
+	WOLF_HEAD = 24,
+	RABBIT_HEAD = 25,
+	DEER_HEAD = 26,
 }
 
 ## Como a face do bloco e desenhada. NAO e o mesmo eixo de `is_opaque`: a
@@ -34,7 +38,7 @@ enum Draw {
 	LIQUID = 2,
 }
 
-const COUNT: int = 23
+const COUNT: int = 27
 
 # Tiles no atlas 8x8 (index = ty * 8 + tx). 10..18 reservados pelo documento 10.
 const TILE_GRASS_TOP: int = 0
@@ -60,6 +64,14 @@ const TILE_RIVER_BROOK: int = 23
 const TILE_RIVER_CREEK: int = 24
 const TILE_RIVER_RUN: int = 25
 const TILE_RIVER_MAIN: int = 26
+# Id de item nao e indice de tile: 23..26 no atlas ja pertencem ao rio.
+const TILE_MEAT: int = 27
+const TILE_WOLF_HEAD: int = 28
+const TILE_RABBIT_HEAD: int = 29
+const TILE_DEER_HEAD: int = 30
+
+const MEAT_HEALTH: float = 12.0
+const MEAT_ENERGY: float = 20.0
 
 ## Tamanho de pilha por bloco. O Veloren nao tem numero por item: `max_amount()`
 ## devolve u32::MAX para qualquer item `is_stackable()` e 1 para o resto, e a
@@ -152,6 +164,13 @@ static func init_tables() -> void:
 	_opaque[Block.GLASS] = 0
 	_draw[Block.GLASS] = Draw.ALPHA
 	_stack[Block.BENCH] = STACK_BENCH
+	# Carne e item, nao obstaculo; as cabecas herdam solidez, pilha e drop proprio.
+	_names[Block.MEAT] = "carne"
+	_names[Block.WOLF_HEAD] = "cabeca de lobo"
+	_names[Block.RABBIT_HEAD] = "cabeca de coelho"
+	_names[Block.DEER_HEAD] = "cabeca de cervo"
+	_solid[Block.MEAT] = 0
+	_opaque[Block.MEAT] = 0
 	# pedra lavrada vira bruta: e o que da trabalho na cadeia de construcao, e o
 	# motivo de "pedra" nao sair da lavra direto como bloco de construcao.
 	_drop[Block.STONE] = Block.COBBLESTONE
@@ -163,6 +182,33 @@ static func init_tables() -> void:
 	# jogador pode puxar o po de baixo (dossie 17). Terra e neve ficam de fora porque
 	# nenhuma das duas tem comprador ainda -- entrada com comprador, nao por analogia.
 	_gravity[Block.SAND] = 1
+
+
+static func is_food(b: int) -> bool:
+	return b == Block.MEAT
+
+
+## A reserva 9..18 nao e material, mesmo tendo defaults nas tabelas de fisica.
+static func is_placeable(b: int) -> bool:
+	return (b >= Block.GRASS and b <= Block.LEAVES) \
+			or (b >= Block.COBBLESTONE and b < COUNT and not is_food(b))
+
+
+static func food_health(b: int) -> float:
+	return MEAT_HEALTH if is_food(b) else 0.0
+
+
+static func food_energy(b: int) -> float:
+	return MEAT_ENERGY if is_food(b) else 0.0
+
+
+## Especie desconhecida nao pode virar trofeu de outra especie por fallback.
+static func head_for_species(kind: String) -> int:
+	match kind:
+		"wolf": return Block.WOLF_HEAD
+		"rabbit": return Block.RABBIT_HEAD
+		"deer": return Block.DEER_HEAD
+		_: return Block.AIR
 
 
 static func is_solid(b: int) -> bool:
@@ -252,6 +298,16 @@ static func tile_for(b: int, face: int, river_band: int = -1) -> int:
 			if face == 0:
 				return TILE_BENCH
 			return TILE_WOOD_SIDE
+		Block.MEAT:
+			return TILE_MEAT
+		# Sem orientacao persistida: o rosto aparece nas quatro laterais, nunca
+		# deitado no topo/base. Os planos de pelo reutilizam as paletas existentes.
+		Block.WOLF_HEAD:
+			return TILE_STONE if face < 2 else TILE_WOLF_HEAD
+		Block.RABBIT_HEAD:
+			return TILE_SNOW if face < 2 else TILE_RABBIT_HEAD
+		Block.DEER_HEAD:
+			return TILE_WOOD_SIDE if face < 2 else TILE_DEER_HEAD
 		_:
 			return TILE_STONE
 
@@ -271,12 +327,16 @@ static func swatch(b: int) -> Color:
 		Block.PLANK: return Color(0.58, 0.44, 0.26)
 		Block.GLASS: return Color(0.72, 0.86, 0.92, 0.55)
 		Block.BENCH: return Color(0.50, 0.36, 0.20)
+		Block.MEAT: return Color(0.65, 0.22, 0.20)
+		Block.WOLF_HEAD: return Color(0.48, 0.50, 0.54)
+		Block.RABBIT_HEAD: return Color(0.86, 0.84, 0.78)
+		Block.DEER_HEAD: return Color(0.53, 0.34, 0.18)
 		_: return Color(0.0, 0.0, 0.0, 0.0)
 
 
 ## Blocos que ocupam a hotbar no kit com que a sessao abre, na ordem dos ids.
-## Colocar nao depende desta lista: qualquer coisa que esteja no inventario e
-## solida pode ser colocada. Ela existe porque as 10 teclas da hotbar comportam
+## Colocar nao depende desta lista: o registro `is_placeable` separa blocos de
+## comida no mesmo inventario. Ela existe porque as 10 teclas da hotbar comportam
 ## menos ids do que o registro tem, e a vidraca e a pedra bruta entram pela lavra
 ## e pelo craft, nao pelo kit.
 static func default_hotbar_blocks() -> Array[int]:
