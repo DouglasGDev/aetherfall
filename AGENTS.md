@@ -2155,11 +2155,16 @@ nesta árvore, então a 33 não a linka daqui e também não gasta o número del
 (Registro de 2026-11-26, o **#243**) aplicada a número de dossiê: confere-se com
 `git log --all --diff-filter=A -- 'docs/planos/32-*'`, não com `ls`. O índice diz isso na linha própria.
 
-**As cinco corridas de mundo e a sonda em janela, todas arquivadas — nenhum número abaixo é de cabeça.** O
+**As seis corridas de mundo e a sonda em janela, todas arquivadas — nenhum número abaixo é de cabeça.** O
 banco (`_veg32_measure.gd`): **26** candidatas `.glb` do pacote, `tri_soma=2 609`, `kb_soma=213`,
 `us=62 051` de carga, `tex=0` em **26 de 26** e **todas** fechando em `y=-0,05`. A carga dos onze escolhidos
 (`_veg33_load.gd`): `tri_soma=766`, `kb_soma=66`, `carga_us=12 986`, `por_carga_us=1 180` e
-`com_canal_de_cor=0` em **onze de onze**. A classe de água (`_veg32_deep.gd`, braço `c5`): `rio=1 540`,
+`com_canal_de_cor=0` em **onze de onze** — e a **sexta** corrida refaz a mesma régua no caminho
+**rastreado**, depois de os arquivos estarem em `assets/vegetation/` (`_veg33_instalado.gd`,
+`head=2594fd4` com `src_tree` idêntico ao do `9680fea`): `iguais_ao_banco=11` de 11, os mesmos
+`tri_soma=766 kb_soma=66`, `carga_us=13 211`, `por_carga_us=1 201` e `com_canal_de_cor=0` — que é a
+testemunha de que o `--import` não retopologizou nem reescalou nada e de que o `.import` gerado carrega.
+A classe de água (`_veg32_deep.gd`, braço `c5`): `rio=1 540`,
 `mar=2 044`, **`lagoa=0`**, `AGUA_PARADA_FORA_DO_CANAL` por bioma `[0, 0, 0, 2 044]`, e a pergunta afirmativa
 da margem — coluna seca com grama em cima **com água parada vizinha** — devolve **0**. Os portadores por
 espécie nova (`_veg33_carriers.gd`, cada um pelo predicado dela e não por subtração): taipa
@@ -2196,9 +2201,10 @@ pega elo novo**: é perna de defeito/qualidade sobre peça já pousada, como a 1
 dono apontou o mato feio e mandou modelar. O preço aceito, com a direção certa: **a 18, a 20, a 27 e a 31
 re-romam o gate** na árvore deste pouso, porque as quatro passam por
 [`src/world/vegetation.gd`](src/world/vegetation.gd) (a porta `colher()` é a compradora da 31) ou por
-`src/main.gd`. Write-set lido em arquivo: `assets/vegetation/` (os onze `.glb` CC0 que o commit do asset
-instala e rastreia, com `.import` — hoje eles moram em `models/_veg32/`, pasta coberta pela linha 21 do
-`.gitignore`, e é de lá que os onze SHA-256 foram conferidos),
+`src/main.gd`. Write-set lido em arquivo: `assets/vegetation/` (os onze `.glb` CC0 **instalados e
+rastreados com o `.import` ao lado** — vieram de `models/_veg32/`, pasta coberta pela linha 21 do
+`.gitignore`, e o SHA-256 de cada um foi conferido contra o membro do zip **e** contra o arquivo
+rastreado),
 `docs/vegetation-provenance.md` (novo), `THIRD_PARTY_LICENSES.md`, `src/rendering/vegetation_fx.gd`,
 `src/world/vegetation.gd`, `tests/vegetation_world_test.gd`. **Não** encosta em `block_defs.gd`,
 `world_gen.gd`, `Channel.COUNT`, `FORMAT_VERSION`, `GEN_VERSION` nem na projeção do `TickJournal` — e a

@@ -5,9 +5,12 @@ e `.tools/` estão no `.gitignore` e são baixados por
 [tools/fetch_models.ps1](tools/fetch_models.ps1), que confere SHA256 e tamanho
 antes de instalar; download parcial nunca vira modelo.
 
-O que **acompanha** o repositório são duas coisas: o som — 51 arquivos CC0 em `assets/audio/`,
+O que **acompanha** o repositório são três coisas: o som — 51 arquivos CC0 em `assets/audio/`,
 com origem, licença lida e SHA-256 por arquivo em [`docs/audio-provenance.md`](docs/audio-provenance.md)
-— e **um** arquivo de terceiro em código: o cabeçalho de interface do GDExtension vendorado em
+—; a flora — **11** modelos `.glb` CC0 em `assets/vegetation/`, cópia byte a byte do pacote Nature Kit,
+com SHA-256 por arquivo e o `License.txt` inteiro em
+[`docs/vegetation-provenance.md`](docs/vegetation-provenance.md) —; e **um** arquivo de terceiro em
+código: o cabeçalho de interface do GDExtension vendorado em
 [`native/af_mind/include/gdextension_interface.h`](native/af_mind/include/gdextension_interface.h),
 linha por linha na tabela abaixo.
 
@@ -17,6 +20,7 @@ linha por linha na tabela abaixo.
 | llama.cpp b12499 (build win-vulkan-x64) | [ggml-org/llama.cpp release b12499](https://github.com/ggml-org/llama.cpp/releases/tag/b12499) | MIT | `.tools/llama/runtime/` |
 | Godot Engine 4.7.2-stable | [godotengine.org](https://godotengine.org/download) | MIT | `.tools/` |
 | `gdextension_interface.h` (Godot 4.7.2-stable) | produto do gerador de interface do próprio build do Godot na tag `4.7.2-stable` — medido no dossiê 22 §12.2: não é arquivo baixável do site, é o que o SCons do engine escreve | MIT (Godot Engine) | `native/af_mind/include/`, **dentro do repositório** |
+| Nature Kit **2.1** — 11 modelos de planta (`.glb`) | [kenney.nl/assets/nature-kit](https://kenney.nl/assets/nature-kit), zip com SHA-256 e `License.txt` conferidos por arquivo | CC0 (domínio público) | `assets/vegetation/`, **dentro do repositório** |
 
 Notas:
 
@@ -41,15 +45,32 @@ Notas:
   licença morar **aqui** e não no arquivo é medido (dossiê 22 §6.1): o gerador valida a chave
   `_copyright` do JSON, mas nunca a escreve — o cabeçalho gerado tem **zero** marcadores de
   licença, então sem esta linha o arquivo vendorizado estaria sem atribuição.
+- **Nature Kit 2.1 (Kenney)** — os **11** `.glb` de `assets/vegetation/` são domínio público CC0, cópia
+  **byte a byte** do membro do zip (nenhum reexport, nenhuma retopologia), com o SHA-256 de cada arquivo
+  e o `License.txt` **inteiro** — 611 B, `cb96b75e3560ac78d7a53ce6f083f4cdb5c53faea6141b62d63458dcfe1e4b9d`
+  — conferidos em [`docs/vegetation-provenance.md`](docs/vegetation-provenance.md). A prova é mecânica e
+  está na folha: `python docs/evidence/vegetacao-modelada-33/_veg33_instala.py` sai com exit **1** se
+  algum arquivo divergir do membro, faltar o `.import` ao lado, ou o zip (`fa7974a0d342bfe6…`,
+  10 537 521 B, **329** membros `.glb`) não bater no SHA publicado. As malhas não carregam textura nem
+  canal de cor — `texslot=0` e `comcor=0` nos **11**, medido pela sonda `v33_load_assets.log` — então o
+  pacote entra como geometria (66 KB no total) e a cor continua sendo do material do projeto.
 
 ## De onde veio a arte (e de onde ela não veio)
 
-**Nenhum modelo 3D nem textura de terceiro entra no jogo — a imagem é 100% código.** Conferido
-em 2026-11-18: `git ls-files` não devolve `.glb`, `.gltf` nem `.png` de arte. O material de
-terceiro versionado no repositório é o som (`.ogg`/`.wav` em `assets/audio/`) e o cabeçalho de ABI
-do GDExtension em `native/af_mind/include/` — um é domínio público CC0, arquivo por arquivo, com
-origem e SHA-256 em [`docs/audio-provenance.md`](docs/audio-provenance.md); o outro é MIT do Godot,
-com SHA-256 na nota acima.
+**Nenhuma textura de terceiro entra no jogo, e o único payload de terceiro na imagem é geometria CC0.**
+A frase que esta folha publicava desde 2026-11-18 — "*nenhum modelo 3D nem textura de terceiro entra no
+jogo — a imagem é 100% código*", conferida por `git ls-files` sem `.glb`, `.gltf` nem `.png` de arte —
+**deixou de ser verdade** quando os **11** `.glb` do Nature Kit entraram em `assets/vegetation/` na perna
+33, e ela está reescrita aqui em vez de ficar de pé como histórico. O que a medição sustenta hoje, na
+mesma forma que sustentava antes: **nenhum arquivo de textura existe** — `ls assets/vegetation/` devolve
+**0** arquivos entre `.png`/`.jpg`/`.jpeg`/`.tga`/`.webp`/`.ktx`, e as 11 malhas carregam `texslot=0` e
+`comcor=0` (sonda `v33_load_assets.log`, 11/11), então a cor do mundo continua sendo código nosso. O
+material de terceiro versionado no repositório é o som (`.ogg`/`.wav` em `assets/audio/`), a flora
+(`.glb` em `assets/vegetation/`) e o cabeçalho de ABI do GDExtension em `native/af_mind/include/` — os
+dois primeiros são domínio público CC0, arquivo por arquivo, com origem e SHA-256 em
+[`docs/audio-provenance.md`](docs/audio-provenance.md) e
+[`docs/vegetation-provenance.md`](docs/vegetation-provenance.md); o último é MIT do Godot, com SHA-256 na
+nota acima.
 
 | O que você vê | Como é feito |
 |---|---|

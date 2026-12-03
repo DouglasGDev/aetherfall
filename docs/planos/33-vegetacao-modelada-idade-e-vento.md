@@ -8,7 +8,7 @@ Nenhum gate de fase se fecha aqui.
 
 **Como ler os ponteiros.** Todo `arquivo:linha` abaixo foi aberto e conferido nesta árvore nesta passada
 (`src/rendering/vegetation_fx.gd` 515 linhas, `src/world/vegetation.gd` 887, `src/main.gd` 1 515). Os
-números de mundo vêm de **cinco corridas headless** e de **quatro braços com janela**, todas arquivadas em
+números de mundo vêm de **seis corridas headless** e de **quatro braços com janela**, todas arquivadas em
 [`../evidence/vegetacao-modelada-33/`](../evidence/vegetacao-modelada-33/) com os instrumentos copiados
 para dentro (a regra que o **#243** deixou). A engine é `4.7.2.stable.official.ed1daf0bf`, semente única
 `Main.SEED = 20261116`.
@@ -86,10 +86,13 @@ Isso está no §2 como recusa com número, não como economia de frase.
 
 Entra, nesta ordem de dependência:
 
-1. **Asset rastreado** — os onze `.glb` em `assets/vegetation/` (hoje moram em `models/_veg32/`,
-   gitignored pela linha 21 do `.gitignore`), com SHA-256 por arquivo em
-   [`../vegetation-provenance.md`](../vegetation-provenance.md) e a licença no `THIRD_PARTY_LICENSES.md`.
-   Sem este passo o fruto não chega ao `Rodar.bat` do dono.
+1. **Asset rastreado** — os onze `.glb` estão em `assets/vegetation/`, com o `.import` ao lado (moravam em
+   `models/_veg32/`, gitignored pela linha 21 do `.gitignore`, até o commit do asset), com SHA-256 por
+   arquivo em [`../vegetation-provenance.md`](../vegetation-provenance.md) e a licença no
+   `THIRD_PARTY_LICENSES.md`. A sonda do caminho rastreado confere que a malha instalada é a malha medida:
+   `iguais_ao_banco=11`, `tri_soma=766`, `por_carga_us=1201`
+   ([`v33_load_installado.log`](../evidence/vegetacao-modelada-33/v33_load_installado.log)). Sem este passo
+   o fruto não chega ao `Rodar.bat` do dono.
 2. **Portador de idade** — `_pôr()` recebe idade, o boot e o load calculam idade a partir do tempo de mundo
    decorrido (§6).
 3. **Espécies novas com portador de lugar** — seis espécies ripárias/de clareira (`taipa`, três cores de
@@ -438,9 +441,10 @@ além das doze:
   de sair **vermelho pela contagem de `SHADER ERROR`** mesmo com `exit=0` do processo. Sem esta checagem o
   gate leria "nenhum shader desenhado" como "shader ok" — é o **#255** pago pela própria existência do braço.
 
-E a régua que a casa cobra em todo pouso: as quatro corridas de banco/carga/água/portadores deste arquivo
-re-corridas na árvore do código, porque os portadores mudam com a regra nova (§7) e um número de pauta
-transportado para o pouso sem re-corrida é o **#28** na forma mais fácil de ver.
+E a régua que a casa cobra em todo pouso: as seis corridas deste arquivo — banco, carga, **instalado**,
+classe de água, portadores e base — re-corridas na árvore do código, porque os portadores mudam com a
+regra nova (§7) e um número de pauta transportado para o pouso sem re-corrida é o **#28** na forma mais
+fácil de ver.
 
 ## 11. O fork com o número que reabre cada braço
 
@@ -517,11 +521,13 @@ pelo **verbo**; o máximo em refs é **#247** e o máximo na árvore de trabalho
 | **#257** | o domínio **medido** do pré-gate: `--check-only` vê erro de **tipo** (exit 1, `Cannot assign a value of type "Vector2" as "Vector3"`, `.tools/_veg33_preparse.gd`) e **não** vê método inexistente (exit 0, #254). Um gate que só chama `--check-only` não cobre a API renomeada entre 3 e 4 | a casa (instrumento) |
 | **#258** | cena montada dentro de `_initialize()` fica **fora** da árvore: `look_at` falha, a câmera nunca fica `current`, o frame é puro fundo, `exit=0` e `SCRIPT ERROR` 0; e `root.size` setado ali é ignorado (1280×720 contra 960×540 no caminho adiada). Régua de pixel imprimindo zero honesto para cena nunca desenhada | a casa (instrumento); pago por esta folha com `_estado()` **dentro** da sonda |
 
-**Como re-correr as cinco corridas de mundo** (da raiz, `HEAD=9680fea`, nenhuma engine viva na mesa):
+**Como re-correr as seis corridas de mundo** (da raiz, `HEAD=9680fea` para as cinco primeiras e
+`2594fd4` — mesmo `src_tree` — para a do caminho rastreado, nenhuma engine viva na mesa):
 
 ```sh
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg32_measure.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_load.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_instalado.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg32_deep.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_carriers.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_base.gd
@@ -535,8 +541,9 @@ cena antes do pixel:
 for ARM in A B C D: godot --path . --script .tools/_veg33_shader.gd bras=$ARM
 ```
 
-A testemunha completa — logs, os oito PNGs dos quatro braços, o run de proveniência e os onze SHA-256 de
-disco — está em [`../evidence/vegetacao-modelada-33/`](../evidence/vegetacao-modelada-33/) (28 arquivos
+A testemunha completa — logs, os oito PNGs dos quatro braços, o run de proveniência, a corrida do caminho
+rastreado e os onze SHA-256 de disco mais os onze de instalação — está em
+[`../evidence/vegetacao-modelada-33/`](../evidence/vegetacao-modelada-33/) (33 arquivos
 rastreados mais um `.gdignore` de **0 bytes**, que é o conserto local do **#47** re-usado pela segunda
 pasta: oito PNGs nascem dentro do projeto e a folha do pouso da 23 não repete o passo dos quatro
 `caixa-*.png` — instrumentos copiados para dentro porque `.tools/` é gitignored — **#243**). O selo `artifacts.sha256` desta

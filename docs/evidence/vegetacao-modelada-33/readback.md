@@ -1,4 +1,4 @@
-# O banco de malhas e os portadores de habitat — as quatro corridas que a pauta 33 publica
+# O banco de malhas e os portadores de habitat — as seis corridas que a pauta 33 publica
 
 Pedido do dono, 2026-12-02, que abre a perna:
 
@@ -13,35 +13,47 @@ Pedido do dono, 2026-12-02, que abre a perna:
 > jogo considerar ele ja nascer com x tamnho pra estimar idade dele, tamanho, cor, ciclo de vida
 > mesmo... sacou?"*
 
-Este arquivo é a testemunha das **quatro corridas** que a
+Este arquivo é a testemunha das **seis corridas** que a
 [`docs/planos/33-vegetacao-modelada-idade-e-vento.md`](../../planos/33-vegetacao-modelada-idade-e-vento.md)
 publica. Nada aqui é número de cabeça: cada linha literal abaixo está no arquivo de log do mesmo nome,
-e os três instrumentos estão copiados para dentro desta pasta porque `.tools/` é gitignored — é a regra
+e os instrumentos estão copiados para dentro desta pasta porque `.tools/` é gitignored — é a regra
 que o **#243** deixou, paga antes de precisar dela de novo.
 
-**Revésão medida.** Todas as quatro corridas rodam na árvore de trabalho de `feat/vegetacao-modelada-33`
+**Revésão medida.** Cinco das seis corridas rodam na árvore de trabalho de `feat/vegetacao-modelada-33`
 com `HEAD = 9680fea7a8f4fcdb0637753372dd2131e22c6d26` (= `main` = `origin/main`) e os quatro arquivos
 sujos da outra frente (`src/entities/player.gd`, `src/rendering/water_fx.gd`, `src/world/voxel_world.gd`,
-`tests/water_world_test.gd`) intactos — nenhum dos três instrumentos escreve no mundo, todos só leem,
+`tests/water_world_test.gd`) intactos — nenhum dos instrumentos escreve no mundo, todos só leem,
 então a sujeira alheia não entra em nenhuma linha abaixo. A exceção é o `voxel_world.gd` sujo, que é
-lido pelos sondas como **malharia**; como nenhuma das quatro corre `build_chunk_mesh` nem conta
+lido pelos sondas como **malharia**; como nenhuma das seis corre `build_chunk_mesh` nem conta
 triângulos de chunk, o número que poderia envelhecer com ele é `tri_em_cena` do capim procedural, que é
 contado na **malha do desenhador**, não no chunk. E é por isso que o `219 696` do mundo, citado na pauta
 como referência de razão, é o do pin da perna 29 (`a9d6c62`) e está marcado como tal — não re-medido
-nesta árvore.
+nesta árvore. A sexta corrida — a única que lê `assets/vegetation/` e, portanto, a única que só pôde
+existir depois da instalação — roda em `2594fd4c3c90dff6dde00de78c156dad4ef4c4c4`, com
+`src_tree=5b622c04dab4eb9dcca4794e81cf09eeea78df64`, **idêntico** ao de `9680fea`
+(`git diff --name-only 9680fea 2594fd4 -- src tests` devolve **vazio**), então as linhas dela se comparam
+com as das cinco anteriores por **identidade de árvore de código**, não por coincidência de janela.
 
 **Engine.** `Godot Engine v4.7.2.stable.official.ed1daf0bf` (primeira linha de cada log), headless,
 `--path .`, semente única `Main.SEED = 20261116`.
 
-## As quatro corridas
+## As seis corridas
 
 | arquivo de log | instrumento | comando | o que decide |
 | --- | --- | --- | --- |
 | `v32_banco_mallas.log` | `_veg32_measure.gd` | `godot --headless --path . --script .tools/_veg32_measure.gd` | o banco **inteiro** de 26 `.glb` do pacote: triângulos, superfícies, materiais, texturas, dimensão e altura de cada um — a régua que escolhe os dez carriers e os rejeita com número |
 | `v33_load_assets.log` | `_veg33_load.gd` | `godot --headless --path . --script .tools/_veg33_load.gd` | quanto custa **carregar** os onze arquivos escolhidos no processo: triângulos, vértices, canal de cor, slot de textura, dimensão e µs por carga |
+| `v33_load_installado.log` | `_veg33_instalado.gd` | `godot --headless --path . --script .tools/_veg33_instalado.gd` | a mesma régua no caminho **rastreado**: o `.import` gerado carrega, e a malha instalada em `assets/vegetation/` é a malha medida no banco (`iguais_ao_banco=11`) |
 | `v33_classe_agua.log` | `_veg32_census` (braço `c5`) | `godot --headless --path . --script .tools/_veg32_deep.gd` | o que "rio, lagoa e assim vai" tem de portador **hoje**: 1 540 de canal, 2 044 de mar, **0** de lagoa, e as margens secas com grama em cima |
 | `v33_carriers.log` | `_veg33_carriers.gd` | `godot --headless --path . --script .tools/_veg33_carriers.gd` | quantas colunas cada espécie **nova** aceitaria, contado pelo predicado dela e não por subtração de outra linha |
 | `v33_base_boot.log` | `_veg33_base.gd` | `godot --headless --path . --script .tools/_veg33_base.gd` | a base da troca: o que o procedural custa hoje em triângulos e o que a proposta custa no pior caso e com a população de hoje, + o custo do plantio do boot |
+
+Esta pasta guarda mais duas famílias de testemunha que **não** são corrida de mundo e por isso não entram
+na tabela: os quatro braços **com janela** da questão do tom e do vento (`_veg33_sh_A.log` … `_veg33_sh_D.log`
+com os oito PNGs `_a`/`_b` ao lado), que a §7 da pauta decide sozinha e cuja régua não é headless, e os
+instrumentos da instalação rastreada (`_veg33_instala.py` + `v33_instala_proveniencia.log`,
+`_veg33_provenance.py` + `v33_provenance.log`, `v33_sha256_install.txt`, `v33_sha256_disk.txt`), cujos
+números vivem em [`../../vegetation-provenance.md`](../../vegetation-provenance.md).
 
 ## 1. O banco: 26 candidatas, uma régua
 
@@ -101,6 +113,51 @@ perna troca geometria, não material com textura.
 a forma que já existe em código (`ALTURA[4] = 0,1` com `DEITADA[4] = true`, um quad deitado de 1 × 1 m
 e altura **zero**), trocá-lo por ele mesmo não é "modelo", e o `plant_bushSmall` é o que a perna
 escolhe. O rejeitado fica na mesa com número (2 tri contra 16, `ay=0,00` contra `ay=0,21`).
+
+## 2b. A mesma régua no caminho rastreado
+
+A tabela do §2 foi corrida em `res://models/_veg32/` — bancada gitignored. O `_veg33_load.gd:19-21`
+dizia o que faltava: *"quando o asset for instalado em `assets/`, o instrumento precisa re-correr
+contra o caminho novo; até lá, esta folha é a testemunha do banco e não do jogo"*. Depois da
+instalação, o caminho do jogo é `res://assets/vegetation/`, e um número publicado numa folha de
+proveniência tem de ser o do caminho que o jogo abre. `_veg33_instalado.gd` é a gêmea do `_veg33_load.gd`
+com a base trocada e uma cláusula a mais: cada arquivo carrega o par `tri`/`kb` **medido no banco** ao
+lado do medido agora, e imprime `IGUAL` só se os dois baterem.
+
+```
+L33I capim tri=36 vert=84 comcor=0 texslot=0 mats=1 ax=0.23 ay=0.14 az=0.26 y=-0.00..0.14 kb=4 load_us=2011 banco=36/4 IGUAL
+L33I samambaia tri=76 vert=148 comcor=0 texslot=0 mats=1 ax=0.39 ay=0.43 az=0.39 y=0.00..0.43 kb=6 load_us=1131 banco=76/6 IGUAL
+L33I junco tri=32 vert=50 comcor=0 texslot=0 mats=1 ax=0.27 ay=0.28 az=0.27 y=0.00..0.28 kb=3 load_us=1497 banco=32/3 IGUAL
+L33I musso_plao tri=2 vert=4 comcor=0 texslot=0 mats=1 ax=1.00 ay=0.00 az=1.00 y=0.00..0.00 kb=1 load_us=1013 banco=2/1 IGUAL
+L33I flor_vermelha tri=76 vert=134 comcor=0 texslot=0 mats=2 ax=0.16 ay=0.29 az=0.18 y=0.00..0.29 kb=6 load_us=1057 banco=76/6 IGUAL
+L33I flor_amarela tri=76 vert=134 comcor=0 texslot=0 mats=2 ax=0.16 ay=0.19 az=0.18 y=0.00..0.19 kb=6 load_us=1135 banco=76/6 IGUAL
+L33I flor_roxa tri=76 vert=134 comcor=0 texslot=0 mats=2 ax=0.16 ay=0.24 az=0.18 y=0.00..0.24 kb=6 load_us=1108 banco=76/6 IGUAL
+L33I taipa tri=276 vert=540 comcor=0 texslot=0 mats=1 ax=0.34 ay=0.55 az=0.31 y=0.00..0.55 kb=21 load_us=1042 banco=276/21 IGUAL
+L33I cogumelo tri=48 vert=104 comcor=0 texslot=0 mats=2 ax=0.19 ay=0.15 az=0.22 y=0.00..0.15 kb=5 load_us=1169 banco=48/5 IGUAL
+L33I nenufar tri=52 vert=98 comcor=0 texslot=0 mats=2 ax=0.19 ay=0.04 az=0.22 y=0.00..0.04 kb=5 load_us=1071 banco=52/5 IGUAL
+L33I musso_bush tri=16 vert=48 comcor=0 texslot=0 mats=1 ax=0.38 ay=0.21 az=0.34 y=0.00..0.21 kb=3 load_us=977 banco=16/3 IGUAL
+F33I malhas=11 iguais_ao_banco=11 tri_soma=766 kb_soma=66 carga_us=13211 por_carga_us=1201 com_canal_de_cor=0 wall_us=28243
+```
+
+Duas coisas **só** esta corrida afirma, e nenhuma das duas vem do `sha256sum`:
+
+1. **O sidecar gerado carrega.** Cada linha acima nasceu de `load("res://assets/vegetation/<arquivo>.glb")`
+   devolvendo um `PackedScene` com pelo menos um `MeshInstance3D` — o que só é verdade depois do
+   `--import` ter escrito o `.import` ao lado, e é o que a conferência de hash, sozinha, não prova.
+2. **A malha instalada é a malha medida.** `iguais_ao_banco=11` de 11, com `tri_soma=766` e `kb_soma=66`
+   idênticos aos do rodapé do banco: o `--import` não retopologizou, não reescalou e não reamostrou
+   nada. É a terceira testemunha independente da promessa "cópia byte a byte, sem reexport", ao lado da
+   igualdade com o membro do zip (`_veg33_instala.py`, exit 1 se divergir) e do
+   `sha256sum -c v33_sha256_install.txt` (11 `OK`).
+
+O que **não** é idêntico é o tempo, e ele não é cláusula: `carga_us=13211` contra os `12986` do banco
+(+1,7 %), `por_carga_us=1201` contra `1180`, `wall_us=28243` contra `26776`. Os onze arquivos estão noutro
+diretório, noutro estado de cache do filesystem, e o primeiro `load_us` da lista carrega o aquecimento do
+processo (`capim 2011` aqui contra `1706` ali; os outros dez ficam entre 977 e 1 497 nos dois lados). A
+ordem de grandeza é o que se publica: **1,18 ms por arquivo**, contra os `936–962 ms` de geração e os
+`4 225–4 977 ms` de malharia do boot medidos no status — os 13 ms dos onze `.glb` são **1,4 %** do menor
+daqueles números. O `com_canal_de_cor=0` do rodapé repete o do banco, e o **#252** continua de pé depois
+da instalação: a cor por instância não vem do asset.
 
 ## 3. A água por classe: o que "rio, lagoa" tem de portador
 
@@ -168,15 +225,18 @@ O custo do plantio do boot rodou **duas vezes** nesta árvore, meia hora apartad
 `us=133125 / us_por_varridura=26.79` e `us=133659 / 26.90` — mesmo número, e é o que paga o **#249**
 (a palavra "boot" nunca teve testemunha de custo).
 
-## Furos que estas cinco corridas abrem
+## Furos que estas seis corridas abrem
 
 - **#253** — as duas sondas medem a **mesma** malha e divergem em 0,05 m: `_veg33_load.gd:96` lê
   `m.get_aabb()` (a geometria crua) e imprime `y=0.00..0.14` para o capim, enquanto
   `_veg32_measure.gd:79` lê `x * mi2.get_aabb()` (a caixa **transformada pelo nó**) e imprime
   `y=-0.05..0.09`. As duas são verdadeiras e uma delas é a que pousa no mundo: o que decide a
-  colocação da planta é a **segunda**, porque a instância carrega o transform do nó. Dono: a passada
-  que escreve o `_transforme` com malha `.glb` — e a régua dele é `chao_plantado`, que lê o vértice
-  mais baixo **da instância** e exige que ele fique abaixo do topo do bloco.
+  colocação da planta é a **segunda**, porque a instância carrega o transform do nó. A terceira
+  corrida (§2b) fecha a dúvida de origem: lendo o mesmo `get_aabb()` cru no caminho rastreado ela
+  devolve `y=-0.00..0.14` **idêntico** ao do banco, então o −0,05 é transform do nó, não efeito do
+  `--import`. Dono: a passada que escreve o `_transforme` com malha `.glb` — e a régua dele é
+  `chao_plantado`, que lê o vértice mais baixo **da instância** e exige que ele fique abaixo do topo
+  do bloco.
 - **#252** — `com_canal_de_cor=0` em onze de onze: nenhum asset traz cor de vértice, então o único
   canal por planta é `set_instance_color`, e ele está **duplamente** fechado em
   [`src/rendering/vegetation_fx.gd:146`](../../../src/rendering/vegetation_fx.gd#L146)
@@ -204,16 +264,22 @@ O custo do plantio do boot rodou **duas vezes** nesta árvore, meia hora apartad
 ## Como re-correr
 
 ```sh
-# da raiz do repositório, com a árvore de HEAD=9680fea e nenhuma engine viva na mesa
+# da raiz do repositório, com nenhuma engine viva na mesa (a primeira bateria em HEAD=9680fea,
+# o _veg33_instalado.gd em HEAD=2594fd4 — mesmo src_tree, conferido por git diff --name-only)
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg32_measure.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_load.gd
+.tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_instalado.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg32_deep.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_carriers.gd
 .tools/Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .tools/_veg33_base.gd
+# a proveniência, sem engine: exit 1 se algum arquivo divergir do membro do zip
+python docs/evidence/vegetacao-modelada-33/_veg33_instala.py
 ```
 
-Os cinco arquivos `.tools/` estão **fora** do git por design (`.gitignore:21` cobre `models/`, e a
-bancada é `.tools/`): as cópias desta pasta são a testemunha do instrumento, os números entram na pauta
-como números do mundo, não do arquivo. Os `.glb` medidos também estão fora do git — a instalação
-rastreada é o passo seguinte da perna, em `assets/vegetation/`, com SHA-256 por arquivo em
-[`../../vegetation-provenance.md`](../../vegetation-provenance.md).
+Os seis arquivos `.tools/` estão **fora** do git por design (a bancada é `.tools/`): as cópias desta
+pasta são a testemunha do instrumento, os números entram na pauta como números do mundo, não do arquivo.
+Diferente das outras cinco, a sexta régua lê o caminho **rastreado** — os onze `.glb` de
+`assets/vegetation/` estão **no git**, cada um com o `.import` ao lado, e a origem, a licença CC0 e o
+SHA-256 por arquivo estão em
+[`../../vegetation-provenance.md`](../../vegetation-provenance.md). É por isso que ela só pôde correr
+depois do `--import`: sem o sidecar, `load()` do `.glb` não devolve `PackedScene` nenhum.
