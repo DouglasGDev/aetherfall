@@ -60,12 +60,21 @@ const ASSET: PackedStringArray = [
 	"mushroom_tan", "lily_small",
 ]
 ## A cota por pool **tem portador, não gosto** (dossie 33 §9): cada número é o censo medido do predicado que
-## planta aquela espécie no estado — capim `APTAS capim=2543` → 2 600, samambaia `=20` → 32, junco `=3307` →
-## 3 400, musso `=6303` → 6 400, flor `FLOR ok=217` ÷ 3 cores → 128 cada, taipa `TAIPA encostada=167` → 192,
-## cogumelo `SOMBRA_DO_VIZINHO=613` → 640, nenufar `NENUFAR soma=1471` → 1 536 — arredondado com folga. A soma
-## é **15 184**, menos que os 16 384 do teto único da 30, e a palavra sobre a cota é o contador `alem_teto`,
-## não o silêncio: se o portador de uma espécie subir e a cota morder, o gate imprime.
-const TETOS: PackedInt32Array = [2600, 32, 3400, 6400, 128, 128, 128, 192, 640, 1536]
+## planta aquela espécie **no estado** — a linha `ordem da aptidao` do gate desta revisão
+## (`.tools/_veg33_gate_verde.log`, corrida com esta tabela, `36 checagens 0 falhas 29/29 testes concluidos
+## 32.974 s`; a mesma linha estava
+## já no vermelho `.tools/_veg33_gate_piso.log`: `capim=763/857 samambaia=270/312 junco=155/911 musso=1645/2014
+## flor_vermelha=148/149 flor_amarela=60/60 flor_roxa=8/8 taipa=104/172 cogumelo=40/47 nenufar=921/921`, cujo
+## denominador é o portador) mais 5 % de folga arredondada para cima em múltiplos de 4. A soma é **5 744** e o
+## pior caso triangulado, 243 456 (tri_malha `[36 76 32 16 76 76 76 276 48 52]`), fica na metade do teto de
+## 500 000 do §9. A palavra sobre a cota é o contador `alem_teto`, não o silêncio: se o portador de uma
+## espécie subir e a cota morder, o gate imprime.
+##
+## Por que a tabela encolheu: a anterior (15 184) lia portadores de sondas soltas cujo predicado **não** era o
+## `_recusa_motivo()` do estado — samambaia tinha cota 32 contra um portador real de 312 e o `alem_teto`
+## mordeu 87 na primeira corrida com o envelope de cobertura. Cota derivada de sonda que não é a regra é
+## número digitado, e o **#205** vale para o desenhador também.
+const TETOS: PackedInt32Array = [900, 328, 960, 2116, 160, 64, 12, 184, 52, 968]
 ## O custo da capacidade, em bytes por vaga: 48 B do `Transform3D` (TRANSFORM_3D) + 16 B do `Color` do canal
 ## custom. É a régua do `ram_kib`, escrita como número porque a linha que ela substitui estava errada —
 ## **#248**: o comentário da 30 publicava "786 KiB" para 4 × 4 096 × 48 B, que são 786 432 B = **768 KiB**.
@@ -242,8 +251,12 @@ func setup(p_veg: Vegetation) -> void:
 		# A capacidade nasce **aqui** e nunca mais é escrita: medir em janela (`.tools/_pop30_run4.log`, braço
 		# `nada`) mostrou que escrever `instance_count` descarta os transform já gravados, então todo quadro
 		# que realoca desenha corpo onde ninguém escreveu nada — o pop-in que o dono viu. O preço é fixo e
-		# conhecido: 15 184 vagas × (48 + 16) B = 971 776 B = **949 KiB** de CPU-side, uma vez (dossie 33 §9;
-		# 181 KiB a mais que os 768 KiB dos quatro pools da 30, que é o preço do canal custom).
+		# conhecido: 5 744 vagas × (48 + 16) B = 367 616 B = **359 KiB** de CPU-side, uma vez (dossie 33 §9;
+		# os 90 KiB de diferença sobre os 269 KiB de 48 B por vaga são o preço do canal custom — e a tabela
+		# re-derivada dos portadores do estado cabe **abaixo** dos 768 KiB que os quatro pools da 30 já
+		# pagavam). Os três números são os que o gate imprime em `ram_kib= derivado= sem_custom= preco_custom=`,
+		# não os que esta linha arredonda: **#248** é exatamente a pena de dividir por 1000 dentro de um
+		# comentário, e a primeira versão desta frase dizia 358/89 por causa dele.
 		mm.instance_count = TETOS[k]
 		# Encolher a capacidade **não** corta a contagem desenhada (`.tools/_mm_headless_probe.gd`, `P6
 		# apos_encolher_2 cap=2 visible=4`), então as duas grandezas são da responsabilidade deste nó e

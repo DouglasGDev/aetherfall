@@ -177,8 +177,9 @@ const TESTS: Array[StringName] = [
 # A vigésima segunda (`canal custom paga RAM`) e a vigésima terceira (`tom vem de canal unico`) são as duas
 # faces do §5: vento e tom custam 16 B por vaga **e** só podem morar em um canal. A 22 deriva o KiB do
 # `instance_count` real do nó contra o par `BYTES_TRANSFORME`/`BYTES_CUSTOM` lido da const — é a régua que
-# pega o **#248** (a folha da 30 publicava 786 KiB para o que são 768) e nomeia o preço do canal (949 com
-# custom contra 711 sem). A 23 lê `use_colors`/`use_custom_data` vaga a vaga **no `MultiMesh`**, pelo runner,
+# pega o **#248** (a folha da 30 publicava 786 KiB para o que são 768) e nomeia o preço do canal (359 com
+# custom contra 269 sem, nas 5 744 vagas da tabela re-derivada desta revisão). A 23 lê
+# `use_colors`/`use_custom_data` vaga a vaga **no `MultiMesh`**, pelo runner,
 # e confere o material único: o braço D foi corrido e recusado com `frac_mudou=0,0000`, então os dois canais
 # ligados juntos é o defeito que ela impede (**#252**).
 #
@@ -212,13 +213,22 @@ const EXPECTED_CHECKS: int = 36
 
 const AIR: int = BlockDefs.Block.AIR
 
-## O teto de leituras **dentro de `_ler_ambiente`**, lido do §11 **#206**: `_ler_ambiente` custa `9 + k`
-## consultas, com `k` o comprimento do pilar descido, e `k = 8` é a árvore gerada mais alta (tronco de 4 a
-## 6 mais a coroa). É o **pior por coluna**, não a média: a média selada da shape velha é **9,34** leituras
-## por coluna (`boot_leituras=46512` / `varridas=4980`, linha 92 e 94 de
+## O teto de leituras **dentro de `_ler_ambiente`**, derivado do corpo: `10 + k + p` numa coluna seca e
+## `7 + k + p` numa molhada, com `k` o comprimento do pilar de folha/tronco descido, `p` o bolso de ar
+## **dentro** da coroa (`≤ PILAR_AR`, lido por nome abaixo) e o `+1` que a 33 acrescentou às duas — a
+## pergunta "o pé da planta está dentro de um bloco?", lida uma vez por coluna e não por espécie.
+##
+## `k = 8` é a árvore gerada mais alta (tronco de 4 a 6 mais a coroa) e `p = PILAR_AR = 6` é o teto da
+## descida; as duas somam **24** no pior caso derivado. O que a corrida do instrumento mede é menos:
+## `pico_leituras P0=17 P1=19` sobre as 16 384 colunas do mapa, com `descida_extra_hist` fechando em
+## `15503 38 106 180 211 156 190` (`.tools/_veg33_piso.log`) — ou seja, nenhuma coluna deste mundo junta
+## os dois picos, porque a coluna que desce oito voxéis de folha termina em bloco sólido e não tem bolso
+## de ar para descer. A régua é o **pior por coluna derivado**, não a média nem o pico: a média selada da
+## shape velha é **9,34** leituras por coluna (`boot_leituras=46512` / `varridas=4980`, linha 92 e 94 de
 ## `docs/evidence/vegetacao-habitat-30/readback.md`), e uma régua na média deixaria o pilar de oito voxéis
 ## passar sem ninguém ter olhado.
-const PIOR_LEITURAS_NO_AMBIENTE: int = 17
+const AMBIENTE_LEITURAS_FIXAS: int = 10
+const PILAR_FOLHA_MAX: int = 8
 ## As quatro vizinhas que `_VIZ4` percorre, e o multiplicador das **três perguntas de vizinho** que ficam
 ## fora do `_ler_ambiente`: o junco pergunta água (`_tem_agua_vizinha`), a taipa pergunta faixa do rio
 ## (`_vizinha_canal`) e o cogumelo pergunta copa na janela acima do próprio chão (`_sombra_vizinha`, com
@@ -446,25 +456,33 @@ func _test_boot_por_cota() -> bool:
 	var mudancas: int = _int_do(VEG_PATH, "MUDANCAS_POR_PASSO")
 	var colunas: int = int(veg.call("grid_w")) * int(veg.call("grid_h"))
 	# O teto é **derivado** das consts lidas: cada amostra lê no máximo duas colunas, a fila de
-	# distúrbio lê no máximo `MUDANCAS_POR_PASSO`, e cada coluna custa o pior do #206 **mais** as três
-	# perguntas de vizinho (duas de `VIZINHOS` consultas e uma de `VIZINHOS × JANELA_SOMBRA`, lida por nome
-	# exatamente para o teto encolher junto se a janela de sombra for cortada). A grandeza é por **passo**,
-	# e a comparação é com a média do passo: conferir o total de duzentos passos contra o budget de um é o
-	# verde pelo motivo errado — a régua passaria com o teto 200× maior.
+	# distúrbio lê no máximo `MUDANCAS_POR_PASSO`, e cada coluna custa as fixas de `_ler_ambiente` **mais**
+	# os dois pilares que ela desce (folha/tronco e o bolso de ar dentro da coroa, `PILAR_AR` lido por nome)
+	# **mais** as três perguntas de vizinho (duas de `VIZINHOS` consultas e uma de `VIZINHOS × JANELA_SOMBRA`,
+	# lida por nome exatamente para o teto encolher junto se a janela de sombra for cortada). Os dois
+	# números de pilar se leem por nomes diferentes de propósito: cortar `PILAR_AR` aperta a régua no mesmo
+	# movimento em que aperta o custo, e uma régua escrita à mão assentiria com o teto velho depois do corte.
+	# A grandeza é por **passo**, e a comparação é com a média do passo: conferir o total de duzentos passos
+	# contra o budget de um é o verde pelo motivo errado — a régua passaria com o teto 200× maior.
 	var janela: int = _int_do(VEG_PATH, "JANELA_SOMBRA")
-	var pior_col: int = PIOR_LEITURAS_NO_AMBIENTE + VIZINHOS * (2 + maxi(janela, 0))
+	var pilar_ar: int = _int_do(VEG_PATH, "PILAR_AR")
+	var pior_amb: int = AMBIENTE_LEITURAS_FIXAS + PILAR_FOLHA_MAX + maxi(pilar_ar, 0)
+	var pior_col: int = pior_amb + VIZINHOS * (2 + maxi(janela, 0))
 	var teto_leituras: int = (amostras * LEITURAS_POR_AMOSTRA + mudancas) * pior_col
 	var leituras: int = int(h["leituras"])
 	var por_passo: float = float(leituras) / float(PASSOS_VIDA)
 	return _check(r.has("varridas") and r.has("postas") and r.has("teto")
 			and varridas > 0 and varridas <= _int_do(VEG_PATH, "BOOT_VARRIDURAS")
 			and postas > 0 and postas <= cota and int(r.get("teto", -1)) == cota
+			and pilar_ar > 0
 			and leituras > 0 and por_passo <= float(teto_leituras) and por_passo < float(colunas),
 			"boot planta por cota e nao varre",
 			"varridas=%d postas=%d teto=%d cota_lida=%d | passos=%d leituras=%d por_passo=%.1f " % [
 				varridas, postas, int(r.get("teto", -1)), cota, PASSOS_VIDA, leituras, por_passo]
-			+ "teto_leituras=%d colunas=%d amostras_por_passo=%d pior_col=%d (ambiente=%d + %d x (2+%d))" % [
-				teto_leituras, colunas, amostras, pior_col, PIOR_LEITURAS_NO_AMBIENTE, VIZINHOS, janela])
+			+ "teto_leituras=%d colunas=%d amostras_por_passo=%d pior_col=%d (ambiente=%d = %d+%d+%d" % [
+				teto_leituras, colunas, amostras, pior_col, pior_amb, AMBIENTE_LEITURAS_FIXAS,
+				PILAR_FOLHA_MAX, pilar_ar]
+			+ " + %d x (2+%d))" % [VIZINHOS, janela])
 
 
 ## 4 — aptidão julga a coluna **lida**, não a última visitada. Dois fatos de habitat opostos — uma
@@ -1417,18 +1435,31 @@ em_cima=%d vivas=%d nulos=%d fenda=[%.4f..%.4f]" % [
 				em_cima, vivas, nulos, fenda_min, fenda_max])
 
 
-## 21 — dez pools têm **dez tetos**, e o §9 da pauta 33 os derivou de portadores, não do número velho. A
-## checagem 9 já fecha a conta agregada (`instancias == Σ pools ≤ Σ tetos`, `alem_teto=0`) e é exatamente por
-## isso que ela não vê a herança: copiar o `TETO_POR_ESPECIE = 4096` da 30 para os dez pools daria 40 960
-## vagas, 2 560 KiB e censo **verde**. Os dentes daqui são os que a 9 não tem:
+## 21 — dez pools têm **dez tetos**, e a tabela deriva do portador medido pelo próprio estado, não do número
+## velho. A checagem 9 já fecha a conta agregada (`instancias == Σ pools ≤ Σ tetos`, `alem_teto=0`) e é
+## exatamente por isso que ela não vê a herança: copiar o `TETO_POR_ESPECIE = 4096` da 30 para os dez pools
+## daria 40 960 vagas e 2 560 KiB com a 9 **verde** — ela só soma. Os dentes daqui são os que a 9 não tem:
 ##
 ## - `com_4096 == 0` e `const_velha == ausente` — o teto único da 30 sai do arquivo junto com a palavra, e a
 ##   checagem lê as duas formas (a const e o valor repetido no vetor);
-## - `soma < colunas` — o §9 promete **menos** instâncias que a 30 (15 184 contra 16 384) porque cada cota é
-##   o censo do predicado que planta aquela espécie, com folga; se alguém encher o gaveteiro de 4096, a
-##   soma passa a ser o teto do mundo e a cláusula cai;
+## - `soma < colunas` — a soma das cotas (**5 744**) cabe abaixo das 16 384 colunas do mundo porque cada cota é
+##   o censo do predicado que planta aquela espécie, com folga; se alguém encher o gaveteiro, a soma passa a
+##   ser o teto do mundo e a cláusula cai;
 ## - `capacidade == teto` por pool e `instancias <= teto` por pool — a capacidade nasce no teto uma vez
 ##   (contrato da 30b) e a população cabe **dentro** dele, espécie a espécie;
+## - `portador <= cota < 2 × portador` por pool (**#268**) — a cota tem de caber no predicado do estado e não
+##   pode ser um gaveteiro disfarçado: o `com_4096 == 0` pega o valor literal da 30, o teto da régua pega
+##   **qualquer** número inflado e o piso pega o apertado — que é o que aconteceu nesta revisão, com a
+##   samambaia cotada em 32 contra um portador de 312. O `alem_teto` do desenhador continua na asserção porque
+##   ele é a testemunha **em execução**; a cláusula nova nomeia a mesma verdade olhando só a tabela, sem
+##   esperar a população encostar no teto. Os dois lados saem no log como o par `portador/cota` por pool.
+##   As três cláusulas têm mutante corrido, cada um com a linha que mordeu:
+##   `.tools/_veg33_mut_apertada.log` (capim 800 < portador 857 → `apertada=1` com `alem_teto=0` — a
+##   testemunha em execução **não** vê), `.tools/_veg33_mut_solta.log` (capim 2000 ≥ 2 × 857 → `solta=1`
+##   com `soma=6 844 < colunas=16 384` — a cláusula da soma também não vê), `.tools/_veg33_mut_sem_portador_v2.log`
+##   (`SOLO_OK` do nenufar zerado → `nenufar=0/968 sem_portador=1`) e, como mutante de regra e não de tabela,
+##   `.tools/_veg33_mut_caso3.log` (capim no caso 3 → o portador dele cai de 857 para 259 e a cota 900 passa a
+##   ser solta: mexer no predicado do estado morde na cota pelo lado que ninguém digitou).
 ## - `distintos > 1` ao lado do vetor impresso, para o vermelho nomear o pool herdado sem re-correr a sonda.
 func _test_instancias_tem_teto_por_especie() -> bool:
 	if not _session_ok():
@@ -1438,6 +1469,10 @@ func _test_instancias_tem_teto_por_especie() -> bool:
 	if not falta21.is_empty():
 		return _check(false, "instancias tem teto por especie",
 				_signature("desenhador sem: " + falta21))
+	var p: Dictionary = _portadores()
+	if p.is_empty():
+		return _check(false, "instancias tem teto por especie", _signature("mapa de portadores ausente"))
+	var passa: Array = p["passa"]
 	var h: Dictionary = _campo("vida")
 	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
 	var const_tetos := _vetor_int_do(FX_PATH, "TETOS")
@@ -1456,6 +1491,10 @@ func _test_instancias_tem_teto_por_especie() -> bool:
 	var nao_cabe: int = 0
 	var cap_fora: int = 0
 	var prosa_teto: String = ""
+	var apertada: int = 0
+	var solta: int = 0
+	var sem_portador: int = 0
+	var prosa_port: String = ""
 	for k: int in pools:
 		var t: int = int(pub[k])
 		com_4096 += 1 if t == 4096 else 0
@@ -1467,21 +1506,33 @@ func _test_instancias_tem_teto_por_especie() -> bool:
 			nao_cabe += 1
 		if k >= cap.size() or int(cap[k]) != t:
 			cap_fora += 1
+		var sp: int = int(decen[k])
+		var port: int = int(passa[sp]) if sp < passa.size() else -1
+		if port <= 0:
+			sem_portador += 1
+		elif t < port:
+			apertada += 1
+		elif t >= port * 2:
+			solta += 1
 		prosa += "%s=%d/%d " % [_sp_nome(int(decen[k])), int(fx.call("instances_of", k)), t]
 		prosa_teto += "%s=%d " % [_sp_nome(int(decen[k])), t]
+		prosa_port += "%s=%d/%d " % [_sp_nome(sp), port, t]
 	var soma_no: int = int(fx.call("teto_soma"))
 	var colunas: int = int(h["veg"].call("grid_w")) * int(h["veg"].call("grid_h")) if not h.is_empty() else 0
 	var velha: int = _const_count(FX_PATH, ["TETO_POR_ESPECIE"])
 	var instancias: int = int(d.get("instancias", -1))
 	return _check(soma_pub == soma_const and soma_pub == soma_no and soma_pub < colunas
 			and com_4096 == 0 and velha == 0 and distintos.size() > 1 and nao_cabe == 0 and cap_fora == 0
+			and apertada == 0 and solta == 0 and sem_portador == 0
 			and int(d.get("alem_teto", -1)) == 0 and instancias > 0,
 			"instancias tem teto por especie",
 			"pools=%d tetos=[%s] distintos=%d com_4096=%d const_velha=%d soma=%d/%d/%d colunas=%d \
-cabem=%d/%d capacidade_iguala_teto=%d/%d alem_teto=%d instancias=%d | populacao=%s" % [
+cabem=%d/%d capacidade_iguala_teto=%d/%d alem_teto=%d instancias=%d | portador/cota=%s \
+apertada=%d solta=%d sem_portador=%d | populacao=%s" % [
 				pools, prosa_teto.strip_edges(), distintos.size(), com_4096, velha, soma_pub, soma_const,
 				soma_no, colunas, pools - nao_cabe, pools, pools - cap_fora, pools,
-				int(d.get("alem_teto", -1)), instancias, prosa.strip_edges()])
+				int(d.get("alem_teto", -1)), instancias, prosa_port.strip_edges(), apertada, solta,
+				sem_portador, prosa.strip_edges()])
 
 
 ## 22 — o canal custom **tem preço em RAM e o preço tem nome**. O §5 da pauta escolheu `INSTANCE_CUSTOM`
@@ -1492,8 +1543,12 @@ cabem=%d/%d capacidade_iguala_teto=%d/%d alem_teto=%d instancias=%d | populacao=
 ## o `ram_kib` publicado — não o valor de memória, que pertence à folha de orçamento.
 ##
 ## Os dois números ao lado fazem a frase "o custom paga" ser medida e não adjetivo: `sem_custom` é o mesmo
-## cálculo com `BYTES_TRANSFORME` sozinho (711 KiB com os dez pools) e `preco_custom` é a diferença (238 KiB).
-## Se alguém reescrever a cota sem mexer no comentário do §9, a divergência aparece aqui primeiro.
+## cálculo com `BYTES_TRANSFORME` sozinho e `preco_custom` é a diferença. Na tabela desta revisão, com as
+## 5 744 vagas do §9, a corrida dá `ram_kib=359 sem_custom=269 preco_custom=90`
+## (`.tools/_veg33_gate_verde.log`) — 5 744 × 48 / 1 024 = 269,25 e 5 744 × 64 / 1 024 = 359 exatos. A
+## primeira versão desta linha dizia 711/238, que era a tabela velha de 15 184 vagas: a régua que assere a
+## igualdade **derivada** ficou verde o tempo todo enquanto a prosa envelhecia, que é o **#248** com o rosto
+## desta folha. Por isso o que se assere aqui é a conta, nunca o literal desta frase.
 func _test_canal_custom_paga_ram() -> bool:
 	if not _session_ok():
 		return _check(false, "canal custom paga RAM", _signature("sessao ausente"))
@@ -1774,34 +1829,50 @@ banda=%d lamina1=%d (dentro=%d fora=%d) colunas=%d" % [
 
 
 ## 27 — o **#251** tem de continuar sendo **duas perguntas**, e as três leituras de "vizinho" têm de sair
-## separadas. O §7 mediu `COPA=929` colunas com copa na própria coluna contra `SOMBRA_DO_VIZINHO=613` colunas
-## secas de solo de capim com **LEAVES/WOOD no topo do vizinho** — e o `COPA_OK == 3` do cogumelo responde por
-## outra: `_sombra_vizinha` varre `JANELA_SOMBRA` voxéis acima do **próprio** chão e, no mesmo conjunto (seca
-## ∧ `SOLO_OK[V_CAPIM]`), devolve **281**. Os três números estão no log porque a igualdade deles é exatamente
+## separadas. O §7 mediu na **base** da perna `COPA=929` colunas com copa na própria coluna contra
+## `SOMBRA_DO_VIZINHO=613` colunas secas de solo de capim com **LEAVES/WOOD no topo do vizinho**, e o
+## `COPA_OK == 3` do cogumelo responde por uma terceira: `_sombra_vizinha` varre `JANELA_SOMBRA` voxéis acima
+## do **próprio** chão e, no mesmo conjunto (seca ∧ `SOLO_OK[V_CAPIM]`), devolvia **281**. Na árvore desta
+## perna os três números são outros — `929 / 1 361 / 1 014` na linha do log, com o pilar de ar (`PILAR_AR`)
+## entrando na leitura de chão e o envelope de cobertura mudando quais colunas chegam secas — e é por isso
+## que a régua assere **desigualdade**, não valor: quem fixasse 613 aqui teria escrito um ponteiro de outra
+## árvore, que é o **#28** com número. Os três continuam no log porque a **igualdade** deles é exatamente o
 ## o defeito que se quer pegar: se a cláusula passar a ler o pilar próprio, 281 colapsa em 929 e a regra vira
 ## duplicata com censo verde — o mesmo formato de buraco que a checagem 15 fechou para a ordem. Os dentes:
 ##
 ## - `n_copa != n_do_estado` e `n_copa != n_do_instrumento`: as duas perguntas de vizinho ficam **ambas**
 ##   longe da pergunta da própria coluna, conferidas na grade inteira e não no censo de espécie (o cogumelo
 ##   planta **uma** coluna neste mundo, e uma coluna não julga um predicado);
-## - `caso3 == 1` com o nome impresso: a tabela `COPA_OK` lida do estado tem exatamente uma espécie no caso 3,
-##   e é ela que a cláusula julga — dois casos 3 significaria regra nova sem checagem nova;
-## - `recusa_copa_com_sombra == 0`: nenhuma coluna em que o cogumelo foi recusado por copa **tendo** sombra no
-##   vizinho pelo predicado do estado. É o dente que morde a troca: se a cláusula voltar a ler só `_e_copa`,
-##   as colunas de clareira sombreada caem aqui contadas;
-## - `portador <= teto`: o §9 dá ao cogumelo a cota 640 sobre o portador, então a régua confere que o número
-##   que a cláusula usa continua **dentro** da cota que ele justifica — crescer o portador sem crescer a cota
-##   é o que o `alem_teto` do desenhador nomearia depois de tarde.
+## - `caso3` == o par **nomeado**: a tabela `COPA_OK` lida do estado tem exatamente duas espécies no caso 3 —
+##   o cogumelo, que sempre esteve, e a samambaia, que entrou nesta perna (o caso 1 dela estava morto: a
+##   cláusula só perguntava `_e_copa`, que o caso 2 já cobria, e **#206** mandou conferir isso com número).
+##   Os dois ids são lidos **por nome** do estado, então um terceiro entrante sem checagem nova cai aqui;
+## - `recusa_copa_com_sombra == 0`: nenhuma coluna em que uma espécie do caso 3 foi recusada por copa
+##   **tendo** sombra no vizinho pelo predicado do estado. É o dente que morde a troca: se a cláusula voltar a
+##   ler só `_e_copa`, as colunas de clareira sombreada caem aqui contadas;
+## - `portador <= cota` por espécie do caso 3: o §9 dá cotas derivadas do portador, então a régua confere que
+##   o número que a cláusula usa continua **dentro** da cota que ele justifica — crescer o portador sem
+##   crescer a cota é o que o `alem_teto` do desenhador nomearia depois de tarde. A cláusula já foi o censo de
+##   solo de capim (`n_sombra_capim <= 640`); com a samambaia no caso 3 ela passou a comparar a sombra de uma
+##   espécie contra a cota de outra, que é a régua do **#28** com outro rosto — agora cada espécie do par é
+##   conferida contra a própria cota, e os dois números saem impressos.
+##
+## Os mutantes corridos, cada um com a cláusula que mordeu: `.tools/_veg33_mut_cota_furada.log` (samambaia
+## cotada em 300 contra portador 312 → `cota_furada=1 | samambaia portador=312 cota=300`, com o caso 3 e o
+## `fora` intactos — só o piso da cota caiu) e `.tools/_veg33_mut_sem_portador.log` (cogumelo voltando a
+## `COPA_OK == 2` → `caso3=1(samambaia)` contra `esperado=cogumelo/samambaia`, mais a checagem 15 da ordem
+## imprimindo `cogumelo=0/166 esmagadas=cogumelo`: uma espécie sair do caso 3 sem checagem nova é visto nas
+## duas pontas).
 func _test_sombra_do_vizinho_tem_numero() -> bool:
 	var p: Dictionary = _portadores()
 	if p.is_empty():
 		return _check(false, "sombra do vizinho tem numero", _signature("mapa de portadores ausente"))
 	var copa_ok := _vetor_int_do(VEG_PATH, "COPA_OK")
-	var rec_copa: int = _int_do(VEG_PATH, "REC_COPA")
 	var caso3: Array = []
 	for sp: int in copa_ok.size():
 		if int(copa_ok[sp]) == 3:
 			caso3.append(sp)
+	var passa: Array = p["passa"]
 	var n_copa: int = int(p["n_copa"])
 	var n_sombra: int = int(p["n_sombra"])
 	var n_sombra_seca: int = int(p["n_sombra_seca_grama"])
@@ -1809,23 +1880,39 @@ func _test_sombra_do_vizinho_tem_numero() -> bool:
 	var n_do_estado: int = int(p["n_sombra_topo_do_vizinho"])
 	var n_caso3: int = int(p["n_caso3_passa"])
 	var recusa_com_sombra: int = int(p["n_caso3_recusa_copa_com_sombra"])
-	var cogumelo: int = _int_do(VEG_PATH, "V_COGUMELO")
 	var tetos := _vetor_int_do(FX_PATH, "TETOS")
 	var decen := _vetor_int_do(FX_PATH, "ESP_DECEN")
-	var teto_cog: int = -1
-	for k: int in decen.size():
-		if int(decen[k]) == cogumelo and k < tetos.size():
-			teto_cog = int(tetos[k])
+	# O par esperado é lido **do estado**, não digitado: dois nomes de espécie viram dois ids, e a comparação
+	# é com o conjunto que a tabela devolve. Se o nome sumir do arquivo, o `_int_do` entrega -1 e o conjunto
+	# esperado fica torto — vermelho, não vazio.
+	var esperado: Array = [_int_do(VEG_PATH, "V_COGUMELO"), _int_do(VEG_PATH, "V_SAMAMBAIA")]
+	var fora: String = ""
+	for sp3: int in caso3:
+		if not esperado.has(sp3):
+			fora += _sp_nome(sp3) + " "
+	var prosa_cota: String = ""
+	var cota_furada: int = 0
+	for sp3: int in caso3:
+		var port: int = int(passa[sp3]) if sp3 < passa.size() else -1
+		var teto: int = -1
+		for k: int in decen.size():
+			if int(decen[k]) == sp3 and k < tetos.size():
+				teto = int(tetos[k])
+		if port <= 0 or teto < port:
+			cota_furada += 1
+		prosa_cota += "%s portador=%d cota=%d " % [_sp_nome(sp3), port, teto]
 	return _check(n_copa > 0 and n_do_estado > 0 and n_copa != n_do_estado and n_sombra_capim > 0
-			and n_copa != n_sombra_capim and caso3.size() == 1 and recusa_com_sombra == 0
-			and teto_cog > 0 and n_sombra_capim <= teto_cog,
+			and n_copa != n_sombra_capim and caso3.size() == esperado.size() and fora.is_empty()
+			and recusa_com_sombra == 0 and cota_furada == 0,
 			"sombra do vizinho tem numero",
 			"copa_propria=%d | vizinho_pelo_instrumento_do_dossie=%d (o 613 do §7) \
 vizinho_pelo_estado_em_solo_de_capim=%d (o que a clausula usa) topo_grama=%d sombra_vizinha_toda=%d | \
-caso3=%d(%s) passa_pelo_caso3=%d recusa_copa_tendo_sombra=%d teto_cogumelo=%d" % [
+caso3=%d(%s) esperado=%s fora=%s passa_pelo_caso3=%d recusa_copa_tendo_sombra=%d cota_furada=%d | %s" % [
 				n_copa, n_do_estado, n_sombra_capim, n_sombra_seca, n_sombra, caso3.size(),
-				_sp_nome(int(caso3[0])) if caso3.size() > 0 else "-", n_caso3, recusa_com_sombra,
-				teto_cog])
+				_sp_nome(int(caso3[0])) if caso3.size() > 0 else "-",
+				"%s/%s" % [_sp_nome(int(esperado[0])), _sp_nome(int(esperado[1]))],
+				fora if not fora.is_empty() else "-", n_caso3, recusa_com_sombra, cota_furada,
+				prosa_cota.strip_edges()])
 
 
 ## 28 — a flora modelada deixa de ser o único corpo triangulado da cena **sem número** (**#204**). O

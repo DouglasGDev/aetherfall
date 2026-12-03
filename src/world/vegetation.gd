@@ -167,20 +167,29 @@ const BIOMAS_OK: Array[int] = [
 	(1 << 2) | (1 << 3),
 	(1 << 0) | (1 << 2) | (1 << 3),
 ]
-## Exigência de copa: 0 = não liga, 1 = exige sombra acima, 2 = exige céu aberto. É o que separa a
-## samambaia do capim sem nenhuma regra nova de luz — a copa é um `LEAVES`/`WOOD` que a geração já põe.
+## Exigência de copa: 2 = exige céu aberto, 3 = exige sombra (própria **ou** do vizinho), 0 = não liga. É
+## o que separa a samambaia do capim sem nenhuma regra nova de luz — a copa é um `LEAVES`/`WOOD` que a
+## geração já põe.
 ##
 ## O `2` do capim é o que faz a ordem fixa de `_aptidao` ser uma **ecologia** e não um filtro: sem ele,
 ## toda coluna sombreada servia ao capim (110 < umidade < 235) e a samambaia — testada depois — nunca
 ## ganhava uma célula. Com ele os dois ocupam metades disjointas do mesmo chão, e o corte de copa pelo
 ## jogador (perna 12, `block_changed`) devolve a clareira ao capim no passo seguinte.
 ##
-## O `3` do cogumelo é o **terceiro** valor e precisa de um portador próprio porque o censo do §7 mediu que
-## a copa da **própria** coluna não responde a pergunta dele: `COPA lida pelo estado colunas=929` contra
-## `SOMBRA_DO_VIZINHO=613` — o cogumelo mora no chão aberto **debaixo da copa do vizinho**, e é outra
-## pergunta que não a da samambaia. Quem responde é `_sombra_vizinha`, lida no gate como pergunta explícita
-## justamente para o caso 3 não virar sinônimo do 1: se os dois números saírem iguais, a regra virou duplicata.
-const COPA_OK: Array[int] = [0, 2, 1, 0, 0, 2, 2, 2, 0, 3, 0]
+## O **1 morreu nesta perna**, e o motivo é um corpo no lugar errado: `COPA_OK == 1` julgava a samambaia
+## pela copa da **própria** coluna, então o único chão onde ela nascia era embaixo de um `LEAVES`/`WOOD` —
+## que é exatamente a árvore. A régua de corpo do §7 (`.tools/_veg33_chao2.log`) mediu o resultado: das 10
+## plantas com corpo dentro de um bloco sólido, **4 de 4 samambaias estavam vivas** (`corpo_dentro_de_solido:
+## samambaia=4 ... soma=10`) — o "em cima da água e no fundo" do dono tem o irmão "dentro do tronco". O `3`
+## responde a mesma necessidade pela pergunta certa: sombra **própria ou do vizinho**, que é o chão da
+## clareira sombreada e não o interior da árvore.
+##
+## O `3` do cogumelo precisava de um portador próprio porque o censo do §7 mediu que a copa da **própria**
+## coluna não responde a pergunta dele: `COPA lida pelo estado colunas=929` contra `SOMBRA_DO_VIZINHO=613` —
+## o cogumelo mora no chão aberto **debaixo da copa do vizinho**. Os dois números têm de continuar diferentes
+## ou a regra virou duplicata; com o 1 fora da tabela, quem confere isso no gate é a checagem que compara a
+## leitura própria (`_e_copa`) com a varredura de `_sombra_vizinha`.
+const COPA_OK: Array[int] = [0, 2, 3, 0, 0, 2, 2, 2, 0, 3, 0]
 ## Máscara de solo aceito no topo da coluna, em `BlockDefs.Block`: capim e samambaia em terra, junco na
 ## areia/terra da margem, musso também em pedra e neve — é a única espécie que cresce no pedregulho, e
 ## é por isso que ele existe.
@@ -201,6 +210,51 @@ const SOLO_OK: Array[int] = [
 	(1 << 1) | (1 << 2),
 	(1 << 1) | (1 << 2) | (1 << 3) | (1 << 4),
 ]
+
+## Profundidade (em células de água) em que o junco ainda é junco. `1` e não "qualquer": a régua do campo
+## vivo achou **534 dos 576** juncos plantados em coluna de lâmina ≥ 2 (`.tools/_veg33_chao2.log`,
+## `junco_vivo_por_lamina lam0=42 lam1=0 lam2=45 lam3=489`) — o "no fundo tbm?" do dono tem nome, e é este.
+## A beira é o portador medido da espécie (a areia/terra do banco), e uma coluna de três células de água já
+## não é banco: é canal. O teto corta 2 037 aptidões (junco `3 307 → 911` no braço P1 do §7, `.tools/_veg33_piso.log`).
+const JUNCO_LAMINA_MAX: int = 1
+
+## O envelope de cobertura: a clareira onde a espécie **abundante** pode formar mancha, e não o campo inteiro.
+##
+## Existe por uma queixa lida, não por estética: a flora da 30 nascia em qualquer coluna apta, e o dono viu
+## "cada quadrado tem uma". O corte por umidade e por bioma já estava lá e não resolveu — medido em
+## `.tools/_veg33_cand2.log`, `colunas_com_alguma` sai de **9 550** (58,29 % das 16 384 colunas) para
+## **6 640** (40,53 %) com as regras de solo/água desta perna, e continuava campo raspado. O envelope foi o
+## que mudou a face: o braço que escolheu o limiar (`.tools/_veg33_cob.log`) devolve **3 518** aptas com
+## mancha (21,47 %), e no boot da revisão o censo do gate é `postas=1619` plantas sobre as mesmas
+## 16 384 colunas (**9,88 %**) — um número de corrida, não de régua de aptidão, porque as três cláusulas de
+## ciclo (adulto vizinho, cota do boot, idade) cortam depois. O que faltava não era mais uma
+## condição de solo, era **espaço**: uma espécie pode ter habitat em todo o vale e ainda assim não dever
+## cobri-lo inteiro.
+##
+## A forma é um ruído de valor bilinear **sem RNG** (`_cobertura`), porque a casa não aceita que o campo
+## dependa de sorteio entre corridas e a malha do envelope precisa ser a mesma no boot, no passo e no load.
+## `COBERTURA_LAD` é o lado da célula de ruído em blocos de mundo: 16 e não 4 porque a queixa é "mancha, não
+## grão" — a varredura do §7 com lattice miúdo **reduziu** o agrupamento (o braço E4 da folha de envelope
+## ficou arquivado como controle negativo).
+##
+## A cláusula recusa onde o campo **atinge** o limiar, então um número menor é uma mancha mais rarefeita.
+## Só as quatro espécies de campo têm limiar (capim `45`, junco `55`, musso `40`, nenufar `60`); as outras
+## seis já são raras pelo próprio portador (beira, sombra, lâmina) e ganhar um envelope por cima seria
+## recusar duas vezes a mesma coluna por dois motivos, tirando do `REC_*` a resposta de qual regra mordeu.
+##
+## `COBERTURA_GELO` aperta o limiar dentro do bioma 0, e o valor é corrida, não intuição: varrido de 40 a 22
+## em `.tools/_veg33_gelo.log`, ele devolve `326 → 245 → 169 → 101 → 47` colunas geladas aptas, que são
+## `163 → 123 → 85 → 51 → 24` plantas vivas estimadas no boot (contra os **243** do campo atual). O braço
+## **G0** do mesmo log — tirar `SNOW` do `SOLO_OK` do musso, que era a minha primeira resposta — resolve a
+## queixa com folga e abre o defeito contrário: o gelo é **30,29 %** do mapa (4 962 de 16 384, contado coluna
+## a coluna na mesma corrida) e `BIOMAS_OK` só tem o bit 0 em musso e nenufar, então o braço devolve
+## `no_gelo: soma=0` — um terço do mundo sem nenhuma planta. `30` é o meio da banda verde: mancha visível,
+## sem tapete, bioma vivo.
+const COBERTURA_LAD: int = 16
+const COBERTURA_SAL: int = 21
+const COBERTURA_LIMITE: Array[int] = [0, 45, 0, 55, 40, 0, 0, 0, 0, 0, 60]
+const COBERTURA_GELO: int = 30
+
 ## vigor (0..255) abaixo do qual a planta não avança de estágio e começa a contar seca, e o número de
 ## amostras secas seguidas que a matam.
 const VIGOR_MINIMO: int = 70
@@ -220,7 +274,10 @@ const REC_JUNCO_LONGE: int = 6
 const REC_MOLHADA: int = 7
 const REC_TAIPA_FORA: int = 8
 const REC_NENUFAR_FORA: int = 9
-const REC_COUNT: int = 10
+const REC_PE_SOLIDO: int = 10
+const REC_FUNDO: int = 11
+const REC_COBERTURA: int = 12
+const REC_COUNT: int = 13
 const MOTIVOS: PackedStringArray = [
 	"sem adulto vizinho",
 	"solo",
@@ -232,6 +289,9 @@ const MOTIVOS: PackedStringArray = [
 	"coluna molhada e a especie nao aceita agua",
 	"taipa fora da beira do canal",
 	"nenufar fora da lamina rasa a vista",
+	"pe da planta dentro de bloco solido",
+	"agua mais funda do que a especie tolera",
+	"fora do envelope de cobertura",
 ]
 
 # ------------------------------------------------------------------ umidade da coluna (fatos, não estado)
@@ -321,6 +381,18 @@ var _e_agua: float = -1.0
 ## testada. É o que torna o terceiro valor de `COPA_OK` pagável no boot — o custo do braço sem cache foi o
 ## §2 da pauta 33 (medido lá: refazer a pergunta por espécie triplica o plantio).
 var _e_sombra: int = -1
+## O pé da planta tem espaço? `true` quando o voxel **acima** do chão da coluna não é sólido. Existe como
+## **fato de coluna** e não como teste de espécie por uma razão de custo lida: a pergunta é a mesma para as
+## dez espécies, então lê-la dentro de `_recusa_motivo` pagaria uma consulta ao mundo por espécie testada
+## (a ordem de `ORDEM_APTIDAO` são dez chances por coluna, e o boot varre 8 192 colunas). Lida uma vez por
+## `_ler_ambiente` custa **uma** leitura por coluna — que é o `+1` re-derivado no teto de leituras do gate.
+##
+## O portador dela é a queixa do dono com coordenada: das dez plantas com corpo dentro de um bloco sólido
+## (`.tools/_veg33_chao2.log`), **4 samambaias e 1 cogumelo estavam vivas** — folha desenhada dentro de
+## pedra ou de tronco. Uma delas (a coluna `40,9` do `_veg33_pocket.log`, `grama 30 / água 31 / ar 32 /
+## pedra 33`) é o bolson de nascente que a cláusula do nenufar já recusava; esta pega as outras, que
+## vinham pelo `COPA_OK == 1` e pela copa lida acima do topo e não do chão.
+var _e_pe_livre: bool = true
 
 var _due := PackedInt32Array()
 var _due_head: int = 0
@@ -347,9 +419,11 @@ var _transbordos: int = 0
 var _leituras: int = 0
 ## **#205**: o vetor é `REC_COUNT × SP_COUNT`, não `REC_COUNT`. Na forma agregada a sonda achou
 ## `samambaia=0` no boot **e** depois de 60 s com `vivas=6 220` e a linha de recusas não respondeu de qual
-## espécie veio o zero — duas das quatro espécies aceitam copa e as duas branches de `COPA_OK` ficam
-## simultaneamente vivas na shape deste arquivo, então o bucket global é ambíguo por construção. A dimensão
-## custa 32 inteiros e é o que permite ao gate dizer "espécie em zero **com a causa nomeada**".
+## espécie veio o zero — na shape daquela época `REC_COPA` tinha **duas** branches simultaneamente vivas
+## (`== 1` e `== 2`), então o bucket global era ambíguo por construção mesmo antes de as espécies crescerem.
+## A dimensão continua pagando pelo mesmo motivo com `11` espécies e `13` baldes: `13 × 11 = 143` inteiros
+## (re-derivada quando as três cláusulas da 33 entraram; o número antigo dizia `32`, que não batia nem com
+## `REC_COUNT` nem com o vetor) e é o que permite ao gate dizer "espécie em zero **com a causa nomeada**".
 var _recusas: Array[int] = []
 ## Colheitas por origem (`COLHER_SRC_*`), o total, e as recusas por origem fora da tabela. Os três saem em
 ## `stats()` porque a régua da casa é "todo teto publicado" — e é `stats()` o que o `diagnostics()` devolve.
@@ -516,10 +590,18 @@ func _drain_disturbios() -> void:
 		# colocacao `:763`, bloco que cai `block_update_queue.gd:35`): o chao sumiu ou virou agua, a
 		# especie nao aceita o novo topo, ou a condicao de copa inverteu.
 		#
-		# Quem aceita agua sao duas especies e nao uma: o junco (qualquer lamina, o portador dele e o
-		# canal) e o nenufar, cuja casa e **uma celula** de agua — entao a lamina que sobe para duas
-		# celulas por cheia do escoamento afoga a ninfa do mesmo jeito que afogava o capim.
-		var aceita_agua: bool = _sp[i] == V_JUNCO or (_sp[i] == V_NENUFAR and _e_lamina == 1)
+		# Quem aceita água são duas espécies e não uma: o junco, cujo portador é o canal, e o nenufar, cuja
+		# casa é **uma célula** de água — então a lâmina que sobe para duas células por cheia do escoamento
+		# afoga a ninfa do mesmo jeito que afogava o capim.
+		#
+		# O teto do junco era **qualquer** lâmina e virou `JUNCO_LAMINA_MAX` pela mesma régua que a cláusula
+		# de aptidão: `.tools/_veg33_chao2.log` conta as plantas vivas por profundidade e devolve
+		# `lam0=42 lam1=0 lam2=45 lam3=489` — 534 junco **dentro** de dois ou três blocos de água, que é o
+		# "planta embaixo d'água" que o dono apontou. Sem esta linha, o boot novo planta raso e o escoamento
+		# afunda a planta no mesmo passo, e a regra de nascimento fica decorativa: a planta que a cláusula
+		# `_recusa_motivo` recusa continuaria viva por nunca ter sido re-julgada.
+		var aceita_agua: bool = (_sp[i] == V_JUNCO and _e_lamina <= JUNCO_LAMINA_MAX) \
+				or (_sp[i] == V_NENUFAR and _e_lamina == 1)
 		if _e_molhada and not aceita_agua:
 			_matar(i, MORTE_DISTURBIO)
 		elif _chao[i] != _e_topo:
@@ -534,16 +616,18 @@ func _drain_disturbios() -> void:
 
 
 ## A copa é a única condição de habitat que pode **inverter** sem que a planta se mova: alguém colocou
-## um `WOOD` sobre a samambaia, ou a árvore caiu e o musso ficou a céu aberto. `COPA_OK` vale 1 (exige
-## sombra própria), 2 (exige céu aberto) ou 3 (exige sombra **própria ou do vizinho**); 0 não liga.
+## um `WOOD` sobre a samambaia, ou a árvore caiu e o musso ficou a céu aberto. `COPA_OK` vale 2 (exige céu
+## aberto), 3 (exige sombra **própria ou do vizinho**); 0 não liga.
 ##
 ## O caso 3 entrou com a cláusula de aptidão e precisa de estar aqui também, senão o cogumelo ficaria
 ## vivo num chão que o corte de copa do jogador abriu ao sol — que é exatamente o evento que esta função
 ## existe para pegar. O índice é parâmetro porque `_sombra_vizinha` pergunta aos **vizinhos**, e a
 ## resposta não está nos campos de rascunho.
+##
+## O caso 1 saiu junto com a cláusula de `_recusa_motivo`: nenhuma espécie da tabela `COPA_OK` o usa desde
+## que a samambaia passou a 3, e um ramo morto aqui mataria a planta de outra regra — é o **#206** com o
+## rosto do passo, não do boot.
 func _copa_mudou(i: int, sp: int) -> bool:
-	if COPA_OK[sp] == 1:
-		return not _e_copa
 	if COPA_OK[sp] == 2:
 		return _e_copa
 	if COPA_OK[sp] == 3:
@@ -662,9 +746,46 @@ func _ler_ambiente(x: int, z: int) -> void:
 		h -= 1
 		b = world.get_block_xyz(x, h, z)
 		_leituras += 1
+	# A descida continua pelo **ar**, mas só dentro da coroa que o laço acima já viu, e só até `PILAR_AR`
+	# blocos. Existe porque o laço de cima para no primeiro voxel que não é folha nem tronco, e a coroa de
+	# uma árvore gerada não é cheia: tem bolso de ar entre dois andares de folha. Medido no braço P0 do §7
+	# (`.tools/_veg33_piso.log`): **881 de 16 384** colunas terminavam o pilar em `AIR` com copa vista, e
+	# `_e_solo` dessas colunas era ar — chão inexistente. As consequências eram duas, ambas com número:
+	# a samambaia (única que *exigia* copa) ficava com 2 colunas aptas quando o portador tem 154, e o
+	# cogumelo com 1 contra 7. Com a descida, o mesmo braço devolve `samambaia 2 → 154` e `cogumelo 1 → 7`
+	# e o `pico_leituras` medido sobe de **17** para **19**, com 190 colunas encostando no teto de seis
+	# (`descida_extra_hist (0..6) = 15503 38 106 180 211 156 190`, que somam as 16 384 do mapa). A régua da
+	# casa não é o pico, é o teto **derivado**: `9 + 8` passava a `10 + 8 + PILAR_AR = 24` com o pé.
+	#
+	# Três coisas limitam o custo: entra **só** com copa vista (chão aberto não paga nada, que é a mesma
+	# regra do laço de folha), para no primeiro bloco que não é ar, e **não re-carimba** o chão se o pilar
+	# inteiro for ar até `PILAR_AR` — descer seis blocos de céu e chamar aquilo de chão é plantar no nada.
+	# O braço recusado na mesma corrida: usar `world.surface_height` como chão custa **zero** leituras e
+	# devolve o bloco **1 a 3 abaixo** do piso real em 62 colunas num mundo com `edits_globais=0`
+	# (`.tools/_veg33_piso2.log`: `gen.surface_height == piso_real: 16322 de 16384, divergentes=62`) —
+	# enterraria a planta, que é o defeito contrário com cara de economia.
+	if copa and b == BlockDefs.Block.AIR:
+		var y: int = h
+		var des: int = 0
+		while des < PILAR_AR and y > 1:
+			y -= 1
+			des += 1
+			var bb: int = world.get_block_xyz(x, y, z)
+			_leituras += 1
+			if bb == BlockDefs.Block.AIR:
+				continue
+			h = y
+			b = bb
+			break
 	_e_topo = h
 	_e_solo = b
 	_e_copa = copa
+	# O pé lê **depois** da descida, porque a pergunta é sobre o chão da planta e não sobre o topo do
+	# terreno: uma folha que pousa em `h` com um `LEAVES` em `h+1` está dentro da árvore. Uma leitura por
+	# coluna, dez espécies consumindo a mesma resposta — o motivo de estar aqui e não em `_recusa_motivo`
+	# está na declaração de `_e_pe_livre`.
+	_e_pe_livre = not BlockDefs.is_solid(world.get_block_xyz(x, h + 1, z))
+	_leituras += 1
 	# A consulta era `water_q_at(x, z) > 0` e passa a ser `water_cells_at(x, z)`, que lê o **mesmo** array
 	# pela mesma porta (`voxel_world.gd:244-248`): `cells = (q + 3) / 4` é zero exatamente quando q é zero,
 	# então `molhada == (lamina > 0)` não é uma aproximação, é identidade, e nenhuma resposta que a 30
@@ -682,8 +803,10 @@ func _ler_ambiente(x: int, z: int) -> void:
 	var u: int = UMID_BASE[_e_bioma] if _e_bioma >= 0 and _e_bioma < UMID_BASE.size() else 60
 	if _e_molhada:
 		# Uma consulta a mais **só** na coluna molhada, e é isso que deixa o teto de leituras por coluna
-		# em `9 + k`: o `+= 4` do laço de vizinhança mora no ramo `else`, então seca paga 9+k e molhada
-		# paga 6+k. O pilar de oito voxéis que faz o `k = 8` do teto é coluna de árvore, que é seca.
+		# em `10 + k + p`: o `+= 4` do laço de vizinhança mora no ramo `else`, então seca paga 10+k+p e
+		# molhada paga 7+k+p — o `+1` do `k` velho é a leitura do pé, que as duas pagam. O pilar de oito
+		# voxéis que faz o `k = 8` do teto é coluna de árvore, que é seca, e `p` é o bolso de ar dentro
+		# dela (`≤ PILAR_AR`), que só existe **dentro** de uma coroa: os dois crescem no mesmo ramo.
 		_e_agua = world.water_surface_y(x, z)
 		_leituras += 1
 		u = 255
@@ -709,8 +832,45 @@ const _VIZ4: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1),
 ## pilar inteiro porque a coroa de uma árvore gerada fica a 2–3 blocos acima do chão da coluna ao lado
 ## (tronco de 4 a 6 em `world_gen.gd:1124`), e o que se compra com a janela curta é o teto de leituras:
 ## `20` consultas no pior caso por coluna (`4 vizinhos × 5`), **uma vez** por leitura de ambiente e só
-## para a espécie cujo `COPA_OK` é 3 — o cogumelo, que é a última cláusula de `_recusa_motivo`.
+## para a espécie cujo `COPA_OK` é 3 — o cogumelo, que é a última cláusula **de habitat** de `_recusa_motivo`
+## (as três de forma vêm depois e não consultam vizinho nenhum).
 const JANELA_SOMBRA: int = 5
+
+## Blocos de **ar** que a descida do pilar atravessa antes de desistir (§7 da pauta 33, braço P1 do
+## `.tools/_veg33_piso.log`). Seis e não mais: o que a descida compra é o plantio embaixo da coroa — o
+## chão de uma coluna de árvore é o `LOG`/`LEAVES`-debaixo, e não o topo da copa — e o que ela custa é
+## `≤ PILAR_AR` leituras por coluna **coroada**. O teto maior não é folga, é o **#251** ao contrário: descer
+## céu aberto e chamar o que se achou embaixo de chão planta no nada. O braço do teto maior no mesmo log
+## ficou arquivado por isso, não por gosto.
+const PILAR_AR: int = 6
+
+
+## Valor do ruído de cobertura em `0..99` num canto de lattice: os `x`, `z` que ele recebe são **índices de
+## célula**, não coordenadas de mundo. Hash de três inteiros sem RNG: `(x*73856093) ^ (z*19349663) ^ (sal*83492791)`
+## com o `>> 13` de signed-shift, que é a forma que o instrumento do §7 correu e é a forma que embarca —
+## trocar a função é re-derivar o campo inteiro, e o gate do envelope deixaria de descrever a mancha que
+## foi medida.
+static func _no(x: int, z: int, sal: int) -> int:
+	var h: int = (x * 73856093) ^ (z * 19349663) ^ (sal * 83492791)
+	h = (h ^ (h >> 13)) & 0x7fffffff
+	return h % 100
+
+
+## Cobertura do ponto de mundo `(x, z)` interpolando os quatro cantos da célula de lattice de lado `lad`.
+## Bilinear, não por-célula: com o degrau por célula, o envelope corta em linha reta e a mancha ganha
+## borda de grade visível — que é o defeito que a 29 acabou de tirar da água e a flora não pode reintroduzir.
+static func _cobertura(x: int, z: int, lad: int, sal: int) -> int:
+	var gx: int = int(floor(float(x) / float(lad)))
+	var gz: int = int(floor(float(z) / float(lad)))
+	var fx: int = x - gx * lad
+	var fz: int = z - gz * lad
+	var a: int = _no(gx, gz, sal)
+	var b: int = _no(gx + 1, gz, sal)
+	var c: int = _no(gx, gz + 1, sal)
+	var d: int = _no(gx + 1, gz + 1, sal)
+	var top: int = a + (b - a) * fx / lad
+	var bot: int = c + (d - c) * fx / lad
+	return top + (bot - top) * fz / lad
 
 
 static func _solo_ok(bloco: int, sp: int) -> bool:
@@ -760,7 +920,7 @@ func _marca_recusa(motivo: int, sp: int) -> void:
 ## A regra, na ordem em que as cláusulas mordem — e a ordem **é** parte da regra, porque uma coluna pode
 ## falhar em duas delas e o bucket tem de dizer qual o portador recusou primeiro.
 ##
-## As três cláusulas novas (§7 da pauta 33) cada uma com o número do portador que a justifica:
+## As cláusulas de habitat que a pauta 33 acrescentou (§7), cada uma com o número do portador que a justifica:
 ## - `REC_MOLHADA` deixa passar o **nenufar** além do junco, porque o portador dele é água por definição
 ##   (`no_canal=1325 fora_do_canal=146`);
 ## - `REC_NENUFAR_FORA` é a diferença entre "tem água" e "lâmina **rasa à vista**": as 2 044 colunas de mar
@@ -778,6 +938,18 @@ func _marca_recusa(motivo: int, sp: int) -> void:
 ## - `COPA_OK == 3` responde a **outra** pergunta que o caso 1: o §7 mediu `COPA=929` colunas com copa na
 ##   própria coluna contra `SOMBRA_DO_VIZINHO=613` com copa ao lado, e os dois números têm de continuar
 ##   diferentes ou a regra virou duplicata.
+##
+## O **caso 1** de `COPA_OK` saiu da tabela e saiu daqui, com a cláusula junto: nenhuma espécie o usa
+## (samambaia passou a 3) e a varredura das quatro mortes de corpo na folha de envelope não achou colunas
+## que ele recusasse. Deixar um `if` morto é o **#206** na regra: o bucket `REC_COPA` passaria a ter uma
+## origem que ninguém pode reproduzir.
+##
+## As três cláusulas do defeito que o dono viu na tela — `REC_PE_SOLIDO`, `REC_FUNDO`, `REC_COBERTURA` —
+## vêm **depois** das de habitat, na ordem do instrumento, e por dois motivos lidos: as três custam
+## pergunta ao mundo, e o censo de recusa tem de continuar dizendo qual regra de habitat mordeu antes de
+## qualquer regra de forma. O `COBERTURA_GELO` só aperta o musso na prática (`.tools/_veg33_gelo.log`: no
+## bioma 0 o nenufar dá `0` aptas e capim/junco caem em `REC_BIOMA` antes), mas a cláusula é por bioma e
+## não por espécie justamente para não precisar de uma tabela segunda.
 func _recusa_motivo(i: int, sp: int) -> int:
 	if _e_bioma < 0 or _e_bioma >= BIOMAS_OK.size():
 		return REC_BIOMA
@@ -793,19 +965,36 @@ func _recusa_motivo(i: int, sp: int) -> int:
 		return REC_TAIPA_FORA
 	if sp == V_JUNCO and _e_banda < 0 and not _tem_agua_vizinha(i):
 		return REC_JUNCO_LONGE
-	if COPA_OK[sp] == 1 and not _e_copa:
-		return REC_COPA
 	if COPA_OK[sp] == 2 and _e_copa:
 		return REC_COPA
 	if _e_umid < UMID_MIN[sp]:
 		return REC_SECA
 	if _e_umid > UMID_MAX[sp]:
 		return REC_EXCESSO
-	# O caso 3 vem **depois** da umidade de propósito: é a última cláusula e por isso é a única cuja
-	# varredura de vizinhos acontece em poucas colunas — o `umid >= 150` do cogumelo corta o campo antes
+	# O caso 3 vem **depois** da umidade de propósito: é a última cláusula de habitat e por isso é a única
+	# cuja varredura de vizinhos acontece em poucas colunas — o `umid >= 150` do cogumelo corta o campo antes
 	# (medido pelo instrumento do §7: `umid>=150: frozen=0 temperate=6 wetland=0`).
 	if COPA_OK[sp] == 3 and not (_e_copa or _sombra_vizinha(i)):
 		return REC_COPA
+	# Depois das cláusulas de habitat vêm as três do defeito que o dono apontou na tela, na ordem medida pelo
+	# instrumento: pé, fundo, envelope. **Depois** e não antes, porque as três custam leitura de mundo e o
+	# bucket do motivo tem de dizer qual regra de habitat mordeu primeiro quando a coluna nem é habitat.
+	#
+	# O pé é o `_e_pe_livre` da coluna, lido uma vez em `_ler_ambiente` — não a pergunta por espécie.
+	if not _e_pe_livre:
+		return REC_PE_SOLIDO
+	# `REC_FUNDO` é o `JUNCO_LAMINA_MAX` como regra, e não só como filtro do boot: os 534 juncos de lâmina
+	# ≥ 2 do campo vivo são o "no fundo tbm?" que o dono pediu, e a resposta medida é "até a lâmina 1".
+	if sp == V_JUNCO and _e_lamina > JUNCO_LAMINA_MAX:
+		return REC_FUNDO
+	# O envelope só existe para quem tem limiar (`COBERTURA_LIMITE[sp] > 0`); as outras seis espécies já são
+	# raras pelo portador e recusá-las duas vezes tiraria do `REC_*` a resposta de qual regra mordeu.
+	var lim: int = COBERTURA_LIMITE[sp]
+	if lim > 0:
+		if _e_bioma == 0:
+			lim = mini(lim, COBERTURA_GELO)
+		if _cobertura(i % _w, i / _w, COBERTURA_LAD, COBERTURA_SAL + sp) >= lim:
+			return REC_COBERTURA
 	return REC_OK
 
 
@@ -823,8 +1012,9 @@ func _recusa_motivo(i: int, sp: int) -> int:
 ##   não o pilar inteiro (`CHUNK_SIZE_Y`) — a copa de uma árvore de 6 blocos fica a 2 ou 3 acima do chão
 ##   do lado de fora dela, e cinco é o que a alcança sem varrer o céu vazio;
 ## - **só `get_block_xyz`**: não chama `surface_height` nenhum vizinho, porque o custo do `surface_height`
-##   é um `while` sem teto e a régua de leituras por coluna do gate (**PIOR_LEITURAS_NO_AMBIENTE** mais as
-##   perguntas de vizinho de `VIZINHOS × JANELA_SOMBRA`) é o que torna isso uma decisão e não um detalhe.
+##   é um `while` sem teto e a régua de leituras por coluna do gate — o teto derivado de `_ler_ambiente`
+##   mais as perguntas de vizinho de `VIZINHOS × (2 + JANELA_SOMBRA)` — é o que torna isso uma decisão e
+##   não um detalhe.
 func _sombra_vizinha(i: int) -> bool:
 	if _e_sombra >= 0:
 		return _e_sombra == 1
@@ -1115,7 +1305,8 @@ func umidade_at(x: int, z: int) -> int:
 ## Emenda da pauta 33, para a frase não virar ficção: ela **não** é mais neutra em `leituras`. As três
 ## perguntas de vizinho de `_recusa_motivo` — `_tem_agua_vizinha`, `_vizinha_canal` e `_sombra_vizinha` —
 ## consultam o mundo e são contadas, porque a régua desta casa é toda consulta com nome (o teto do gate,
-## hoje `PIOR_LEITURAS_NO_AMBIENTE + VIZINHOS × (2 + JANELA_SOMBRA)`). O que continua verdadeiro é que
+## hoje `(AMBIENTE_LEITURAS_FIXAS + PILAR_FOLHA_MAX + PILAR_AR) + VIZINHOS × (2 + JANELA_SOMBRA)`, com as
+## quatro consts lidas **por nome** do estado). O que continua verdadeiro é que
 ## nenhuma delas escreve bucket, e por isso o censo de recusas da checagem 5 não se move com a sonda.
 func sonda(x: int, z: int) -> Dictionary:
 	if not in_bounds(x, z):
