@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CENSO seed=20261116 colunas=16384 (128x128)
+CANAL band>=0=1540  molhada=3584  molhada_em_canal=1540  molhada_sem_canal=2044
+MARGEM_SECA=539  dela com GRAMA no topo=166  -> beira de rio=166  beira de lago/mar=0
+MARGEM GRAMA com agua PARADA vizinha (pergunta afirmativa)=0
+AGUA POR CLASSE rio=1540 mar=2044 lagoa=0   PROFUNDA(>=2 celulas) rio=215 mar=1898 lagoa=0
+PLANO_DA_AGUA(forada do canal, quarto de celula) 27.00=2044 
+BAND 0=21 1=26 2=370 3=1123 4=0 5=0 6=0 
+FLOW(x0,125) 0=0 1=23 2=3 3=3 4=1 5=1 6=0 7=1509 
+MARGEM_TOPO por id: { 1: 166, 7: 13, 3: 3, 5: 210, 4: 147 }
+AGUA_PARADA_FORA_DO_CANAL por bioma (0 frozen 1 arid 2 temperate 3 wetland)=[0, 0, 0, 2044]
+TOPO por id (1 GRASS 2 DIRT 3 STONE 4 SAND 5 SNOW 6 WOOD 7 LEAVES): { 4: 2522, 1: 7960, 7: 929, 3: 60, 5: 4913 }

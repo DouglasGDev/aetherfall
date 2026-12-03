@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+V32 candidatos=26
+M crops_bambooStageA tri=276 surf=1 mats=1 tex=0 ax=0.34 ay=0.55 az=0.31 y=-0.05..0.50 kb=21
+M crops_bambooStageB tri=564 surf=1 mats=1 tex=0 ax=0.34 ay=0.89 az=0.31 y=-0.05..0.84 kb=39
+M crops_leafsStageA tri=76 surf=1 mats=1 tex=0 ax=0.39 ay=0.43 az=0.39 y=-0.05..0.38 kb=6
+M crops_leafsStageB tri=84 surf=1 mats=1 tex=0 ax=0.39 ay=0.68 az=0.39 y=-0.05..0.63 kb=7
+M flower_purpleA tri=76 surf=2 mats=2 tex=0 ax=0.16 ay=0.24 az=0.18 y=-0.05..0.19 kb=6
+M flower_redA tri=76 surf=2 mats=2 tex=0 ax=0.16 ay=0.29 az=0.18 y=-0.05..0.24 kb=6
+M flower_redB tri=98 surf=2 mats=2 tex=0 ax=0.21 ay=0.26 az=0.24 y=-0.05..0.21 kb=7
+M flower_yellowA tri=76 surf=2 mats=2 tex=0 ax=0.16 ay=0.19 az=0.18 y=-0.05..0.14 kb=6
+M flower_yellowB tri=154 surf=2 mats=2 tex=0 ax=0.21 ay=0.16 az=0.24 y=-0.05..0.11 kb=10
+M grass tri=132 surf=1 mats=1 tex=0 ax=0.38 ay=0.25 az=0.39 y=-0.05..0.20 kb=11
+M grass_large tri=224 surf=1 mats=1 tex=0 ax=0.41 ay=0.25 az=0.41 y=-0.05..0.20 kb=18
+M grass_leafs tri=36 surf=1 mats=1 tex=0 ax=0.23 ay=0.14 az=0.26 y=-0.05..0.09 kb=4
+M grass_leafsLarge tri=144 surf=1 mats=1 tex=0 ax=0.48 ay=0.14 az=0.49 y=-0.05..0.09 kb=13
+M ground_grass tri=2 surf=1 mats=1 tex=0 ax=1.00 ay=0.00 az=1.00 y=-0.05..-0.05 kb=1
+M lily_large tri=86 surf=3 mats=3 tex=0 ax=0.27 ay=0.10 az=0.31 y=-0.05..0.05 kb=7
+M lily_small tri=52 surf=2 mats=2 tex=0 ax=0.19 ay=0.04 az=0.22 y=-0.05..-0.01 kb=5
+M mushroom_red tri=48 surf=2 mats=2 tex=0 ax=0.17 ay=0.20 az=0.20 y=-0.05..0.15 kb=6
+M mushroom_tan tri=48 surf=2 mats=2 tex=0 ax=0.19 ay=0.15 az=0.22 y=-0.05..0.10 kb=5
+M plant_bush tri=32 surf=1 mats=1 tex=0 ax=0.40 ay=0.24 az=0.40 y=-0.05..0.19 kb=4
+M plant_bushDetailed tri=104 surf=1 mats=1 tex=0 ax=0.60 ay=0.36 az=0.60 y=-0.05..0.31 kb=9
+M plant_bushLarge tri=60 surf=1 mats=1 tex=0 ax=0.37 ay=0.24 az=0.34 y=-0.05..0.19 kb=6
+M plant_bushLargeTriangle tri=39 surf=1 mats=1 tex=0 ax=0.41 ay=0.17 az=0.47 y=-0.05..0.12 kb=4
+M plant_bushSmall tri=16 surf=1 mats=1 tex=0 ax=0.38 ay=0.21 az=0.34 y=-0.05..0.16 kb=3
+M plant_bushTriangle tri=30 surf=1 mats=1 tex=0 ax=0.36 ay=0.30 az=0.41 y=-0.05..0.25 kb=3
+M plant_flatShort tri=44 surf=1 mats=1 tex=0 ax=0.28 ay=0.24 az=0.28 y=-0.05..0.19 kb=3
+M plant_flatTall tri=32 surf=1 mats=1 tex=0 ax=0.27 ay=0.28 az=0.27 y=-0.05..0.23 kb=3
+F32 tri_soma=2609 kb_soma=213 us=62051
