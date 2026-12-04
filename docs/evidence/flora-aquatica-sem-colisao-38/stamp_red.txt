@@ -1,0 +1,12 @@
+MED_RUN=gate38_c39_red
+head=3f76745adad0b823758f9fa3b0de61b6ffd6f3af
+branch=fix/flora-aquatica-sem-colisao-38
+src_tree=c0499ee7c78415174721818da9995cc4693b8507
+tests_tree=9a3d4d8407a24931f35bd75e3c9424dc405dbf55
+runner_md5=17a5d0f2ea862b72f5d1dc34c3eaa89d
+porcelain_src_tests=5
+ M src/entities/player.gd
+ M src/rendering/water_fx.gd
+ M src/world/voxel_world.gd
+ M tests/vegetation_world_test.gd
+ M tests/water_world_test.gd

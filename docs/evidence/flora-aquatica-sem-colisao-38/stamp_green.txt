@@ -1,0 +1,33 @@
+MED_RUN=gate38_c39_green
+head=44607cee0d5fd23aa25b407ad29780a34cf5d490
+branch=fix/flora-aquatica-sem-colisao-38
+src_tree=c0499ee7c78415174721818da9995cc4693b8507
+tests_tree=470529ddf19513a4b1125710f8f63d36e92b6bcc
+runner_md5=03da5297debe6a8f4270bd2151e70895
+veg_md5=3dbaab8f01197d0e9594380fae7495ec
+porcelain_src_tests=6
+veredito=48 checagens 0 falhas 41/41 testes concluidos 39.235 s exit 0
+
+As tres falhas de cada mutante tem nome lido no log, e a terceira nao e um dente novo: sao os dois
+testes vermelhos (38 e 39) mais a contagem do proprio runner.
+
+M-A: ocupa_a_caixa devolve sempre falso (consulta solta) na arvore 6ccc2bf, veg_md5 do mutante:
+veg_md5_mutante=1e0403dab5e2d30b1efc3384809a535e
+M-A veredito=48 checagens 3 falhas 39/41 39.340 s
+M-A 38=FALHA planta alta colide ... bloq=false min_bloq=0.00 passou=true min_pass=0.00 colhida=8
+M-A 39=FALHA planta da agua nao freia tabela=true ... controle=false freio_taipa=false min_bloq=inf
+M-A 3a=FALHA todos os testes devolveram true 39/41
+
+M-B: ALTURA_FISICA zerada em tudo, incluida a taipa, na arvore 6ccc2bf:
+veg_md5_mutante=9505bcd0a162dda6265586042fac9012
+M-B veredito=48 checagens 3 falhas 39/41 39.460 s
+M-B 38=FALHA planta alta colide tabela=false achou=false altura=0.00 colhida=-1 livre=false
+M-B 39=FALHA planta da agua nao freia tabela=false ... controle=false freio_taipa=false min_bloq=inf
+M-B 3a=FALHA todos os testes devolveram true 39/41
+
+O par M-A/M-B e o que fecha a conta do estreitamento: o A prova que a 38 ainda morde (arrancando a
+consulta, `planta alta colide` cai com bloq=false), o B prova que a 38 nao virou no-op ao buscar so a
+taipa (zerando a taipa tambem, ela cai com tabela=false achou=false colhida=-1). Sem o B, o estreitamento
+do candidato para a taipa poderia ter deixado a checagem verde por cegueira.
+
+A restauracao de ambas foi conferida por md5: src/world/vegetation.gd voltou a 3dbaab8f01197d0e9594380fae7495ec e git status --porcelain -- src/world/vegetation.gd devolve vazio.

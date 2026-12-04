@@ -133,9 +133,10 @@ const TESTS: Array[StringName] = [
 	&"_test_quantia_sai_da_tabela",
 	&"_test_planta_quebra_e_droppa",
 	&"_test_planta_alta_colide",
+	&"_test_planta_da_agua_nao_freia",
 	&"_test_drops_nao_movem_a_malha_nem_o_mundo",
 ]
-# 5 abertura + 39 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 40 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -285,11 +286,23 @@ const TESTS: Array[StringName] = [
 # entra na pilha, na mesma chamada.
 # A trigésima oitava é a **ocupância macia** (§3.5): espécies altas têm corpo, consultado pelo
 # `voxel_body` no eixo horizontal. A régua compara a tabela física (`ALTURA_FISICA`) com a tabela que o
-# desenhador pinta (`ALTURA`/`TINTA`) — a altura que o jogador vê é exatamente a que freia —, dirige um
-# `VoxelBody` real contra uma coluna alta (junco estágio ≥ 1 ou taipa) com vizinha livre e espera bloqueio
-# sem aproximação, colhe a planta pela porta já gateada e espera o mesmo corpo atravessar. O lote de µs
-# é a medição que a pauta cobra para não reabrir o braço.
-const EXPECTED_CHECKS: int = 47
+# desenhador pinta (`ALTURA`/`TINTA`) nas espécies que **freiam**, dirige um `VoxelBody` real contra uma
+# coluna alta **terrestre** (taipa; o junco saiu da lista pela palavra do dono — ver a 39) com vizinha
+# livre e espera bloqueio sem aproximação, colhe a planta pela porta já gateada e espera o mesmo corpo
+# atravessar. O lote de µs é a medição que a pauta cobra para não reabrir o braço.
+# Emenda 2026-12-04: a cláusula que igualava `ALTURA_FISICA` à `ALTURA` do desenhador **em toda espécie**
+# é a que a checagem 39 descreve — ela valia para o junco, que passou a não frear enquanto continua a ser
+# pintado em 1,10 m. O espelhamento agora é cobrado nos corpos que existem, e a 39 cobra o contrário para
+# os que não podem existir.
+#
+# A trigésima nona (`planta da agua nao freia`) é a palavra do dono de 2026-12-04: **"planta aquatica, nem
+# deixe com colisao, isso serve mais pra terrestre"**. Três dentes, porque cada um pega um modo diferente
+# de a régua mentir: a **tabela** (`ALTURA_FISICA` zera junco e nenufar e mantém a taipa), a **consulta**
+# (toda ripária viva **pisando água** atravessa livre, pelo corpo real e pela caixa no metro da coluna) e o
+# **controle** (a mesma caixa numa taipa **seca** freia, com o corpo bloqueando de verdade). Sem o controle
+# a checagem verdeceria por cegueira de instrumento — `soft_ocupancia` solto ou tabela zerada em tudo — que
+# é a pena do #44; sem a contagem de amostras `> 0`, verde seria ausência.
+const EXPECTED_CHECKS: int = 48
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -1759,7 +1772,7 @@ canal_no=%s/%s shader_le_custom=%s shader_le_cor=%s vento_uniform=%.2f fases_ven
 ## `plantar_boot(int(d.get("tick", 0)))` replanta.
 ##
 ## O par é a checagem, e ele existe por um motivo medido: `_idade_do_boot` **limita** pelo tick e nunca o
-## levanta ([`vegetation.gd:951-955`](../../src/world/vegetation.gd#L951)), e `max(VIDA_PASSOS) - 1` é
+## levanta ([`vegetation.gd:1476-1480`](../../src/world/vegetation.gd#L1476)), e `max(VIDA_PASSOS) - 1` é
 ## **6999** — abaixo dos 10 568 passos de `TICK_VELHO`. Correr o load velho com `plantar_boot(0)` é, por
 ## aritmética, indistinguível de correr com o tick: o mutante saiu **verde** (`36 checagens 0 falhas`,
 ## `.tools/_gate33_mut_loadtick0_velho.log`) e isso é o **#266** com número na mesa. Quem morde o carimbo no
@@ -2662,13 +2675,15 @@ func _test_planta_quebra_e_droppa() -> bool:
 			"achados=%d/%d%s" % [achados.size(), alvos.size(), detalhe])
 
 
-## §3.5: espécies altas têm ocupância macia consultada pelo `voxel_body` no eixo horizontal. A régua
-## compara a tabela física com a que o desenhador pinta — a altura que o jogador vê é a que freia —,
-## dirige um `VoxelBody` real contra uma coluna alta com vizinha livre e espera bloqueio sem
-## aproximação, colhe pela porta já gateada e espera o mesmo corpo atravessar. O lote de µs é a
-## medição que a pauta cobra para não reabrir o braço. Toda leitura de peça nova é dinâmica
-## (`has_method`/`get`/`call`): o vermelho desta checagem tem de ser "peça ausente", nunca
-## SCRIPT ERROR no meio do runner (#254).
+## §3.5 (com a emenda do dono de 2026-12-04): **planta terrestre** alta tem ocupância macia consultada
+## pelo `voxel_body` no eixo horizontal. A régua compara a tabela física com a que o desenhador pinta —
+## na taipa, a altura que o jogador vê é a que freia; no junco e no nenufar as duas grandezas **divergem
+## de propósito** (`ALTURA_FISICA` 0,0 contra `ALTURA` desenhada 1,10), porque corpo ali é o que ele
+## recusou, e quem confere essa metade é a checagem 39, não esta —, dirige um `VoxelBody` real contra uma
+## coluna alta com vizinha livre e espera bloqueio sem aproximação, colhe pela porta já gateada e espera o
+## mesmo corpo atravessar. O lote de µs é a medição que a pauta cobra para não reabrir o braço. Toda
+## leitura de peça nova é dinâmica (`has_method`/`get`/`call`): o vermelho desta checagem tem de ser "peça
+## ausente", nunca SCRIPT ERROR no meio do runner (#254).
 func _test_planta_alta_colide() -> bool:
 	var v: Variant = _main.vegetation if _session_ok() else null
 	var mundo_ok: bool = _session_ok() \
@@ -2684,19 +2699,19 @@ func _test_planta_alta_colide() -> bool:
 	var tabelas_ok: bool = alt_fis is Array and esc_fis is Array and alt_fx is Array \
 			and tinta is Array and sp_count == (alt_fis as Array).size() \
 			and (esc_fis as Array).size() == (tinta as Array).size() \
-			and is_equal_approx(float((alt_fis as Array)[3]), 1.10) \
 			and is_equal_approx(float((alt_fis as Array)[8]), 2.00)
 	if tabelas_ok:
 		for k: int in (esc_fis as Array).size():
 			tabelas_ok = tabelas_ok and is_equal_approx(
 					float((esc_fis as Array)[k]), float((tinta as Array)[k]))
-		for k: int in [3, 8]:
-			tabelas_ok = tabelas_ok and is_equal_approx(
-					float((alt_fis as Array)[k]), float((alt_fx as Array)[k]))
+		# O espelhamento `ALTURA_FISICA == ALTURA` é exigido **só** de quem tem corpo. O junco é o
+		# caso que a emenda do dono abriu: desenhado a 1,10 m e físico a 0,0, e um espelhamento
+		# universal aqui reafirmaria a regra que a checagem 39 existe para derrubar.
+		tabelas_ok = tabelas_ok and is_equal_approx(
+				float((alt_fis as Array)[8]), float((alt_fx as Array)[8]))
 	var w: int = int(v.call("grid_w"))
 	var hg: int = int(v.call("grid_h"))
 	var taipa: int = _int_do(VEG_PATH, "V_TAIPA")
-	var junco: int = _int_do(VEG_PATH, "V_JUNCO")
 	var nada: int = _nada()
 	var step_up: float = 0.62
 	var achou: bool = false
@@ -2710,7 +2725,9 @@ func _test_planta_alta_colide() -> bool:
 		for x: int in range(w):
 			var i: int = x + z * w
 			var sp: int = int(v.call("species_at", i))
-			if sp != taipa and sp != junco:
+			# Só a taipa tem corpo depois da emenda do dono, então a candidata é ela — buscar o junco
+			# aqui seria perguntar a um zero se ele freia.
+			if sp != taipa:
 				continue
 			var st: int = clampi(int(v.call("stage_at", i)), 0, (esc_fis as Array).size() - 1)
 			var altura: float = float((alt_fis as Array)[sp]) * float((esc_fis as Array)[st])
@@ -2809,6 +2826,157 @@ func _test_planta_alta_colide() -> bool:
 					+ " colhida=%d livre=%s us1000=%d us_consulta=%.3f")
 					% [str(tabelas_ok), str(achou), h_planta, str(ok_bloq), min_bloq,
 					str(ok_pass), min_pass, colhida, str(livre), us_med, us_consulta])
+
+
+## A palavra do dono (2026-12-04): **"planta aquatica, nem deixe com colisao, isso serve mais pra
+## terrestre"**. A perna 34 abriu a ocupância macia (§3.5) com duas espécies altas no corpo — o junco e a
+## taipa — e o junco é um dos dois ripários da casa (`vegetation.gd:53-54`: beira *ou* água vizinha,
+## umidade 150 a 255); plantá-lo em coluna alagada é a regra dele, então quem nada esbarra nele. A régua
+## tem **três** dentes porque cada um falha por um motivo diferente:
+##
+## (a) **a tabela**: `ALTURA_FISICA` zera o junco **e** o nenufar e mantém a taipa em 2,00 m — o dente que
+## fica vermelho antes do conserto, porque hoje o junco é `1.10`;
+## (b) **a consulta**: toda coluna viva de ripária **pisan-do na água** tem de devolver falso na pergunta
+## que o corpo faz — `world.soft_ocupa`, mesma caixa de 0,6 × 1,7 × 0,6 centrada no metro da coluna, com o
+## `y` vindo de `base_y` para que o nenufar seja perguntado no plano d'água dele e não no `+1` do solo.
+## É literalmente a chamada que o corpo usa (`voxel_body.gd:120-123`). Uma `VoxelBody` real caminha até o
+## pé do primeiro ripário alagado e a travessia sai **impressa**, não asserida: o leito do rio é degrau,
+## então um `blocked_horizontal` ali pode ser topografia e não planta — quem decide é a consulta.
+##
+## (c) **o controle**: a **mesma** caixa numa coluna de taipa **seca**, com a vizinha livre no mesmo
+## piso exigido pela checagem 38, tem de freiar na consulta **e** manter o corpo a mais de 0,35 m do
+## centro do pé. Sem este dente a checagem verdeceria por cegueira de instrumento — `soft_ocupancia`
+## solto, `ALTURA_FISICA` zerada em tudo, ou os dois — que é exatamente a pena do #44 (`a testemunha
+## vira constante`), e a distância é o que impede um degrau de terreno de ser lido como a planta.
+##
+## A amostra ripária tem de ser **> 0**: sem planta na água no mapa, não há o que ter atravessado, e o
+## zero dos freios seria uma ausência contada como vitória. Toda leitura é dinâmica (#254).
+func _test_planta_da_agua_nao_freia() -> bool:
+	var v: Variant = _main.vegetation if _session_ok() else null
+	var mundo_ok: bool = _session_ok() \
+			and _world.has_method("soft_ocupa") and _world.get("soft_ocupancia") is Callable
+	if not (v != null and mundo_ok and _names_in(v, ["ocupa_a_caixa"]) == 1):
+		return _check(false, "planta da agua nao freia",
+				"peca ausente: ocupancia macia incompleta")
+	var alt_fis: Variant = _mapa(VEG_PATH).get("ALTURA_FISICA", null)
+	var esc_fis: Variant = _mapa(VEG_PATH).get("ESCALA_POR_ESTAGIO", null)
+	if not (alt_fis is Array and esc_fis is Array):
+		return _check(false, "planta da agua nao freia",
+				"peca ausente: ALTURA_FISICA/ESCALA_POR_ESTAGIO nao sao Array em vegetation.gd")
+	var w: int = int(v.call("grid_w"))
+	var hg: int = int(v.call("grid_h"))
+	var riparias: Array[int] = [_int_do(VEG_PATH, "V_JUNCO"), _int_do(VEG_PATH, "V_NENUFAR")]
+	var taipa: int = _int_do(VEG_PATH, "V_TAIPA")
+	# (a) a tabela: as duas ripárias sem corpo, a terrestre com o metro dela.
+	var ok_tab: bool = true
+	for k: int in riparias:
+		ok_tab = ok_tab and is_equal_approx(float((alt_fis as Array)[k]), 0.0)
+	ok_tab = ok_tab and is_equal_approx(float((alt_fis as Array)[taipa]), 2.00)
+	# (b) a consulta: caixa de corpo no metro da coluna, `y` pelo carimbo do campo.
+	var amostras: int = 0
+	var freios: int = 0
+	var sp_lido: int = -1
+	var alt_lida: float = 0.0
+	var col_agua := Vector2i(-1, -1)
+	var base_agua: float = 0.0
+	for z: int in range(hg):
+		for x: int in range(w):
+			var i: int = x + z * w
+			var sp: int = int(v.call("species_at", i))
+			if not riparias.has(sp):
+				continue
+			var g: int = int(v.call("ground_at", i))
+			if not _world.is_water_xyz(x, g + 1, z):
+				continue
+			amostras += 1
+			var base: float = float(v.call("base_y", i))
+			var box := AABB(Vector3(float(x) + 0.2, base + 0.05, float(z) + 0.2),
+					Vector3(0.6, 1.7, 0.6))
+			if bool(_world.call("soft_ocupa", box)):
+				freios += 1
+			# A testemunha da travessia precisa existir na corrida **verde** também: o primeiro
+			# ripário alagado é carimbado na amostra, não no freio — freio zero sem carimbo não
+			# teria corpo nenhum caminhando, e o dente (b) viraria ausência contada como vitória.
+			if col_agua.x < 0:
+				col_agua = Vector2i(x, z)
+				base_agua = base
+				sp_lido = sp
+				alt_lida = float((alt_fis as Array)[sp])
+	var ok_agua: bool = amostras > 0 and freios == 0
+	# Impresso, não asserido: o leito do rio é degrau, então `blocked_horizontal` ali pode ser
+	# topografia e não planta. Quem decide o dente é a consulta de cima.
+	var travou_agua: bool = false
+	var chegou_agua: bool = false
+	if col_agua.x >= 0:
+		var corpo_agua := VoxelBody.new()
+		corpo_agua.setup(_world, Vector3(float(col_agua.x) + 0.5, base_agua + 1.0,
+				float(col_agua.y) + 2.5), Vector3(0.6, 1.8, 0.6))
+		var alvo_agua := Vector3(float(col_agua.x) + 0.5, base_agua + 0.9, float(col_agua.y) + 0.5)
+		var min_agua: float = INF
+		for _k: int in 60:
+			corpo_agua.apply_gravity(0.05)
+			corpo_agua.velocity.z = -2.0
+			corpo_agua.move_and_collide(0.05)
+			travou_agua = travou_agua or corpo_agua.blocked_horizontal
+			min_agua = minf(min_agua, Vector2(corpo_agua.center().x - alvo_agua.x,
+					corpo_agua.center().z - alvo_agua.z).length())
+		chegou_agua = min_agua < 0.35
+	# (c) o controle: taipa seca **com a vizinha livre da checagem 38**, mesma caixa, tem de freiar na
+	# consulta e segurar o corpo a mais de 0,35 m do pé. Exigir o freio **antes** de escolher o palco é
+	# o que impede o degrau de terreno de ser lido como a planta (#44).
+	var controle: bool = false
+	var freio_controle: bool = false
+	var corpo_bloqueou: bool = false
+	var min_bloq: float = INF
+	var nada: int = _nada()
+	for z: int in range(hg):
+		if controle:
+			break
+		for x: int in range(w):
+			var i: int = x + z * w
+			if int(v.call("species_at", i)) != taipa:
+				continue
+			var g: int = int(v.call("ground_at", i))
+			if g != _world.gen.surface_height(x, z):
+				continue
+			if _world.is_water_xyz(x, g + 1, z):
+				continue
+			var base: float = float(v.call("base_y", i))
+			var box := AABB(Vector3(float(x) + 0.2, base + 0.05, float(z) + 0.2),
+					Vector3(0.6, 1.7, 0.6))
+			if not bool(_world.call("soft_ocupa", box)):
+				continue
+			freio_controle = true
+			for viz: Vector2i in [Vector2i(x + 1, z), Vector2i(x - 1, z),
+					Vector2i(x, z + 1), Vector2i(x, z - 1)]:
+				if not bool(v.call("in_bounds", viz.x, viz.y)):
+					continue
+				var j: int = viz.x + viz.y * w
+				if int(v.call("species_at", j)) != nada:
+					continue
+				var g_a: int = _world.gen.surface_height(viz.x, viz.y)
+				if g_a != g or _world.is_water_xyz(viz.x, g_a + 1, viz.y):
+					continue
+				var corpo := VoxelBody.new()
+				corpo.setup(_world, Vector3(float(viz.x) + 0.5, float(g) + 1.0, float(viz.y) + 0.5),
+						Vector3(0.6, 1.8, 0.6))
+				var alvo := Vector3(float(x) + 0.5, float(g) + 1.9, float(z) + 0.5)
+				var dir := Vector3(alvo.x - corpo.center().x, 0.0, alvo.z - corpo.center().z).normalized()
+				for _k: int in 40:
+					corpo.apply_gravity(0.05)
+					corpo.velocity.x = dir.x * 2.0
+					corpo.velocity.z = dir.z * 2.0
+					corpo.move_and_collide(0.05)
+					corpo_bloqueou = corpo_bloqueou or corpo.blocked_horizontal
+					min_bloq = minf(min_bloq, (corpo.center() - alvo).length())
+				controle = true
+				break
+	var ok_corpo: bool = controle and corpo_bloqueou and min_bloq > 0.35
+	return _check(ok_tab and ok_agua and ok_corpo, "planta da agua nao freia",
+			("tabela=%s riparias=%d freios=%d sp_riparia=%d alt_riparia=%.2f travou_agua=%s"
+					+ " chegou_agua=%s controle=%s freio_taipa=%s min_bloq=%.2f")
+					% [str(ok_tab), amostras, freios, sp_lido, alt_lida, str(travou_agua),
+							str(chegou_agua), str(controle), str(freio_controle), min_bloq])
 
 
 ## §7 item 8, no literal dele: `drops nao movem a malha nem o mundo` — `triangles` intacto na

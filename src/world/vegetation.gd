@@ -13,7 +13,7 @@ extends RefCounted
 ## (`VoxelConfig.world_size_x() · world_size_z()`) e um nó por planta seria exatamente o que a régua de
 ## malha desta casa não perdoa — o teto de 8 000 µs do `MESH_FRAME_BUDGET_US` (voxel_world.gd:55) já é
 ## gasto por 64 chunks. Um `PackedInt32Array` por campo, com índice `x + z · w`, é a mesma forma que o
-## banco de aeração do escoamento escolheu (`_aer` em water_sim.gd:223) por motivo igual: **um array
+## banco de aeração do escoamento escolheu (`_aer` em water_sim.gd:193) por motivo igual: **um array
 ## plano por coluna não aloca nada por planta e é o que o desenhador varre sem dicionário**.
 ##
 ## Por que o sorteio é com `RandomNumberGenerator` **semeado pela `world_seed`** e não com `randi()`: o
@@ -443,7 +443,7 @@ var _e_lamina: int = 0
 ## bloco: ele pisa a superfície, e `ground_at` dele devolve a lama **embaixo** da água. A consulta é
 ## condicionada a `_e_molhada` por um motivo de custo lido no mundo, não por gosto: `water_cells_at` só é
 ## > 0 quando `water_ready` (`voxel_world.gd:216-219` — o `not water_ready` é guarda de índice), e é
-## exatamente o ramo `water_ready` de `water_surface_y` (`voxel_world.gd:1389-1392`) que devolve
+## exatamente o ramo `water_ready` de `water_surface_y` (`voxel_world.gd:1400-1402`) que devolve
 ## `lvl − 0,12` em O(1). Fora do pronto, o outro ramo desce até o primeiro voxel de água — e nele esta
 ## linha **nunca entra**, porque coluna sem tabela tem lâmina zero.
 var _e_agua: float = -1.0
@@ -544,13 +544,18 @@ const COLHER_SRCOS: PackedStringArray = ["sonda", "fauna", "jogador"]
 ## crescimento inteiro, e não um piscar — é o "com o tempo que passa" do pedido, não um respawn de jogo.
 const REBROTE_PASSOS: int = 400
 
-## Ocupância macia (§3.5 da pauta 34): só as duas espécies que a pauta nomeia têm corpo — o junco alto
-## (1,10 m) e a taipa (2,00 m); as baixas e o nenufar (0,0) não freiam ninguém, e atravessá-las é o que
-## as diferencia de parede. A escala por estágio espelha a `TINTA` do desenhador
-## ([vegetation_fx.gd:108]) de propósito: a altura que o jogador vê é exatamente `ALTURA_FISICA ×
-## ESCALA_POR_ESTAGIO` a partir do carimbo, o estado não importa a renderização, e o gate confere as
-## duas tabelas uma contra a outra em vez de confiar no espelhamento por palavra.
-const ALTURA_FISICA: Array[float] = [0.0, 0.0, 0.0, 1.10, 0.0, 0.0, 0.0, 0.0, 2.00, 0.0, 0.0]
+## Ocupância macia (§3.5 da pauta 34, com a emenda do dono de 2026-12-04): corpo só tem planta
+## **terrestre** — hoje apenas a taipa (2,00 m). O junco saiu da tabela por palavra dele: "planta
+## aquatica, nem deixe com colisao, isso serve mais pra terrestre". Medido antes do conserto, o corpo
+## freava em 208 das 390 colunas ripárias alagadas (`planta da agua nao freia`), e um talvegue que
+## empurra o jogador para fora dele não é margem viva, é parede.
+## Zero aqui **é** o conserto completo: `ocupa_a_caixa` salta a espécie em `if alt <= 0.0`, então não
+## sobra caminho por onde o junco volte a freiar. A altura **desenhada** continua 1,10 m
+## ([vegetation_fx.gd:121]) de propósito — o pedido foi tirar a colisão, não a silhueta do junco —, e é
+## por isso que o espelhamento com a `TINTA` do desenhador ([vegetation_fx.gd:108]) só é exigido para
+## quem tem corpo: a gate confere `ALTURA_FISICA × ESCALA_POR_ESTAGIO` contra a régua desenhada na
+## taipa, e não na planta que atravessa-se andando.
+const ALTURA_FISICA: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.00, 0.0, 0.0]
 const ESCALA_POR_ESTAGIO: Array[float] = [0.45, 0.75, 1.0]
 
 
@@ -589,7 +594,7 @@ func setup(p_world: VoxelWorld) -> void:
 	p_world.soft_ocupancia = ocupa_a_caixa
 
 
-## Estado volatório, pela mesma razão declarada pelo escoamento no `clear()` dele (water_sim.gd:243): o
+## Estado volatório, pela mesma razão declarada pelo escoamento no `clear()` dele (water_sim.gd:240): o
 ## disco guarda **células de mundo**, e uma planta pendente vindo do save seria um organismo preso a uma
 ## coluna que o load acabou de reescrever. Limpar e replantar pela semente é a única leitura honesta.
 func clear() -> void:
