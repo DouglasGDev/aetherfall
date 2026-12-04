@@ -1,0 +1,63 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK runner sem --tick-journal externo args=[]
+OK instanciar unica main.tscn real 
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+OK boot real montou campo e desenhador veg=true fx=true tick=0
+OK estado e desenhador expoe o contrato por nome estado=29/29 desenhador=9/9
+OK block_changed tem o campo como terceira leitora conexoes=4 na_vegetacao=1
+OK consts do estado tem nome e valor AMOSTRAS_POR_PASSO=96 MUDANCAS_POR_PASSO=12 DISTURBIOS_MAX=1024 SUJO_MAX=4096 BOOT_VARRIDURAS=8192 BOOT_PLANTAS=2500 REC_COUNT=14 JANELA_SOMBRA=5 NENUFAR_CORPO_PCT=20 REBROTE_PASSOS=400 MESH_FRAME_BUDGET_US=8000
+OK campo reprodutivel pela semente semente=20261116 censo_a=[14825, 276, 105, 203, 648, 61, 24, 4, 41, 14, 183] censo_b=[14825, 276, 105, 203, 648, 61, 24, 4, 41, 14, 183] divergentes=0
+OK boot planta por cota e nao varre varridas=8192 postas=1559 teto=2500 cota_lida=2500 | passos=200 leituras=58239 por_passo=291.2 teto_leituras=50544 colunas=16384 amostras_por_passo=96 pior_col=52 (ambiente=24 = 10+8+6 + 4 x (2+5))
+OK aptidao le o ambiente da coluna recusa_molhada=solo recusa_seca=umidade abaixo do piso motivos_unicos=2 umid=255_vs_68 | chao_descido=33 surface_height=39 delta=6
+OK recusa nomeia toda amostra buckets=154/154 motivos_com_testemunha=14/14 somatorio=87552 amostradas=19177 vazias=16952 | sem adulto vizinho=14397 solo=11473 bioma=19888 copa=1215 umidade abaixo do piso=21544 umidade acima do teto=157 junco fora do canal=3662 coluna molhada e a especie nao aceita agua=2153 taipa fora da beira do canal=3580 nenufar fora da lamina rasa a vista=4893 pe da planta dentro de bloco solido=66 agua mais funda do que a especie tolera=1101 fora do envelope de cobertura=2954 fora da banda do corpo do nenufar=469 
+OK semente exige adulto vizinho passos=300 colunas_sem_pai=28800 nascidas_sem_adulto=0 vivas=0 | nascidas_com_adulto=257
+OK desenhador nao escreve o mundo edits=0->0 pending_meshes=0->0 triangles=219696->219696 | instancias=1611 frames=0+12
+OK vegetacao nao escreve o mundo edits_na_janela=0 emissoes=0 pastos=4 viva_antes=1611 viva_depois=1752 canais=3
+OK instancias tem teto e numero pools=10 tetos=[900, 328, 960, 2116, 160, 64, 12, 184, 52, 968] teto_soma_lido=5744 teto_soma_publicado=5744 instancias=1611/1611 escritos=1625 alem_teto=0 | capim=283/900 samambaia=107/328 junco=219/960 musso=674/2116 flor_vermelha=61/160 flor_amarela=24/64 flor_roxa=4/12 taipa=42/184 cogumelo=14/52 nenufar=183/968 pior_us=4741 us_por_quadro=425.5 janela_us=33300 (colhido, nao asserido)
+OK censo por especie tem testemunha buckets=154/154 especies=11 com_testemunha=10/10 | idx_samambaia=2 | capim=444 samambaia=164 junco=357 musso=925 flor_vermelha=67 flor_amarela=27 flor_roxa=5 taipa=48 cogumelo=14 nenufar=181 | sem_testemunha=-
+OK morrer tem testemunha passos=1880 alvo=1880 vida_minima=1200 folga=680 | mortas_idade=594 mortas_seca=0 idade_lida=6986 vivas=3717 ms=1936
+OK disturbio mata a coluna cavou=true col=20,0 y=31 altura_antes=31 altura_depois=30 especie_antes=4 depois=0 mortas_disturbio=0->1 due=0->0
+OK quadro de realocacao reescreve o pool pools=10 janela=40 | realocacoes=0 riscados=0 reescritos=0 deficit_pior_quadro=0 deficit_da_janela=0 | escritos=392 quadros_com_escrita=39 vivos=1611->1900 | cap=[900, 328, 960, 2116, 160, 64, 12, 184, 52, 968] des=[370, 138, 284, 773, 62, 25, 4, 47, 15, 182] tetos=[900, 328, 960, 2116, 160, 64, 12, 184, 52, 968] chaves=true
+OK idade do boot segue o tempo do mundo piso_crescer=140 teto_vida=6999 | carimbo: tick=300 postas=1569 vivas=1569 idade=[144..300] maduro: tick=10568 postas=1559 vivas=1559 idade=[168..6938] | novo(tick 0): minima_lida=168 postas=1559
+OK ordem da aptidao da coluna propria colunas=16384/16384 sem_vence=0 especies_com_nicho=10/10 esmagadas=-| ms=1091 | vence/passa capim=763/857 samambaia=270/312 junco=409/911 musso=1645/2014 flor_vermelha=148/149 flor_amarela=60/60 flor_roxa=8/8 taipa=104/172 cogumelo=40/47 nenufar=591/591 
+OK nenufar pisa o plano da agua ninfas=181 censo=181 fora_do_plano=0 na_lama=0 folga=0.880..0.880 | solos=2053 ok=2053 | fx_base_y=true fx_ground_at=false vivas=2234/16384 | -
+OK assets estao no git glb=11 usados=10/11 sem_import=0 nao_rastreados=0/11 imagens=0 git_rc=0 pasta=sim gaveteiro_fora=1 ausentes=-
+OK proveniencia bate por arquivo linhas=11 sha_iguais=11/11 bytes_iguais=11/11 import=11/11 no_zip=11/11 sha_fora_do_formato=0 bytes_soma=74916/74916
+OK malha vem de glb e nao de quad pools=10 gaveteiro=10 sem_malha=0 cru==assin(tri)=10/10 (surf)=10/10 publicado=10/10 tri_min=16 tri_max=276 tri_malha=[36 76 32 16 76 76 76 276 48 52] surf_malha=[1 1 1 1 2 2 2 1 2 2] cor_de_asset=true
+OK chao plantado bake_bate=10/10 (pe em -CRAVA) cru_na_face=10/10 assin_cravado=10/10 delta=[-0.0300..-0.0300] em_cima=0 vivas=2234 nulos=0 fenda=[0.0135..0.0300]
+OK instancias tem teto por especie pools=10 tetos=[capim=900 samambaia=328 junco=960 musso=2116 flor_vermelha=160 flor_amarela=64 flor_roxa=12 taipa=184 cogumelo=52 nenufar=968] distintos=10 com_4096=0 const_velha=0 soma=5744/5744/5744 colunas=16384 cabem=10/10 capacidade_iguala_teto=10/10 alem_teto=0 instancias=1900 | portador/cota=capim=857/900 samambaia=312/328 junco=911/960 musso=2014/2116 flor_vermelha=149/160 flor_amarela=60/64 flor_roxa=8/12 taipa=172/184 cogumelo=47/52 nenufar=591/968 apertada=0 solta=0 sem_portador=0 | populacao=capim=370/900 samambaia=138/328 junco=284/960 musso=773/2116 flor_vermelha=62/160 flor_amarela=25/64 flor_roxa=4/12 taipa=47/184 cogumelo=15/52 nenufar=182/968
+OK canal custom paga RAM vagas=5744 bytes_por_vaga=64 (48+16) ram_kib=359 derivado=359 delta=0 sem_custom=269 preco_custom=90 pools=10
+OK tom vem de canal unico pools=10 custom_mm=10/10 cor_mm=0/10 materiais_distintos=1 shader_override=10/10 canal_no=true/false shader_le_custom=true shader_le_cor=true vento_uniform=0.14 fases_vento=32
+OK idade sobrevive ao load load tick=10568: postas=1559 vivas=1559 com_idade=1559/1559 idade=[168..6938] | load tick=300: vivas=1569 com_idade=1569/1569 idade=[144..300] par_diferente=true | main: clear@linha_1242 replanta@linha_1243 ordem=true
+OK nasce com tamanho da idade vivas=2234 discrepantes=0 adultos=1464 estagios_lidos=3/3 | estado_ESTAGIOS=3 tinta=[0.45, 0.75, 1.00] tinta_bate_estagios=true cresce_ate_1=true
+OK riparia exige portador plantadas: taipa=48(junta=0) junco=357(junta=0) nenufar=181(junta=0) tampadas=0 | grade: banda=1540 lamina1=1471 (dentro=1325 fora=146) colunas=16384
+OK sombra do vizinho tem numero copa_propria=929 | vizinho_pelo_instrumento_do_dossie=1361 (o 613 do §7) vizinho_pelo_estado_em_solo_de_capim=1014 (o que a clausula usa) topo_grama=1014 sombra_vizinha_toda=1153 | caso3=2(samambaia) esperado=cogumelo/samambaia fora=- passa_pelo_caso3=317 recusa_copa_tendo_sombra=0 cota_furada=0 | samambaia portador=312 cota=328 cogumelo portador=47 cota=52
+OK tri de flora tem testemunha pools=10 chaves_faltando=0 tri_do_asset=10/10 em_cena=75336/75336 pior_caso=243456/243456 teto=500000 tri_por_planta=39.7 vivas=1900 mundo=219696 (colhido, nao asserido: triangle_count e cego a instancia)
+OK cor da folha troca a generica pools=10 genericas_vivas=0 cores_distintas=12 (piso=10)
+OK altura e no metro do mundo pools=10 assado_bate=10/10 cru_fora_do_metro=9/10 vao_cru_min=0.040
+OK vento e proporcional a altura pools=10 canal_b_bate=10/10 taipa=2.00 capim=0.50 razao=4.0 shader_b=true shader_cor=true
+OK nenufar tem corpo e nao rede ninfas=183 corpos=37 sem_corpo=0 pior_pct=20% banda=20% solitarios=0 com_padas=9 banda_sol=20% leituras_corpo=16384
+OK mancha tem forma vivas=2817 pares_viz=7389 pares_iguais=5875 nulo_medio=1910.6 indice=3.075 piso=3.05 (palco 3.391) | solitarias=132 comps=282 share=0.468 colhido, nao asserido ms=618
+OK mancha mistura vivas=2817 pares_tot=14778 pares_iguais=11750 fm=0.205 piso=0.20 (palco 0.122 x1.64, teto medido CO=100 0.229) janela_vazia=28 janela_de_uma=1598 jr=0.567 teto=0.60 (palco 0.729 x0.82) ms=618
+OK rebrote nao volta pequeno colhidas=24/24 rebrouted=18 rebrotes=82 estagio0=0 guardadas=352 pendentes=124 passos=1080 alvo=1080 espera=400 folga=680 ms=0
+OK quantia sai da tabela ids=22/22 literal_fora=false sorteio=true pilha=128->151 soma=23 sem_drop=0
+FALHA planta quebra e droppa achados=3/3 taipa:pe=(8, 2) anc=(8, 2) err=(0, 0) mat=23 q=1 colheu=true morreu=true pagou=true
+VERMELHO _test_planta_quebra_e_droppa nao devolveu true
+OK limpeza somente dos nós deste runner palco_livre=true
+FALHA todos os testes devolveram true 37/38
+OK censo de checagens 45/45
+45 checagens 2 falhas 37/38 testes concluidos 29.035 s
