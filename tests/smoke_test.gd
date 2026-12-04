@@ -73,6 +73,16 @@ var _slot_havia := false
 var _slot_devolvido := false
 var _scratch: VoxelWorld = null
 var _scratch_root: Node3D = null
+## Triângulos da sessão no boot, antes de qualquer janela de simulação. As duas
+## checagens de malha comparam o espelho contra ESTE número, não contra o fim da
+## janela real: um lobo que cava na janela muda o mundo legítimamente (dossiê 12) e
+## esse delta é gameplay, não não-determinismo de malharia. Medido pela testemunha
+## `.tools/_b34_dig_witness.gd` na árvore da 34: o lobo 1 arma o cavar em (51,31,24)
+## no tick 19 e o conclui dentro da janela de 150 quadros — a sessão sai de 219.696
+## para 219.700 com `edits=0->1`, duas corridas idênticas, enquanto o espelho segue
+## no pino. Ler a sessão depois da janela seria afirmar "nenhum lobo altera terreno
+## em 7,5 s de simulação", que nunca foi a premissa da checagem.
+var _tri_boot := 0
 var _spawn := Vector3.ZERO
 var _heights := {}
 ## Posicoes de lar por IDENTIDADE, nao por indice do array (dossie 11 §2, o nono
@@ -405,6 +415,7 @@ func _check_boot() -> void:
 	# lado de fora da rodada, e o número da banda de tempo continua valendo.
 	_check("suite nao levanta modelo", not main.has_llm_host(),
 			"display=%s  llm=%s" % [DisplayServer.get_name(), str(d["llm"])])
+	_tri_boot = int(d["triangles"])
 	print("       geracao %.1f ms   malharia %.1f ms" % [d["gen_ms"], d["mesh_ms"]])
 	for w in main.wolves:
 		_spawn_pos[w.identity] = w.global_position
@@ -599,7 +610,13 @@ func _check_meshing() -> void:
 	_scratch.generate_meshes_all()
 	var ms := float(Time.get_ticks_usec() - t) / 1000.0
 	var tri_a := _scratch.triangle_count()
-	var tri_b := int(main.diagnostics()["triangles"])
+	# A sessao e lida no BOOT (`_tri_boot`, capturado em `_check_boot` com `meshes==64`
+	# ja asserido) e nao no fim da janela real: um lobo que cava na janela muda o mundo
+	# por gameplay legitima (dossie 12) e a igualdade que esta checagem paga e a
+	# malharia do terreno gerado, nao o mundo pos-janela. Testemunha do cavar dentro
+	# dos 150 quadros: `.tools/_b34_dig_witness.gd` (lobo 1, celula (51,31,24), tick 19,
+	# sessao 219.696 -> 219.700, duas corridas identicas).
+	var tri_b := _tri_boot
 	var same := true
 	for k in _heights:
 		var parts: PackedStringArray = String(k).split(",")
