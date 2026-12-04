@@ -385,7 +385,7 @@ func _test_main_journal() -> bool:
 		_main._sim_tick()
 		_check(_main.clock.tick == i + 1 and not _main.tick_journal.active() and _main.tick_journal.records == 0,
 				"_sim_tick sem start nao registra", "tick=%d records=%d" % [_main.clock.tick, _main.tick_journal.records])
-	_check(_main.state_hash() == Journal.state_hash(_main.clock.tick, _main.world, _main.aether, _main.wolves),
+	_check(_main.state_hash() == Journal.state_hash(_main.clock.tick, _main.world, _main.aether, _main.animals_roster()),
 			"main.state_hash usa estado e tick atuais", "tick=%d" % _main.clock.tick)
 	var path: String = _temp_dir.path_join("main.jsonl")
 	var journal: Journal = _main.tick_journal

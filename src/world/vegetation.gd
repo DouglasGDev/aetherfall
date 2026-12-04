@@ -46,6 +46,21 @@ const SP_NOMES: PackedStringArray = [
 	"flor_vermelha", "flor_amarela", "flor_roxa", "taipa", "cogumelo", "nenufar",
 ]
 
+## O que um herbívoro mastiga: **toda folha vascular que nasce em coluna seca** — capim, samambaia, as
+## três flores e a taipa. A lista mora aqui e não no bicho porque a porta é desta classe: quem planta,
+## quem recusa e quem tem o censo por espécie é o campo, e um predado em `herbivore.gd` envelheceria no
+## segundo em que a pauta 18 acrescentasse folha. Cada exclusão tem o motivo da própria regra de plantio,
+## lido em `ORDEM_APTIDAO` acima e nos portadores da pauta 33: **junco** e **nenufar** são os dois
+## ripários (beira *ou* água vizinha, umidade 150 a 255, e o nenufar nasce **dentro** da lâmina), então o
+## bicho não tem onde parar em cima deles; **musso** é tapete sem folha; **cogumelo** é fungo, e o
+## predado do `e_comida` para ele é o mesmo que a casa cobra em toda checagem — um nome, não um palpite.
+const COMIDA: Array[int] = [V_CAPIM, V_SAMAMBAIA, V_FLOR_VERM, V_FLOR_AMAR, V_FLOR_ROXA, V_TAIPA]
+
+
+static func e_comida(kind: int) -> bool:
+	return kind in COMIDA
+
+
 ## A **ordem** em que `_aptidao` julga, e não a lista das espécies (§7 da pauta 33). Ela não pode ser o
 ## `range(V_CAPIM, SP_COUNT)` que o HEAD tinha, por um motivo aritmético e não estético: o conjunto de
 ## colunas que o capim aceita — não-copa, solo de terra, bioma 2/3, umidade 70 a 235 — é **superconjunto**
@@ -105,6 +120,14 @@ const DISTURBIOS_MAX: int = 1024
 ## `resync` assume: o FX reconstrói o campo em fatias, porque segurar uma lista estourada produziria um
 ## lote de plantas que nunca chega à tela.
 const SUJO_MAX: int = 4096
+
+## Teto de colunas marcadas por dente **no disco**. A cicatriz é um byte por coluna (16 KiB fixos, do
+## tamanho dos outros arrays do grid), mas o que vai para o JSON é a **lista** das colunas marcadas, e uma
+## lista sem teto é um save que cresce com o quanto o rebanho comeu. Cheia, a cicatriz nova não entra e
+## `pasto_cheio` conta — a coluna volta a nascer no load, e isso é perda conhecida e publicada, não o
+## silêncio do **#18** no spawn. `4 096` é a mesma ordem do `SUJO_MAX`: o teto de dentes de um campo com
+## 16 384 colunas não pode ser maior que a fila do desenhador que o mostra.
+const PASTO_MAX: int = 4096
 
 ## Colunas varridas no plantio do boot, e teto de plantas postas ali. O boot paga uma passada e o gate
 ## confere as duas grandezas (`varridas`, `postas`), porque "o mundo chega vivo" sem número é adjetivo.
@@ -400,6 +423,18 @@ var _due_len: int = 0
 var _sujo := PackedInt32Array()
 var _sujo_len: int = 0
 var _sujo_flag := PackedByteArray()
+## Cicatriz de dente: `1` na coluna onde um animal comeu. Não é regra de crescimento — a coluna volta a ser
+## apta no sorteio normal e `_pôr` sara a marca —, é a memória de **um fato que já aconteceu**, e ela existe
+## por um motivo que o `clear()` deste arquivo confessava: o campo **não** é salvo, o load replanta por
+## semente, e sem esta lista todo pasto comido renasce inteiro no instante em que o jogo abre o disco. A
+## planta que o bicho comeu voltaria viva enquanto a fome dele continua gasta — duas grandezas do mesmo
+## mundo discordando, que é o mandato 1 com rosto de save.
+var _pasto := PackedByteArray()
+var _pastos: int = 0
+## Dentes que não entraram na cicatriz porque a lista estourou `PASTO_MAX`. Contado e publicado em
+## `stats()` pela mesma razão que `_transbordos`: perder um distúrbio em silêncio é o **#18** do spawn,
+## e aqui a perda tem nome — a coluna volta a nascer no load, o que é pior que sumir.
+var _pasto_cheio: int = 0
 var _resync: bool = false
 
 var _rng := RandomNumberGenerator.new()
@@ -472,6 +507,7 @@ func setup(p_world: VoxelWorld) -> void:
 	_vig.resize(n)
 	_dry.resize(n)
 	_sujo_flag.resize(n)
+	_pasto.resize(n)
 	_due.resize(DISTURBIOS_MAX)
 	_sujo.resize(SUJO_MAX)
 	_recusas.resize(REC_COUNT * SP_COUNT)
@@ -493,6 +529,11 @@ func clear() -> void:
 	_vig.fill(0)
 	_dry.fill(0)
 	_sujo_flag.fill(0)
+	# A cicatriz de dente vai junto com o resto do campo: `load_state()` a re-importa **depois** do
+	# plantio do boot, e é por isso que a ordem do load existe (clear → plantar_boot → load_state) e não
+	# é troca de linha. `_pasto_cheio` fica: é conta da sessao, como `_transbordos`, nao estado do campo.
+	_pasto.fill(0)
+	_pastos = 0
 	_due_head = 0
 	_due_len = 0
 	_sujo_len = 0
@@ -1167,6 +1208,12 @@ func _pôr(i: int, sp: int, st: int, umid: int, idade: int) -> void:
 	_vig[i] = clampi(umid, VIGOR_MINIMO, 255)
 	_vivas += 1
 	_mut_last += 1
+	# A cicatriz sara onde a planta volta a existir. Sem isto, uma coluna que o sorteio replantou **depois**
+	# de ser comida entraria no próximo save marcada com planta viva, e o load seguinte mataria o que o
+	# jogador está vendo — a marca é memória de "já foi comida", não regra de "não nasce aqui".
+	if _pasto[i] != 0:
+		_pasto[i] = 0
+		_pastos = maxi(0, _pastos - 1)
 	_marcar_sujo(i)
 
 
@@ -1198,6 +1245,20 @@ func _marcar_sujo(i: int) -> void:
 	_sujo_len += 1
 
 
+## Marca a coluna como comida e **fica** marcada até a coluna voltar a ter planta (`_pôr` sara). Diferente
+## do `_marcar_sujo`, que é fila de trabalho do desenhador e se esvazia, isto é estado do mundo: é a lista
+## que `state_dict()` escreve no disco. Estourar o teto não descarta a colheita — a folha cai do mesmo
+## jeito —, só perde a memória dela, e por isso sai contado (`_pasto_cheio`) em vez de mudo.
+func _marcar_pasto(i: int) -> void:
+	if _pasto[i] != 0:
+		return
+	if _pastos >= PASTO_MAX:
+		_pasto_cheio += 1
+		return
+	_pasto[i] = 1
+	_pastos += 1
+
+
 func in_bounds(x: int, z: int) -> bool:
 	return x >= 0 and z >= 0 and x < _w and z < _h
 
@@ -1205,17 +1266,20 @@ func in_bounds(x: int, z: int) -> bool:
 # ------------------------------------------------------------------ a porta de quem come
 
 ## A **única** porta de entrada de um ser vivo no campo: a colheita. Devolve a espécie colhida, ou
-## `V_NADA` se a coluna não tem planta — o chamador precisa do "o quê" para baixar a fome certa, e a 31b
-## herbívora vai ler o valor em vez de varrer o grid atrás dele.
+## `V_NADA` se a coluna não tem planta — o chamador precisa do "o quê" para baixar a fome certa, e é
+## assim que o herbívoro come sem varrer o grid atrás da folha.
 ##
 ## O corpo é o caminho que já existe para a morte, e é por isso que a porta é barata: `_matar` decreta
 ## `_vivas`, carimba o motivo no contador e **chama `_marcar_sujo`**, então o desenhador vê a colheita no
-## frame seguinte sem caminho visual novo. Não há teto aqui — a colheita é uma escrita por chamada de fora
-## do sorteio, e quem limita a cadência é o tick de quem colhe, não o campo.
+## frame seguinte sem caminho visual novo. O campo não limita a cadência de quem colhe — uma escrita por
+## chamada, e quem decide o ritmo é o tick do animal. O que ele limita é a **memória** da colheita: a
+## cicatriz tem teto (`PASTO_MAX`), porque o que vai para o disco é a lista de colunas marcadas.
 ##
-## **Quem compra hoje: ninguém.** A boca da toca (§3.5 da pauta 27) remove `DIG_MATERIALS`, que contém o
-## GRASS bloco de solo e nenhuma planta, e a fauna herbívora é a perna 31b — o vendedor antes do comprador.
-## A checagem que a perna assina nasce **vazia com dono**, não verde por omissão.
+## **Quem compra hoje:** a fauna herbívora — `herbivore.gd:240` é o comprador da porta em `src/`, chamado
+## pela rotina de pastagem do herbívoro com `COLHER_SRC_FAUNA`. A boca da toca (§3.5 da pauta 27) remove
+## `DIG_MATERIALS`, que contém o GRASS bloco de solo e nenhuma planta, e a sonda do gate passa `COLHER_SRC_SONDA`.
+## Duas origens, e é por isso que `_colher` é um array por origem e não um contador: o censo precisa dizer
+## **quem** comeu, e a 27 pede justamente "o que o mundo perde por causa do bicho".
 func colher(x: int, z: int, quem: int) -> int:
 	if quem < 0 or quem >= COLHER_SRC_COUNT:
 		_colher_fora += 1
@@ -1227,6 +1291,10 @@ func colher(x: int, z: int, quem: int) -> int:
 	if sp == V_NADA:
 		return V_NADA
 	_matar(i, MORTE_PASTO)
+	# A marca vem depois do `_matar` de propósito: `_matar` chama `_marcar_sujo` e é ele que manda o
+	# desenhador apagar a folha no frame seguinte. `_marcar_pasto` é o que faz a morte **sobreviver** ao
+	# load, que é a metade do pasto que o disco não tinha.
+	_marcar_pasto(i)
 	_colher[quem] += 1
 	_colhidas += 1
 	return sp
@@ -1386,6 +1454,7 @@ func stats() -> Dictionary:
 		"mudancas_por_passo": MUDANCAS_POR_PASSO, "pior_mudancas": _pior_mudancas,
 		"estagios": ESTAGIOS, "due": _due_len, "due_max": DISTURBIOS_MAX,
 		"sujo": _sujo_len, "sujo_max": SUJO_MAX, "resync": _resync,
+		"pasto": _pastos, "pasto_max": PASTO_MAX, "pasto_cheio": _pasto_cheio,
 	}
 	# Uma varredura por `stats()`, não uma por espécie: as quatro chaves que o F3 já lia saem do mesmo
 	# vetor e as seis novas entram com o nome da tabela, não escritos à mão. Contar espécie por espécie
@@ -1425,3 +1494,75 @@ func recusa_lider(sp: int) -> Array:
 			valor = v
 			melhor = k
 	return [MOTIVOS[melhor] if melhor >= 0 else "", valor]
+
+
+# ------------------------------------------------------------------ a cicatriz no disco
+
+## O que o disco guarda do campo é **uma lista de colunas onde um dente já aconteceu** — não o estado das
+## plantas. A decisão da pauta 30 continua de pé: o `clear()` deste arquivo e o `plantar_boot()` do load
+## são o caminho honesto de reconstrução, e gravar 16 384 colunas de espécie/estágio/idade seria trocar
+## "não salvo" por "salvo caro". O que ela não resolvia era o **fato de ter sido comido**: o campo renascia
+## inteiro enquanto a fome do bicho continuava gasta, que é o mandato 1 com rosto de save. Esta chave é o
+## mínimo que fecha isso. Números planos (o disco é JSON, main.gd:1224-1226: objeto sem leitor volta null),
+## e ela **não** encosta em `GEN_VERSION` nem em `FORMAT_VERSION` — disco sem a chave carrega cicatriz
+## vazia, exatamente como carregava antes da perna.
+func state_dict() -> Dictionary:
+	var marcas: Array = []
+	for i: int in _pasto.size():
+		if _pasto[i] != 0:
+			marcas.append(i)
+	return {"version": 1, "pasto": marcas}
+
+
+## Verificador **antes** de qualquer escrita, no padrão de `Fauna.valid_state` (fauna.gd:231) e pela mesma
+## razão: um disco editado à mão não pode escrever índice fora do grid nem apagar a mesma planta duas vezes.
+## O limite alto é `_pasto.size() - 1`, e não um número copiado do config: campo ainda não montado tem
+## tamanho zero, e aí a faixa `0 … -1` é vazia por aritmética — nenhuma marca passa, sem cláusula extra.
+## Vazio é sempre válido, porque todo save escrito antes desta perna não tem a chave.
+func valid_state(d: Variant) -> bool:
+	if not d is Dictionary:
+		return false
+	if d.is_empty():
+		return true
+	if not _plain_int(d.get("version"), 1, 1):
+		return false
+	var marcas: Variant = d.get("pasto")
+	if not marcas is Array or marcas.size() > PASTO_MAX:
+		return false
+	var vistos := {}
+	for v: Variant in marcas:
+		if not _plain_int(v, 0, _pasto.size() - 1):
+			return false
+		if vistos.has(int(v)):
+			return false
+		vistos[int(v)] = true
+	return true
+
+
+## Repassa a cicatriz para o campo **depois** do plantio do boot (a ordem mora em main.gd no bloco do
+## load, e é ela que impede o `_pôr` do boot de sarar as marcas que o disco acabou de trazer). Cada coluna
+## marcada mata a planta que lá estiver: `_matar` já cuida de `_vivas`, do `_marcar_sujo` e do `_mut_last`,
+## então o desenhador vê a folha sumir no frame seguinte sem caminho visual novo.
+##
+## Consequência aceita e escrita, não escondida: a morte replayed conta de novo em `mortas_pastos`, porque
+## cada uma é uma instância real de planta removida pela regra do pasto. `_colhidas` e `_colher[fauna]`
+## **não** contam de novo — a refeição foi do animal da sessão anterior, e o que o disco traz é o estado,
+## não o apetite dele.
+func load_state(d: Dictionary) -> void:
+	if not valid_state(d):
+		push_warning("Vegetacao: cicatriz invalida, campo preservado")
+		return
+	for v: Variant in d.get("pasto", []):
+		var i: int = int(v)
+		_marcar_pasto(i)
+		if _sp[i] != V_NADA:
+			_matar(i, MORTE_PASTO)
+
+
+## Inteiro plano aceito **como float**, que é o que o JSON devolve para todo número (a mesma razão de
+## `Fauna._integer`, fauna.gd:294). `NaN` e infinito ficam fora: a faixa já os recusa, e um índice assim
+## viraria `int()` de coisa nenhuma.
+static func _plain_int(value: Variant, low: int, high: int) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) \
+		and float(value) >= float(low) and float(value) <= float(high) \
+		and float(value) == floorf(float(value))

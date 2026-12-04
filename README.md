@@ -7,8 +7,9 @@ de lobos hoje; NPCs, facções e eventos do design são `[TARGET]` (`docs/design
 
 Este repositório contém o **slice P0/P1**: um mundo procedural jogável em 3D,
 com mecânicas de quebra/colocação, combate, memória do mundo (campo de Éter) e
-lobos guiados por Behavior Tree + Utilidade + memória. O design completo do jogo
-está em [`docs/design/`](docs/design/).
+lobos guiados por Behavior Tree + Utilidade + memória, coelhos e cervos que pastam e fogem,
+caça com carcaça finita, carne consumível e cabeças de troféu colocáveis. As três espécies
+usam modelos 3D licenciados. O design completo está em [`docs/design/`](docs/design/).
 
 ## O mundo
 
@@ -194,7 +195,7 @@ mensagem manda recriar o mundo em vez de interpretar mal o relevo.
 | `Ctrl` | agachar / planar segurando no ar |
 | Botão esquerdo | minerar bloco / atacar criatura |
 | Botão do meio | rolamento (invencibilidade breve, custa vigor) |
-| Botão direito | colocar bloco da pilha selecionada (gasta 1) |
+| Botão direito | colocar bloco/cabeça selecionada ou consumir carne (gasta 1) |
 | `1`–`9`, `0` | pino da hotbar: as dez teclas apontam para slots do inventário |
 | `I` | inventário e receitas (por dentro: `WASD`/setas movem o cursor, `E` pega/solta, `Q` parte a pilha ao meio, `1`–`9`/`0` repinam a célula, `Tab` troca de receita, `Enter` crafta) |
 | `V` | câmera em 1ª / 3ª pessoa |
@@ -607,7 +608,7 @@ src/
                  oráculo local e o hospedeiro que sobe o llama-server no boot
   audio/         diretor de som: consumidor dos eventos do mundo, ganho por arquivo medido
   core/          relógio de simulação (20 Hz)
-  entities/      jogador, corpo voxel (colisão AABB-contra-voxel), lobo
+  entities/      jogador, corpo voxel (colisão AABB-contra-voxel), base animal, lobo e herbívoros
   input/         registro de ações (sai para rebinder com persistência no P2)
   items/         inventário (36 slots, pilha por bloco, hotbar de 10 pinos) e receitas
   persistence/   save atômico, diário de edições e TickJournal (hash/JSONL sob demanda)
@@ -710,6 +711,20 @@ oráculo de IA local que o próprio boot levanta quando os pacotes existem
 (llama-server + Qwen3.5-4B em localhost, narração no debug) e
 a suíte headless acima.
 
+A cadeia alimentar usa o campo vivo de vegetação: coelhos e cervos colhem capim e
+samambaia, fogem do jogador e dos lobos, e adultos famintos caçam e consomem carcaças
+com estoque finito. O controlador limita os herbívoros a cinco coelhos e três cervos,
+com nascimento em solo temperado, a pelo menos 32 m do jogador e fora da visada.
+O save preserva essa população, suas mentes, carcaças e fila de reposição; saves
+anteriores continuam sem herbívoros até começar um mundo novo.
+
+Abates do jogador dão uma cabeça da espécie e carne: 1 do coelho, 2 do lobo ou 3 do
+cervo. Predação não dá itens ao jogador. Inventário cheio informa o que não coube;
+a sobra não vira objeto no chão. Selecione carne na hotbar e use o botão direito
+para recuperar até 12 de vida e 20 de vigor, com intervalo de 0,5 s; com ambos
+cheios, nenhuma unidade é gasta. Cabeças são blocos com retratos voxel, colocáveis
+e recuperáveis pela mineração, não modelos de cabeça separados nem chaves de progressão.
+
 Ainda **alvo de design** (descrito em `docs/design/`, sem código aqui): NPCs de
 aldeia com objetivos próprios, facções e evolução de assentamentos, progressão
 não linear com bosses reimaginados, as estações de craft que faltam (forja,
@@ -729,8 +744,8 @@ está pronto — o slice é o P0/P1 do roadmap.
   (`.tools/w29_bakeoff_A.log`, `.tools/w29_bakeoff_C.log`, `triangles do boot ==
   referencia 219696/219696` nos dois).
 - Mundo fixo em 128×64×128 (8×8 chunks de 16×64×16), sem streaming de chunks.
-- Uma criatura (lobo) e um NPC conceitual: a memória existe, mas não há
-  aldeia nem facções.
+- Três espécies: lobo, coelho e cervo. Aves, urso, reprodução dos herbívoros,
+  fertilização, energia/social do lobo, aldeias e facções ainda não estão implementados.
 - Single-player. O código separa o passo local do passo de simulação para
   permitir o dedicado, mas não há rede implementada.
 
@@ -764,6 +779,10 @@ igual para humano e para agente.
 | `tests/fp_viewmodel_render_test.gd` | comparação de pixels do item com/sem a mão; exige renderização Vulkan |
 | `tests/tick_journal_test.gd` | contrato do hash mínimo e do arquivo JSONL |
 | `tests/simulation_rng_test.gd` | gerador próprio da sessão e de cada lobo; sorteios globais alheios não mudam mais a matilha |
+| `tests/fauna_world_test.gd` | pastagem, fuga, caça, carcaças, crédito de drops, estado e população limitada |
+| `tests/fauna_items_test.gd` | carne consumível, inventário, atlas e colocação/mineração das cabeças |
+| `src/world/fauna.gd` | população de coelhos/cervos, spawn, reposição e persistência |
+| `src/rendering/animal_visual.gd` | modelos licenciados de lobo/coelho/cervo e animação |
 | `tests/audio_test.gd` | censo dos 51 arquivos, ganhos derivados, cadência de passo/lavra e o contrato de que som não move o mundo |
 | `tests/audio_live_probe.tscn` | sonda em janela: mede o pico dos barramentos com o driver real de áudio (headless é `Dummy`) |
 | `tests/live_oracle_probe.tscn` | sonda do oráculo vivo: sessão real + servidor, narrativa chegando ao HUD |
@@ -795,8 +814,11 @@ igual para humano e para agente.
 ```sh
 # porta de compilação por arquivo alterado (roda em segundos)
 godot --headless --path . --check-only --script res://src/world/world_gen.gd
-# suíte completa: 48,0 s no clone limpo desta ponta (48,6 s no pin publicado 9b2c65a), sai com código 1 em qualquer falha
+# suíte completa; sai com código 1 em qualquer falha
 godot --headless --path . tests/smoke_test.tscn
+# contratos da cadeia alimentar e dos itens da fauna
+godot --headless --path . --script res://tests/fauna_world_test.gd
+godot --headless --path . --script res://tests/fauna_items_test.gd
 ```
 
 Ambos assumem o projeto já importado (`.godot/` existe) — num clone recém-feito,
@@ -817,8 +839,8 @@ medível no `--headless`:
   linear, então o corte é por região.
 - **Rebinder com persistência.** `src/input/input_actions.gd` grava as teclas no
   código; a estrutura de ações já é a que permite rebinding.
-- **Mais espécies.** A máquina de IA (`src/ai/`) é genérica — só existe lobo. Uma
-  segunda espécie é o teste real de que o `Mind` não é específico de um bicho.
+- **Ampliar a fauna.** Lobo, coelho e cervo compartilham `Mind` e a projeção do journal;
+  aves e urso continuam na pauta, sem implementação neste recorte.
 - **Co-op 1–4.** O passo de simulação já separado do passo local é o gancho.
 
 Dúvida de arquitetura antes de escrever código? Abra uma issue apontando o

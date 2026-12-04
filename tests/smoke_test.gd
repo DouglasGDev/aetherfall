@@ -98,6 +98,7 @@ var _swim_bed_y := 0.0
 var _swim_seen := false
 var _swim_min_y := 999.0
 var _swim_max_leg := 0.0
+var _swim_first_pose := Quaternion.IDENTITY
 var _swim_seek := false
 var _lake := Vector3i.ZERO
 ## Estado do FX da agua (dossie 23 §5.1): a coluna escolhida para a queda, o plano que
@@ -306,10 +307,12 @@ func _physics_process(_delta: float) -> void:
 		main.player.update_local(1.0 / 60.0)
 	if _swim_wolf != null and is_instance_valid(_swim_wolf) and _swim_wolf.alive:
 		if _swim_wolf.body.in_water:
+			var pose: Quaternion = _swim_wolf._visual.limb_pose()
+			if not _swim_seen:
+				_swim_first_pose = pose
 			_swim_seen = true
 			_swim_min_y = minf(_swim_min_y, _swim_wolf.body.feet_pos.y)
-			for leg in _swim_wolf._legs:
-				_swim_max_leg = maxf(_swim_max_leg, absf((leg as Node3D).rotation.x))
+			_swim_max_leg = maxf(_swim_max_leg, _swim_first_pose.angle_to(pose))
 		if _swim_wolf._swim_time > Wolf.SHORE_AFTER \
 				and _swim_wolf._dry_ground(_swim_wolf._move_target):
 			_swim_seek = true
@@ -3652,13 +3655,41 @@ func _check_save() -> void:
 	# edicao ali faria o "relevo identico apos carregar" comparar contra si mesmo.
 	var extra := Vector3i(20, w.surface_height(20, 20) + 4, 20)
 	w.set_block(extra, BlockDefs.Block.WOOD)
+	p.close_panel()
+	p.respawn_at(_spawn)
+	p.body.move_and_collide(0.0)
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	p._apply_energy(80.0 / Player.SPRINT_DRAIN, p._wish_direction())
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	p._wish_direction()
+	var meat_refused: int = p.inv.add(BlockDefs.Block.MEAT, 2)
+	for slot: int in Inventory.SLOTS:
+		if p.inv.slot_block(slot) == BlockDefs.Block.MEAT:
+			p.inv.pin(9, slot)
+			p.select_slot(9)
+			break
+	_check("save parte de vigor gasto correndo e carne selecionada",
+		p.body.on_ground and not p.body.in_water and is_equal_approx(p.energy, 20.0)
+		and meat_refused == 0 and p.selected_block() == BlockDefs.Block.MEAT,
+		"vigor=%.1f carne=%d recusada=%d" % [p.energy, p.inv.selected_count(), meat_refused])
 	var before := {
 		"edits": w.edits.size(), "tick": int(main.clock.tick), "hp": p.hp,
+		"energy": p.energy, "meat": p.inv.count_of(BlockDefs.Block.MEAT),
 		"feet": p.body.feet_pos, "pitch": p.pitch, "yaw": p.yaw,
 		"wolf_hp": wolf0.hp, "wolf_mem": wolf0.mind.episodic.size(),
 		"wolf_belief": wolf0.mind.belief(BELIEF), "wolf_trust": wolf0.mind.trust(Wolf.ACTOR_PLAYER),
 		"inv": _inv_signature(p), "items": p.inv.item_count(),
+		"fauna": JSON.parse_string(JSON.stringify(main.fauna.state_dict())),
 	}
+	var saved_animal: Herbivore = null
+	for animal: Herbivore in main.fauna.animals:
+		if animal.alive:
+			saved_animal = animal
+			break
+	_check("save parte de fauna viva real", saved_animal != null
+		and main.fauna.valid_state(before["fauna"]), str(main.fauna.diagnostics()))
 	var before_feet: Vector3 = before["feet"]
 	main.save_game()
 	# O caminho absoluto vai na testemunha porque o `user://` desta corrida e o do proprio
@@ -3671,6 +3702,11 @@ func _check_save() -> void:
 	var rd := SaveManager.read_slot(SLOT)
 	_check("leitura do slot", bool(rd["ok"]), "%.1f ms" % rd["ms"])
 	var data: Dictionary = rd["data"]
+	_check("save grava estado completo da fauna", data.get("fauna", {}) == before["fauna"],
+		str(data.get("fauna", {})))
+	_check("save grava o vigor junto do alimento", data["player"].has("energy")
+		and is_equal_approx(float(data["player"].get("energy", -1.0)), float(before["energy"])),
+		str(data["player"]))
 	_check("schema e gen_version gravados",
 		int(data["schema"]) == SaveManager.SCHEMA and int(data["gen_version"]) == WorldGen.GEN_VERSION,
 		"schema=%d  gen=%d" % [data["schema"], data["gen_version"]])
@@ -3692,6 +3728,11 @@ func _check_save() -> void:
 	_check("segunda escrita sobrescreve atomicamente", bool(SaveManager.read_slot(SLOT)["ok"]),
 		"%d bytes" % bytes)
 
+	p._try_place()
+	_check("comer depois do save debita carne e recupera vigor",
+		is_equal_approx(p.energy, float(before["energy"]) + BlockDefs.MEAT_ENERGY)
+		and p.inv.count_of(BlockDefs.Block.MEAT) == int(before["meat"]) - 1,
+		"vigor=%.1f carne=%d" % [p.energy, p.inv.count_of(BlockDefs.Block.MEAT)])
 	var after_extra := Vector3i(30, w.surface_height(30, 30) + 4, 30)
 	w.set_block(after_extra, BlockDefs.Block.SNOW)
 	p.take_damage(20.0, Vector3.ZERO)
@@ -3708,7 +3749,31 @@ func _check_save() -> void:
 		"edicoes=%d  hp lobo=%.1f" % [w.edits.size(), wolf0.hp])
 	_check("inventario foi mutado de proposito",
 		_inv_signature(p) != String(before["inv"]), "assinatura mudou")
+	if saved_animal != null:
+		saved_animal.take_damage(saved_animal.max_hp(), 99, saved_animal.center())
+		saved_animal.consume_carcass(2.0)
+		main.fauna.sim_step(0.05, 0.0)
+	_check("fauna mudou por morte e recolha depois do save", saved_animal != null
+		and not main.fauna.animals.has(saved_animal)
+		and JSON.parse_string(JSON.stringify(main.fauna.state_dict())) != before["fauna"],
+		str(main.fauna.diagnostics()))
 	main.load_game()
+	var expected_fauna: Dictionary = before["fauna"].duplicate(true)
+	for entry: Dictionary in expected_fauna["animals"]:
+		entry["intent"] = "rest" if entry["alive"] else "dead"
+		for belief: Dictionary in entry["mind"]["beliefs"].values():
+			belief["source"] = "loaded"
+	_check("fauna volta do disco sem perder mente corpo carcaca ou fila",
+		JSON.parse_string(JSON.stringify(main.fauna.state_dict())) == expected_fauna,
+		str(main.fauna.state_dict()))
+	var identities: Dictionary = {}
+	var identities_ok: bool = true
+	for animal: AnimalBase in main.animals_roster():
+		identities_ok = identities_ok and not identities.has(animal.identity) \
+			and animal.identity < main._next_identity and animal.mind.identity == animal.identity
+		identities[animal.identity] = true
+	_check("load conserva identidades unicas no roster misto", identities_ok,
+		"animais=%d proxima=%d" % [identities.size(), main._next_identity])
 	_check("diario de edicoes restaurado", w.edits.size() == int(before["edits"]),
 		"%d -> %d" % [w.edits.size(), before["edits"]])
 	_check("edicao pos-save desfeita",
@@ -3727,6 +3792,11 @@ func _check_save() -> void:
 	_check("camera restaurada", is_equal_approx(p.pitch, float(before["pitch"]))
 		and is_equal_approx(p.yaw, float(before["yaw"])), "pitch=%.2f" % p.pitch)
 	_check("vida do jogador restaurada", is_equal_approx(p.hp, float(before["hp"])), "hp=%.1f" % p.hp)
+	_check("load nao duplica vigor ao devolver a carne",
+		is_equal_approx(p.energy, float(before["energy"]))
+		and p.inv.count_of(BlockDefs.Block.MEAT) == int(before["meat"]),
+		"vigor=%.1f salvo=%.1f carne=%d salva=%d" % [p.energy, before["energy"],
+			p.inv.count_of(BlockDefs.Block.MEAT), before["meat"]])
 	_check("tick restaurado", int(main.clock.tick) == int(before["tick"]), "tick=%d" % main.clock.tick)
 	_check("memoria do lobo voltou",
 		wolf0.mind.episodic.size() == int(before["wolf_mem"])
@@ -3919,11 +3989,25 @@ func _check_censo_disk() -> void:
 	var velho: Dictionary = JSON.parse_string(
 			FileAccess.get_file_as_string(SaveManager.slot_path(SLOT)))
 	velho.erase("dens")
+	velho.erase("fauna")
+	# O vigor entra na mesma familia das duas chaves acima: disco anterior a esta perna
+	# nao gravava `energy` e o load tem de acordar o jogador COM folego, nao com o
+	# resido de uma refeicao que aquele save nunca contou. O numero impresso e o par
+	# (disco, carregado) -- sem ele a checagem diria so metade.
+	var vigor_disco: float = float((velho.get("player", {}) as Dictionary).get("energy", -1.0))
+	(velho["player"] as Dictionary).erase("energy")
 	for e: Dictionary in velho.get("wolves", []):
 		e.erase("den")
 	var res_v := SaveManager.write_slot(SLOT, velho)
 	main.load_game()
 	var d_velho: Dictionary = main.diagnostics()
+	_check("disco sem vigor acorda o jogador com o folego cheio",
+			is_equal_approx(main.player.energy, main.player.max_energy),
+			"disco=%.1f  carregado=%.1f  teto=%.1f" % [vigor_disco, main.player.energy,
+			main.player.max_energy])
+	_check("save antigo sem fauna nao inventa populacao nem reposicao",
+		main.fauna.animals.is_empty() and main.fauna.diagnostics()["pending"].is_empty()
+		and bool(main.fauna.state_dict()["started"]), str(main.fauna.diagnostics()))
 	var sem_toca := true
 	var ids_velho := ""
 	for w: Wolf in main.wolves:

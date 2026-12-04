@@ -27,13 +27,18 @@ static func build_texture() -> Texture2D:
 	_plank(img, BlockDefs.TILE_PLANK, rng)
 	_glass(img, BlockDefs.TILE_GLASS, rng)
 	_bench(img, BlockDefs.TILE_BENCH, rng)
-	# Os quatro tiles do rio vao por ultimo, e nao no meio da sequencia: cada pintor consome
+	# Os quatro tiles do rio seguem os materiais de craft: cada pintor consome
 	# o RNG na sua ordem, entao inserir antes dos existentes mudaria a textura de todos os
 	# blocos seguintes — o #68 pelo lado do aleatorio (dossie 26 §3.7, §2.5).
 	_river(img, BlockDefs.TILE_RIVER_BROOK, rng, Color(0.20, 0.42, 0.52), 8, 0.05, 0.015)
 	_river(img, BlockDefs.TILE_RIVER_CREEK, rng, Color(0.16, 0.40, 0.50), 6, 0.07, 0.030)
 	_river(img, BlockDefs.TILE_RIVER_RUN, rng, Color(0.12, 0.36, 0.47), 4, 0.09, 0.050)
 	_river(img, BlockDefs.TILE_RIVER_MAIN, rng, Color(0.09, 0.31, 0.44), 3, 0.11, 0.035)
+	# Fauna depois de TODOS os pintores antigos: inclusive o rio conserva seu RNG.
+	_meat(img, BlockDefs.TILE_MEAT, rng)
+	_wolf_head(img, BlockDefs.TILE_WOLF_HEAD, rng)
+	_rabbit_head(img, BlockDefs.TILE_RABBIT_HEAD, rng)
+	_deer_head(img, BlockDefs.TILE_DEER_HEAD, rng)
 
 	# O engine nao tem formato sRGB em runtime (4.7): a textura e amostrada como
 	# linear, entao os colores escritos acima (valores sRGB de tela) precisam virar
@@ -287,6 +292,113 @@ static func _river(img: Image, tile: int, rng: RandomNumberGenerator,
 					clampf(c.b + 0.26, 0.0, 1.0), 1.0)
 			_px(img, tile, x, y, c)
 	_seal_border(img, tile)
+
+
+## Silhuetas em pixels inteiros: focinho, orelhas e galhada precisam sobreviver
+## ao tile de 16 px. O ponto deixa o ruido de pelo/carne aparecer por baixo.
+static func _motif(img: Image, tile: int, rows: Array[String], palette: Dictionary) -> void:
+	for y in TILE:
+		for x in TILE:
+			var mark := rows[y][x]
+			if mark != ".":
+				_px(img, tile, x, y, palette[mark])
+
+
+static func _meat(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
+	_noise_fill(img, tile, Color(0.40, 0.12, 0.10), 0.025, rng)
+	_motif(img, tile, [
+		"................",
+		".....FFFFFF.....",
+		"...FFRRRRRRFF...",
+		"..FRRRRMMRRRRF..",
+		".FRRRMMRRRRRRRF.",
+		".FRRMRRRRRRRRRF.",
+		".FRMRRRRFFRRRRF.",
+		".FRRRRRFBBBFRRF.",
+		".FRRRRRFBBBFRRF.",
+		".FRRRRRRFFRRRRF.",
+		".FRRRRMRRRRRRRF.",
+		"..FRRMRRRRRRRF..",
+		"..FRMRRRRRRRRF..",
+		"...FFRRRRRRFF...",
+		".....FFFFFF.....",
+		"................",
+	], {"F": Color(0.91, 0.73, 0.59), "R": Color(0.65, 0.22, 0.20),
+		"M": Color(0.83, 0.42, 0.37), "B": Color(0.98, 0.91, 0.75)})
+
+
+static func _wolf_head(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
+	_noise_fill(img, tile, BlockDefs.swatch(BlockDefs.Block.WOLF_HEAD), 0.035, rng)
+	_motif(img, tile, [
+		"................",
+		"..DD........DD..",
+		"..DPD......DPD..",
+		"..DPPD....DPPD..",
+		"..DLLLDDDDLLLD..",
+		".DLLLLLLLLLLLLD.",
+		".DLLDDLLLLDDLLD.",
+		".DLLKALLLLAKLLD.",
+		".DLLLMMMMMMLLLD.",
+		"..DLLMMNNMMLLD..",
+		"..DLLMMNNMMLLD..",
+		"...DLMMDDMMLD...",
+		"...DLLMTTMLLD...",
+		"....DLLMMLLD....",
+		".....DDDDDD.....",
+		"................",
+	], {"D": Color(0.23, 0.25, 0.29), "P": Color(0.60, 0.43, 0.43),
+		"L": Color(0.60, 0.63, 0.67), "M": Color(0.80, 0.79, 0.73),
+		"K": Color(0.06, 0.07, 0.09), "A": Color(0.94, 0.68, 0.22),
+		"N": Color(0.10, 0.11, 0.13), "T": Color(0.96, 0.93, 0.84)})
+
+
+static func _rabbit_head(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
+	_noise_fill(img, tile, BlockDefs.swatch(BlockDefs.Block.RABBIT_HEAD), 0.025, rng)
+	_motif(img, tile, [
+		"...DDD....DDD...",
+		"...DPD....DPD...",
+		"...DPD....DPD...",
+		"...DPD....DPD...",
+		"..DLLLD..DLLLD..",
+		"..DLLLDDDDLLLD..",
+		".DLLLLLLLLLLLLD.",
+		".DLLKLLLLLLKLLD.",
+		".DLLKLLLLLLKLLD.",
+		".DLLLMMMMMMLLLD.",
+		"..DLLMMPPMMLLD..",
+		"..DDMMMPPMMMDD..",
+		".DDDDMMDDMMDDDD.",
+		"...DLLMTTMLLD...",
+		"....DLLMMLLD....",
+		".....DDDDDD.....",
+	], {"D": Color(0.53, 0.48, 0.43), "P": Color(0.88, 0.52, 0.55),
+		"L": Color(0.87, 0.85, 0.80), "M": Color(0.97, 0.94, 0.88),
+		"K": Color(0.16, 0.10, 0.12), "T": Color(1.0, 0.99, 0.94)})
+
+
+static func _deer_head(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
+	_noise_fill(img, tile, BlockDefs.swatch(BlockDefs.Block.DEER_HEAD), 0.035, rng)
+	_motif(img, tile, [
+		"..H..H....H..H..",
+		"..HH.H....H.HH..",
+		"...HHH....HHH...",
+		".....H....H.....",
+		".DDD.H....H.DDD.",
+		".DPPDDDDDDDDPPD.",
+		"..DLLLLLLLLLLD..",
+		".DLLKLLLLLLKLLD.",
+		"..DLKLLLLLLKLD..",
+		"...DLLLLLLLLD...",
+		"...DLLMMLLLLD...",
+		"....DLMMMMLD....",
+		"....DMMNNMMD....",
+		"....DMMNNMMD....",
+		".....DMMMMD.....",
+		"......DDDD......",
+	], {"H": Color(0.89, 0.78, 0.53), "D": Color(0.28, 0.16, 0.09),
+		"P": Color(0.71, 0.48, 0.34), "L": Color(0.63, 0.42, 0.23),
+		"K": Color(0.09, 0.07, 0.05), "M": Color(0.88, 0.75, 0.55),
+		"N": Color(0.16, 0.12, 0.09)})
 
 
 ## O anel externo recebe a cor do anel de dentro, replicada. O `generate_mipmaps(false)` de

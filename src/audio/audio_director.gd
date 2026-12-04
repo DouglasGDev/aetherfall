@@ -75,6 +75,11 @@ const STEP_FAMILY := {
 	BlockDefs.Block.PLANK: "step_wood",
 	BlockDefs.Block.GLASS: "step_stone",
 	BlockDefs.Block.BENCH: "step_wood",
+	# Carne nao vira piso, mas o contrato de cobertura inclui todo item do enum.
+	BlockDefs.Block.MEAT: "step_dirt",
+	BlockDefs.Block.WOLF_HEAD: "step_grass",
+	BlockDefs.Block.RABBIT_HEAD: "step_grass",
+	BlockDefs.Block.DEER_HEAD: "step_grass",
 }
 
 ## Bloco -> classe de material. Dai saem `dig_<classe>` e `break_<classe>`: o que
@@ -91,6 +96,10 @@ const MATERIAL_FAMILY := {
 	BlockDefs.Block.PLANK: "wood",
 	BlockDefs.Block.BENCH: "wood",
 	BlockDefs.Block.GLASS: "glass",
+	BlockDefs.Block.MEAT: "soft",
+	BlockDefs.Block.WOLF_HEAD: "soft",
+	BlockDefs.Block.RABBIT_HEAD: "soft",
+	BlockDefs.Block.DEER_HEAD: "soft",
 }
 
 ## Regra da cama ambiental -> familia do bed.
