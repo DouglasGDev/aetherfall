@@ -1,0 +1,191 @@
+﻿STAMP head=3f76745adad0b823758f9fa3b0de61b6ffd6f3af
+STAMP branch=fix/flora-aquatica-sem-colisao-38
+STAMP src_tree=c0499ee7c78415174721818da9995cc4693b8507
+STAMP tests_tree=9a3d4d8407a24931f35bd75e3c9424dc405dbf55
+STAMP porcelain_src_tests=5
+STAMP probe_md5=9e4e44545a3727cf639e2650a06f9a3e
+STAMP cena_md5=8e639c883d5aa4d4356c448134b9c041
+STAMP dll=8a45ca3a6f50561ad87f229c335e4458
+STAMP gguf=2740937888
+STAMP portador=C:\Aetherfall\tools\carga_por_janela.ps1  portador_md5=f3752713bc3c0d1ff4c2e58ac546619a
+STAMP wrapper=C:\Aetherfall\.tools\med_run.ps1  timeout_s=200  driver=_bh_serie.ps1
+STAMP concorrente_vivo_na_janela= [pid=46124 cpu_s=0 rss_mb=0.2 inicio=01:39:34] [pid=44092 cpu_s=4613.2 rss_mb=1.5 inicio=01:39:34]
+STAMP relogio=MED_RUN imprime hora LOCAL; o amostrador imprime UTC; esta folha imprime as duas (#58)
+STAMP arm=A_llm  amostras_com_pid=23  amostras_cegas=0  amostras_totais=23
+STAMP valor=ATRIBUICAO com concorrente nomeado; nao veredito de teto (#60/#31)
+MED_RUN inicio=08:19:59 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=200
+MED_RUN args=--path . .tools/boot_hitch.tscn -- --seconds=40
+MED_RUN pid=36528
+MED_RUN fim=08:20:53 decorrido_s=53.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+== boot_hitch segundos=40 llm=true user_args=["--seconds=40"] ==
+relogio local=2026-12-04T08:20:03  utc=2026-12-04T12:20:03  (#58: o amostrador grava UTC, esta folha grava os dois)
+engine pela linha 1 do stdout (banner)  display=Windows  gpu=AMD Radeon RX 9060 XT  hz_fisica=60
+disco  runtime=3928064 B  modelo=2740937888 B  extensao=184320 B
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+BOOT_BLOQUEIO  main_ready_ms=8413  gen_ms=1434.3  mesh_ms=5954.1  resto_ms=1025  llm=true
+user:// intocado: a sonda nao salva nem carrega slot nenhum (o #310 fica fora do escopo)
+PRIMEIRO_FRAME  periodo_ms=8636.25  ms_do_boot=8639
+LLM_QUADRO #0  t=8640 ms  periodo_ms=8636.25  ocioso  passo -1->0  load_ms=-1  
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+af_mind_runtime  carregando  runtime 5 modulos  gguf C:/Aetherfall/models/qwen3.5-4b-q4_k_m.gguf
+LLM_QUADRO #1  t=8773 ms  periodo_ms=134.35  carregando  passo 0->0  load_ms=-1  runtime 5 modulos  gguf C:/Aetherfall/models/qwen3.5-4b-q4_k_m.gguf
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+af_mind_runtime  carregando  pack base aberto (estado 2)
+LLM_QUADRO #118  t=9758 ms  periodo_ms=125.55  carregando  passo 0->1  load_ms=-1  pack base aberto (estado 2)
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+af_mind_runtime  carregando  gguf carregado (estado 3)  load 82 ms
+LLM_QUADRO #230  t=19224 ms  periodo_ms=8595.83  carregando  passo 1->2  load_ms=82  gguf carregado (estado 3)  load 82 ms
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+af_mind_runtime  pronto  estado de fila 4  ctx 4096  load 82 ms
+LLM_QUADRO #324  t=21104 ms  periodo_ms=1097.86  pronto  passo 2->3  load_ms=82  estado de fila 4  ctx 4096  load 82 ms
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+TRAVADA #%d  t=%d ms  periodo_ms=%.2f  origem=%s  llm=%d  mesh=%.2f  veg=%.2f  compila=%d  tick=%d  pend=%d  build=%d  draw=%d  vram=%d MB  estado=%s
+CONFIG boot_hitch  amostras=3054  hz_efetivo=63.1  llm=true
+PERIODO_MS p50=6.45 p90=21.30 p99=45.97 max=8636.25 (quadro #0) media=15.85
+TRAVADAS >=33,3ms=%d (%.2f%%)  >=2xp50=%d  ms_congelados_acima_da_janela=%d  frames_com_mais_de_uma_origem=%d
+ORIGEM llm+compila+tick   travadas=  1  ms_somados=  134.4
+ORIGEM llm+flora+tick     travadas=  1  ms_somados= 8595.8
+ORIGEM llm+malha+tick     travadas=  1  ms_somados= 1097.9
+ORIGEM llm+tick           travadas=  1  ms_somados=  125.5
+ORIGEM malha              travadas=  5  ms_somados=  205.3
+ORIGEM malha+compila+flora+tick travadas=  1  ms_somados= 8636.3
+ORIGEM malha+tick         travadas= 20  ms_somados=  839.3
+ORIGEM sem_origem         travadas= 24  ms_somados=  914.8
+ORIGEM tick               travadas= 58  ms_somados= 2572.0
+VAO  main_ready=%.0f ms  primeiro_frame=%.2f ms  vao_total=%.0f ms  (nenhum frame nasce aqui: e bloqueio dentro de add_child)
+LLM  frames_de_chamada=4  requests=4  estado=pronto  af_load_ms=82  ctx=4096  vram=211 MB
+MUNDO  pend_final=0  built_soma=121  dropped_ticks=0  worst_step_ms=16.90
+PIORES_QUADROS idx t_ms periodo process physics resto llm mesh veg compila tick pend draw
+  #    0   8640  8636.25     0.00     0.00  8636.25   0     0.00     6.28  10   2    0      0  malha+compila+flora+tick
+  #  230  19224  8595.83    96.30    15.53  8484.00   1     0.00     2.46   0   2    0    264  llm+flora+tick
+  #  324  21104  1097.86    37.02    16.78  1044.06   1     9.28     0.19   0   2    1    265  llm+malha+tick
+  #    1   8773   134.35   113.87    90.15   -69.67   1     0.00     0.28  52   3    0    271  llm+compila+tick
+  #  118   9758   125.55     4.41     5.25   115.89   1     0.00     0.17   0   2    0    269  llm+tick
+  # 1324  33240    63.76    38.89    15.29     9.58   0     9.12     0.08   0   1    1    271  malha+tick
+  #  964  28646    59.44    37.92    14.84     6.68   0     0.00     0.16   0   1    0    282  tick
+  #  355  21446    59.03  1081.40    13.21 -1035.58   0     0.00     0.24   0   1    0    262  tick
+  #  714  25644    57.37    35.88    14.30     7.18   0     0.00     0.11   0   1    0    282  tick
+  #  814  26542    55.29    37.47    18.33    -0.51   0     0.00     0.14   0   1    0    279  tick
+  # 3026  48252    55.20    38.53    17.97    -1.31   0     0.00     0.04   0   0    0    272  sem_origem
+  # 1040  29522    53.13    37.75    19.73    -4.34   0     0.00     0.12   0   1    0    278  tick
+FORA: a sonda nao separa o custo do composer do Windows nem de outro app; roda em janela 1280x720 com o vsync do motor; nao mede alocacoes; `p50` aqui inclue o boot, entao o >=2xp50 da v2 nao e comparavel com o desta folha; o par com o amostrador de CPU e obrigatorio para dizer PC x codigo.
+VEREDITO %s  travadas=%d  maior_quadro=%.2f ms no quadro #%d  llm=%s  (a resposta PC x codigo e o par com tools/carga_por_janela.ps1, nao esta linha)
+BOOT_HITCH fim codigo=0
+

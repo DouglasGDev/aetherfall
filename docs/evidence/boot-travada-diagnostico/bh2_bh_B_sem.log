@@ -1,0 +1,68 @@
+﻿STAMP head=844828927bad2ed5425d5a3752e2cb1926a81539
+STAMP branch=fix/flora-aquatica-sem-colisao-38
+STAMP src_tree=211af26c94dfccc4ad1dd158bf9302b1063ae2b2
+STAMP tests_tree=87d760da6a838ad5d16ed883984a2d73b1c785e7
+STAMP porcelain_src_tests=6
+STAMP probe_md5=015f65834f8d38c05b5aef67690217ed
+STAMP cena_md5=8e639c883d5aa4d4356c448134b9c041
+STAMP dll=8a45ca3a6f50561ad87f229c335e4458
+STAMP gguf=2740937888
+STAMP portador=C:\Aetherfall\tools\carga_por_janela.ps1  portador_md5=f3752713bc3c0d1ff4c2e58ac546619a
+STAMP wrapper=C:\Aetherfall\.tools\med_run.ps1  timeout_s=160  driver=_bh_serie.ps1
+STAMP concorrente_vivo_na_janela= [nenhum]
+STAMP relogio=MED_RUN imprime hora LOCAL; o amostrador imprime UTC; esta folha imprime as duas (#58)
+STAMP arm=B_sem  amostras_com_pid=23  amostras_cegas=0  amostras_totais=23
+STAMP valor=ATRIBUICAO com concorrente nomeado; nao veredito de teto (#60/#31)
+MED_RUN inicio=08:52:09 exe=C:\Aetherfall\.tools\Godot_v4.7.2-stable_win64_console.exe timeout_s=160
+MED_RUN args=--path . .tools/boot_hitch.tscn -- --seconds=40 --llm=off
+MED_RUN pid=37652
+MED_RUN fim=08:52:59 decorrido_s=49.6 exit=0 timeout_morto=False
+----- STDOUT -----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9060 XT
+
+== boot_hitch segundos=40 llm=false user_args=["--seconds=40", "--llm=off"] ==
+relogio local=2026-12-04T08:52:11  utc=2026-12-04T12:52:11  (#58: o amostrador grava UTC, esta folha grava os dois)
+engine pela linha 1 do stdout (banner)  display=Windows  gpu=AMD Radeon RX 9060 XT  hz_fisica=60
+disco  runtime=3928064 B  modelo=2740937888 B  extensao=184320 B
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+BOOT_BLOQUEIO  main_ready_ms=6874  gen_ms=1234.9  mesh_ms=4965.1  resto_ms=674  host_existe=true  llm_ligado=false
+user:// intocado: a sonda nao salva nem carrega slot nenhum (o #310 fica fora do escopo)
+PRIMEIRO_FRAME  periodo_ms=7022.98  ms_do_boot=7025
+LLM_QUADRO #0  t=7025 ms  periodo_ms=7022.98  ocioso  passo -1->0  load_ms=-1  
+TRAVADA #0  t=7025 ms  periodo_ms=7022.98  origem=malha+compila+flora+tick  llm=0  mesh=0.00  veg=5.75  compila=10  tick=2  pend=0  build=64  draw=0  vram=0 MB  estado=ocioso
+TRAVADA #1  t=7077 ms  periodo_ms=52.27  origem=compila+tick  llm=0  mesh=0.00  veg=0.20  compila=52  tick=3  pend=0  build=0  draw=271  vram=211 MB  estado=ocioso
+TRAVADA #3214  t=29646 ms  periodo_ms=34.06  origem=malha+tick  llm=0  mesh=19.15  veg=0.07  compila=0  tick=1  pend=2  build=0  draw=269  vram=211 MB  estado=ocioso
+CONFIG boot_hitch  amostras=5759  hz_efetivo=122.9  llm=false
+PERIODO_MS p50=6.15 p90=11.20 p99=19.63 max=7022.98 (quadro #0) media=8.14
+TRAVADAS >=33,3ms=3 (0.05%)  >=2xp50=380  ms_congelados_acima_da_janela=7009  frames_com_mais_de_uma_origem=211
+ORIGEM compila+tick       travadas=  1  ms_somados=   52.3
+ORIGEM malha+compila+flora+tick travadas=  1  ms_somados= 7023.0
+ORIGEM malha+tick         travadas=  1  ms_somados=   34.1
+VAO  main_ready=6874 ms  primeiro_frame=7022.98 ms  vao_total=13897 ms  (nenhum frame nasce aqui: e bloqueio dentro de add_child)
+LLM  frames_de_chamada=0  requests=0  estado=ocioso  af_load_ms=-1  ctx=4096  vram=211 MB
+MUNDO  pend_final=0  built_soma=159  dropped_ticks=0  worst_step_ms=15.07
+PIORES_QUADROS idx t_ms periodo process physics resto llm mesh veg compila tick pend draw
+  #    0   7025  7022.98     0.00     0.00  7022.98   0     0.00     5.75  10   2    0      0  malha+compila+flora+tick
+  #    1   7077    52.27    36.64    51.15   -35.52   0     0.00     0.20  52   3    0    271  compila+tick
+  # 3214  29646    34.06    19.89    11.71     2.46   0    19.15     0.07   0   1    2    269  malha+tick
+  # 1959  20387    32.53    10.70    14.83     7.01   0    21.46     0.07   0   1    1    263  malha+tick
+  # 1647  17939    28.20    20.14    16.41    -8.36   0    16.84     0.05   0   1    1    279  malha+tick
+  # 1681  18238    26.97    18.77    13.44    -5.24   0    15.43     0.05   0   1    2    278  malha+tick
+  # 4535  38638    26.27    13.65    12.70    -0.08   0     9.39     0.05   0   1    2    277  malha+tick
+  # 3231  29863    25.21    19.89    11.71    -6.40   0    20.82     0.03   0   0    1    269  malha
+  # 2067  21294    25.10    23.61    12.24   -10.74   0    22.67     0.01   0   0    1    265  malha
+  # 3069  28532    24.46    15.60    12.39    -3.53   0    18.95     0.06   0   1    1    270  malha+tick
+  #  711  11815    24.05    18.15    11.79    -5.89   0    19.20     0.02   0   0    1    275  malha
+  #  541  10630    23.58    18.37    10.38    -5.17   0    17.09     0.08   0   1    1    260  malha+tick
+FORA: a sonda nao separa o custo do composer do Windows nem de outro app; roda em janela 1280x720 com o vsync do motor; nao mede alocacoes; `p50` aqui inclue o boot, entao o >=2xp50 da v2 nao e comparavel com o desta folha; o par com o amostrador de CPU e obrigatorio para dizer PC x codigo.
+VEREDITO ok  travadas=3  maior_quadro=7022.98 ms no quadro #0  llm=false  (a resposta PC x codigo e o par com tools/carga_por_janela.ps1, nao esta linha)
+BOOT_HITCH fim codigo=0
+

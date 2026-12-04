@@ -1,0 +1,11 @@
+﻿[08:19:59 local | 12:19:59 utc] SERIE boot_hitch comecou (bracos: A llm ligada, B llm desligada, A2 repeticao do A)
+[08:19:59 local | 12:19:59 utc] PASSO A_llm inicio  args=--path . .tools/boot_hitch.tscn -- --seconds=40  timeout=200s  amostras=200
+[08:20:55 local | 12:20:55 utc] RODAPE A_llm: VEREDITO %s  travadas=%d  maior_quadro=%.2f ms no quadro #%d  llm=%s  (a resposta PC x codigo e o par com tools/carga_por_janela.ps1, nao esta linha)  ||  BOOT_HITCH fim codigo=0
+[08:20:55 local | 12:20:55 utc] ERROS A_llm: script/shader no stderr = 0  stderr_bytes = 215059
+[08:20:55 local | 12:20:55 utc] PASSO B_sem inicio  args=--path . .tools/boot_hitch.tscn -- --seconds=40 --llm=off  timeout=160s  amostras=160
+[08:21:49 local | 12:21:49 utc] RODAPE B_sem: VEREDITO %s  travadas=%d  maior_quadro=%.2f ms no quadro #%d  llm=%s  (a resposta PC x codigo e o par com tools/carga_por_janela.ps1, nao esta linha)  ||  BOOT_HITCH fim codigo=0
+[08:21:49 local | 12:21:49 utc] ERROS B_sem: script/shader no stderr = 0  stderr_bytes = 38905
+[08:21:49 local | 12:21:49 utc] PASSO A2_llm inicio  args=--path . .tools/boot_hitch.tscn -- --seconds=40  timeout=200s  amostras=200
+[08:22:43 local | 12:22:43 utc] RODAPE A2_llm: VEREDITO %s  travadas=%d  maior_quadro=%.2f ms no quadro #%d  llm=%s  (a resposta PC x codigo e o par com tools/carga_por_janela.ps1, nao esta linha)  ||  BOOT_HITCH fim codigo=0
+[08:22:43 local | 12:22:43 utc] ERROS A2_llm: script/shader no stderr = 0  stderr_bytes = 207742
+[08:22:43 local | 12:22:43 utc] SERIE boot_hitch terminou  dir=C:\tmp\bh_boot
