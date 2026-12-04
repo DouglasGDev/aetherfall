@@ -1,0 +1,21 @@
+﻿MED_RUN=gate38_pouso_main
+inicio_local=2026-12-04 10:21:26
+head=ba7b8f6cd5574ef109b1b4f69087ce0d7972430f
+branch=main
+src_tree=379aa51e6ae49d0141f4aaf4ff5e51ee440b8457
+tests_tree=af03ef12004d2c767b446f03ab2bbdb81d62a7d2
+porcelain_src_tests=4
+porcelain_lista= M src/entities/player.gd |  M src/rendering/water_fx.gd |  M src/world/voxel_world.gd |  M tests/water_world_test.gd
+runner=tests\vegetation_world_test.gd
+runner_md5=a757d254afc8f9943a6463986b247456
+veg_md5=68f7e616ffb957e01a2503f08e5e32ca
+main_md5=d15eecb0ca5ed27aa8c74144b093434b
+imported_arquivos=242
+dll=8a45ca3a6f50561ad87f229c335e4458
+amostras_com_pid=15 amostras_cegas=0 amostras_totais=15
+script_error=0 shader_error=0
+veredito=48 checagens 0 falhas 41/41 testes concluidos 38.926 s
+comando=godot --headless --path . --script res://tests/vegetation_world_test.gd  wrapper=C:/Aetherfall/.tools/med_run.ps1  motor=C:/Aetherfall/.tools/_p38_pouso.ps1
+relogio=MED_RUN imprime hora LOCAL; o amostrador imprime UTC -- limite do #58
+exit_engine=0
+decorrido_s=40.5

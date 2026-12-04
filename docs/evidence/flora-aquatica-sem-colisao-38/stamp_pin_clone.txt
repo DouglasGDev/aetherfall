@@ -1,0 +1,21 @@
+﻿MED_RUN=gate38_pin_clone
+inicio_local=2026-12-04 10:29:46
+head=ba7b8f6cd5574ef109b1b4f69087ce0d7972430f
+branch=HEAD
+src_tree=379aa51e6ae49d0141f4aaf4ff5e51ee440b8457
+tests_tree=af03ef12004d2c767b446f03ab2bbdb81d62a7d2
+porcelain_src_tests=0
+porcelain_lista=
+runner=tests\vegetation_world_test.gd
+runner_md5=a757d254afc8f9943a6463986b247456
+veg_md5=68f7e616ffb957e01a2503f08e5e32ca
+main_md5=d15eecb0ca5ed27aa8c74144b093434b
+imported_arquivos=190
+dll=ausente (furo #38: bin/ esta no .gitignore)
+amostras_com_pid=0 amostras_cegas=18 amostras_totais=18
+script_error=0 shader_error=0
+veredito=48 checagens 0 falhas 41/41 testes concluidos 39.585 s
+comando=godot --headless --path . --script res://tests/vegetation_world_test.gd  wrapper=C:/Aetherfall/.tools/med_run.ps1  motor=C:/Aetherfall/.tools/_p38_pin.ps1
+relogio=MED_RUN imprime hora LOCAL; o amostrador imprime UTC -- limite do #58
+exit_engine=0
+decorrido_s=40.9

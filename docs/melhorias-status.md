@@ -2030,7 +2030,7 @@ Por dependência, não por preferência (cada item aberto tem um dossiê de leit
     comentário é texto, não byte de código, mas o contrato da casa é número: o gate foi **re-corrido depois**
     da emenda e devolve **`48 checagens 0 falhas 41/41 testes concluidos 39,130 s`** com `exit_engine=0`,
     `SCRIPT ERROR` **0** e `SHADER ERROR` **0** no carimbo `gate38_c39_green_pos` desta
-    [evidência](flora-aquatica-sem-colisao-38/stamp_green_pos.txt). Os dois verdes da pasta são o
+    [evidência](evidence/flora-aquatica-sem-colisao-38/stamp_green_pos.txt). Os dois verdes da pasta são o
     **#219** com sinais opostos e a régua é blob contra arquivo de trabalho: o `stamp_green.txt` carimba
     `head=44607cee…` — o **pai** — mas roda os bytes de `8448289`, porque `runner_md5 03da5297…` e
     `veg_md5 3dbaab8f…` são exatamente os blobs da ponta, então o **`39,235 s` dele é número da ponta**;
@@ -2056,7 +2056,7 @@ Por dependência, não por preferência (cada item aberto tem um dossiê de leit
     um carimbo que descreve o instrumento em vez do que correu — com o alvo trocado: lá era o *ref* contra os
     arquivos de trabalho, aqui é o *caminho do driver* contra o arquivo passado. ~~**Dono:** o driver da bateria
     — carimbar o md5 do arquivo que o `comando=` executa, por braço.~~ **O furo cai na bateria da 38**: o
-    driver dela ([`_p38_greenpos.ps1`](flora-aquatica-sem-colisao-38/_p38_greenpos.ps1), copiado para a
+    driver dela ([`_p38_greenpos.ps1`](evidence/flora-aquatica-sem-colisao-38/_p38_greenpos.ps1), copiado para a
     evidência porque `.tools/` é gitignored — **#243**) recebe o runner por parâmetro e carimba o md5
     **dele**, então os três braços da perna fecham `runner_md5=` **distintos** — `17a5d0f2…` no vermelho,
     `03da5297…` no verde que rodou os bytes da ponta sob um `head=` do pai, e `a757d254…` no verde da
@@ -13621,7 +13621,7 @@ da casa. Esta passada **não** editou `src/` depois do pin, e o conserto é uma 
 `src_tree` do pin re-medido depois. **Ela veio com a perna 38**, que re-escreve a linha **82** para o
 `connect` de verdade ([`vegetation.gd:591`](../src/world/vegetation.gd#L591), `setup()` em
 [`:566`](../src/world/vegetation.gd#L566)) e re-corre o gate depois disso — o número está no carimbo
-`gate38_c39_green_pos` da [evidência da 38](flora-aquatica-sem-colisao-38/stamp_green_pos.txt), e o
+`gate38_c39_green_pos` da [evidência da 38](evidence/flora-aquatica-sem-colisao-38/stamp_green_pos.txt), e o
 `8448289:src/main.gd:82` tinha entretanto caído em `(vegetation.gd:516)`, que é `var _colher_fora` — o
 mesmo rosto uma terceira vez. E **#274**, que a passada de régua abre e paga na mesma moeda: os dois
 instrumentos de ponteiro incluíam a folha-alvo **duas vezes** no corpus — faltava a cláusula de exclusão
@@ -14245,4 +14245,248 @@ descreve a árvore de hoje **por identidade de árvore**, não por re-corrida.
 
 O selo da pasta corta-se depois desta folha — `artifacts.sha256` gerado **fora** da pasta com
 `ls -1A`, conferido **de dentro** com `sha256sum -c`, o **#202** pago em vez de alegado.
+
+
+## O pouso da perna 38 na `main` (2026-12-04, merge **`ba7b8f6`**)
+
+**Autorização e natureza da perna.** Não houve `push` neste fechamento — a palavra do dono para publicar
+é a mesma que abriu a perna, *"deposi que arrrumar deltahes minimos, sobe pro git e push e merge pra
+main"*, e ela se cumpre ao fim desta passada; a prova dela é `git ls-remote --heads origin`, nunca o exit
+do `push`. A perna é de **defeito/qualidade sobre peça já pousada** — como a 19, a 29, a 30b e a 33 — e por
+isso **nenhuma posição de fila se move**. O pedido que a abriu é a palavra dele sobre a planta da água:
+*"planta aquatica, nem deixe com colisao, isso serve mais pra terrestre"*.
+
+**A identidade do merge, medida contra o pai certo.** `git merge --no-ff fix/flora-aquatica-sem-colisao-38`
+→ **`ba7b8f6cd5574ef109b1b4f69087ce0d7972430f`**, pais **`3f76745`** e **`a366306`**, **19 arquivos,
++936/−106**. A base da conta é o **primeiro pai**: medida contra `2a2dcd0` — que era a `main` quando a
+branch abriu — a mesma régua devolve **+1 021/−138**, porque entra nela o que a `main` escreveu enquanto a
+perna estava em voo (quatro commits de documento de outra mão). É o **#274** com rosto de `git diff`: um
+numstat só é verdadeiro da ponta que ele compara. Dos 19, **3** são código:
+
+```
+1	1	src/main.gd
+15	10	src/world/vegetation.gd
+188	20	tests/vegetation_world_test.gd
+```
+
+A cadeia tem **sete** commits: `44607ce` (o corpo macio sai do junco) → `6ccc2bf` (a checagem `planta da
+agua nao freia`) → `c5e1c40` (o censo 47 → 48) → `8448289` (a tabela `ALTURA_FISICA` com o motivo) →
+`41ab79a` (vermelho e verde arquivados) → `07a2896` (a emenda de prosa, com o verde re-corrido) →
+`a366306` (os ponteiros re-derivados e as folhas). As árvores do pouso são `git rev-parse ba7b8f6:src` =
+**`379aa51e6ae4…`** e `:tests` = **`af03ef12004d…`**, **iguais** às da ponta medida — `git diff --name-only
+a366306 ba7b8f6 -- src tests` devolve **vazio**, então o número pineado descreve a `main` de hoje por
+identidade de árvore.
+
+**O que a perna entrega, lido no que corre.** A tabela do estado deixa de dar corpo de colisão à planta
+aquática:
+
+```
+3f76745:553  const ALTURA_FISICA: Array[float] = [0.0, 0.0, 0.0, 1.10, 0.0, 0.0, 0.0, 0.0, 2.00, 0.0, 0.0]
+ba7b8f6:558  const ALTURA_FISICA: Array[float] = [0.0, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0, 0.0, 2.00, 0.0, 0.0]
+```
+
+O **3** da lista é o junco e o **8** é a taipa: a taipa — terrestre — continua freando o passo; o junco
+deixa de frear. A silhueta não mudou: a altura **desenhada** continua vindo de `ALTURA` do desenhador
+([vegetation_fx.gd:121](../src/rendering/vegetation_fx.gd#L121), `1.10` no índice do junco), porque o pedido
+foi tirar a colisão e não a planta — a cláusula está escrita no comentário da tabela
+([vegetation.gd:547-558](../src/world/vegetation.gd#L547)). A porta do corpo macio passou a ter o guarda
+`if alt <= 0.0: continue` ([vegetation.gd:1770](../src/world/vegetation.gd#L1770)), então a entrada com zero
+na tabela **não cria** corpo — não é "corpo com altura zero". O censo do runner sobe **47 → 48**
+([tests/vegetation_world_test.gd:305](../tests/vegetation_world_test.gd#L305), `const EXPECTED_CHECKS: int =
+48`) com o dente `planta da agua nao freia`, e a régua que o alimenta é o censo do próprio mundo: dos
+**390** colunas ripárias do boot, **208** freavam o passo antes e **0** freiam depois, com o controle
+positivo (a taipa) ainda mordendo e o mínimo de bloqueio do teste em **0,80 m**.
+
+**O dente, com vermelho, verde, re-verde e os dois mutantes.** Cada linha abaixo é literal do log
+arquivado em [`docs/evidence/flora-aquatica-sem-colisao-38/`](evidence/flora-aquatica-sem-colisao-38/readback.md):
+
+```
+RED    FALHA planta da agua nao freia tabela=false riparias=390 freios=208 sp_riparia=3 alt_riparia=1.10
+       travou_agua=true chegou_agua=true controle=true freio_taipa=true min_bloq=0.80
+       + FALHA todos os testes devolveram true 40/41
+       rodape: 48 checagens 2 falhas 40/41 testes concluidos 40.642 s
+GREEN  OK planta da agua nao freia tabela=true riparias=390 freios=0 sp_riparia=3 alt_riparia=0.00
+       travou_agua=false chegou_agua=true controle=true freio_taipa=true min_bloq=0.80
+       rodape: 48 checagens 0 falhas 41/41 testes concluidos 39.235 s
+GREEN_POS  idem, com os comentarios de prosa no ar
+       rodape: 48 checagens 0 falhas 41/41 testes concluidos 39.130 s
+M-A    FALHA planta alta colide … bloq=false min_bloq=0.00
+       FALHA planta da agua nao freia … controle=false freio_taipa=false min_bloq=inf
+       FALHA todos os testes devolveram true 39/41 → 48 checagens 3 falhas 39.340 s
+M-B    FALHA planta alta colide tabela=false achou=false colhida=-1
+       FALHA planta da agua nao freia … tabela=false min_bloq=inf
+       FALHA todos os testes devolveram true 39/41 → 48 checagens 3 falhas 39.460 s
+POUSO  OK planta alta colide … us_consulta=1.093 / OK planta da agua nao freia …
+       rodape: 48 checagens 0 falhas 41/41 testes concluidos 38.926 s  exit_engine=0
+PIN    OK planta alta colide … us_consulta=1.096 / OK planta da agua nao freia …
+       rodape: 48 checagens 0 falhas 41/41 testes concluidos 39.585 s  exit_engine=0
+```
+
+Os dois mutantes são a prova de que a checagem nova pode falhar pelo motivo certo: **M-A** tira o guarda
+`if alt <= 0.0` — o dente do junco volta a verde e **a colisão da taipa some junto** (`controle=false`),
+que é exatamente o que a cláusula do dono proíbe de perder; **M-B** zera a tabela inteira — o
+`tabela=false` nomeia a causa, em vez de deixar o mundo passar sem colisão nenhuma. Nenhum dos dois fica
+verde, e cada um derruba **três** checagens com o censo intacto em 48.
+
+**Os ponteiros que a perna quebrou, e o #221/#273 cerrados aqui.** Seis lugares citavam linha de arquivo
+que o crescimento do estado (+15/−10 com o comentário) moveu. Cada um foi re-derivado contra
+`git show HEAD:` e conferido **pelo conteúdo da linha-alvo**, não pelo número:
+
+| lugar do ponteiro | número velho | número re-derivado | o que a linha-alvo contém |
+| --- | --- | --- | --- |
+| [main.gd:82](../src/main.gd#L82) | 516 de `src/world/vegetation.gd` | connect [**:591**](../src/world/vegetation.gd#L591), setup [**:566**](../src/world/vegetation.gd#L566) | `p_world.block_changed.connect(_on_block)` / `func setup(p_world: VoxelWorld)` |
+| [vegetation.gd:16](../src/world/vegetation.gd#L16) | 223 de `src/world/water_sim.gd` | [**:193**](../src/world/water_sim.gd#L193) | `var _aer: PackedByteArray = PackedByteArray()` |
+| [vegetation.gd:446](../src/world/vegetation.gd#L446) | 1389-1392 de `src/world/voxel_world.gd` | **:1400-1402** daquele arquivo, lidos no blob (a face do **#223**: `voxel_world.gd` está sujo na mesa) | o ramo `water_ready` de `func water_surface_y` |
+| [vegetation.gd:554](../src/world/vegetation.gd#L554) | 108 de `src/rendering/vegetation_fx.gd` | [**:121**](../src/rendering/vegetation_fx.gd#L121) (e [:108](../src/rendering/vegetation_fx.gd#L108) passa a ser `TINTA`) | `const ALTURA: Array[float] = [0.0, 0.50, … 1.10, …]` |
+| [vegetation.gd:597](../src/world/vegetation.gd#L597) | 243 de `src/world/water_sim.gd` | [**:240**](../src/world/water_sim.gd#L240) | `func clear() -> void:` |
+| [vegetation_world_test.gd:1775](../tests/vegetation_world_test.gd#L1775) | 951-955 de `src/world/vegetation.gd` | [**:1476-1480**](../src/world/vegetation.gd#L1476-L1480) | `func _idade_do_boot(sp, tick_de_mundo)`, com `teto = mini(teto, tick_de_mundo)` |
+
+Isso cerra o **#221/#273**: [main.gd:82](../src/main.gd#L82) vinha publicando, desde o pouso da 33,
+`(vegetation.gd:389)` como o lugar do `connect` — linha que é um `##` em branco. A testemunha do par de
+md5 é conferida **depois** do commit do comentário: `a757d254…` (runner), `68f7e616…` (estado) e
+`d15eecb0…` (`main.gd`) dos dois STAMPs fecham byte a byte com os blobs de `ba7b8f6`. As páginas 33 e 34
+tiveram **11** linhas de ponteiro re-derivadas no mesmo commit (`:1219`→`:1633`, `:253-256`→`:289-292`,
+`:97`→`:112`, `:1152-1155`→`:1487-1490`, `:1141-1145`→`:1476-1480`, e as âncoras do `#L`).
+
+**As duas mesas, com o pino no clone limpo.** Item 6 do ciclo: número publicado é número medido nesta
+revisão, e o contrato é o clone.
+
+| mesa | `porcelain_src_tests` | `dll` | `imported_arquivos` | rodapé |
+| --- | --- | --- | --- | --- |
+| árvore mergida (`stamp_pouso.txt`) | **4** (os quatro da outra frente) | `8a45ca3a…` | **242** | `48 / 0 / 41/41 / 38,926 s` exit 0, decorrido 40,5 s |
+| clone limpo do merge (`stamp_pin_clone.txt`) | **0** | ausente (**#38**) | **190** | `48 / 0 / 41/41 / 39,585 s` exit 0, decorrido 40,9 s |
+
+As duas árvores de código são as mesmas (`:src` `379aa51e6ae4…`, `:tests` `af03ef12004d…`) e o par
+`SCRIPT ERROR` **0** / `SHADER ERROR` **0** vale nos dois lados. A cadeia de janelas na mesma revisão é
+**40,642 → 39,235 → 39,130 → 38,926 → 39,585 s**, e ela não é comparação: é a régua da casa dizendo que
+`worst` e rodapé **não se comparam entre janelas** (registro de 2026-11-25 (2)). Só o veredito se compara,
+e ele é **48/0** nas três pontas. O `stamp_green.txt` carimba a ponta `44607cee` com os bytes da ponta
+`03da5297` — o **#219** com os dois sinais lado a lado —, por isso o 39,235 s vale para a branch e o
+39,130 s para o commit.
+
+**Uma folha que quase quebrou um ponteiro certo — o #223 com mecanismo.** Entre as duas mesas, esta
+passada leu `src/world/voxel_world.gd` **no disco** e concluiu que `:1400-1402` estava errado; a correção
+escrita foi **revertida** com `git checkout -- src/world/vegetation.gd`. Os números que decidem: o blob de
+`ba7b8f6` tem **1 764** linhas e `func water_surface_y` na **1399**; o arquivo de trabalho tem **1 798** e
+a função na **1433** — **+34** da outra frente, que é suja (`M src/world/voxel_world.gd` está no
+`porcelain` dos dois STAMPs). O ponteiro publicado é **verdadeiro no HEAD, conferível e fora da data só
+para quem abre no disco** — a face do **#223** já documentada nesta folha. Regra que sai daqui: **nenhum
+ponteiro se re-deriva de arquivo sujo**; `git show <commit>:<arquivo>` antes de tocar em número de linha.
+
+**Furos novos, com dono.** **#317** — o amostrador de carga fica **cego no clone limpo**: os dois STAMPs da
+mesma revisão trazem `amostras_com_pid=15 amostras_cegas=0 amostras_totais=15` na primária contra
+`amostras_com_pid=0 amostras_cegas=18 amostras_totais=18` no clone, e **nenhuma** das 18 amostras do pin
+testemunha o `pid` do projeto. O mecanismo está lido em arquivo, não deduzido: o driver chama
+`tools/carga_por_janela.ps1` com `-pids`, mas a assinatura do instrumento é
+`param([int]$n = 120, [int]$step = 1, [string]$proj = "")` — **não existe `-pids`**, então o argumento é
+descartado e a join por `ExecutablePath` dentro do projeto só acha o processo quando ele é da árvore que o
+`-proj` aponta. Consequência: **nenhum `worst_sim_ms` de pin tem testemunha de janela**, que é o **#56**
+renascendo no clone em vez da primária. Dono: a casa, com instrumento.
+
+**#318** — uma sentinela de log citada entre colchetes num documento **não é conferível**, e esta folha
+quase publicou duas assim. O grep literal do `--import` devolve **0** e **0**:
+
+```
+grep -ac "\[ DONE \] reimport"             → 0
+grep -ac "\[ DONE \] loading_editor_layout" → 0
+```
+
+e o passo aconteceu: a linha **462** do log cru é `^[[92m[ DONE ]^[[39m ^[[1mreimport^[[22m` — duas
+sequências ANSI **entre** o `]` e o nome do passo, que o padrão literal com um espaço não casa. O
+log tem ainda BOM (`ef bb bf`) e **473** CR em **473** linhas (31 788 B), e os colchetes não são o único
+problema: o `reimport` casa também em `preload_reimporting_scene` (linha **280**), então a forma que confere
+é `grep -ac "DONE .\{0,20\}reimport"` = **3** — duas do passo (**462**, **466**) e uma do `preload` — com
+`loading_editor_layout` em **1** (**471**). É a mesma família do **#195** (comando transcrito que não
+reproduz o número ao lado) e do **#305** (BOM que cega o `^`), e a regra que instala: **toda sentinela
+citada em documento sai acompanhada do padrão grepável que a confere, ou escrita sem os colchetes.** Dono:
+a casa — a `check_doc_anchors.py` não lê sentinela de log, então o caso não aparece como vermelho.
+
+A escala foi medida, e o caso não é desta folha: o literal entre colchetes aparece em **25** lugares de **13**
+das **70** folhas rastreadas — **28** em **14** das **71** conferidas com esta, que tem **3** — e o status
+carrega **9** (oito em prosa: linhas 1387, 2002, 2008, 3072, 5863, 6272, 6426 e 13263, mais a linha crua
+**intencional** 14394, que é a própria firma do ANSI). Do lado das testemunhas, sobre **2 204** arquivos de
+log arquivados em `docs/evidence/`: **50** imprimem o passo `reimport` na forma tolerante e **nenhum** confere
+com o literal; **65** imprimem `loading_editor_layout` e só **2** casam com ele —
+`clone-limpo-23f2-pin/readback.log:25` e `rederivacao-23f2-merge2/readback.log:19`, os dois **prosa citando a
+sentinela**, não saída do engine. Dos **65**, **63** falham ao padrão. Os cinco comandos que definem o escopo
+e devolvem as quatro contagens estão em §6b da folha de evidência. Sai daí uma nota de ferramenta, porque a
+contagem quase esteve errada: **`grep -alc` não serve** — `-l` e `-c` conflitam e a dupla devolve **0**
+arquivos para um padrão que casa em **50**; as formas válidas são `-c` com `grep -vc ':0$'` ou `grep -ral`, e
+o **#195** morde a régua antes de morder o documento.
+
+**Três notas honestas, nada suavizado.** (1) `branch=HEAD` no STAMP do clone: o clone é checkoutado **por
+SHA**, então o ramo está desanexado por construção — o que se confere é o `head=ba7b8f6…`, não o nome.
+(2) `imported_arquivos` **190** no clone contra **242** na primária: é o **#314** com o número — o STAMP
+não tem chave de estado do cache de importação, e um clone recém-`--import`e não tem os `.import` derivados
+de `assets/` já aquecidos. (3) o `--import` frio do clone saiu com exit **`-1073741819`** (0xC0000005),
+`decorrido_s=23.2`, **0** `SCRIPT ERROR` e um stderr de **607** bytes / **9** linhas com os dois pares
+`GDExtension dynamic library not found` + as duas sentinelas de passo concluído **impressas** — na forma
+conferível, que é `grep -ac "DONE .\{0,20\}reimport"` = **3** (duas do passo, linhas **462** e **466**, e a
+**280** de `preload_reimporting_scene`) e `grep -ac "DONE .\{0,20\}loading_editor_layout"` = **1**
+(**471**), não a forma literal entre colchetes, que devolve **0** por ANSI entre `]` e o nome (o **#318**,
+acima) — é a firma do **#38** (a `.dll` de `native/` ausente, coberta pelo `bin/` do `.gitignore`), e por
+isso **não se publica "import ok"** daqui: publica-se o par (exit, sentinelas) e o gate rodado depois dele,
+que fechou exit **0**.
+
+**A cláusula do dono e as versões.** `git diff --name-only 3f76745 ba7b8f6 -- src/ai src/items native
+src/entities src/rendering src/world/water_sim.gd src/world/voxel_world.gd src/world/block_defs.gd
+src/world/world_gen.gd src/persistence` devolve **vazio** — a perna escreve dois arquivos de `src/` e um de
+`tests/`, nada mais. [`BlockDefs.COUNT`](../src/world/block_defs.gd#L42) continua **28** (o id 27 `FIBRA`
+já estava na base desta perna),
+[`Channel.COUNT`](../src/world/aether_field.gd#L9) **3**, [`FORMAT_VERSION`](../src/persistence/tick_journal.gd#L4)
+**1**, [`GEN_VERSION`](../src/world/world_gen.gd#L26) **7** e a projeção do `TickJournal` intocada. O gate
+imprime `edits=0->0 pending_meshes=0->0 triangles=219696->219696` nas duas mesas: nenhuma planta entra na
+projeção, então **uma corrida com a flora desta revisão reproduz os hashes publicados** — e se mover, o
+defeito é desta perna.
+
+**Fila e débito.** A serializada continua **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13** — qualidade
+sobre peça pousada não pega elo. O preço aceito, com a direção certa: **a 18, a 20 e a 27 re-romam o gate**
+nesta árvore, porque as três passam por [`src/world/vegetation.gd`](../src/world/vegetation.gd) ou por
+`src/main.gd`. Ficam escritos como débito, não como feito: os **#317** e **#318** acima; a re-derivação dos
+ponteiros que as páginas 33 e 34 ainda herdam de `9680fea` continua com o `drift`/`reanchor`/`confere` da 33
+por correr contra esta ponta; as duas pastas de evidência de outra mão
+([`docs/evidence/boot-travada-diagnostico/`](evidence/boot-travada-diagnostico/) e
+[`docs/evidence/musso-no-terra-37/`](evidence/musso-no-terra-37/)) — a primeira pousou **depois** deste
+merge, comitada pela própria mão que a escreveu (**50f0fae**, trinta arquivos e o selo dela de **29**
+entradas), a segunda segue não rastreada na mesa; nenhuma das duas foi tocada por esta perna, e quem as
+comita é quem as escreveu; e os quatro arquivos sujos da
+frente da água seguem sujos, o que é o **#223** permanente desta janela. A folha de números — as duas mesas,
+os sete commits, os seis ponteiros, os dois mutantes, as duas sentinelas do **#318** e a escala medida dele —
+está em [`docs/evidence/flora-aquatica-sem-colisao-38/`](evidence/flora-aquatica-sem-colisao-38/readback.md).
+O selo corta-se **depois** desta escrita e **fora** da pasta: a lista sai de `ls -1A`, com o próprio arquivo
+de selo excluído dela, e a conferência roda **de dentro**, com `sha256sum -c` na pasta. O corte deste fecho tem
+**42** linhas e devolve **42** vereditos de conferência, **0** falhas, exit **0**, **0** CR e **0** linha fora
+da forma de sessenta e quatro hex mais o nome — os **42** são a pasta inteira menos o selo, e é por isso que o
+nome dele não aparece na própria lista: um manifesto que sela a si mesmo é o **#202** com rosto de selo.
+
+**As três réguas, rodadas na árvore que já contém as duas folhas deste registro.** O corpus sai da regra:
+`git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro dá **50** folhas e
+`git ls-files -o --exclude-standard '*.md'` dá **1** — o readback da pasta, que a regra exclui, então nada é
+contado à mão. A mesma lista deu **2** numa janela desta passada, com a folha de outra mão ainda solta; o
+pouso dela (**50f0fae**, trinta arquivos todos sob a pasta cortada) devolveu **1**, e as duas faces são
+medidas. **Âncoras** com sete corridas arquivadas: a base `--ref ba7b8f6` (as folhas do merge, alvos do
+disco) fecha **50 · 6 012 · 249 · 6 717** com **271** casos objetivos, dos quais **3** `LINK QUEBRADO`; a
+árvore de trabalho com as duas folhas fecha **50 · 6 067 · 253 · 6 775** com **268**, e **0** `LINK QUEBRADO`.
+A aritmética fecha por classe (271 = 3 + 120 + 148; 268 = 0 + 120 + 148) e o `diff` das duas listas ordenadas
+devolve exatamente as três linhas retiradas — três ponteiros que **esta** prosa escreveu sem o prefixo
+`evidence/`, nas linhas 2033, 2059 e 13624 desta folha. Um quarto caso nasceu e morreu dentro da mesma
+passada: a tabela de seis ponteiros escrevia o número do desenhador como texto solto, o padrão de `arquivo:NNN`
+nu da régua **herda o último caminho visto na linha** e o caso saiu apontando para o estado — é o **#195** com
+rosto de ponteiro, e a folha o re-escreveu com caminho qualificado. Dos **268** restantes, **105** caem em
+`src/entities/wolf.gd`, **94** em `src/main.gd`, **58** em `src/world/voxel_world.gd`, **7** em
+`src/entities/player.gd` e **4** se dividem entre o runner da flora, o da suíte e `block_defs.gd`; os três
+arquivos de código que a 38 escreve têm **zero** caso, e os **58 + 7** do mesher e do corpo são o **#223**
+com número — os dois arquivos estão sujos na mesa pela outra frente, e é por isso que a linha do
+`water_surface_y` ficou como prosa conferida no blob, não como link. **Cites**: **5 617** conferidas ·
+**61** arquivos citados inexistentes em **34** alvos · **0** números fora do arquivo, exit 0; todos os alvos
+são da classe "peça que a página declara comprar ou aposentar" (`src/entities/bear.gd` da 28, a página 32 de
+outra branch, o probe de oráculo aposentado no Passo 4 da 22, os `[TARGET]` do doc 06, o censo multi-semente
+de P1 e os sete caminhos gitignored de `.tools/`), e nenhum nasceu desta perna. **Ids**, agregados porque a
+ferramenta não imprime totais: **50** folhas · **47** com ausência · **5 872** citados · **1 379** ausências ·
+**813** tokens distintos — e o **+1** de citados entre a corrida do primeiro fecho e a do fim é este próprio
+parágrafo, que ao escrever a palavra craseada da função do mesher passou a citar uma peça que **existe**, sem
+tocar ausências nem tokens. A face do **#195** que a 38 acrescenta é de instrumento: os tokens novos desta folha
+são SHAs, nomes de log e chaves de carimbo, que a régua lê como nome de arquivo de código porque a única forma
+de a casa marcar um identificador é estar entre crases. A re-derivação dos **268** envelhecidos pelo código da
+31 e da 34 continua débito da casa, com o trio `drift`/`reanchor`/`confere` por correr contra esta ponta.
 
