@@ -2633,7 +2633,15 @@ a 23 e a 33.
 pernas lançadas pelo dono neste dia fazem o merge **nesta ordem — 34 → 35 → 36** — com re-rome de gate na
 árvore resultante de cada pouso, porque as três escrevem `src/main.gd`. O write-set da 34 é lido em
 arquivo, não em intenção: `src/world/vegetation.gd`, `src/world/block_defs.gd`, `src/entities/player.gd`,
-`src/main.gd`, `src/ui/hud.gd` (só se o gate pedir) e `tests/vegetation_world_test.gd`. **Não** encosta
+`src/main.gd`, `src/ui/hud.gd` (só se o gate pedir) e `tests/vegetation_world_test.gd`. **Emenda de
+write-set, registrada antes de qualquer linha de código (mandato 4):** o §3.4 da pauta ordena **tile do
+atlas ≥ 27 ao fim da fila** — o pintor do id novo entra em `src/world/voxel_atlas.gd`, **depois** dos
+quatro do rio, porque o #68 diz que os 64 tiles têm ordem de RNG e inserir no meio re-deriva os tiles de
+todos os blocos depois — e exige **linha em `STEP_FAMILY` e em `MATERIAL_FAMILY` reusando família
+existente** — o id novo entra em `src/audio/audio_director.gd` (:66 e :82), porque a checagem de exaustão
+(`tests/audio_test.gd:126-135`) morde **todo bloco sólido sem classe de lavra e sem família de passo**.
+Nenhum dos dois arquivos estava nem no write-set nem na lista de proibição da pauta — a lacuna é da
+folha, corrigida aqui antes do código. **Não** encosta
 em `src/rendering/vegetation_fx.gd` (35), `src/world/water_surface.gd` (36), `src/entities/wolf.gd`,
 `src/ai/`, `native/`, `src/world/world_gen.gd` nem `src/world/voxel_world.gd` (sujo da outra frente, não
 é desta perna). A fila serializada continua **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 31 → 28 → 13** —
