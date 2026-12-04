@@ -119,6 +119,16 @@ const BOOT_PLANTAS: int = 2500
 ## é o único que se espalha dentro do próprio portador (a lâmina), então ele pode ser o mais rápido sem
 ## sair da beira.
 const ESPALHA_PCT: Array[int] = [0, 24, 16, 28, 10, 6, 6, 6, 8, 10, 12]
+## A forma da mancha (§3.2 da pauta 34): o anel 1 (cardinais a 1, Chebyshev 1) planta com `MANCHA_R1_PCT`
+## e o anel 2 (diagonais a 2, Chebyshev 2) com `MANCHA_R2_PCT` — densidade decrescente com a distância é
+## o que faz o olho ler mancha em vez de pontilhado uniforme. `CO_PLANTA_PCT` mistura espécie dentro da
+## mancha: campo real não é tapete monocultivo. Os três são julgados pelas checagens de forma e de
+## mistura do gate (`indice` ≥ 3.05 do palco, `fm` ≥ 0.20, `jr` ≤ 0.60 — palco 3.391/0.122/0.729, teto
+## do desenho medido no CO=100: 2.938/0.229/0.548) — mexer aqui é re-medir as duas. O CO=50 é o ponto
+## de operação porque é o CO mais alto medido que ainda passa a forma; no CO=100 a mancha dissolve.
+const MANCHA_R1_PCT: int = 70
+const MANCHA_R2_PCT: int = 40
+const CO_PLANTA_PCT: int = 50
 ## Passos de 20 Hz entre estágios, e vida total em passos, por espécie. A unidade é o **passo do
 ## mundo**, não a amostragem: quem converte é `_toca` (declaração acima), senão 200 passos viram ~17 s
 ## de relógio e ~340 passos de sorteio.
@@ -238,9 +248,12 @@ const JUNCO_LAMINA_MAX: int = 1
 ## ficou arquivado como controle negativo).
 ##
 ## A cláusula recusa onde o campo **atinge** o limiar, então um número menor é uma mancha mais rarefeita.
-## Só as quatro espécies de campo têm limiar (capim `45`, junco `55`, musso `40`, nenufar `60`); as outras
-## seis já são raras pelo próprio portador (beira, sombra, lâmina) e ganhar um envelope por cima seria
-## recusar duas vezes a mesma coluna por dois motivos, tirando do `REC_*` a resposta de qual regra mordeu.
+## Três espécies de campo têm limiar (capim `45`, junco `55`, musso `40`); as outras sete já são raras pelo
+## próprio portador (beira, sombra, lâmina, corpo) e ganhar um envelope por cima seria recusar duas vezes
+## a mesma coluna por dois motivos, tirando do `REC_*` a resposta de qual regra mordeu. O nenufar **saiu**
+## daqui (`60` → `0`): a queixa do dono nele é quantidade — "muita vitória-régia na água" — e a medida
+## certa é a banda por **corpo** de água (`NENUFAR_CORPO_PCT`), não mais um campo por cima do mesmo
+## portador que a cláusula de lâmina já cobre.
 ##
 ## `COBERTURA_GELO` aperta o limiar dentro do bioma 0, e o valor é corrida, não intuição: varrido de 40 a 22
 ## em `.tools/_veg33_gelo.log`, ele devolve `326 → 245 → 169 → 101 → 47` colunas geladas aptas, que são
@@ -252,8 +265,17 @@ const JUNCO_LAMINA_MAX: int = 1
 ## sem tapete, bioma vivo.
 const COBERTURA_LAD: int = 16
 const COBERTURA_SAL: int = 21
-const COBERTURA_LIMITE: Array[int] = [0, 45, 0, 55, 40, 0, 0, 0, 0, 0, 60]
+const COBERTURA_LIMITE: Array[int] = [0, 45, 0, 55, 40, 0, 0, 0, 0, 0, 0]
 const COBERTURA_GELO: int = 30
+
+## A banda do nenufar é por **corpo**, não por campo: a queixa é "muita vitória-régia na água", e o corpo
+## de água é a unidade que o jogador enxerga — dez folhas numa poça e a poça do lado vazia era sorteio,
+## não natureza. `NENUFAR_CORPO_PCT` é o teto de folhas vivas do corpo (20 % das colunas de lâmina rasa),
+## e `NENUFAR_CORPO_MIN` é o piso de corpo com direito à folha: poça de menos de dez colunas fica sem
+## nenhuma, porque folha em corpo de duas colunas era meia poça coberta. A banda é julgada por
+## `_recusa_motivo` (o motivo próprio de recusa diz a regra que mordeu) e semeada por corpo no boot.
+const NENUFAR_CORPO_PCT: int = 20
+const NENUFAR_CORPO_MIN: int = 10
 
 ## vigor (0..255) abaixo do qual a planta não avança de estágio e começa a contar seca, e o número de
 ## amostras secas seguidas que a matam.
@@ -277,7 +299,10 @@ const REC_NENUFAR_FORA: int = 9
 const REC_PE_SOLIDO: int = 10
 const REC_FUNDO: int = 11
 const REC_COBERTURA: int = 12
-const REC_COUNT: int = 13
+## A banda por corpo do nenufar. Motivo próprio de propósito: "fora da lâmina" e "corpo no teto" são
+## regras diferentes, e o bucket que diz qual mordeu é o que faz o censo de recusa responder a queixa.
+const REC_NENUFAR_CORPO: int = 13
+const REC_COUNT: int = 14
 const MOTIVOS: PackedStringArray = [
 	"sem adulto vizinho",
 	"solo",
@@ -292,6 +317,7 @@ const MOTIVOS: PackedStringArray = [
 	"pe da planta dentro de bloco solido",
 	"agua mais funda do que a especie tolera",
 	"fora do envelope de cobertura",
+	"fora da banda do corpo do nenufar",
 ]
 
 # ------------------------------------------------------------------ umidade da coluna (fatos, não estado)
@@ -348,6 +374,29 @@ var _chao := PackedInt32Array()
 var _base := PackedFloat32Array()
 var _vig := PackedInt32Array()
 var _dry := PackedInt32Array()
+## Corpo de água: `_corpo[i]` é o id da lâmina contígua (BFS de 4 lados sobre `water_cells_at == 1`)
+## que a coluna molhada pertence, ou −1 se seca; `_corpo_tam`/`_corpo_vivas` são indexados **por corpo**.
+## Nasce uma vez no boot (`_mapear_corpos`) e é imutável na sessão — o escoamento move nível dentro da
+## mesma célula sem tocar o mapa de corpos, e o replantio do load re-deriva do zero. A banda do nenufar
+## é julgada por esta tabela, e o `corpo_at()` do desenhador sai dela.
+var _corpo := PackedInt32Array()
+var _corpo_tam := PackedInt32Array()
+var _corpo_vivas := PackedInt32Array()
+var _corpos: int = 0
+var _corpo_leituras: int = 0
+var _colunas_rasas: int = 0
+## Memória da coluna colhida (§3.3 da pauta 34 — "vc ve a planta crescendo na frente e depois quando
+## volta ela ta pequena ou sumiu"): `_guardar_regen` carimba o que morreu e `_regen_fim` marca o passo
+## de reabertura; a vida da coluna só consulta o carimbo. O rebrote volta no **estágio** guardado
+## (`maxi(1, st)`), nunca no zero — a promessa do estado.
+var _regen_fim := PackedInt32Array()
+var _regen_sp := PackedInt32Array()
+var _regen_st := PackedInt32Array()
+var _regen_pro := PackedInt32Array()
+var _regen_guardadas: int = 0
+var _regen_pendentes: int = 0
+var _rebrotes: int = 0
+var _rebrotes_estagio0: int = 0
 var _vivas: int = 0
 
 ## Campos de rascunho da leitura de ambiente: preenchidos por `_ler_ambiente` e consumidos na hora por
@@ -443,15 +492,22 @@ const MORTE_DISTURBIO: int = 2
 const MORTE_PASTO: int = 3
 ## Origem da colheita, contada (§5 da pauta 30): o `quem` entra pelo mesmo motivo que `RING_SRC_*` entrou no
 ## anel da chuva ([`water_fx.gd:29-40`](../../src/rendering/water_fx.gd#L29-L40)) — sem origem, o número de
-## colheitas não diz **quem** o gastou. As duas letras são as que existem hoje: a suíte, que exerce a porta,
-## e a fauna herbívora que a perna 31b promete. A boca da toca **não** é cliente: o §3.5 da pauta 27 fecha a
+## colheitas não diz **quem** o gastou. Três letras hoje: a suíte, que exerce a porta; a fauna herbívora que
+## a perna 31b promete; e o jogador, que agora quebra planta pelo mesmo caminho do lavrar (§5 da pauta 34).
+## A boca da toca **não** é cliente: o §3.5 da pauta 27 fecha a
 ## lista em `DIG_MATERIALS` ([`wolf.gd:110-115`](../../src/entities/wolf.gd#L110-L115)), que tem o GRASS como
 ## bloco de solo e nenhuma planta. Um `quem` fora da tabela é recusado e contado à parte, porque colheita
 ## registrada em bucket alheio é a testemunha-constante do **#44** com número.
 const COLHER_SRC_SONDA: int = 0
 const COLHER_SRC_FAUNA: int = 1
-const COLHER_SRC_COUNT: int = 2
-const COLHER_SRCOS: PackedStringArray = ["sonda", "fauna"]
+const COLHER_SRC_JOGADOR: int = 2
+const COLHER_SRC_COUNT: int = 3
+const COLHER_SRCOS: PackedStringArray = ["sonda", "fauna", "jogador"]
+
+## Passos entre a colheita e a reabertura da memória da coluna (`_guardar_regen`/`_amostrar`). 400 é duas
+## vezes o menor `CRESCER_PASSOS` da tabela (cogumelo 140): o rebrote custa o tempo de um ciclo de
+## crescimento inteiro, e não um piscar — é o "com o tempo que passa" do pedido, não um respawn de jogo.
+const REBROTE_PASSOS: int = 400
 
 
 ## Monta os arrays do grid e assina o `block_changed`. Terceira leitora do sinal em `src/` — as outras
@@ -471,6 +527,11 @@ func setup(p_world: VoxelWorld) -> void:
 	_base.resize(n)
 	_vig.resize(n)
 	_dry.resize(n)
+	_corpo.resize(n)
+	_regen_fim.resize(n)
+	_regen_sp.resize(n)
+	_regen_st.resize(n)
+	_regen_pro.resize(n)
 	_sujo_flag.resize(n)
 	_due.resize(DISTURBIOS_MAX)
 	_sujo.resize(SUJO_MAX)
@@ -492,6 +553,20 @@ func clear() -> void:
 	_base.fill(0.0)
 	_vig.fill(0)
 	_dry.fill(0)
+	_corpo.fill(-1)
+	_corpo_tam.clear()
+	_corpo_vivas.clear()
+	_corpos = 0
+	_corpo_leituras = 0
+	_colunas_rasas = 0
+	_regen_fim.fill(0)
+	_regen_sp.fill(V_NADA)
+	_regen_st.fill(0)
+	_regen_pro.fill(0)
+	_regen_pendentes = 0
+	_regen_guardadas = 0
+	_rebrotes = 0
+	_rebrotes_estagio0 = 0
 	_sujo_flag.fill(0)
 	_due_head = 0
 	_due_len = 0
@@ -527,6 +602,7 @@ func plantar_boot(tick_de_mundo: int = 0) -> Dictionary:
 	var sorteadas: int = 0
 	var postas: int = 0
 	var mais_jovem: int = 0
+	var corpos: Array[PackedInt32Array] = _mapear_corpos()
 	for k: int in range(BOOT_VARRIDURAS):
 		if postas >= BOOT_PLANTAS:
 			break
@@ -542,8 +618,100 @@ func plantar_boot(tick_de_mundo: int = 0) -> Dictionary:
 		if postas == 0 or idade < mais_jovem:
 			mais_jovem = idade
 		postas += 1
+	# A banda do corpo entra **depois** do passe principal, e não antes: o passe sorteia colunas e
+	# `REC_NENUFAR_CORPO` só morde quando `_corpos > 0`, então sem o mapa de corpos o boot plantaria
+	# nenufar pelo passe normal e a banda nunca seria comprada. O post-passe percorre cada corpo com
+	# passo determinístico (`tam / cap`) e planta até a cota do **corpo** — a cota global já gastou o
+	# que gastou. Idade pela mesma `_idade_do_boot` do passe principal: mancha nova no boot não nasce
+	# broto quando o mundo é velho.
+	for corpo: PackedInt32Array in corpos:
+		if postas >= BOOT_PLANTAS:
+			break
+		var tam: int = corpo.size()
+		var cap: int = tam * NENUFAR_CORPO_PCT / 100
+		if cap < 2:
+			continue
+		var b: int = _corpo[int(corpo[0])]
+		if _corpo_vivas[b] >= cap:
+			continue
+		var passo_m: int = maxi(1, tam / cap)
+		for m: int in cap:
+			if postas >= BOOT_PLANTAS:
+				break
+			if _corpo_vivas[b] >= cap:
+				break
+			var i: int = int(corpo[(m * passo_m) % tam])
+			if _sp[i] != V_NADA:
+				continue
+			_ler_ambiente(i % _w, i / _w)
+			if _aptidao_de(i, V_NENUFAR) != V_NENUFAR:
+				continue
+			var idade: int = _idade_do_boot(V_NENUFAR, tick_de_mundo)
+			_pôr(i, V_NENUFAR, _estagio_da_idade(V_NENUFAR, idade), _e_umid, idade)
+			if postas == 0 or idade < mais_jovem:
+				mais_jovem = idade
+			postas += 1
 	return {"varridas": sorteadas, "postas": postas, "teto": BOOT_PLANTAS,
 		"tick_de_mundo": tick_de_mundo, "idade_minima": mais_jovem}
+
+
+## O mapa de corpos de água: uma passada de BFS de 4 lados sobre as colunas com lâmina rasa
+## (`world.water_cells_at == 1` — o mesmo predicado que `_e_lamina` deriva), sem RNG. Roda uma vez no
+## boot, antes do passe de plantio, porque `_pôr` soma `_corpo_vivas` pelo mapa e um mapa vazio faria a
+## banda do post-passe nunca morrer. Coluna seca não entra no BFS e não é marcada — um corpo não cresce
+## por terra. Custo medido pelo contador próprio (`_corpo_leituras`): uma consulta O(1) por coluna do
+## mundo, 16 384 no boot, contra o ~26 µs de uma `_ler_ambiente` — o preço do mapa é o de uma varredura
+## linear, não o de dez mil leituras de ambiente.
+func _mapear_corpos() -> Array[PackedInt32Array]:
+	_corpo.fill(-1)
+	_corpo_tam.clear()
+	_corpo_vivas.clear()
+	_corpos = 0
+	_colunas_rasas = 0
+	if world == null:
+		return []
+	var n: int = _w * _h
+	var corpos: Array[PackedInt32Array] = []
+	var fila := PackedInt32Array()
+	fila.resize(n)
+	for i: int in n:
+		_corpo_leituras += 1
+		if world.water_cells_at(i % _w, i / _w) != 1:
+			continue
+		_colunas_rasas += 1
+		if _corpo[i] >= 0:
+			continue
+		var id: int = _corpos
+		var membros := PackedInt32Array()
+		var head: int = 0
+		var len_f: int = 0
+		fila[len_f] = i
+		len_f += 1
+		_corpo[i] = id
+		while head < len_f:
+			var m: int = fila[head]
+			head += 1
+			membros.append(m)
+			var mx: int = m % _w
+			var mz: int = m / _w
+			for d: Vector2i in _VIZ4:
+				var nx: int = mx + d.x
+				var nz: int = mz + d.y
+				if nx < 0 or nz < 0 or nx >= _w or nz >= _h:
+					continue
+				var mj: int = nx + nz * _w
+				if _corpo[mj] >= 0:
+					continue
+				if world.water_cells_at(nx, nz) != 1:
+					continue
+				_corpo[mj] = id
+				fila[len_f] = mj
+				len_f += 1
+		_corpo_tam.append(membros.size())
+		_corpo_vivas.append(0)
+		_corpos += 1
+		corpos.append(membros)
+	return corpos
 
 
 ## Um passo do campo. Devolve quantas **mudanças** o passo produziu — a unidade que o gate confere contra
@@ -663,6 +831,30 @@ func _amostrar(i: int) -> void:
 	var sp: int = _sp[i]
 	if sp == V_NADA:
 		_vazias += 1
+		# Memória da coluna (§3.3): a coluna vazia com carimbo de rebrote **não** germina do vizinho —
+		# ela é promessa da própria planta morta. Antes do prazo espera em silêncio (e não conta como
+		# `REC_SEM_PAI`, que é a recusa de colonização, não de espera); no prazo, julga o carimbo
+		# guardado: habitat mudou (a água secou, o bloco virou areia) e a memória morre pela porta do
+		# colonizador. A leitura é própria porque o julgamento é da coluna, e `rsp/rst/rpro` saem
+		# **antes** de `_limpar_regen` — o único decrementador de `_regen_pendentes`.
+		if _regen_sp[i] != V_NADA:
+			if _passos < _regen_fim[i]:
+				return
+			var rsp: int = _regen_sp[i]
+			var rst: int = _regen_st[i]
+			var rpro: int = _regen_pro[i]
+			_limpar_regen(i)
+			_ler_ambiente(i % _w, i / _w)
+			if _aptidao_de(i, rsp) == rsp:
+				var crescer_r: int = CRESCER_PASSOS[rsp]
+				var rst_efetivo: int = maxi(1, rst)
+				var idade_r: int = rst_efetivo * crescer_r + rpro * crescer_r / 100
+				var st_novo: int = _estagio_da_idade(rsp, idade_r)
+				_pôr(i, rsp, st_novo, _e_umid, idade_r)
+				_rebrotes += 1
+				if st_novo == 0:
+					_rebrotes_estagio0 += 1
+				return
 		var seed_sp: int = _vizinho_adulto(i)
 		if seed_sp == V_NADA:
 			# A recusa é "nenhum adulto de nenhuma espécie ao lado", então a espécie da coluna é `V_NADA`
@@ -828,6 +1020,18 @@ func _ler_ambiente(x: int, z: int) -> void:
 
 const _VIZ4: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
+## Os oito lados do lançamento de anel externo da mancha e as quatro diagonais a 2 do anel 2: cardinal
+## a 1 (anel 1) e diagonal a 2 (anel 2) são as duas distâncias que a checagem de forma mede
+## (Chebyshev), e diagonais a 2 não passam por cima do anel 1 — a mancha tem anel interno e anel
+## externo de fato.
+const _OITO: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1),
+]
+const _DIAG2: Array[Vector2i] = [
+	Vector2i(2, 2), Vector2i(-2, 2), Vector2i(2, -2), Vector2i(-2, -2),
+]
+
 ## Voxéis acima do próprio chão que a pergunta do vizinho varre (§7, caso 3 de `COPA_OK`). Cinco e não o
 ## pilar inteiro porque a coroa de uma árvore gerada fica a 2–3 blocos acima do chão da coluna ao lado
 ## (tronco de 4 a 6 em `world_gen.gd:1124`), e o que se compra com a janela curta é o teto de leituras:
@@ -961,6 +1165,16 @@ func _recusa_motivo(i: int, sp: int) -> int:
 		return REC_MOLHADA
 	if sp == V_NENUFAR and (_e_lamina != 1 or _e_agua <= float(_e_topo) + 1.0):
 		return REC_NENUFAR_FORA
+	# A banda por corpo entra **depois** da porta de habitat (lâmina rasa à vista) e **antes** das
+	# cláusulas que custam varredura: recusar pelo corpo só faz sentido para coluna que já é habitat, e
+	# o motivo nomeado diz a regra que mordeu. `+1` porque a coluna julgada é a candidata: o corpo pode
+	# estar no teto e esta é a folha que estouraria.
+	if sp == V_NENUFAR and _corpos > 0:
+		var b: int = _corpo[i]
+		if b < 0 or _corpo_tam[b] < NENUFAR_CORPO_MIN:
+			return REC_NENUFAR_CORPO
+		if (_corpo_vivas[b] + 1) * 100 > _corpo_tam[b] * NENUFAR_CORPO_PCT:
+			return REC_NENUFAR_CORPO
 	if sp == V_TAIPA and _e_banda < 0 and not _vizinha_canal(i):
 		return REC_TAIPA_FORA
 	if sp == V_JUNCO and _e_banda < 0 and not _tem_agua_vizinha(i):
@@ -1087,22 +1301,85 @@ func _vizinho_adulto(i: int) -> int:
 	return V_NADA
 
 
+## A mancha do espalhamento (§3.2 da pauta 34): o adulto semeia **por área**, não um vizinho por
+## amostra. Um lançamento de anel 1 (cardinais) e um de anel 2 (diagonais a 2), cada um com o seu
+## percentual — densidade decrescente com a distância é o que faz o olho ler mancha em vez de pontilhado
+## uniforme — e uma rolagem de co-planta que mistura espécie dentro da mancha: campo real não é tapete
+## monocultivo, e o pedido foi "por área, misturar". O `ESPALHA_PCT` da espécie continua sendo a porta —
+## um `return` antes de qualquer leitura, porque a maioria dos sorteios não planta nada.
 func _espalhar(i: int, sp: int) -> void:
-	var d: Vector2i = _VIZ4[_rng.randi_range(0, 3)]
-	var nx: int = (i % _w) + d.x
-	var nz: int = (i / _w) + d.y
+	if _rng.randi_range(0, 99) >= ESPALHA_PCT[sp]:
+		return
+	var cx: int = i % _w
+	var cz: int = i / _w
+	var d8: Vector2i = _OITO[_rng.randi_range(0, 7)]
+	var dist: int = 2 + _rng.randi_range(0, 1)
+	_tenta_plantar(cx, cz, d8.x * dist, d8.y * dist, 100, sp)
+	for k: int in 4:
+		_tenta_plantar(cx, cz, _VIZ4[k].x, _VIZ4[k].y, MANCHA_R1_PCT, sp)
+		_tenta_plantar(cx, cz, _DIAG2[k].x, _DIAG2[k].y, MANCHA_R2_PCT, sp)
+
+
+## Uma tentativa da mancha: bounds, ocupação **antes** da leitura, rolagem de densidade do anel, e a
+## leitura de habitat **antes** da rolagem de co-planta — porque a companheira é sorteada entre as
+## espécies que passam a aptidão nesta coluna (`_companheira_valida`), e não entre todas. O sorteio
+## cego que veio antes falhava habitat em terreno homogêneo e o fallback re-plantava a espécie-mãe:
+## a mancha saía monocultivo (`d1=95% fm=0.036` no vermelho do gate) e as duas checagens do §7
+## colhiam o contrário do pedido ("por área, misturar"). **A espécie-mãe é julgada como qualquer
+## outra**: sem companheira válida, `sp` só planta se passa o mesmo `_recusa_motivo` da colonização —
+## a versão que plantava sem julgar colocou ninfa em coluna seca (`sem_corpo=43`) e junco no fundo
+## (`na_lama=8, folga=-36.000`) e o censo da ordem perdeu o nicho. Falha da companheira não recusa a
+## tentativa **quando a coluna é habitat da mãe**; quando não é, ninguém nasce ali. O julgamento é o
+## mesmo da colonização — habitat lido e julgado antes de plantar — e a tentativa segue custando
+## **uma** leitura (`LEITURAS_POR_AMOSTRA`), porque `_companheira_valida` julga do estado já lido e
+## nunca toca o mundo.
+func _tenta_plantar(cx: int, cz: int, dx: int, dz: int, pct: int, sp: int) -> void:
+	var nx: int = cx + dx
+	var nz: int = cz + dz
 	if nx < 0 or nz < 0 or nx >= _w or nz >= _h:
 		return
 	var j: int = nx + nz * _w
 	if _sp[j] != V_NADA:
 		return
-	if _rng.randi_range(0, 99) >= ESPALHA_PCT[sp]:
+	if _rng.randi_range(0, 99) >= pct:
 		return
 	_ler_ambiente(nx, nz)
-	if _aptidao_de(j, sp) != sp:
+	var escolha: int = sp
+	if _rng.randi_range(0, 99) < CO_PLANTA_PCT:
+		var cand: int = _companheira_valida(j, sp)
+		if cand != V_NADA:
+			escolha = cand
+	if escolha == sp and _recusa_motivo(j, sp) != REC_OK:
 		return
-	_pôr(j, sp, 0, _e_umid, 0)
+	_pôr(j, escolha, 0, _e_umid, 0)
 	_espalhadas += 1
+
+
+## Companheira de habitat: duas passadas sobre `ORDEM_APTIDAO` — conta as espécies ≠ `sp` cuja aptidão
+## passa na coluna **acabada de ler** e sorteia uniforme entre elas; devolve `V_NADA` quando nenhuma
+## outra serve, para o chamador plantar a espécie-mãe. Duas passadas e não uma lista porque a casa não
+## aloca no caminho quente: são dez candidatos, e o Array descartado por tentativa seria outro débito
+## sem medição. Julga por `_recusa_motivo` e não por `_aptidao_de` de propósito: candidata que não
+## serve não é tentativa recusada, é candidato descartado, e o bucket motivo × espécie (`#205`) é de
+## tentativas — o varredor de companheiras não pode inflá-lo. A **nínfa sai do sorteio**: a escassez
+## dela é a banda por corpo (`REC_NENUFAR_CORPO`, teto de 20 %), e companheira que entra no corpo
+## disputa o próprio nicho que a banda protege — com ela no sorteio, os corpos saturam durante os
+## passos de vida e o censo da ordem colhe `nenufar=0/0`. Nínfa entra no mundo por boot e por mãe
+## própria, sempre julgada pela banda; de companheira, nunca.
+func _companheira_valida(j: int, sp: int) -> int:
+	var quantas: int = 0
+	for cand: int in ORDEM_APTIDAO:
+		if cand != sp and cand != V_NENUFAR and _recusa_motivo(j, cand) == REC_OK:
+			quantas += 1
+	if quantas == 0:
+		return V_NADA
+	var alvo: int = _rng.randi_range(1, quantas)
+	for cand: int in ORDEM_APTIDAO:
+		if cand != sp and cand != V_NENUFAR and _recusa_motivo(j, cand) == REC_OK:
+			alvo -= 1
+			if alvo == 0:
+				return cand
+	return V_NADA
 
 
 func _vigor_alvo(sp: int) -> int:
@@ -1166,11 +1443,27 @@ func _pôr(i: int, sp: int, st: int, umid: int, idade: int) -> void:
 	_dry[i] = 0
 	_vig[i] = clampi(umid, VIGOR_MINIMO, 255)
 	_vivas += 1
+	if sp == V_NENUFAR and _corpos > 0 and _corpo[i] >= 0:
+		_corpo_vivas[_corpo[i]] += 1
+	# Plantar **sobre** uma coluna com memória de rebrote limpa a memória: a promessa era da planta morta,
+	# e a coluna acabou de ser ocupada por outra. `_limpar_regen` é o único decrementador de
+	# `_regen_pendentes`, então a contagem não escorrega.
+	_limpar_regen(i)
 	_mut_last += 1
 	_marcar_sujo(i)
 
 
 func _matar(i: int, porque: int) -> void:
+	# O carimbo do que morre sai **antes** de apagar: `_guardar_regen` copia espécie/estágio/idade para a
+	# memória da coluna, e capturar depois do zero guardaria o zero.
+	var sp_m: int = _sp[i]
+	var st_m: int = _st[i]
+	var idade_m: int = _age[i]
+	# A folha morta sai da conta do corpo **antes** da memória ser julgada: o rebrote volta a julgar
+	# habitat com a banda por corpo, e a própria morta não pode ser contada viva no julgamento.
+	if sp_m == V_NENUFAR and _corpos > 0 and _corpo[i] >= 0:
+		var b: int = _corpo[i]
+		_corpo_vivas[b] = maxi(0, _corpo_vivas[b] - 1)
 	_sp[i] = V_NADA
 	_st[i] = 0
 	_age[i] = 0
@@ -1181,8 +1474,46 @@ func _matar(i: int, porque: int) -> void:
 	_dry[i] = 0
 	_vivas = maxi(0, _vivas - 1)
 	_mortas[porque] += 1
+	_guardar_regen(i, sp_m, st_m, idade_m)
 	_mut_last += 1
 	_marcar_sujo(i)
+
+
+## Memória da coluna colhida ou morta (§3.3 da pauta 34). Guarda o **estágio que a planta tinha** — não
+## um piso fingido: o rebrote é julgado com `maxi(1, st)` na vida da coluna, então o estágio zero é o
+## único que o piso levanta, e é a checagem do rebrote que cobra a promessa. A leitura de ambiente é
+## própria porque quem mata não pré-lê: `colher` e o dreno de distúrbio chegam aqui com os campos de
+## rascunho descrevendo outra coluna — o **#205** com rosto de memória.
+func _guardar_regen(i: int, sp: int, st: int, idade: int) -> void:
+	_limpar_regen(i)
+	if sp == V_NADA:
+		return
+	_ler_ambiente(i % _w, i / _w)
+	if _aptidao_de(i, sp) != sp:
+		return
+	var crescer: int = CRESCER_PASSOS[sp]
+	var pro: int = 0
+	if crescer > 0:
+		pro = clampi((idade - st * crescer) * 100 / crescer, 0, 99)
+	_regen_sp[i] = sp
+	_regen_st[i] = st
+	_regen_pro[i] = pro
+	_regen_fim[i] = _passos + REBROTE_PASSOS
+	_regen_guardadas += 1
+	_regen_pendentes += 1
+
+
+## O único decrementador de `_regen_pendentes`. Toda saída da memória passa por aqui — plantio novo
+## sobre a coluna (`_pôr`), reabertura julgada (`_amostrar`) ou guarda nova (`_guardar_regen`) — e por
+## isso a contagem nunca escorrega para o lado de promessas fantasmas.
+func _limpar_regen(i: int) -> void:
+	if _regen_sp[i] == V_NADA:
+		return
+	_regen_sp[i] = V_NADA
+	_regen_st[i] = 0
+	_regen_pro[i] = 0
+	_regen_fim[i] = 0
+	_regen_pendentes = maxi(0, _regen_pendentes - 1)
 
 
 ## A coluna vai para a lista do desenhador uma única vez por passo: a flag é o que impede uma planta que
@@ -1256,6 +1587,32 @@ func vigor_at(i: int) -> int:
 
 func age_at(i: int) -> int:
 	return _age[i]
+
+
+## Progresso dentro do estágio atual em `0..1`, `−1` se a coluna está vazia e `1` se a espécie não tem
+## aritmética de estágio (`CRESCER_PASSOS == 0`). É a leitura que o desenhador da brisa (perna 35) usa
+## para escalar o vento pelo estágio sem reimplementar a régua de `_amostrar` em número solto.
+func progresso_at(i: int) -> float:
+	var sp: int = _sp[i]
+	if sp == V_NADA:
+		return -1.0
+	var crescer: int = CRESCER_PASSOS[sp]
+	if crescer <= 0:
+		return 1.0
+	return clampf(float(_age[i] - _st[i] * crescer) / float(crescer), 0.0, 1.0)
+
+
+## Corpo de água da coluna (id do BFS do boot) ou −1. A banda do nenufar é por corpo, e o desenhador
+## pergunta por ela sem varrer nada.
+func corpo_at(i: int) -> int:
+	return _corpo[i]
+
+
+## Tamanho do corpo `b` (número de colunas de lâmina rasa) ou −1 fora do banco.
+func corpo_tam_at(b: int) -> int:
+	if b < 0 or b >= _corpos:
+		return -1
+	return _corpo_tam[b]
 
 
 ## Y do chão em que a planta foi posta. O desenhador **não** pode chamar `surface_height` no lugar: sob
@@ -1386,6 +1743,9 @@ func stats() -> Dictionary:
 		"mudancas_por_passo": MUDANCAS_POR_PASSO, "pior_mudancas": _pior_mudancas,
 		"estagios": ESTAGIOS, "due": _due_len, "due_max": DISTURBIOS_MAX,
 		"sujo": _sujo_len, "sujo_max": SUJO_MAX, "resync": _resync,
+		"corpos": _corpos, "colunas_rasas": _colunas_rasas, "corpo_leituras": _corpo_leituras,
+		"regen_pendentes": _regen_pendentes, "regen_guardadas": _regen_guardadas,
+		"rebrotes": _rebrotes, "rebrotes_estagio0": _rebrotes_estagio0,
 	}
 	# Uma varredura por `stats()`, não uma por espécie: as quatro chaves que o F3 já lia saem do mesmo
 	# vetor e as seis novas entram com o nome da tabela, não escritos à mão. Contar espécie por espécie

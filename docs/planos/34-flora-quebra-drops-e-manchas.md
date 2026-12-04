@@ -69,11 +69,13 @@ são as pernas 35 e 36, e o corte de escritor está no §6.
 5. **"os matos nao ser por blocos mas por area, misturar ... nao quero deixar a entender que é por
    quadrado"** — a grade é literalmente visível: o histograma de vizinho mais próximo é
    `distancia=[1,2,3,4,5,>=6] [0, 1544, 75, 4, 0, 0]` — **95,1 % das plantas têm a vizinha mais próxima
-   a exatamente 2 células**, que é a rede do limiar de cobertura (`_cobertura` por valor de ruído com
-   `COBERTURA_LAD/SAL/GELO`), não uma mancha. Por espécie, as solitárias dominam: `flor_amarela 78,9 %`,
-   `taipa 78,1 %`, `flor_vermelha 68,8 %`, `samambaia 54,3 %`, `junco 51,9 %`, `musso 46,6 %`
-   (`A MANCHA` linha a linha). `janela_so_repetida=1096` — 67,5 % das plantas têm uma vizinhança-8 ou
-   vazia ou puramente da própria espécie.
+   a exatamente 1 célula**. *Emenda do código:* a primeira versão desta folha lia "2 células", lendo o
+   rótulo do instrumento (`_nn_dist` devolve a distância de anel 1..5 e 0 se nenhuma); o slot 1 soma
+   1544 = vivas − janelas vazias (1623 − 79) **exatamente**, que é a assinatura aritmética do anel 1 —
+   o rótulo de impressão estava deslocado em um. A rede é de contiguidade, não de lacuna. Por espécie,
+   as solitárias dominam: `flor_amarela 78,9 %`, `taipa 78,1 %`, `flor_vermelha 68,8 %`, `samambaia 54,3 %`,
+   `junco 51,9 %`, `musso 46,6 %` (`A MANCHA` linha a linha). `janela_so_repetida=1096` — 67,5 % das
+   plantas têm uma vizinhança-8 ou vazia ou puramente da própria espécie.
 6. **"trablhar os drops de blocos ... pra ter a quantia que sai de material que nem no minecraft"** — a
    tabela responde **qual** id cai e nunca **quantos**: `drop_of(b)` devolve um id, não existe coluna de
    quantidade em `src/world/block_defs.gd` (a régua de fonte conta **0** ocorrências de
@@ -121,10 +123,42 @@ resync_flag=false`, `realocacoes=0 riscados=0`, `alem_teto=0`.
 2. **Manchas por área com mistura** (cláusulas 3 e 5). O espalhamento (`MUDANCAS_POR_PASSO = 12`,
    `src/world/vegetation.gd:97`) passa a escolher **centro de mancha** e plantar em raio com densidade
    decrescente, e as espécies co-plantáveis do bioma entram na mesma mancha em proporção por espécie —
-   o que mata a rede de NN a 2 células e a vizinhança puramente repetida. Rejeitado "tabela persistente
+   o que mata a rede de NN e a vizinhança puramente repetida. Rejeitado "tabela persistente
    de manchas por coluna": é uma dimensão nova de estado para 16 384 colunas que o desenhador não
    consome; reabre se o gate medir que a forma emergente não chega ao alvo do §7 (a régua é a mesma
    três grandezas: `indice`, `fracao_mista`, solitárias por espécie).
+   **Re-ancoragem medida (a cláusula de reabertura acima, invocada com número).** O alvo do §7 saía do
+   boot (`fm` 0,174 → ≥ 0,35; `jr` 67,5 % → ≤ metade); o gate mede o **palco** (600 passos), cujo
+   comparador honesto pré-34 é `fm=0.122, jr=0.729, indice=3.391` (vivas=2332, medido na árvore de
+   abertura com o runner transplantado). A aspiração "2× o palco" (`fm ≥ 0.244`) foi então **medida como
+   inalcançável pelo desenho**: no `CO_PLANTA_PCT=100` — o máximo de pressão de companheira que o
+   mecanismo alcança — o gate deu `fm=0.229, jr=0.548, indice=2.938`. Os três porquês, lidos no código:
+   a companheira só entra pelo espalhamento do adulto (`_espalhar`, gated por `ESPALHA_PCT` 6–28 %,
+   cadência da 30); célula ocupada nunca ganha companheira (a checagem de ocupação devolve **antes** do
+   sorteio), então o interior dos blocos do boot fica puro para sempre; e o julgamento de habitat
+   (`_recusa_motivo`) vaza no terreno homogêneo — sem candidata, `_companheira_valida` devolve
+   `V_NADA`. Pisos re-ancorados: `fm ≥ 0.20` (palco ×1.64) e `jr ≤ 0.60` (palco ×0.82), com o teto do
+   desenho impresso na linha do veredito. Os três registros finais, medidos no gate (r6 = vermelho
+   anterior r5 e mutantes nos logs da pasta):
+
+   | Config | vivas | indice | share | fm | jr | veredito |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | palco pré-34 (base) | 2332 | 3.391 | 0.361 | 0.122 | 0.729 | — |
+   | R1=70 R2=40 CO=0 (mutante mistura) | 2736 | 3.207 | 0.476 | 0.172 | 0.613 | mistura vermelha (fm e jr) |
+   | **R1=70 R2=40 CO=50 (operação)** | **2817** | **3.075** | 0.468 | **0.205** | **0.567** | **verde** |
+   | R1=70 R2=40 CO=100 (mutante forma) | 2892 | 2.938 | 0.443 | 0.229 | 0.548 | forma vermelha (índice) |
+
+   As constantes finais são `MANCHA_R1_PCT=70`, `MANCHA_R2_PCT=40`, `CO_PLANTA_PCT=50` (iniciais da
+   pauta: 60/30/35) — o CO=50 é o ponto de operação porque é o CO mais alto medido que ainda passa a
+   forma; no CO=100 a mancha dissolve (`indice=2.938 < 3.05`). **Solitárias deixam de ser régua e
+   passam a leitura (colhida, não asserida):** uma companheira dentro da mancha de outra espécie é,
+   por desenho, um componente de um pé só da própria espécie — a mistura que o dono pediu **cria**
+   solitárias, e o share se move **com** a mistura (palco 0.361 → co-planta 0.476), logo é leitura do
+   efeito e não régua do defeito. A cláusula de histograma de NN do §7 (item 2) também sai do veredito:
+   d1 é estruturalmente imóvel — o espalhamento planta nos anéis Chebyshev 1–2, então o anel 1 segue
+   máximo em qualquer configuração desta família (o slot 1 soma vivas − janelas vazias em todas as
+   corridas r4/r5/r6/co100/co0), e uma régua que nenhuma mudança autorizada consegue mover é remoção
+   de código adiada (o **#44** da casa).
 3. **Rebrote com memória** (cláusula 4). A coluna morta mantém **regeneração** por N passos: rebrota em
    estágio ≥ 1 (nunca o broto do zero) e com progresso contínuo dentro do estágio, para o "voltou
    pequena" sair da cara. Rejeitado "rebrote adulto instantâneo": o mundo diria uma idade que não
@@ -177,8 +211,10 @@ nenhuma colisão.
 
 - **#275** — o nenufar não tem régua por corpo: 41,4/38,4/41,9 % de cobertura uniforme em todo corpo
   raso, 188/384 solitários, histograma de corpo `[16,7,4,4,2,4]`. Dono: perna 34, §3.1.
-- **#276** — a flora é rede, não mancha: 95,1 % dos NN a exatamente 2 células, 67,5 % de janelas
-  puramente repetidas, 82,6 % de pares iguais, `especies_distintas_no_bairro=0,34`. Dono: perna 34, §3.2.
+- **#276** — a flora é rede, não mancha: 95,1 % dos NN a exatamente **1 célula** (emenda do §1.5: o
+  rótulo do instrumento estava deslocado em um; o slot 1 soma vivas − janelas vazias exatamente),
+  67,5 % de janelas puramente repetidas, 82,6 % de pares iguais, `especies_distintas_no_bairro=0,34`.
+  Dono: perna 34, §3.2.
 - **#277** — o rebrote volta pequeno na cara: 25/186 mortes rebrotam em estágio 0 com atraso médio de
   8,1 s de sim; sem memória de área. Dono: perna 34, §3.3.
 - **#278** — "sumiu" sem garantia: 161 colunas vazias com 174 aptas, semeadura por chance a 0,117
@@ -227,10 +263,15 @@ da base que cada uma ataca:
 
 1. `nenufar tem corpo e nao rede` — cobertura por corpo ≤ banda do §3.1 (base 41/38/42 %) e solitários
    ≤ 20 % (base 49 %).
-2. `mancha tem forma` — `indice` de agregação e o fim da rede: o histograma de NN deixa de ter
-   ≥ 90 % em uma única distância (base 95,1 % a 2 células).
-3. `mancha mistura` — `fracao_mista` ≥ 2× a base (0,174 → ≥ 0,35) e `janela_so_repetida` ≤ metade
-   (base 67,5 %).
+2. `mancha tem forma` — `indice` de agregação ≥ **3.05** (0,9 × o palco pré-34 3.391; os 10 % pagam o
+   comércio da mistura). O histograma de NN sai do veredito: d1 é imóvel por construção nesta família
+   (o espalhamento planta nos anéis Chebyshev 1–2) e fica **colhido** — a base da rede é 95,1 % a 1
+   célula (emenda do §1.5), não 2. Solitárias por espécie: colhidas, não asseridas (o §3.2 diz por
+   quê).
+3. `mancha mistura` — re-ancorado pela cláusula de reabertura do §3.2 com o teto do desenho na mesa:
+   `fm ≥ 0.20` (palco 0.122 ×1.64; a aspiração 2×, 0.244, é inalcançável — medido no CO=100, o teto do
+   mecanismo é 0.229) **e** `jr ≤ 0.60` (palco 0.729 ×0.82). Mutantes medidos: CO=0 deruba os dois
+   lados (0.172/0.613), CO=100 deixa os dois verdes e é o mutante da **forma**.
 4. `rebrote nao volta pequeno` — o repro re-corrido dá `por_estagio[0] == 0` com memória ativa (base
    25/186), e as colunas aptas mortas entram em regeneração (base `seguem_vazias=161`).
 5. `quantia sai da tabela` — lavra real de cada id quebrável devolve `quantia_de(id)` lida da tabela

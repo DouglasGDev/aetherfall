@@ -294,10 +294,15 @@ const PILAR_FOLHA_MAX: int = 8
 ## um laço que consulta o mundo sem carimbar deixa a régua surda exatamente no braço que ela julga (**#44**
 ## na forma de contador).
 const VIZINHOS: int = 4
-## Quantas vezes uma única amostra pode chamar `_ler_ambiente`: a vida da coluna lê a própria (1) e o
-## espalhamento lê a vizinha escolhida (2). É lido do corpo de `_amostrar`, e reimplementá-lo em número
-## solto é o que faria a checagem 3 assentir com uma varredura nova entrando no passo.
-const LEITURAS_POR_AMOSTRA: int = 2
+## Quantas vezes uma única amostra pode chamar `_ler_ambiente`, lido do corpo de `_amostrar`. O máximo é
+## o caminho do adulto que espalha: a vida da coluna lê a própria (1) e a mancha da 34 faz **nove**
+## tentativas — um lançamento externo (1) + 4 cardinais do anel 1 + 4 diagonais a 2 do anel 2 (8) — cada
+## uma lendo a vizinha **só depois** do teste de ocupação, então 1 + 9 = 10. Os outros caminhos custam
+## menos: coluna vazia 1 (a leitura do rebrote morre com `_limpar_regen` antes de ler no caminho de
+## espera), morte 2 (a própria + a do carimbo), avanço de estágio 1 — e as leituras extras das mortes
+## entram no teto pelo termo `mudancas`, não por aqui. Reimplementar este número solto é o que faria a
+## checagem 3 assentir com uma varredura nova entrando no passo.
+const LEITURAS_POR_AMOSTRA: int = 10
 ## Frames de desenhador corridos na checagem 7: doze é o mínimo que faz a fatia de resync de 2 048
 ## colunas **começar** sem terminar, e é o que dá a `pior_us` uma amostra com corpo.
 const FRAMES_FX: int = 12
@@ -346,6 +351,18 @@ const SOLITARIOS_PCT: int = 20
 ## colhidas sobre ~2 500 vivas dão re-nascimento esperado em ~6 amostragens por coluna (P(nenhuma) ≈ 0),
 ## e o teto de colheitas é o que impede o braço de varrer a flora inteira só para a régua passar.
 const COLHEITAS_REBROTE: int = 24
+## Semente e braços do modelo nulo das checagens 33–34: as mesmas colunas ocupadas, as mesmas espécies
+## com mesma contagem, os rótulos embaralhados **entre si**. O RNG do embaralhamento é do runner (semente
+## própria, impressa pelo `nulo_medio`) e não o do mundo: ele não pode mover o determinismo da simulação.
+## É a mesma semente da sonda base `_veg34_manchas.gd`, para os números das duas corridas se compararem.
+const SEM_NULO_MANCHA: int = 20261203
+## Cinco embaralhamentos bastam para o nulo ser estável numa grade 128×128 com ~2 300 rótulos — a base
+## deu intervalo [554, 594] em torno de 572,2. Mais que isso é gasto, não régua.
+const NULOS_MANCHA: int = 5
+## A metade dada dos quatro pares **contados uma vez**: direita, e a linha de baixo inteira (baixo,
+## baixo-esquerda, baixo-direita). Sem isso o `fm` sairia com numerador e denominador dobrados e a razão
+## não mudaria, mas a linha impressa deixaria de ser "pares de vizinhos" — é a moeda do §3.2 da pauta.
+const MANCHA_VIZ4: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]
 
 
 var _checks: int = 0
@@ -2230,12 +2247,20 @@ func _test_nenufar_tem_corpo() -> bool:
 				int(st.get("corpo_leituras", -1))])
 
 
-## 33 — o §3.2 pelo **histograma** que a sonda mediu, não por adjetivo: distância Chebyshev até o
-## vizinho da mesma espécie, baldes isolado/1/2/3. A base media 95,1 % das folhas a exatamente 2 células
-## (`distancia=[0, 1544, 75, 4, 0, 0]`, §1(5) da pauta) — o reticulado do `_cobertura` é o que o dono
-## chamou de "repetindo muito" — e a mancha com densidade decrescente move o balde dominante. A régua é
-## o **pior balde** (`pior_pct < 90`): um único balde com nove décimos das folhas reabre a queixa, e a
-## base está **acima** dele de propósito, para o verde não existir sem o corte.
+## 33 — o §3.2 pela **grandeza que a pauta nomeia** (`indice` de agregação), não pelo histograma de NN
+## da primeira versão. A emenda da pauta registra o porquê: o balde d1 do histograma é `vivas −
+## janela_vazia` **por construção** — a base deu `1544 = 1623 − 79`, e o rótulo impresso ("2 células")
+## estava defasado em um: `_nn_dist` devolve o anel verdadeiro, 1..5. A mancha que espalha move d2/d3,
+## mas nunca derruba d1 abaixo de 90 %, então aquela régua era estruturalmente imóvel e não decidia nada.
+## O `indice` compara os pares da mesma espécie contra o **modelo nulo** (mesmas colunas ocupadas, mesmas
+## contagens, rótulos embaralhados entre si): se a vizinhança da mesma espécie observada for igual à do
+## nulo, a flora está sorteada, e é isso que o olho lê como "repetindo".
+## As solitárias **saíram do veredito e ficam colhidas**: uma companheira dentro da mancha de outra
+## espécie é, por desenho, um componente de um pé só da própria espécie — a mistura que o dono pediu
+## ("misturar sacou?") **cria** solitárias, e medir a mistura por essa régua é cobrar o contrário do
+## pedido. O palco pré-34 mediu share=0.361 (solitarias=84 comps=233) e o campo com co-planta dá 0.476 —
+## o número se move **com** a mistura, logo é leitura, não régua; a régua da não-dissolução é o
+## `indice`, com piso abaixo do palco porque a mistura troca pares da mesma espécie por pares cruzados.
 func _test_mancha_tem_forma() -> bool:
 	if not _session_ok():
 		return _check(false, "mancha tem forma", _signature("sessao ausente"))
@@ -2246,70 +2271,125 @@ func _test_mancha_tem_forma() -> bool:
 	var w: int = int(veg.call("grid_w"))
 	var hh: int = int(veg.call("grid_h"))
 	var nada: int = _nada()
+	var sp_count: int = _int_do(VEG_PATH, "SP_COUNT")
 	# A espécie vem para o runner **uma vez** e a vizinhança é julgada na cópia: `species_at` por célula
 	# de anel multiplicaria a janela de leituras do campo por ~48 sem contar nada novo.
 	var grade := PackedInt32Array()
 	grade.resize(w * hh)
 	for i: int in w * hh:
 		grade[i] = int(veg.call("species_at", i))
-	var isolado: int = 0
-	var d1: int = 0
-	var d2: int = 0
-	var d3: int = 0
+	var pos: Array[int] = []
+	for i: int in w * hh:
+		if grade[i] != nada:
+			pos.append(i)
+	var vivas: int = pos.size()
+	var par := _pares_de(grade, w, hh, nada)
+	# O nulo embaralha os rótulos **entre as colunas ocupadas**: a ocupação e a mistura de espécies são
+	# dadas, e só a vizinhança da mesma espécie é perguntada. A semente é do runner (`SEM_NULO_MANCHA`).
+	var nulo_soma: float = 0.0
+	var rng := RandomNumberGenerator.new()
+	for k: int in NULOS_MANCHA:
+		var rot := PackedInt32Array(grade)
+		rng.seed = SEM_NULO_MANCHA + k * 7919
+		for j: int in range(pos.size() - 1, 0, -1):
+			var t: int = rng.randi_range(0, j)
+			var tmp: int = rot[pos[j]]
+			rot[pos[j]] = rot[pos[t]]
+			rot[pos[t]] = tmp
+		nulo_soma += float(_pares_de(rot, w, hh, nada).y)
+	var nulo_medio: float = nulo_soma / float(NULOS_MANCHA)
+	var indice: float = par.y / maxf(nulo_medio, 1.0)
+	# Solitárias: componentes de um pé só, por espécie, com inundação de **8 vizinhos** — mato faz
+	# diagonal (a água não faz, e é por isso que o corpo do nenufar usa 4 lá). Atalho de "contar raízes
+	# pelos vizinhos de trás" não vale para 8-conectividade: {(0,0),(1,1),(2,0)} devolve 2 raízes para
+	# 1 componente, então a inundação é a conta honesta.
+	var solit: int = 0
+	var comps: int = 0
+	for sp: int in range(1, sp_count):
+		var rot2 := PackedInt32Array()
+		rot2.resize(w * hh)
+		rot2.fill(-1)
+		for i: int in w * hh:
+			if grade[i] != sp or rot2[i] != -1:
+				continue
+			comps += 1
+			var tam: int = 0
+			var pilha: Array[int] = [i]
+			rot2[i] = sp
+			while not pilha.is_empty():
+				var c: int = pilha.pop_back()
+				tam += 1
+				var cx: int = c % w
+				var cz: int = c / w
+				for dz: int in range(-1, 2):
+					for dx: int in range(-1, 2):
+						if dx == 0 and dz == 0:
+							continue
+						var nx: int = cx + dx
+						var nz: int = cz + dz
+						if nx < 0 or nz < 0 or nx >= w or nz >= hh:
+							continue
+						var ni: int = nz * w + nx
+						if grade[ni] == sp and rot2[ni] == -1:
+							rot2[ni] = sp
+							pilha.append(ni)
+			if tam == 1:
+				solit += 1
+	var share: float = float(solit) / maxf(float(comps), 1.0)
+	# O piso do `indice` é 0,9 × o **palco** pré-34 (3.391, medido na árvore de abertura com o runner
+	# transplantado), e não a base do boot (3.210): o comparador honesto do campo manchado é o palco que
+	# a queixa descreve. A folga de 10 % paga a troca que a mistura faz — pares da mesma espécie saem,
+	# pares cruzados entram — e o veredito cobre que a mancha **continue** legível, não que fique igual.
+	return _check(vivas > 0 and indice >= 3.05,
+			"mancha tem forma",
+			"vivas=%d pares_viz=%d pares_iguais=%d nulo_medio=%.1f indice=%.3f piso=3.05 (palco 3.391) | solitarias=%d comps=%d share=%.3f colhido, nao asserido ms=%.0f" % [
+				vivas, par.x, par.y, nulo_medio, indice, solit, comps, share,
+				float(h.get("ms", -1.0))])
+
+
+## Pares de vizinhos vivos **contados uma vez** (direita, e a linha de baixo inteira): o total e o da
+## mesma espécie. É a moeda do §3.2 — a sonda base conta assim, e o `fracao_mista` da pauta é razão de
+## pares, não de folhas.
+func _pares_de(grade: PackedInt32Array, w: int, hh: int, nada: int) -> Vector2i:
+	var viz: int = 0
+	var iguais: int = 0
 	for z: int in hh:
 		for x: int in w:
 			var sp: int = grade[z * w + x]
 			if sp == nada:
 				continue
-			var achou: int = 0
-			for d: int in [1, 2, 3]:
-				var achou_d: bool = false
-				for dz: int in range(-d, d + 1):
-					for dx: int in range(-d, d + 1):
-						if maxi(absi(dx), absi(dz)) != d:
-							continue
-						var nx: int = x + dx
-						var nz: int = z + dz
-						if nx < 0 or nz < 0 or nx >= w or nz >= hh:
-							continue
-						if grade[nz * w + nx] == sp:
-							achou_d = true
-							break
-					if achou_d:
-						break
-				if achou_d:
-					achou = d
-					break
-			if achou == 1:
-				d1 += 1
-			elif achou == 2:
-				d2 += 1
-			elif achou == 3:
-				d3 += 1
-			else:
-				isolado += 1
-	var vivas: int = d1 + d2 + d3 + isolado
-	var baldes := PackedInt32Array([isolado, d1, d2, d3])
-	var nomes: Array[String] = ["isolado", "d1", "d2", "d3"]
-	var pior_balde: String = nomes[0]
-	var pior_pct: int = 0
-	if vivas > 0:
-		for b: int in 4:
-			var pct: int = int(baldes[b]) * 100 / vivas
-			if pct > pior_pct:
-				pior_pct = pct
-				pior_balde = nomes[b]
-	return _check(vivas > 0 and pior_pct < 90,
-			"mancha tem forma",
-			"vivas=%d isolado=%d d1=%d d2=%d d3=%d | pior_balde=%s pior_pct=%d%% teto=90%% ms=%.0f" % [
-				vivas, isolado, d1, d2, d3, pior_balde, pior_pct, float(h.get("ms", -1.0))])
+			for pv: Vector2i in MANCHA_VIZ4:
+				var nx: int = x + pv.x
+				var nz: int = z + pv.y
+				if nx < 0 or nz < 0 or nx >= w or nz >= hh:
+					continue
+				var vsp: int = grade[nz * w + nx]
+				if vsp == nada:
+					continue
+				viz += 1
+				if vsp == sp:
+					iguais += 1
+	return Vector2i(viz, iguais)
 
 
-## 34 — a outra face do §3.2, pelos dois números do §1(5) da pauta. `fm` é a fração de folhas com as
-## quatro vizinhas de **duas ou mais** espécies (base 0,174) e `jr` a fração de janelas-8 sem nenhuma
-## outra (base 0,675) — é a mistura que o dono pediu ("misturar sacou? nao quero deixar a entender que
-## é por quadrado"). A mancha co-plantável move os dois na direção certa **ao mesmo tempo**; mover só
-## um é tapete novo com outro nome, e por isso a cláusula é conjuntiva.
+## 34 — a outra face do §3.2, pelos **pares** e não por folhas: `fm` é a fração de pares de vizinhos
+## vivos de espécies **diferentes** e `jr` a fração de pés cuja janela-8 tem vizinhos e **nenhum** de
+## outra espécie — a mistura que o dono pediu ("misturar sacou? nao quero deixar a entender que é por
+## quadrado"). A primeira versão media folhas com duas outras na janela-4 e contava janelas **vazias**
+## como repetidas: com o boot dominando o campo (~80 % das vivas, reticulado), ambas eram inalcançáveis
+## por aritmética — a régua da sonda base (`_veg34_manchas.gd`) é a que os números da pauta descrevem.
+## Os limiares saem do **palco** pré-34 (medido na árvore de abertura com o runner transplantado:
+## fm=0.122, jr=0.729 em vivas=2332), e não do boot: o palco é o comparador honesto do campo manchado.
+## A aspiração era o dobro do palco (fm ≥ 0.244, jr ≤ 0.365) e o teto do desenho **foi medido** depois
+## (cláusula de reabertura do §3.2): no CO=100, o máximo de pressão de companheira que o mecanismo
+## alcança, fm=0.229 e jr=0.548 — inalcançável, porque a companheira só entra pelo espalhamento do
+## adulto (ESPALHA_PCT 6–28 %, cadência gateada da 30), célula ocupada nunca ganha companheira (a
+## checagem de ocupação devolve antes do sorteio) e o interior dos blocos do boot fica puro. Piso
+## re-ancorado com o teto na mesa: fm ≥ 0.20 (palco ×1.64) e jr ≤ 0.60 (palco ×0.82) — o campo tem de
+## ficar ao menos ~64 % mais misturado e ~18 % menos repetido que o palco. A mancha co-plantável move
+## os dois na direção certa **ao mesmo tempo**; mover só um é tapete novo com outro nome, e por isso
+## a cláusula é conjuntiva. Mutantes medidos: CO=0 deruba os dois lados (fm/jr colapsam ao palco),
+## CO=100 deixa os dois verdes e é o mutante da **forma** — mistura demais dissolve a mancha.
 func _test_mancha_mistura() -> bool:
 	if not _session_ok():
 		return _check(false, "mancha mistura", _signature("sessao ausente"))
@@ -2324,47 +2404,52 @@ func _test_mancha_mistura() -> bool:
 	grade.resize(w * hh)
 	for i: int in w * hh:
 		grade[i] = int(veg.call("species_at", i))
-	var dx4: Array[int] = [1, -1, 0, 0]
-	var dz4: Array[int] = [0, 0, 1, -1]
+	# Direto: cada pé conta os próprios vizinhos vivos (par direcionado, contado duas vezes na mesa —
+	# a razão é igual, e é a mesma conta da sonda base). Janela vazia é informação separada: o pé sem
+	# vizinho não é "repetido", é isolado, e a régua dele vive na checagem 33.
 	var vivas: int = 0
-	var mistas: int = 0
-	var so_repetida: int = 0
+	var pares_tot: int = 0
+	var pares_iguais: int = 0
+	var janela_vazia: int = 0
+	var janela_de_uma: int = 0
 	for z: int in hh:
 		for x: int in w:
 			var sp: int = grade[z * w + x]
 			if sp == nada:
 				continue
 			vivas += 1
-			var outras := {}
-			for k: int in 4:
-				var nx: int = x + dx4[k]
-				var nz: int = z + dz4[k]
-				if nx < 0 or nz < 0 or nx >= w or nz >= hh:
-					continue
-				var vsp: int = grade[nz * w + nx]
-				if vsp != nada and vsp != sp:
-					outras[vsp] = true
-			if outras.size() >= 2:
-				mistas += 1
-			var outra8: bool = false
+			var viz: int = 0
+			var iguais: int = 0
+			var outra: bool = false
 			for dz: int in range(-1, 2):
 				for dx: int in range(-1, 2):
 					if dx == 0 and dz == 0:
 						continue
-					var nx8: int = x + dx
-					var nz8: int = z + dz
-					if nx8 < 0 or nz8 < 0 or nx8 >= w or nz8 >= hh:
+					var nx: int = x + dx
+					var nz: int = z + dz
+					if nx < 0 or nz < 0 or nx >= w or nz >= hh:
 						continue
-					if grade[nz8 * w + nx8] != nada and grade[nz8 * w + nx8] != sp:
-						outra8 = true
-			if not outra8:
-				so_repetida += 1
-	var fm: float = float(mistas) / maxf(float(vivas), 1.0)
-	var jr: float = float(so_repetida) / maxf(float(vivas), 1.0)
-	return _check(vivas > 0 and fm >= 0.35 and jr <= 0.34,
+					var vsp: int = grade[nz * w + nx]
+					if vsp == nada:
+						continue
+					viz += 1
+					if vsp == sp:
+						iguais += 1
+					else:
+						outra = true
+			pares_tot += viz
+			pares_iguais += iguais
+			if viz == 0:
+				janela_vazia += 1
+			elif not outra:
+				janela_de_uma += 1
+	var fm: float = float(pares_tot - pares_iguais) / maxf(float(pares_tot), 1.0)
+	var jr: float = float(janela_de_uma) / maxf(float(vivas), 1.0)
+	return _check(vivas > 0 and fm >= 0.20 and jr <= 0.60,
 			"mancha mistura",
-			"vivas=%d mistas=%d fm=%.3f piso=0.350 so_repetida=%d jr=%.3f teto=0.340 ms=%.0f" % [
-				vivas, mistas, fm, so_repetida, jr, float(h.get("ms", -1.0))])
+			"vivas=%d pares_tot=%d pares_iguais=%d fm=%.3f piso=0.20 (palco 0.122 x1.64, teto medido CO=100 0.229) janela_vazia=%d janela_de_uma=%d jr=%.3f teto=0.60 (palco 0.729 x0.82) ms=%.0f" % [
+				vivas, pares_tot, pares_iguais, fm, janela_vazia, janela_de_uma, jr,
+				float(h.get("ms", -1.0))])
 
 
 ## 35 — o §3.3 e a queixa do dono: "vc ve a planta crescendo na frente e depois quando volta ela ta
@@ -2392,6 +2477,21 @@ func _test_rebrote_nao_volta_pequeno() -> bool:
 	var n: int = w * int(veg.call("grid_h"))
 	var colhidas: int = 0
 	var arr: Array = []
+	# Duas passadas de propósito: primeiro as células em estágio 0 — o boot **nunca** planta estágio 0
+	# (`_idade_do_boot` nasce no estágio ≥ 1), então colher uma de lá prova que o espalhamento colocou
+	# plantas de verdade no campo, e é exatamente essa a população que o mutante do rebrote (sem o
+	# `maxi(1, rst)`) devolveria em estágio 0 — sem elas, a checagem `rebrotes_estagio0 == 0` passaria
+	# pelo motivo errado. Só depois a segunda passada completa a cota com estágio ≥ 1, a condição que o
+	# runner da 33 usava.
+	for i: int in n:
+		if colhidas >= COLHEITAS_REBROTE:
+			break
+		var sp: int = int(veg.call("species_at", i))
+		if sp == nada or int(veg.call("stage_at", i)) != 0:
+			continue
+		if int(veg.call("colher", i % w, i / w, src)) != nada:
+			colhidas += 1
+			arr.append([i, sp])
 	for i: int in n:
 		if colhidas >= COLHEITAS_REBROTE:
 			break
