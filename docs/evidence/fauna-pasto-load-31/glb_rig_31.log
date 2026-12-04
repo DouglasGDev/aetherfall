@@ -1,0 +1,17 @@
+GLBRIG31 head=1bd3246c5d310f00b1fd116101de0b64cc9aa20f
+GLBRIG31 kind=wolf magic=glTF version=2 bytes=986712 sha=16ac96339d06f7de
+GLBRIG31 kind=wolf nodes=70 meshes=1 skins=1 joints=51 animations=24 rigado=1
+GLBRIG31 kind=wolf materials=4 primitives=4 primit_sem_material=0
+GLBRIG31 kind=wolf clips=Attack,Death,Eating,Gallop,Gallop_Jump,Idle,Idle_2,Idle_2_HeadLow,Idle_HitReact_Left,Idle_HitReact_Right,Jump_ToIdle,Walk
+GLBRIG31 kind=wolf clips_no_arquivo=24 clips_unicos_sem_armature=12
+GLBRIG31 kind=rabbit magic=glTF version=2 bytes=31180 sha=f3f1efc3038cfbf9
+GLBRIG31 kind=rabbit nodes=1 meshes=1 skins=0 joints=0 animations=0 rigado=0
+GLBRIG31 kind=rabbit materials=4 primitives=4 primit_sem_material=0
+GLBRIG31 kind=rabbit clips=(nenhum)
+GLBRIG31 kind=rabbit clips_no_arquivo=0 clips_unicos_sem_armature=0
+GLBRIG31 kind=deer magic=glTF version=2 bytes=1044172 sha=3c2df7c13a3d37c8
+GLBRIG31 kind=deer nodes=56 meshes=2 skins=1 joints=38 animations=26 rigado=1
+GLBRIG31 kind=deer materials=6 primitives=6 primit_sem_material=0
+GLBRIG31 kind=deer clips=Attack_Headbutt,Attack_Kick,Death,Eating,Gallop,Gallop_Jump,Idle,Idle_2,Idle_Headlow,Idle_HitReact_Left,Idle_HitReact_Right,Jump_toIdle,Walk
+GLBRIG31 kind=deer clips_no_arquivo=26 clips_unicos_sem_armature=13
+GLBRIG31 soma rigados=2 crus=1

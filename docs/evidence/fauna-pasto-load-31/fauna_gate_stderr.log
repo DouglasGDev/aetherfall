@@ -1,0 +1,103 @@
+﻿WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Fauna: estado invalido, populacao preservada
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/fauna.gd:376)
+       [1] _test_invalid_state (res://tests/fauna_world_test.gd:764)
+       [2] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Vegetacao: cicatriz invalida, campo preservado
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/vegetation.gd:1553)
+       [1] _scar_void (res://tests/fauna_world_test.gd:1017)
+       [2] _test_pasto_sobrevive_ao_load (res://tests/fauna_world_test.gd:969)
+       [3] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Vegetacao: cicatriz invalida, campo preservado
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/vegetation.gd:1553)
+       [1] _scar_void (res://tests/fauna_world_test.gd:1017)
+       [2] _test_pasto_sobrevive_ao_load (res://tests/fauna_world_test.gd:969)
+       [3] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Vegetacao: cicatriz invalida, campo preservado
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/vegetation.gd:1553)
+       [1] _scar_void (res://tests/fauna_world_test.gd:1017)
+       [2] _test_pasto_sobrevive_ao_load (res://tests/fauna_world_test.gd:969)
+       [3] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Vegetacao: cicatriz invalida, campo preservado
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/vegetation.gd:1553)
+       [1] _scar_void (res://tests/fauna_world_test.gd:1017)
+       [2] _test_pasto_sobrevive_ao_load (res://tests/fauna_world_test.gd:969)
+       [3] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Vegetacao: cicatriz invalida, campo preservado
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/vegetation.gd:1553)
+       [1] _scar_void (res://tests/fauna_world_test.gd:1017)
+       [2] _test_pasto_sobrevive_ao_load (res://tests/fauna_world_test.gd:969)
+       [3] _run (res://tests/fauna_world_test.gd:79)
+WARNING: Vegetacao: cicatriz invalida, campo preservado
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] load_state (res://src/world/vegetation.gd:1553)
+       [1] _scar_void (res://tests/fauna_world_test.gd:1017)
+       [2] _test_pasto_sobrevive_ao_load (res://tests/fauna_world_test.gd:969)
+       [3] _run (res://tests/fauna_world_test.gd:79)
+

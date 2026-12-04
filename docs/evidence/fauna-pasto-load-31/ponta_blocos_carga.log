@@ -1,0 +1,12 @@
+AMOSTRA t=- proj=C:\Aetherfall\.qoder\worktrees\fauna-31 pids=18052,45060,53720,36428
+AMOSTRA t=01:43:35 load=26% ram_livre=9937/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=100% ram=127MB alheias= [QuantumEngine:14228=105%] [vmmemWSL:2540=75%]
+AMOSTRA t=01:43:37 load=23% ram_livre=9968/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=98% ram=131MB alheias= [QuantumEngine:14228=98%] [Qoder#3:23336=31%]
+AMOSTRA t=01:43:39 load=19% ram_livre=9949/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=99% ram=145MB alheias= [QuantumEngine:14228=104%] [Qoder#3:23336=26%]
+AMOSTRA t=01:43:41 load=42% ram_livre=9954/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=102% ram=151MB alheias= [QuantumEngine:14228=87%] [Qoder#6:45760=35%]
+AMOSTRA t=01:43:43 load=43% ram_livre=9928/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=100% ram=154MB alheias= [QuantumEngine:14228=100%] [Qoder#3:23336=25%]
+AMOSTRA t=01:43:45 load=24% ram_livre=9981/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=91% ram=161MB alheias= [QuantumEngine:14228=96%] [Qoder#3:23336=25%]
+AMOSTRA t=01:43:47 load=24% ram_livre=9973/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=100% ram=166MB alheias= [QuantumEngine:14228=100%] [Qoder#6:45760=31%]
+AMOSTRA t=01:43:49 load=15% ram_livre=9961/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=101% ram=171MB alheias= [QuantumEngine:14228=90%] [CrossDeviceService:10872=85%]
+AMOSTRA t=01:43:51 load=20% ram_livre=9991/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=100% ram=171MB alheias= [QuantumEngine:14228=79%] [SmartConnect:3896=42%]
+AMOSTRA t=01:43:53 load=23% ram_livre=9989/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=97% ram=171MB alheias= [QuantumEngine:14228=92%] [Qoder#6:45760=46%]
+AMOSTRA t=01:43:55 load=31% ram_livre=10026/32687 MB pid=53720:pid cpu=0% ram=7MB pid=36428:pid cpu=104% ram=171MB alheias= [QuantumEngine:14228=93%] [System:4=20%]

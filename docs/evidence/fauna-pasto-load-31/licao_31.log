@@ -1,0 +1,15 @@
+LICAO31 head=1bd3246c5d310f00b1fd116101de0b64cc9aa20f
+LICAO31 fonte_do_hash_esperado=THIRD_PARTY_LICENSES.md (tabela "De onde veio a arte")
+LICAO31 wolf.glb licenca=CC0 esperado=16ac96339d06f7de disco=16ac96339d06f7de git=16ac96339d06f7de
+LICAO31 wolf.glb hash_completo_disco=16ac96339d06f7def9af20d5d9b27622d61e53580dab43970c9edb1bffbe8f84
+LICAO31 wolf.glb bytes_disco=986712 bytes_git=986712
+LICAO31 wolf.glb igual_disco=1 igual_git=1 bytes_batem=1
+LICAO31 deer.glb licenca=CC0 esperado=3c2df7c13a3d37c8 disco=3c2df7c13a3d37c8 git=3c2df7c13a3d37c8
+LICAO31 deer.glb hash_completo_disco=3c2df7c13a3d37c8660684e46aa1e5a2bf7e91a9b279983921d48bd93d0b67ed
+LICAO31 deer.glb bytes_disco=1044172 bytes_git=1044172
+LICAO31 deer.glb igual_disco=1 igual_git=1 bytes_batem=1
+LICAO31 rabbit.glb licenca=[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) esperado=f3f1efc3038cfbf9 disco=f3f1efc3038cfbf9 git=f3f1efc3038cfbf9
+LICAO31 rabbit.glb hash_completo_disco=f3f1efc3038cfbf9cfb703367a9991ad21d0819d4a9b7a83abe1691c316ae96b
+LICAO31 rabbit.glb bytes_disco=31180 bytes_git=31180
+LICAO31 rabbit.glb igual_disco=1 igual_git=1 bytes_batem=1
+LICAO31 soma conferidas=3 igual_disco=3 igual_git=3 bytes_batem=3 FALTA=0

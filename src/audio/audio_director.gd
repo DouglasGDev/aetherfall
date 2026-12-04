@@ -75,6 +75,11 @@ const STEP_FAMILY := {
 	BlockDefs.Block.PLANK: "step_wood",
 	BlockDefs.Block.GLASS: "step_stone",
 	BlockDefs.Block.BENCH: "step_wood",
+	# Carne nao vira piso, mas o contrato de cobertura inclui todo item do enum.
+	BlockDefs.Block.MEAT: "step_dirt",
+	BlockDefs.Block.WOLF_HEAD: "step_grass",
+	BlockDefs.Block.RABBIT_HEAD: "step_grass",
+	BlockDefs.Block.DEER_HEAD: "step_grass",
 	# A fibra e material de planta (dossie 34 §3.4): piso de material macio, sem
 	# asset novo — o `step_dirt` da cama e o mesmo som da casa para vegetal seco.
 	BlockDefs.Block.FIBRA: "step_dirt",
@@ -94,7 +99,11 @@ const MATERIAL_FAMILY := {
 	BlockDefs.Block.PLANK: "wood",
 	BlockDefs.Block.BENCH: "wood",
 	BlockDefs.Block.GLASS: "glass",
-	# classe "soft" da cabeca de vegetal (a casa ja usava soft + step_dirt para o
+	BlockDefs.Block.MEAT: "soft",
+	BlockDefs.Block.WOLF_HEAD: "soft",
+	BlockDefs.Block.RABBIT_HEAD: "soft",
+	BlockDefs.Block.DEER_HEAD: "soft",
+	# classe "soft" da fibra vegetal (a casa ja usava soft + step_dirt para o
 	# que a flora solta): `dig_soft`/`break_soft` cobrem a lavra sem arquivo novo.
 	BlockDefs.Block.FIBRA: "soft",
 }

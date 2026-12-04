@@ -19,13 +19,13 @@ static func state_hash(tick: int, world: VoxelWorld, field: AetherField, roster:
 	var edits: Array = []
 	for pos: Vector3i in positions:
 		edits.append([pos.x, pos.y, pos.z, int(world.edits[pos])])
-	var living: Array[Wolf] = []
-	for wolf: Wolf in roster:
+	var living: Array[AnimalBase] = []
+	for wolf: AnimalBase in roster:
 		if wolf.alive:
 			living.append(wolf)
-	living.sort_custom(func(a: Wolf, b: Wolf) -> bool: return a.identity < b.identity)
+	living.sort_custom(func(a: AnimalBase, b: AnimalBase) -> bool: return a.identity < b.identity)
 	var minds: Array = []
-	for wolf: Wolf in living:
+	for wolf: AnimalBase in living:
 		var keys: Array = wolf.mind.beliefs.keys()
 		keys.sort()
 		var beliefs: Array = []

@@ -1,0 +1,11 @@
+AMOSTRA t=- proj=C:\Aetherfall\.qoder\worktrees\fauna-31 pids=36484,30936,54396,56576
+AMOSTRA t=01:49:33 load=35% ram_livre=10409/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=102% ram=132MB alheias= [QuantumEngine:14228=92%] [Qoder#3:23336=30%]
+AMOSTRA t=01:49:36 load=29% ram_livre=10393/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=102% ram=138MB alheias= [QuantumEngine:14228=96%] [VaultPlugin:22280=48%]
+AMOSTRA t=01:49:38 load=30% ram_livre=10377/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=97% ram=151MB alheias= [QuantumEngine:14228=97%] [Qoder#3:23336=30%]
+AMOSTRA t=01:49:40 load=31% ram_livre=10361/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=106% ram=156MB alheias= [QuantumEngine:14228=106%] [RadeonSoftware:17608=26%]
+AMOSTRA t=01:49:42 load=22% ram_livre=10363/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=100% ram=162MB alheias= [QuantumEngine:14228=90%] [RadeonSoftware:17608=20%]
+AMOSTRA t=01:49:44 load=29% ram_livre=10349/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=98% ram=164MB alheias= [QuantumEngine:14228=88%] [Qoder#3:23336=20%]
+AMOSTRA t=01:49:46 load=28% ram_livre=10355/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=102% ram=167MB alheias= [QuantumEngine:14228=92%] [Qoder#3:23336=25%]
+AMOSTRA t=01:49:49 load=61% ram_livre=10333/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=101% ram=171MB alheias= [QuantumEngine:14228=101%] [Qoder#3:23336=25%]
+AMOSTRA t=01:49:51 load=25% ram_livre=10311/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=100% ram=173MB alheias= [QuantumEngine:14228=105%] [Qoder#3:23336=26%]
+AMOSTRA t=01:49:53 load=18% ram_livre=10317/32687 MB pid=54396:pid cpu=0% ram=7MB pid=56576:pid cpu=93% ram=178MB alheias= [QuantumEngine:14228=98%] [Qoder#3:23336=36%]

@@ -51,6 +51,7 @@ const JUMP_BUFFER: float = 0.15
 const ATTACK_DAMAGE: float = 14.0
 const MOUSE_SENS: float = 0.0026
 const PLACE_BUFFER: float = 0.22
+const FOOD_COOLDOWN: float = 0.5
 # vigor (a stamina do Veloren): correr drena, parar recupera, golpe acertado devolve
 const MAX_ENERGY: float = 100.0
 const ENERGY_REGEN: float = 12.0
@@ -126,6 +127,7 @@ var look_target_name: String = ""
 var _coyote: float = 0.0
 var _jump_buffer: float = 0.0
 var _place_cd: float = 0.0
+var _food_cd: float = 0.0
 var _place_buffer: float = 0.0
 var _attack_cd: float = 0.0
 var energy: float = MAX_ENERGY
@@ -358,6 +360,7 @@ func respawn_at(p: Vector3) -> void:
 	energy = max_energy
 	air = AIR_MAX
 	_sprint_locked = false
+	_food_cd = 0.0
 	feet_to_spawn(p)
 	_set_captured(true)
 
@@ -370,6 +373,7 @@ func update_local(delta: float) -> void:
 		_update_avatar(delta)
 		return
 	_place_cd = maxf(_place_cd - delta, 0.0)
+	_food_cd = maxf(_food_cd - delta, 0.0)
 	_place_buffer = maxf(_place_buffer - delta, 0.0)
 	_attack_cd = maxf(_attack_cd - delta, 0.0)
 	_roll_cd = maxf(_roll_cd - delta, 0.0)
@@ -777,13 +781,23 @@ func _colher_alvo() -> bool:
 
 
 func _try_place() -> void:
+	# A porta tambem se protege quando chamada fora do callback de input.
+	if not alive or panel_open or not _cursor_captured or not is_node_ready() \
+			or not is_instance_valid(world) or inv == null:
+		return
+	var b := selected_block()
+	# Comer nao precisa de voxel sob a mira: o ceu e um alvo valido para a mao.
+	if BlockDefs.is_food(b):
+		_try_consume_food(b)
+		return
 	if not target_valid:
 		return
 	if not VoxelConfig.in_world_bounds(place_voxel):
 		return
-	var b := selected_block()
 	if b == BlockDefs.Block.AIR:
 		notice.emit("slot vazio: primeiro minerar ou craftar")
+		return
+	if not BlockDefs.is_placeable(b):
 		return
 	var cur := world.get_block(place_voxel)
 	if cur != BlockDefs.Block.AIR and cur != BlockDefs.Block.WATER:
@@ -799,6 +813,29 @@ func _try_place() -> void:
 		_swing_arms()
 		block_placed.emit(place_voxel, b)
 		acted.emit("place", Vector3(place_voxel) + Vector3(0.5, 0.5, 0.5))
+
+
+## O debito vem do slot selecionado, nao de outra pilha de carne no inventario.
+## A recarga e propria: trocar para um bloco e construir nao libera outra refeicao.
+func _try_consume_food(b: int) -> void:
+	if _food_cd > 0.0 or inv.held_count > 0:
+		return
+	if not is_finite(hp) or not is_finite(energy) \
+			or not is_finite(max_hp) or not is_finite(max_energy):
+		return
+	if max_hp <= 0.0 or max_energy <= 0.0 or hp <= 0.0 \
+			or hp > max_hp or energy < 0.0 or energy > max_energy:
+		return
+	if hp >= max_hp and energy >= max_energy:
+		return
+	if not inv.consume_selected(1):
+		return
+	hp = minf(hp + BlockDefs.food_health(b), max_hp)
+	energy = minf(energy + BlockDefs.food_energy(b), max_energy)
+	if energy >= SPRINT_RECOVERY:
+		_sprint_locked = false
+	_food_cd = FOOD_COOLDOWN
+	_swing_arms()
 
 
 # ------------------------------------------------------------------ camera

@@ -79,12 +79,15 @@ var block_spawner: FallingBlockSpawner = null
 var water_sim: WaterSim = null
 ## A vegetacao (dossie 30 §2): o estado e um `RefCounted` de arrays por coluna e o corpo visual e um
 ## no com quatro `MultiMeshInstance3D`. O campo assina `world.block_changed` no proprio `setup()`
-## (vegetation.gd:389) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
+## (vegetation.gd:516) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
 ## escoamento, perturbacao do campo. Ele nao escreve voxel: planta nao e bloco, e coluna desenhada, e
 ## por isso esta perna nao gasta id em `block_defs.gd` e nao mexe no custo de malha do dossie 24.
 var vegetation: Vegetation = null
 var vegetation_fx: VegetationFx = null
 var wolves: Array = []
+var fauna: Fauna = null
+var _loot_granted: int = 0
+var _loot_refused: int = 0
 var elapsed: float = 0.0
 var stats := {"mined": 0, "placed": 0, "wolves_felled": 0, "deaths": 0}
 
@@ -306,6 +309,8 @@ func _ready() -> void:
 	vegetation_fx.setup(vegetation)
 
 	_spawn_wolves(WOLF_COUNT)
+	setup_fauna()
+	fauna.boot()
 	_start_journal_from_args()
 	_start_weather_from_args()
 	_start_oracle_cache_from_args()
@@ -409,6 +414,8 @@ func _sim_tick() -> void:
 		aether.diffuse_and_decay(AETHER_PERIOD)
 		_aether_cd = AETHER_PERIOD
 	_rebuild_packs()
+	if fauna != null:
+		fauna.sim_step(dt, elapsed)
 	for w in wolves:
 		w.sim_step(elapsed, dt)
 	_corpse_cd -= dt
@@ -439,7 +446,7 @@ func _sim_tick() -> void:
 		_scan_breeding()
 	clock.tick += 1
 	if tick_journal.active():
-		var err := tick_journal.record(clock.tick, world, aether, wolves)
+		var err := tick_journal.record(clock.tick, world, aether, animals_roster())
 		if err != OK:
 			tick_journal.close()
 			push_error("journal tick %d: %s" % [clock.tick, error_string(err)])
@@ -521,6 +528,7 @@ func _make_wolf(feet: Vector3, p_identity: int, p_phase: Wolf.Phase = Wolf.Phase
 	# A matilha entra pelo mesmo caminho do `entity_provider` do jogador: o
 	# Callable e montado pela sessao, com a identidade presa, e o lobo so le.
 	w.pack_provider = Callable(self, "pack_of").bind(p_identity)
+	w.prey_provider = Callable(self, "prey_roster")
 	if p_phase != Wolf.Phase.ADULT or p_age != Wolf.JUVENILE_STEPS:
 		w.age_ticks = p_age
 		w.set_phase(p_phase)
@@ -952,10 +960,61 @@ func _volume_clear(feet: Vector3, dims: Vector3) -> bool:
 
 func targets_under_crosshair() -> Array:
 	var out: Array = []
-	for w in wolves:
-		if w.alive:
-			out.append(w)
+	for animal: AnimalBase in animals_roster():
+		if animal.alive:
+			out.append(animal)
 	return out
+
+
+func animals_roster() -> Array[AnimalBase]:
+	var out: Array[AnimalBase] = []
+	out.assign(wolves)
+	if fauna != null:
+		out.append_array(fauna.animals)
+	return out
+
+
+func prey_roster() -> Array[Herbivore]:
+	return fauna.animals if fauna != null else []
+
+
+func setup_fauna() -> void:
+	fauna = Fauna.new()
+	fauna.setup(world, aether, player, vegetation, clock, _entities,
+		_allocate_animal_identity, wolves_roster)
+	fauna.animal_created.connect(_on_fauna_created)
+	fauna.animal_died.connect(_on_fauna_died)
+
+
+func _allocate_animal_identity() -> int:
+	var id := _next_identity
+	_next_identity += 1
+	return id
+
+
+func _on_fauna_created(animal: Herbivore) -> void:
+	var visual := AnimalVisual.new()
+	animal.add_child(visual)
+	visual.setup(animal.species, animal.body.dims)
+	animal.visual = visual
+
+
+func _on_fauna_died(animal: Herbivore, _pos: Vector3) -> void:
+	if animal.last_attacker == Wolf.ACTOR_PLAYER:
+		_grant_animal_loot(animal)
+		animal.consume_carcass(2.0)
+
+
+func _grant_animal_loot(animal: AnimalBase) -> void:
+	var meat := 3 if animal.species == "deer" else (2 if animal.species == "wolf" else 1)
+	for drop: Vector2i in [Vector2i(BlockDefs.Block.MEAT, meat),
+			Vector2i(BlockDefs.head_for_species(animal.species), 1)]:
+		var refused := player.inv.add(drop.x, drop.y)
+		_loot_granted += drop.y - refused
+		_loot_refused += refused
+		if refused > 0:
+			player.notice.emit("inventario cheio: %d %s nao recolhidos" % [
+				refused, BlockDefs.display_name(drop.x)])
 
 
 func wolves_roster() -> Array:
@@ -1105,6 +1164,8 @@ func hud_panel_changed(open: bool) -> void:
 func _on_attacked(target: Node3D, amount: float) -> void:
 	if target is Wolf:
 		(target as Wolf).take_damage(amount, Wolf.ACTOR_PLAYER, player.position3())
+	elif target is Herbivore:
+		(target as Herbivore).take_damage(amount, Wolf.ACTOR_PLAYER, player.position3())
 
 
 func _on_damaged(_amount: float, _from: Vector3) -> void:
@@ -1125,12 +1186,14 @@ func _on_wolf_bit(w: Wolf, amount: float) -> void:
 		w.on_kill(Wolf.ACTOR_PLAYER)
 
 
-func _on_wolf_died(_w: Wolf, _pos: Vector3) -> void:
+func _on_wolf_died(w: Wolf, _pos: Vector3) -> void:
 	# O contador fica: e ele que a suíte e o F3 leem (`stats["wolves_felled"]`), e
 	# nenhuma das duas precisa de um letreiro para existir. Sai só a frase
 	# (dossie 14 §1.3) -- o sangue no Éter é o aviso, e quem tem que vê-lo é o
 	# jogador, não a HUD.
 	stats["wolves_felled"] += 1
+	if w.last_attacker == Wolf.ACTOR_PLAYER:
+		_grant_animal_loot(w)
 
 
 func _toggle_debug() -> void:
@@ -1177,9 +1240,17 @@ func save_game() -> void:
 		"player": {
 			"feet": [player.body.feet_pos.x, player.body.feet_pos.y, player.body.feet_pos.z],
 			"yaw": player.yaw, "pitch": player.pitch, "hp": player.hp,
+			"energy": player.energy,
 			"deaths": player.deaths,
 		},
 		"wolves": minds,
+		"fauna": fauna.state_dict() if fauna != null else {},
+		# Dossie 31 §3.4: a UNICA metade do campo que vira disco e a cicatriz de dente -- o estado
+		# "esta coluna ja foi comida", que nao sobrevive ao replantio por semente. As plantas em si
+		# continuam replantadas pelo `plantar_boot()` de baixo, pela razao escrita la. Vetor de
+		# inteiros, pelo mesmo motivo das tocas logo acima: o disco e JSON e um objeto sem leitor
+		# entra como null.
+		"vegetacao": vegetation.state_dict() if vegetation != null else {},
 		"dens": dens,
 	}
 	var res := SaveManager.write_slot(SLOT, data)
@@ -1212,6 +1283,26 @@ func load_game() -> void:
 		_census_refusals += 1
 		hud.show_message("save com %d bichos: teto %d, nada mudado" % [saved.size(), CENSUS_CAP])
 		return
+	var saved_fauna: Variant = d.get("fauna", {})
+	if not saved_fauna is Dictionary or (fauna != null and not fauna.valid_state(saved_fauna)):
+		hud.show_message("save com fauna invalida: nada mudado")
+		return
+	# Dossie 31 §3.4: a mesma porta da fauna, pela mesma razao -- um load cortado no meio e pior que
+	# nenhum load, e truncar a cicatriz em silencio faria uma coluna comida voltar a ter planta sem
+	# ninguem ter pedido. `valid_state()` so le o disco: nenhuma celula do campo e tocada aqui, entao
+	# a recusa devolve o mundo exatamente como estava antes do "carregar".
+	var saved_veg: Variant = d.get("vegetacao", {})
+	if not saved_veg is Dictionary or (vegetation != null and not vegetation.valid_state(saved_veg)):
+		hud.show_message("save com vegetacao invalida: nada mudado")
+		return
+	var identities := {}
+	for e: Dictionary in saved:
+		identities[int(e["identity"])] = true
+	for e: Dictionary in saved_fauna.get("animals", []):
+		if identities.has(int(e["identity"])):
+			hud.show_message("save com identidade de animal repetida: nada mudado")
+			return
+		identities[int(e["identity"])] = true
 	world.generate(SEED)
 	var edit_list := {}
 	for k in d.get("edits", {}):
@@ -1228,19 +1319,26 @@ func load_game() -> void:
 	if water_sim != null:
 		water_sim.clear()
 	# Dossie 30 §4: o mesmo portao, pelo mesmo motivo e com a mesma razao de ser: o disco guarda celulas
-	# de mundo e NAO guarda vegetacao (decisao da pauta, nao esquecimento -- nao ha chave "vegetacao" no
-	# save). Uma planta da sessao anterior sobre o grid restaurado flutuaria ou enterraria, porque
-	# `apply_edits` move o cho sem emitir sinal. O `clear()` devolve o campo ao zero e pede a re-sincronia
-	# em fatia; o `plantar_boot()` replanta pela semente do mundo, que e o caminho honesto.
+	# de mundo e nao guarda as plantas -- uma planta da sessao anterior sobre o grid restaurado flutuaria
+	# ou enterraria, porque `apply_edits` move o cho sem emitir sinal. O `clear()` devolve o campo ao zero
+	# e pede a re-sincronia em fatia; o `plantar_boot()` replanta pela semente do mundo, que e o caminho
+	# honesto.
 	#
 	# Dossie 33 §6: o `tick` vai por argumento e lido do **disco**, nao do relogio. `clock.tick` so e
 	# restaurado mais abaixo na mesma funcao (`clock.tick = int(d.get("tick", 0))`) e o carimbo de idade
 	# precisa do valor de antes do plantio -- e ler `d["tick"]` e ler exatamente o mesmo numero, pela
 	# mesma porta. Sem ele o campo replantado nasceria com a idade de um mundo novo, que e o "as plantas
 	# nao evoluem" que o dono viu.
+	#
+	# Dossie 31 §3.4: depois dos dois vem a cicatriz de dente, e a ORDEM e o ponto. `clear()` zera a
+	# lista, `plantar_boot()` replanta (e `_pôr()` sara a coluna que voltou a ter planta) e so entao o
+	# disco re-importa as colunas comidas, matando o que o sorteio fez nascer onde o rebanho ja mordeu.
+	# Importar antes do plantio entregaria a marca a um `_pôr()` que a apagaria, e o pasto do dono
+	# reapareceria inteiro no load seguinte -- que e exatamente a queixa "a planta volta do nada".
 	if vegetation != null:
 		vegetation.clear()
 		vegetation.plantar_boot(int(d.get("tick", 0)))
+		vegetation.load_state(saved_veg)
 	var p: Dictionary = d.get("player", {})
 	player.feet_to_spawn(Vector3(float(p["feet"][0]), float(p["feet"][1]), float(p["feet"][2])))
 	player.yaw = float(p.get("yaw", 0.0))
@@ -1249,6 +1347,16 @@ func load_game() -> void:
 	player.deaths = int(p.get("deaths", 0))
 	if player.hp <= 0.0:
 		player.hp = player.max_hp
+	# O vigor volta do disco porque a carne volta pelo `inv`: sem esta linha o load
+	# deixaria a energia gasta ANTES do save e devolveria a refeicao ja comida, entao
+	# cada carregamento pagaria de volta a carne consumida. O default aditivo e o cheio
+	# (disco anterior a esta perna nao gravava vigor nenhum) e um valor torto cai no
+	# cheio -- arquivo corrompido nao pode acordar o jogador sem folego. A trava de
+	# sprint nao entra daqui: `SPRINT_RECOVERY` e privado do corpo do jogador e
+	# `_apply_energy()` re-deriva a trava no passo seguinte.
+	var vigor: float = float(p.get("energy", player.max_energy))
+	player.energy = vigor if (is_finite(vigor) and vigor >= 0.0 \
+			and vigor <= player.max_energy) else player.max_energy
 	player.alive = true
 	hud.set_death(false)
 	player.spawn_point = player.position3()
@@ -1321,6 +1429,10 @@ func load_game() -> void:
 	# A identidade mais alta do disco nao pode ser sorteada de novo: dois bichos
 	# com a mesma identidade quebrariam o pareamento do proximo load e o journal
 	# (que ordena minds por identidade) deixaria de ser uma funcao do estado.
+	if fauna != null:
+		fauna.load_state(saved_fauna)
+		for animal: Herbivore in fauna.animals:
+			maior_id = maxi(maior_id, animal.identity)
 	_next_identity = maxi(_next_identity, maior_id + 1)
 	clock.tick = int(d.get("tick", 0))
 	elapsed = float(d.get("elapsed", 0.0))
@@ -1339,10 +1451,14 @@ func _rebuild_benches() -> void:
 
 
 func stats_line() -> String:
+	var living_wolves: int = 0
+	for wolf: Wolf in wolves:
+		if wolf.alive:
+			living_wolves += 1
 	return "jogador  minerado %d  colocado %d  mortes %d   inventario %d itens  %d bancadas   lobos vivos %d/%d   recriacoes %d" % [
 		stats["mined"], stats["placed"], stats["deaths"],
 		player.inv.item_count(), _benches.size(),
-		targets_under_crosshair().size(), wolves.size(), _respawn_queue.size()]
+		living_wolves, wolves.size(), _respawn_queue.size()]
 
 
 ## Monta a queda de blocos sobre o `world` ja existente. Existe como metodo, e nao como linhas
@@ -1448,7 +1564,9 @@ func diagnostics() -> Dictionary:
 		"gen_ms": _gen_ms, "mesh_ms": _mesh_ms,
 		"chunks": world.chunks.size(), "meshes": world.meshes_built(),
 		"edits": world.edits.size(), "aether_energy": aether.total_energy(),
-		"wolves": wolves.size(), "wolves_alive": targets_under_crosshair().size(),
+		"wolves": wolves.size(), "wolves_alive": wolves.filter(func(w: Wolf) -> bool: return w.alive).size(),
+		"fauna": fauna.diagnostics() if fauna != null else {},
+		"loot_granted": _loot_granted, "loot_refused": _loot_refused,
 		"pack_pairs": _pack_pairs,
 		# Dossie 16 §7d: a toca sai como lugar (quantos centros, a separacao entre
 		# eles) e como leitura (quantos grupos o grafo de coesao realmente forma).
@@ -1544,7 +1662,7 @@ func _build_environment() -> void:
 
 
 func state_hash() -> String:
-	return Journal.state_hash(clock.tick, world, aether, wolves)
+	return Journal.state_hash(clock.tick, world, aether, animals_roster())
 
 
 func _start_journal_from_args() -> void:
