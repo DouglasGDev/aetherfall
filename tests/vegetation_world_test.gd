@@ -58,20 +58,28 @@ const VEG_METHODS: Array[String] = [
 const FX_METHODS: Array[String] = [
 	"setup", "frame", "diagnostics", "species_of", "instances_of", "tetos", "teto_soma",
 	"instancias_totais", "resync_em_andamento"]
-## As oito consts que o §7 item 1 exige lidas **por nome**: a régua do gate é feita delas, e
+## As dez consts que o §7 da 34 exige lidas **por nome**: a régua do gate é feita delas, e
 ## re-digitá-las aqui é o que faria o verde sobreviver a uma mudança de teto. `JANELA_SOMBRA` entrou com a
-## 33 porque é dela que o teto de leituras por coluna agora depende (ver `VIZINHOS`).
+## 33 porque é dela que o teto de leituras por coluna agora depende (ver `VIZINHOS`); `NENUFAR_CORPO_PCT`
+## e `REBROTE_PASSOS` entram com a 34 — a banda por corpo da ninfa (§3.1) e o prazo do rebrote (§3.3) são
+## as duas regras novas cujo número o gate não pode re-digitar.
 const VEG_CONSTS: Array[String] = [
 	"AMOSTRAS_POR_PASSO", "MUDANCAS_POR_PASSO", "DISTURBIOS_MAX", "SUJO_MAX",
-	"BOOT_VARRIDURAS", "BOOT_PLANTAS", "REC_COUNT", "JANELA_SOMBRA"]
+	"BOOT_VARRIDURAS", "BOOT_PLANTAS", "REC_COUNT", "JANELA_SOMBRA",
+	"NENUFAR_CORPO_PCT", "REBROTE_PASSOS"]
 ## As chaves do `stats()` que o gate lê. `mortas_pastos` e `colhidas` só existem depois da porta do
 ## pastagem; `amostras_vazias` é a que fecha a conta do item 5. As seis espécies novas entram com o nome
-## da tabela: é o que torna a checagem 10 capaz de apontar **qual** delas saiu zero.
+## da tabela: é o que torna a checagem 10 capaz de apontar **qual** delas saiu zero. As sete da 34 são os
+## contadores das duas regras novas — corpo da ninfa (`corpos`, `colunas_rasas`, `corpo_leituras`) e
+## memória de rebrote (`regen_*`, `rebrotes*`) — lidos por nome pela mesma razão: `.get(key, -1)` sobre
+## chave ausente é a testemunha-constante do **#44**, a régua que passa porque a leitura nunca aconteceu.
 const VEG_STATS: Array[String] = [
 	"vivas", "passos", "nascidas", "crescidas", "espalhadas", "mortas_idade", "mortas_seca",
 	"mortas_disturbio", "mortas_pastos", "colhidas", "amostradas", "amostras_vazias", "leituras",
 	"podadas", "transbordos", "capim", "samambaia", "junco", "musso",
-	"flor_vermelha", "flor_amarela", "flor_roxa", "taipa", "cogumelo", "nenufar"]
+	"flor_vermelha", "flor_amarela", "flor_roxa", "taipa", "cogumelo", "nenufar",
+	"corpos", "colunas_rasas", "corpo_leituras", "regen_pendentes", "regen_guardadas",
+	"rebrotes", "rebrotes_estagio0"]
 ## O `diagnostics()` do desenhador: as três testemunhas de custo que o #204 manda **colher** e não
 ## asserir, e os três booleans da cláusula "só visual". Com os dez pools da pauta 33 a cota deixou de ser
 ## escalar — `tetos` é o vetor por pool e `teto_soma` a conta que o gate confere contra ele — e as duas
@@ -117,8 +125,12 @@ const TESTS: Array[StringName] = [
 	&"_test_cor_folha_troca_generica",
 	&"_test_altura_no_mundo",
 	&"_test_vento_proporcional",
+	&"_test_nenufar_tem_corpo",
+	&"_test_mancha_tem_forma",
+	&"_test_mancha_mistura",
+	&"_test_rebrote_nao_volta_pequeno",
 ]
-# 5 abertura + 31 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 35 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -226,7 +238,34 @@ const TESTS: Array[StringName] = [
 # `_costume` tem de ser `ALTURA[sp]` (não a coordenada crua) — `canal_b_bate == pools` —, a taipa tem de
 # balançar ao menos 3× o capim, e o programa tem de tortar por `tom_inst.b * curv` (altura viva × fração), não
 # por `VERTEX.y`.
-const EXPECTED_CHECKS: int = 39
+#
+# ————— as quatro da pauta 34 (§7), cada uma nomeando o número que a decide
+#
+# A trigésima segunda (`nenufar tem corpo e nao rede`) é o §3.1: a ninfa que cobria o mar como tapete
+# contínuo passa a ser julgada **por corpo de água** — um corpo é a mancha 4-conexa de lâmina rasa que
+# `_mapear_corpos()` numera no boot — e a banda de lotação (`NENUFAR_CORPO_PCT`, lida por nome) substitui
+# o envelope global: `pior_pct <= banda` pega o corpo que encheu mesmo com o total dentro do teto, e
+# `sem_corpo == 0` impede a folha plantada fora de corpo numbered (a "rede" que o dono viu). A banda dos
+# solitários (`SOLITARIOS_PCT`) é a mesma moeda: corpos com uma folha só são o tapete fracassado, e a
+# base media 49 % deles.
+#
+# A trigésima terceira (`mancha tem forma`) e a trigésima quarta (`mancha mistura`) são as duas faces do
+# §3.2, julgadas pelo **histograma** que a sonda mediu e não por adjetivo. A 33 refaz o NN da pauta
+# (distância Chebyshev até o vizinho da mesma espécie, baldes 1/2/3 + isolado) e exige `pior_pct < 90`:
+# a base media 95,1 % das folhas a exatamente 2 células — o reticulado do `_cobertura`, que é o que o
+# dono chamou de "repetindo muito" — e a mancha com densidade decrescente espalha o balde. A 34 refaz a
+# mistura: `fm >= 0,35` de colunas com as quatro vizinhas de **duas ou mais** espécies (base 0,174) e
+# `jr <= 0,34` de janelas-8 sem nenhuma outra (base 0,675) — os dois números do §1(5) da pauta, que a
+# mancha tem de mover na direção certa ao mesmo tempo.
+#
+# A trigésima trigésima quinta (`rebrote nao volta pequeno`) fecha o §3.3 e a queixa do dono — "vc ve a
+# planta crescendo na frente e depois quando volta ela ta pequena ou sumiu". O braço colhe
+# `COLHEITAS_REBROTE` plantas adultas pela porta que **já existe** (`colher(x, z, quem)`, fonte lida por
+# nome), envelhece o campo até `REBROTE_PASSOS + folga` e exige: ao menos uma colhida renascendo da
+# **mesma** espécie em estágio ≥ 1 (a memória guardou o estágio, não o zero), `rebrotes_estagio0 == 0`
+# — o piso `maxi(1, st)` é a promessa do estado, e a régua cobra que ele exista — e o prazo cumprido
+# (`passos >= alvo`, com o alvo derivado do mesmo período de amostragem da checagem 11).
+const EXPECTED_CHECKS: int = 43
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -294,6 +333,19 @@ const BUSCA_MAX: int = 4096
 ## A janela de travada da casa, a mesma do gate da água. O `pior_us` do desenhador é colher **contra
 ## ela** sem asserir nada (#204): sem a régua ao lado, um número de custo não tem com o que se comparar.
 const HITCH_WINDOW_US: int = 33_300
+## Passos do campo "manchado" — o palco das checagens 32, 33 e 34. Seiscentos passos × 96 amostras são
+## 57 600 olhares ≈ 3,5 por coluna do mapa: o bastante para o espalhamento das manchas formar **forma
+## reconhecível** (a régua dos baldes precisa de vizinhança, não de um passo) sem custar os 1 880 passos
+## da checagem 11.
+const PASSOS_MANCHA: int = 600
+## A banda dos solitários da checagem 32, em **por cento de corpos com folha**: um corpo com uma ninfa só
+## é o tapete fracassado que o dono viu, e a base media 49 % deles — mais que o dobro desta banda. É a
+## mesma moeda do §3.1 da pauta 34 (`NENUFAR_CORPO_PCT`): lida da const do estado, nunca re-digitada.
+const SOLITARIOS_PCT: int = 20
+## Quantas plantas a checagem 35 colhe pela porta `colher` antes de envelhecer o campo. Vinte e quatro
+## colhidas sobre ~2 500 vivas dão re-nascimento esperado em ~6 amostragens por coluna (P(nenhuma) ≈ 0),
+## e o teto de colheitas é o que impede o braço de varrer a flora inteira só para a régua passar.
+const COLHEITAS_REBROTE: int = 24
 
 
 var _checks: int = 0
@@ -2114,6 +2166,262 @@ func _test_vento_proporcional() -> bool:
 				str(usa_altura), str(usa_fracao)])
 
 
+## 32 — o §3.1 da pauta 34: a ninfa que cobria o mar como tapete contínuo passa a ser julgada por
+## **corpo de água** — a mancha 4-conexa de lâmina rasa que o estado numera no boot. Os três nomes novos
+## (`corpo_at`, `corpo_tam_at`, chaves `corpos`/`corpo_leituras`) são cobrados **por nome**: na árvore
+## sem a peça o vermelho sai listando o que falta, e nunca por `.get(key, -1)` — chave ausente é a
+## testemunha-constante do **#44**, a régua que passa porque a leitura nunca aconteceu. As cláusulas são
+## as duas do §3.1: lotação por corpo (`pior_pct <= NENUFAR_CORPO_PCT`, lida por nome) e a banda dos
+## solitários (`SOLITARIOS_PCT`), porque corpo com uma folha só é o tapete fracassado que a sonda mediu
+## em 49 % dos corpos.
+func _test_nenufar_tem_corpo() -> bool:
+	if not _session_ok():
+		return _check(false, "nenufar tem corpo e nao rede", _signature("sessao ausente"))
+	var h: Dictionary = _campo("manchado")
+	if h.is_empty():
+		return _check(false, "nenufar tem corpo e nao rede", _signature("campo manchado ausente"))
+	var veg: Variant = h["veg"]
+	var faltam: String = _faltam_em(veg, ["corpo_at", "corpo_tam_at"])
+	var st: Dictionary = veg.call("stats")
+	var tem_chaves: int = _keys_in(st, ["corpos", "corpo_leituras"])
+	if faltam != "" or tem_chaves != 2:
+		return _check(false, "nenufar tem corpo e nao rede",
+				_signature("faltam=%s chaves_corpo=%d/2" % [faltam, tem_chaves]))
+	var banda: int = _int_do(VEG_PATH, "NENUFAR_CORPO_PCT")
+	var ninfa: int = _int_do(VEG_PATH, "V_NENUFAR")
+	if banda <= 0 or ninfa <= 0:
+		return _check(false, "nenufar tem corpo e nao rede",
+				_signature("const banda=%d ninfa=%d ausente" % [banda, ninfa]))
+	var corpos: int = int(st.get("corpos", -1))
+	var w: int = int(veg.call("grid_w"))
+	var n: int = w * int(veg.call("grid_h"))
+	var vivas_b := PackedInt32Array()
+	vivas_b.resize(maxi(corpos, 0))
+	var ninfas: int = 0
+	var sem_corpo: int = 0
+	for i: int in n:
+		if int(veg.call("species_at", i)) != ninfa:
+			continue
+		ninfas += 1
+		var b: int = int(veg.call("corpo_at", i))
+		if b < 0 or b >= corpos:
+			sem_corpo += 1
+		else:
+			vivas_b[b] += 1
+	var pior_pct: int = 0
+	var com_padas: int = 0
+	var solitarios: int = 0
+	for b: int in corpos:
+		var tam: int = int(veg.call("corpo_tam_at", b))
+		if tam <= 0:
+			continue
+		var pct: int = int(vivas_b[b]) * 100 / tam
+		if pct > pior_pct:
+			pior_pct = pct
+		if int(vivas_b[b]) == 1:
+			solitarios += 1
+		elif int(vivas_b[b]) > 1:
+			com_padas += 1
+	return _check(ninfas > 0 and corpos > 0 and sem_corpo == 0 and pior_pct <= banda
+			and solitarios * 100 <= com_padas * banda,
+			"nenufar tem corpo e nao rede",
+			"ninfas=%d corpos=%d sem_corpo=%d pior_pct=%d%% banda=%d%% solitarios=%d com_padas=%d banda_sol=%d%% leituras_corpo=%d" % [
+				ninfas, corpos, sem_corpo, pior_pct, banda, solitarios, com_padas, SOLITARIOS_PCT,
+				int(st.get("corpo_leituras", -1))])
+
+
+## 33 — o §3.2 pelo **histograma** que a sonda mediu, não por adjetivo: distância Chebyshev até o
+## vizinho da mesma espécie, baldes isolado/1/2/3. A base media 95,1 % das folhas a exatamente 2 células
+## (`distancia=[0, 1544, 75, 4, 0, 0]`, §1(5) da pauta) — o reticulado do `_cobertura` é o que o dono
+## chamou de "repetindo muito" — e a mancha com densidade decrescente move o balde dominante. A régua é
+## o **pior balde** (`pior_pct < 90`): um único balde com nove décimos das folhas reabre a queixa, e a
+## base está **acima** dele de propósito, para o verde não existir sem o corte.
+func _test_mancha_tem_forma() -> bool:
+	if not _session_ok():
+		return _check(false, "mancha tem forma", _signature("sessao ausente"))
+	var h: Dictionary = _campo("manchado")
+	if h.is_empty():
+		return _check(false, "mancha tem forma", _signature("campo manchado ausente"))
+	var veg: Variant = h["veg"]
+	var w: int = int(veg.call("grid_w"))
+	var hh: int = int(veg.call("grid_h"))
+	var nada: int = _nada()
+	# A espécie vem para o runner **uma vez** e a vizinhança é julgada na cópia: `species_at` por célula
+	# de anel multiplicaria a janela de leituras do campo por ~48 sem contar nada novo.
+	var grade := PackedInt32Array()
+	grade.resize(w * hh)
+	for i: int in w * hh:
+		grade[i] = int(veg.call("species_at", i))
+	var isolado: int = 0
+	var d1: int = 0
+	var d2: int = 0
+	var d3: int = 0
+	for z: int in hh:
+		for x: int in w:
+			var sp: int = grade[z * w + x]
+			if sp == nada:
+				continue
+			var achou: int = 0
+			for d: int in [1, 2, 3]:
+				var achou_d: bool = false
+				for dz: int in range(-d, d + 1):
+					for dx: int in range(-d, d + 1):
+						if maxi(absi(dx), absi(dz)) != d:
+							continue
+						var nx: int = x + dx
+						var nz: int = z + dz
+						if nx < 0 or nz < 0 or nx >= w or nz >= hh:
+							continue
+						if grade[nz * w + nx] == sp:
+							achou_d = true
+							break
+					if achou_d:
+						break
+				if achou_d:
+					achou = d
+					break
+			if achou == 1:
+				d1 += 1
+			elif achou == 2:
+				d2 += 1
+			elif achou == 3:
+				d3 += 1
+			else:
+				isolado += 1
+	var vivas: int = d1 + d2 + d3 + isolado
+	var baldes := PackedInt32Array([isolado, d1, d2, d3])
+	var nomes: Array[String] = ["isolado", "d1", "d2", "d3"]
+	var pior_balde: String = nomes[0]
+	var pior_pct: int = 0
+	if vivas > 0:
+		for b: int in 4:
+			var pct: int = int(baldes[b]) * 100 / vivas
+			if pct > pior_pct:
+				pior_pct = pct
+				pior_balde = nomes[b]
+	return _check(vivas > 0 and pior_pct < 90,
+			"mancha tem forma",
+			"vivas=%d isolado=%d d1=%d d2=%d d3=%d | pior_balde=%s pior_pct=%d%% teto=90%% ms=%.0f" % [
+				vivas, isolado, d1, d2, d3, pior_balde, pior_pct, float(h.get("ms", -1.0))])
+
+
+## 34 — a outra face do §3.2, pelos dois números do §1(5) da pauta. `fm` é a fração de folhas com as
+## quatro vizinhas de **duas ou mais** espécies (base 0,174) e `jr` a fração de janelas-8 sem nenhuma
+## outra (base 0,675) — é a mistura que o dono pediu ("misturar sacou? nao quero deixar a entender que
+## é por quadrado"). A mancha co-plantável move os dois na direção certa **ao mesmo tempo**; mover só
+## um é tapete novo com outro nome, e por isso a cláusula é conjuntiva.
+func _test_mancha_mistura() -> bool:
+	if not _session_ok():
+		return _check(false, "mancha mistura", _signature("sessao ausente"))
+	var h: Dictionary = _campo("manchado")
+	if h.is_empty():
+		return _check(false, "mancha mistura", _signature("campo manchado ausente"))
+	var veg: Variant = h["veg"]
+	var w: int = int(veg.call("grid_w"))
+	var hh: int = int(veg.call("grid_h"))
+	var nada: int = _nada()
+	var grade := PackedInt32Array()
+	grade.resize(w * hh)
+	for i: int in w * hh:
+		grade[i] = int(veg.call("species_at", i))
+	var dx4: Array[int] = [1, -1, 0, 0]
+	var dz4: Array[int] = [0, 0, 1, -1]
+	var vivas: int = 0
+	var mistas: int = 0
+	var so_repetida: int = 0
+	for z: int in hh:
+		for x: int in w:
+			var sp: int = grade[z * w + x]
+			if sp == nada:
+				continue
+			vivas += 1
+			var outras := {}
+			for k: int in 4:
+				var nx: int = x + dx4[k]
+				var nz: int = z + dz4[k]
+				if nx < 0 or nz < 0 or nx >= w or nz >= hh:
+					continue
+				var vsp: int = grade[nz * w + nx]
+				if vsp != nada and vsp != sp:
+					outras[vsp] = true
+			if outras.size() >= 2:
+				mistas += 1
+			var outra8: bool = false
+			for dz: int in range(-1, 2):
+				for dx: int in range(-1, 2):
+					if dx == 0 and dz == 0:
+						continue
+					var nx8: int = x + dx
+					var nz8: int = z + dz
+					if nx8 < 0 or nz8 < 0 or nx8 >= w or nz8 >= hh:
+						continue
+					if grade[nz8 * w + nx8] != nada and grade[nz8 * w + nx8] != sp:
+						outra8 = true
+			if not outra8:
+				so_repetida += 1
+	var fm: float = float(mistas) / maxf(float(vivas), 1.0)
+	var jr: float = float(so_repetida) / maxf(float(vivas), 1.0)
+	return _check(vivas > 0 and fm >= 0.35 and jr <= 0.34,
+			"mancha mistura",
+			"vivas=%d mistas=%d fm=%.3f piso=0.350 so_repetida=%d jr=%.3f teto=0.340 ms=%.0f" % [
+				vivas, mistas, fm, so_repetida, jr, float(h.get("ms", -1.0))])
+
+
+## 35 — o §3.3 e a queixa do dono: "vc ve a planta crescendo na frente e depois quando volta ela ta
+## pequena ou sumiu". O braço colhe `COLHEITAS_REBROTE` plantas **adultas** pela porta que já existe —
+## `colher(x, z, quem)`, com a fonte lida por nome (`COLHER_SRC_SONDA`) e nunca re-digitada — envelhece
+## o campo até `REBROTE_PASSOS + folga` de períodos e cobra a memória: ao menos uma colhida renascendo
+## da **mesma** espécie em estágio ≥ 1 (o estado guardou o estágio, não o zero), `rebrotes_estagio0 == 0`
+## — o piso `maxi(1, st)` é a promessa do estado, e a régua cobra que ela exista — e o prazo cumprido.
+func _test_rebrote_nao_volta_pequeno() -> bool:
+	if not _session_ok():
+		return _check(false, "rebrote nao volta pequeno", _signature("sessao ausente"))
+	var h: Dictionary = _campo("rebrote")
+	if h.is_empty():
+		return _check(false, "rebrote nao volta pequeno", _signature("campo rebrote ausente"))
+	var veg: Variant = h["veg"]
+	var chaves: Array[String] = ["rebrotes", "rebrotes_estagio0", "regen_pendentes", "regen_guardadas"]
+	var st: Dictionary = veg.call("stats")
+	if _keys_in(st, chaves) != 4 or not _has_method_in(veg, "colher"):
+		return _check(false, "rebrote nao volta pequeno",
+				_signature("chaves_regen=%d/4 colher=%s" % [
+					_keys_in(st, chaves), str(_has_method_in(veg, "colher"))]))
+	var nada: int = _nada()
+	var src: int = _colher_src()
+	var w: int = int(veg.call("grid_w"))
+	var n: int = w * int(veg.call("grid_h"))
+	var colhidas: int = 0
+	var arr: Array = []
+	for i: int in n:
+		if colhidas >= COLHEITAS_REBROTE:
+			break
+		var sp: int = int(veg.call("species_at", i))
+		if sp == nada or int(veg.call("stage_at", i)) < 1:
+			continue
+		if int(veg.call("colher", i % w, i / w, src)) != nada:
+			colhidas += 1
+			arr.append([i, sp])
+	var alvo: int = int(h.get("alvo", 0))
+	var passos: int = 0
+	for k: int in alvo:
+		veg.call("step", 0.05)
+		passos += 1
+	var rebrouted: int = 0
+	for par: Variant in arr:
+		var i2: int = int(par[0])
+		if int(veg.call("species_at", i2)) == int(par[1]) and int(veg.call("stage_at", i2)) >= 1:
+			rebrouted += 1
+	var st2: Dictionary = veg.call("stats")
+	return _check(colhidas > 0 and rebrouted >= 1
+			and int(st2.get("rebrotes_estagio0", -1)) == 0 and passos >= alvo and alvo > 0,
+			"rebrote nao volta pequeno",
+			"colhidas=%d/%d rebrouted=%d rebrotes=%d estagio0=%d guardadas=%d pendentes=%d passos=%d alvo=%d espera=%d folga=%d ms=%.0f" % [
+				colhidas, COLHEITAS_REBROTE, rebrouted, int(st2.get("rebrotes", -1)),
+				int(st2.get("rebrotes_estagio0", -1)), int(st2.get("regen_guardadas", -1)),
+				int(st2.get("regen_pendentes", -1)), passos, alvo,
+				int(h.get("espera", -1)), int(h.get("folga", -1)), float(h.get("ms", -1.0))])
+
+
 # ---------------------------------------------------------------------- harness
 
 ## Mundo de prova independente: grid + campo, sem HUD, sem malha de mundo inteiro e sem lobos. A peça
@@ -2199,6 +2507,28 @@ func _campo(nome: String) -> Dictionary:
 		# nunca o levanta, então um mundo de `tick = 0` já nasce adulto (`idade=[150..6995]`, linha `novo
 		# (tick 0)` da checagem 14) — sem o par não há como ver se o tick do disco chegou na planta.
 		out = _novo_campo("load_jovem", true, 0, 0)
+	elif nome == "manchado":
+		# O palco das checagens 32–34: campo vivo envelhecido pelos passos de `PASSOS_MANCHA`, com boot de
+		# mundo novo. A forma (baldes, mistura, corpos) é lida depois, e a folga de passos é do campo, não
+		# da checagem — as três leem o mesmo, memoizado.
+		out = _novo_campo("manchado", true, PASSOS_MANCHA)
+		if not out.is_empty():
+			out["alvo"] = PASSOS_MANCHA
+	elif nome == "rebrote":
+		# O palco da checagem 35: boot e **zero** passos, porque a colheita precisa de plantas adultas
+		# (`tick 0` já carimba `idade=[150..6995]`, estágio ≥ 1) e o rebrote precisa de um contador de
+		# passos que comece **depois** da colheita. O alvo é o mesmo período da checagem 11: o rebrote só
+		# nasce quando o passo sorteia a coluna colhida, e idade parada não é prazo cumprido.
+		var rebrote: int = _int_do(VEG_PATH, "REBROTE_PASSOS")
+		if rebrote > 0:
+			var colunas_r: int = VoxelConfig.world_size_x() * VoxelConfig.world_size_z()
+			var periodo_r: int = maxi(1, colunas_r / maxi(1, _int_do(VEG_PATH, "AMOSTRAS_POR_PASSO")))
+			var alvo_r: int = rebrote + periodo_r * FOLGA_PERIODOS
+			out = _novo_campo("rebrote", true, 0)
+			if not out.is_empty():
+				out["alvo"] = alvo_r
+				out["espera"] = rebrote
+				out["folga"] = periodo_r * FOLGA_PERIODOS
 	_campos[nome] = out
 	return out
 
