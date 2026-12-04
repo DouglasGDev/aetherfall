@@ -612,16 +612,22 @@ src/
   input/         registro de ações (sai para rebinder com persistência no P2)
   items/         inventário (36 slots, pilha por bloco, hotbar de 10 pinos) e receitas
   persistence/   save atômico, diário de edições e TickJournal (hash/JSONL sob demanda)
-  rendering/     visão do Éter
+  rendering/     visão do Éter, o corpo visual animal (glb + rig + osso da pata),
+                 água e clima em FX, e a flora em MultiMesh com o vento no vertex()
   ui/            HUD, debug, mensagens
-  world/         mundo voxel, chunks, gerador, blocos, atlas, campo de Éter,
+  world/         mundo voxel, chunks, gerador, blocos, atlas, campo de Éter, fila de
+                 gravidade, fauna, vegetação viva, escoamento e superfície de água,
                  conversões canônicas (Coords)
   main.gd        composição do slice
-tests/           smoke do slice + contratos headless de hash/journal, rastros, RNG e som;
+tests/           smoke do slice + contratos headless de hash/journal, rastros, RNG, som,
+                 física de blocos, água, vegetação e cadeia alimentar (um runner por sistema);
                  sonda de oráculo vivo e sonda do boot do hospedeiro (duas cenas próprias)
 assets/audio/    os 51 arquivos CC0 e o levels.json com o nível medido de cada um
 assets/vegetation/ os 11 .glb CC0 da flora (Nature Kit, Kenney) com o .import ao lado;
                  origem, licença e SHA por arquivo em docs/vegetation-provenance.md
+assets/animals/  os 3 .glb da fauna com o .import ao lado — lobo e cervo rigados
+                 (51 e 38 juntas, 24 e 26 clipes), coelho sem rig; autoria, licença e
+                 SHA por arquivo na tabela de THIRD_PARTY_LICENSES.md
 tools/           fetch de packs de IA local + servidor do oráculo (PowerShell)
 docs/design/     design completo (pitch, IA, progressão, arquitetura, roadmap)
 docs/melhorias-status.md  o que está feito, o que falta e o que foi medido
@@ -663,6 +669,13 @@ Os pacotes ficam fora do repositório (`models/` e `.tools/` no `.gitignore`);
 licenças e origens em [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md):
 Qwen3.5-4B Q4_K_M (Apache-2.0, 2,55 GB, quantização unsloth) e llama.cpp
 b12499 Vulkan (MIT).
+
+A mesma folha cobre a arte que **entra** no repositório — os 51 `.ogg` CC0 de
+`assets/audio/`, os 11 `.glb` CC0 da flora e os 3 da fauna (lobo e cervo CC0,
+coelho CC BY 3.0, com a atribuição devida ao autor). Não existe
+`export_presets.cfg` aqui: nada no projeto carrega a atribuição automaticamente,
+então quem empacotar o jogo leva a atribuição do arquivo de licença para dentro do
+pacote.
 
 ## O que existe e o que é alvo de design
 
@@ -816,12 +829,35 @@ igual para humano e para agente.
 godot --headless --path . --check-only --script res://src/world/world_gen.gd
 # suíte completa; sai com código 1 em qualquer falha
 godot --headless --path . tests/smoke_test.tscn
-# contratos da cadeia alimentar e dos itens da fauna
-godot --headless --path . --script res://tests/fauna_world_test.gd
-godot --headless --path . --script res://tests/fauna_items_test.gd
 ```
 
-Ambos assumem o projeto já importado (`.godot/` existe) — num clone recém-feito,
+A suíte é o gate. Cada sistema tem também um runner próprio, com censo declarado em
+`EXPECTED_CHECKS` — correr só o do sistema que você mexeu economiza minutos, mas não
+substitui a suíte:
+
+```sh
+godot --headless --path . --script res://tests/aether_reactions_test.gd   # percepção, rastros, matilha
+godot --headless --path . --script res://tests/fauna_world_test.gd        # cadeia alimentar e pasto
+godot --headless --path . --script res://tests/fauna_items_test.gd        # carne, cabeça, atlas
+godot --headless --path . --script res://tests/vegetation_world_test.gd   # flora: estado e desenhador
+godot --headless --path . --script res://tests/water_world_test.gd        # rio, escoamento, lâmina
+godot --headless --path . --script res://tests/block_physics_test.gd      # areia que cai
+godot --headless --path . --script res://tests/tick_journal_test.gd       # hash por tick e JSONL
+godot --headless --path . --script res://tests/simulation_rng_test.gd     # RNG da sessão e de cada bicho
+godot --headless --path . --script res://tests/audio_test.gd              # censo dos .ogg e ganho medido
+```
+
+Os censos desta árvore — `1bd3246`, medidos no **clone limpo** dele com `--import`
+frio, braço a braço com o amostrador de carga ligado — estão em
+[`docs/evidence/fauna-pasto-load-31/readback.md`](docs/evidence/fauna-pasto-load-31/readback.md) §8.
+O mesmo arquivo registra os vermelhos que a árvore carrega e por que nenhum deles é do
+sistema que você vai tocar: a extensão nativa do oráculo não está no git (o `.dll` é
+coberto pelo `.gitignore`), então num clone limpo caem as checagens de contrato da extensão
+— a suíte mantém as `290 checagens` e sai com 2 falhas, e o runner de reações fecha
+`330 / 10` contra os `367 / 0` da árvore de trabalho, com o próprio censo `330/367`
+vermelho por consequência.
+
+Cada comando assume o projeto já importado (`.godot/` existe) — num clone recém-feito,
 rode o `--import` da seção *Rodando pela linha de comando* primeiro, ou deixe o
 `Rodar.bat -Tests` fazer os dois.
 

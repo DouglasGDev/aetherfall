@@ -57,7 +57,8 @@ Repositório: <https://github.com/DouglasGDev/aetherfall>.
    ([tick_journal.gd:16-44](src/persistence/tick_journal.gd#L16-L44)). Inclui
    `FORMAT_VERSION = 1`, seed real (`world.gen.world_seed`), `GEN_VERSION`, tick, dimensões do
    mundo e do Éter (com tamanho de célula e canais), edições ordenadas XYZ com id de bloco,
-   lobos vivos ordenados por `wolf.identity` com `mind.identity`, `mind.kind`, `intent` e
+   animais vivos ordenados por `identity` (o roster é `Array[AnimalBase]`, lido por
+   `animals_roster()`) com `mind.identity`, `mind.kind`, `intent` e
    crenças ordenadas por chave (`key/confidence/source`). O SHA256 recebe esses metadados
    via `var_to_bytes` seguidos de todos os bytes Float32 de `_cur`
    ([aether_field.gd:232-234](src/world/aether_field.gd#L232-L234)), sem o corte do save.
@@ -225,7 +226,8 @@ derivados do código: a ablação mede o scan, não a alocação total, e nada a
 
 **Cópia de estado e custo observado:** com journal ativo, `state_bytes()` copia
 32 × 16 × 32 × 3 × 4 = **196 608 bytes/tick** de Float32 (tamanho conferido pelo teste),
-além dos arrays de edições, lobos vivos (hoje até 5 mentes) e crenças ordenados,
+além dos arrays de edições, animais vivos (o roster é `Array[AnimalBase]`: até 5 lobos e
+até 8 herbívoros — `POPULATION_CAP` em `fauna.gd`) e crenças ordenados,
 serialização, SHA256 e escrita com `flush`. Não é custo total de alocação medido.
 O journal expõe `records`, `last_us`, `worst_us` e `total_us` (hash + escrita + flush
 concluídos) em `diagnostics()["journal"]`
@@ -2569,6 +2571,207 @@ documentos (`git diff --name-only dd33348 HEAD -- src tests` devolve **vazio** n
 o **39 / 0 / 32/32 / 32,705 s** do clone limpo de `dd33348` descreve a árvore de hoje **por identidade de
 árvore**, não por re-corrida — nada aqui foi re-medido, e nada desta folha é `push`.
 
+**Registro de 2026-12-04 — o código da perna 31 pousa na `main` local, e a cadeia alimentar ganha carne,
+cabeça e cicatriz.** Nada aqui é exceção de ordem nem gate de fase, e **não houve `push`**: a autorização do
+pouso local é a palavra dele — *"pode colocar na main por favor"* — e o pedido que abriu a perna é o dele,
+lido na folha: *"preciso de um mundo mais vivo, pássaros, patos, galinhas, isso tudo com o habitat deles"*,
+com a IA *"trabalhada como é feito com os lobos, conforme o tipo de animal, pois eles podem ser mais
+agressivos, mais fortes"*, *"todos os animais ... droppa um troféu da cabeça deles, que depois vou usar isso
+pra avançarmos no mundo"*, e o recado de método: *"tem que ser cirúrgico com a fauna e flora"*. A perna é de
+**pauta já escrita** (dossiê 20, degraus 1–2 da escada de espécie) sobre peça pousada, e por isso **nenhuma
+posição de fila se move**. `git merge --no-ff feat/fauna-pasto-31` → **`1bd3246c5d310f00b1fd116101de0b64cc9aa20f`**
+(`qui dez 3 21:51:59 2026 -0400`), pais **`2cf1fbd`** e **`ae9833f428952c36322d11f1d95c64922fd921bc`**,
+**32 arquivos, +3 804/−124**: **22** em `src`/`tests` (**16 `.gd` + 6 `.uid`** — `src/entities` 6, `src/world`
+5, `src/rendering` 2, `src/persistence` 1, `src/audio` 1, `src/main.gd` 1, `tests` 6), **6** em
+`assets/animals/` e **4** de documento. As árvores do pouso são `git rev-parse 1bd3246:src` =
+**`26f50a8ecb726058c9fdd595cc7cf566a32420a6`** e `:tests` = **`3fde70d7560627174558edac0467b45872ce35e0`**,
+**iguais** às da ponta medida — `git diff --name-only ae9833f 1bd3246 -- src tests` devolve **vazio**. A
+cadeia tem **sete** commits nomeados: `2bec80d` (os três `.glb` no ar, licença conferida por byte), `c815496`
+(carne e cabeça no ledger: ids **23–26**, quatro tiles ao fim do atlas, família de passo sem asset novo),
+`9365bbe` (a cadeia em código), `cc12544` (documentos), `0a54712` (re-rome da `main` **antes** de qualquer
+número — a pauta 33 entra na árvore da fauna e **um** arquivo conflita), `82e56cc` (a mesa de comida vira
+tabela do campo) e `ae9833f` (a cicatriz do pasto vira estado do mundo).
+
+**Uma correção de número desta folha, e ela é da classe do #274.** A primeira versão do registro publicava
+**23** arquivos de código porque somava `src` (16) + `tests` (6) + `assets` (6) menos um, de cabeça. O numstat
+da `main` fecha **22 = 16 + 6** em `src`/`tests` e **6** separados em `assets/animals/`, e a tabela da seção
+"O pouso da perna 31" de [`docs/melhorias-status.md`](docs/melhorias-status.md) traz o arquivo por arquivo com
+o `+a/−b` lido de `git diff --numstat`, não interpolado.
+
+**A co-escritura é fato, não previsão, e é ela que manda o número sair do clone.** [`src/entities/player.gd`](src/entities/player.gd)
+está **dentro** do write-set da perna (**+38/−1**: `FOOD_COOLDOWN = 0,5`, `_food_cd`, a porta
+`if BlockDefs.is_food(b): _try_consume_food(b); return` e o `if not BlockDefs.is_placeable(b): return` em
+`_try_place()`) **e** está sujo da outra frente (+14/−7 por cima do HEAD), junto com
+`src/rendering/water_fx.gd`, `src/world/voxel_world.gd` e `tests/water_world_test.gd`. A casa não tem
+numstat limpo na primária nesta janela, então **o número pineado é o do clone limpo** (`porcelain_src_tests=0`,
+árvores iguais às do HEAD), como em todos os pousos anteriores — e a frase que a pauta escrevia, "os quatro
+arquivos sujos da outra frente não aparecem em nenhum numstat da perna", **é falsa** e saiu corrigida antes
+do commit.
+
+**O que a perna entrega, lido no que corre.** A carne tem ledger sem chave nova: `count_of()`
+([src/items/inventory.gd:114](src/items/inventory.gd#L114)) é o registro e
+[`main.gd:1002-1006`](src/main.gd#L1002-L1006) / [`:1008-1018`](src/main.gd#L1008-L1018) escrevem a cabeça e
+o corte, com `var meat := 3 if animal.species == "deer" else (2 if animal.species == "wolf" else 1)` — os
+dentes **104/110/116** do gate devolvem `[1,0,1,0]` / `[4,0,1,1]` / `[6,1,1,1]` e os **121/124/127** a curva
+`0→2 / 2→6 / 6→9` de `block_defs.gd:205-211`. O capim come pasto, o lobo come a carcaça, o jogador come o
+drop: a mesa de comida saiu do `Dictionary` solto e virou **tabela do campo** com seis folhas e quatro dentes
+novos (checagens **52** com `{"tamanho":6,"distintas":6}`, **53**, **56** com
+`{"especie":"flor_vermelha","coluna":(95,38),"antes":0.35,"depois":0.070125,"colher_fauna":1}`), o boot posta
+**8 de 8** (`us=11640`) e recusa por motivo nomeado (`biome 22, player_distance 1, water 2, solid 4,
+player_los 1`). A cicatriz virou **estado do mundo**: `state_dict()` devolve `{"version":1,"pasto":marcas}` e
+o load devolve a mesa comida, com a recusa `Vegetacao: cicatriz invalida, campo preservado` — as testemunhas
+**195/197/198/202/203/204/217/218/219** do runner pagam cada metade. O `wolf.gd` **+106/−70** é o único com
+remoção relevante: os campos `identity`, `mind`, `alive`, `intent`, `body` sobem para `AnimalBase`, e é por
+esse tipo comum que o lobo passa a ter presa e o herbívoro motivo para fugir.
+
+**As duas mesas, em série, com amostrador ligado.** Ponta (`ae9833f`, `porcelain_src_tests=4` — os quatro da
+outra frente, nenhum desta perna) e clone limpo do merge (`C:/tmp/aetherfall-pin-31m`, `--import` frio
+**18,3 s exit 0**). O rodapé pineado é o do clone: fauna-world **198 / 0 / 18/18 etapas**, fauna-items
+**88 / 0** — que **não existe na ponta**, porque o runner novo só chegou ao disco neste merge —, suíte
+**290 / 2 / 65,4 s**, reações **330 / 10 / 46,348 s** com `FALHA censo de checagens | 330/367`, vegetação
+**39 / 0 / 32/32 / 25,028 s**, água **36 / 0 / 29/29 / 36,753 s**, blocos **16 / 0 / 9/9 / 25,789 s**, RNG
+**27 / 0 / 3,507 s**, journal **128 / 0 / 7/7 / 7,429 s**, áudio **84 / 0 / 7,918 s**. Na ponta: suíte
+**290 / 1 / 65.2 s**, reações **367 / 0 / 62,830 s** com censo inteiro, fauna **198 / 0 / 18/18**, vegetação
+**39 / 0 / 32/32 / 23,741 s**. A coluna de amostras do par `com_pid / cegas / totais` está impressa braço a
+braço porque um `0/0/0` de 3,7 s é **ausência de amostra**, não janela limpa — **#308**.
+
+**Nenhum vermelho é desta perna, e cada um tem a linha lida.** Os **onze** do clone são o **#38** de sempre
+(`motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore`, a `.dll` de `native/` coberta pelo
+`bin/` do `.gitignore`), com o censo `330/367` por consequência, e as oito linhas `FALHA` das reações estão
+arquivadas em `pin_reacoes_runner.log:563-577`. O **décimo segundo** é a família **#20**
+(`:640 FALHA nenhum estouro de subtree no budget | trips_solo=3 trips_matilha=1`). A ponta traz **um** que o
+clone não tem, e ele é a testemunha mais cara da mesa:
+
+```
+ponta  :396 [FAIL] espalhamento_nao_estoura_o_passo | perdidos=0  pior passo=27.75 ms (regua 25)
+pin    [PASS] espalhamento_nao_estoura_o_passo | perdidos=0  pior passo=16.55 ms
+```
+
+Duas árvores com o mesmo SHA de código, meia hora apartada, vereditos opostos na régua de 25 ms — e o
+par de `tri_em_cena` (**0** × **69 324**) da vegetação, colhido no braço `r1` com o cache de importação
+ausente e registrado em `ponta_vegetacao_r1_import_faltando.log`, mostra onde mora a diferença: **o STAMP não
+tem chave de estado do cache**. É o **#314**, com dono na casa (instrumento), e é o **#60**/**#31** de sempre
+com mecanismo nomeado: `worst_sim_ms` vale como grandeza contra o teto, não como comparação entre janelas.
+
+**A clausula do dono — "so visual", e o recorte antes do codigo.** O diff fecha as duas pontas do que a
+autorização **não** cobre: `git diff --name-only 2cf1fbd 1bd3246 -- src/ai native tests/live_oracle_probe.tscn`
+devolve **vazio** e nenhum dos três runners de oráculo foi tocado. A perna **não** cria ave, urso nem espécie
+nova — isso é pauta **20** e **28** —, **não** inventa chave em `stats` (o ledger é `count_of()`), e o §1 do
+readback nomeia as três decisões com a ficha de quem as paga. [`Channel.COUNT`](src/world/aether_field.gd#L9)
+continua **3**, [`FORMAT_VERSION`](src/persistence/tick_journal.gd#L4) **1**, [`GEN_VERSION`](src/world/world_gen.gd#L26)
+**7** intocados. O journal mudou de **roster**, não de projeção: [`tick_journal.gd:22`](src/persistence/tick_journal.gd#L22)
+passou de `Array[Wolf]` para `Array[AnimalBase]`, alimentado por `animals_roster()`
+([`main.gd:969`](src/main.gd#L969), usada em [`:449`](src/main.gd#L449) e [`:1665`](src/main.gd#L1665)), com a
+ordem ainda por `identity` e o mesmo contador `_next_identity`. Consequência honesta: **uma corrida com a fauna
+pousada não reproduz os hashes publicados** — a projeção tem a mesma forma, o mundo tem outras criaturas
+dentro dela — e este arquivo passa a dizer **"animais vivos ordenados por `identity`"** no lugar de "lobos
+vivos" no mandato 3 e no parágrafo de cópia de estado. Os quatro bake-offs fecham com
+`corpo_sha256=5d23b65ebea293e376d53e0f7b9710173568f36981e541a928aa8640cbe67034` **idêntico nos quatro** (o
+corpo do pouso da 29, intacto) e compostas **8 243,90 / 8 314,86 / 8 811,89 / 8 724,92** contra o teto
+**11 313,03**: a dispersão das quatro (**567,99 ms**) é **menor** que a folga do critério (**2 501,14 ms**),
+primeira vez nesta casa em que o **#60**/**#62** não inverte o veredito entre as mesas.
+
+**A licença é conferida por byte, não por adjetivo (mandato 8)** — `conferidas=3 igual_disco=3 igual_git=3
+bytes_batem=3 FALTA=0`: `wolf.glb` CC0 `16ac96339d06…` (986 712 B), `deer.glb` CC0 `3c2df7c13a3d…`
+(1 044 172 B) e **`rabbit.glb` CC BY 3.0** `f3f1efc3038c…` (31 180 B). O coelho **não é CC0**, é o único asset
+desta perna com obrigação de atribuição, e como **não existe `export_presets.cfg`** em lugar nenhum do repo
+(`git ls-files | grep -c export_presets` = **0**) não há campo de export para pô-la — a atribuição mora no
+arquivo de licença rastreado ([`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)) e na folha de proveniência.
+Nenhum asset do Veloren entra: o veto de 2026-11-18 continua e esta perna não pede `.ogg` nem `.ron`.
+
+**Onze furos abre esta folha, com dono.** **#305** — a linha 1 de todo log da casa tem BOM, então
+`grep "^WARNING"` conta **15** onde há **16** (10 fauna + 6 vegetação, `SCRIPT ERROR` **0** no stderr de
+5 973 B / 103 linhas / 103 CR) e `^STAMP` não vê o `head=`; **#306** — `.tools/w_pouso33.ps1:24-26` monta a
+linha do wrapper **sem** `-Err`, embora o parâmetro exista, então as 24 corridas das duas baterias nunca
+arquivam o stderr do engine; **#307** — os rodapés da fauna não imprimem segundos, que é a última linha
+contrato desta casa; **#308** — `amostras_cegas=0` num braço de 3,7 s se lê "janela limpa"; **#309** — grepar
+`.godot/imported/` por pasta não prova importação, tem de ser por basename; **#310** — **clone limpo não isola
+`user://`**; **#311** — `SaveManager.write_slot` não mantém `.bak`; **#312** — o comentário de
+`block_physics_test.gd:906` soa a inocuidade e nomeia a escrita no slot do produto; **#313** — o braço
+`--import` carrega `runner=tests\smoke_test.gd` no STAMP sem runner nenhum; **#314** — o STAMP sem estado de
+cache; **#315** — a espécie é lista de nome em três lugares e só um falha fechada (`_kind_ok()`, `MODELS` sem
+`has()`, os dois `if kind != "rabbit"`), com a rig sem `FrontUpperLeg.L` devolvendo `_leg_bone = -1` e
+**nenhum** chamador de `limb_pose()` em `src/`; **#316** — um par stdout/stderr da mesma corrida não é
+antes/depois (`fauna_assets_02.log` é subconjunto de `_01`: 59 − 11 = 48 = 12 × 4 blocões de `ERROR:`, mtimes
+a **7,7 ms**). Dono de **#307**, **#310**–**#312** e **#315**: esta perna abre e a 20 paga a última; dono de
+**#305**, **#306**, **#308**, **#309**, **#313**, **#314**, **#316**: a casa, com instrumento.
+
+**Um dano fora do git, declarado antes de pedido.** O **#310** não é hipótese: o braço do pin rodou com o
+`override.cfg` do dono no disco e **o save real do slot `alpha` foi substituído** — o arquivo de hoje tem
+**16 380 B**, mtime `2026-12-03T21:59:08.844585` e as chaves `schema=1, gen_version=7, seed=20261116, tick=28,
+wolves=5`. A recuperação é **palavra e comando dele**, e **Windows não foi vasculhado** (Volumes de Sombra /
+Histórico de Arquivos) porque a regra da casa manda não caçar nos discos dele. Fica escrito como débito, não
+como feito: `user://` precisa de isolamento no instrumento antes do próximo pin que rodar load.
+
+**Fila e autorização.** A serializada passa a **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13** — a 31 saiu
+da frente, e **a 33 já pousou antes dela** (`dd33348`). O preço aceito, com a direção certa: **a 18, a 20, a
+27 e a 33 re-romam o gate** nesta árvore, porque todas passam por [`src/world/vegetation.gd`](src/world/vegetation.gd),
+[`src/world/fauna.gd`](src/world/fauna.gd) ou `src/main.gd`, e a régua contra a qual o crescimento da 18 se
+mede continua sendo o `teto_dreno_ms` da tabela de orçamentos. Os **nove** runners com contrato de censo estão
+nomeados em "Comandos de medição" acima, e o `fauna_items_test.gd` é um deles. `push` **não** aconteceu e
+continua palavra do dono: `git ls-remote --heads origin main` devolve
+**`9680fea7a8f4fcdb0637753372dd2131e22c6d26`** contra `git rev-parse refs/heads/main` =
+**`1bd3246c5d310f00b1fd116101de0b64cc9aa20f`** — o gap entre as duas pontas é exatamente este merge. Nenhum
+gate de fase se fecha aqui (mandato 4). A folha de números — as duas mesas, os doze dentes da mesa de comida,
+a cicatriz pelo load, as três licenças por byte e os onze furos — está em
+[`docs/evidence/fauna-pasto-load-31/readback.md`](docs/evidence/fauna-pasto-load-31/readback.md), e a seção do
+pouso em [`docs/melhorias-status.md`](docs/melhorias-status.md).
+
+**As três réguas, rodadas na árvore que já contém as duas folhas deste registro.** O corpus sai da regra:
+`git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro dá **49** folhas e
+`git ls-files -o --exclude-standard '*.md'` dá **1** — o `readback.md` da pasta de evidência, que a regra
+exclui, portanto nada entra contado à mão. Nenhuma engine foi corrida nesta passada: os **32** arquivos do
+merge (**22** de `src`/`tests` = **16** `.gd` + **6** `.uid`, **6** `assets/animals/`, **4** de documento —
+`README.md`, `THIRD_PARTY_LICENSES.md`, o status e a página 31; `AGENTS.md` chega com este commit) são o que
+se mede, e o que se mede neles é prosa. **Âncoras: 49 arquivos · 5 961 ponteiros · 243 rótulos · 6 671 links
+· 286 casos objetivos, exit 1**, com as classes somando o censo — **136** `BRANCO` + **150** `ROTULO FORA DO
+CORPO`, **0** `FORA DO ARQUIVO`, **0** `LINK QUEBRADO`, **0** arquivo inexistente. A régua foi corrida quatro
+vezes nesta mesma passada e cada ponta tem log: **00:30**, antes das duas folhas — **49 / 5 939 / 241 /
+6 649 / 286**; **01:13**, com as duas folhas — **5 961 / 243 / 6 670 / 286**; **01:24**, com o parágrafo das
+réguas — os números da linha acima; **01:37**, com o parágrafo do link ruim e da restauração — os mesmos
+números, e o log de âncoras saiu igual byte a byte ao de 01:24. A conferência que fecha o **#202** é a
+corrida depois desta Emenda: devolve os números da linha acima com o diff vazio contra o log de 01:37, e a
+folha dela está na pasta de evidência ao lado das outras quatro. De uma ponta à outra: **+22** ponteiros,
+**+2** rótulos, **+22** links e **zero** caso novo, o **#202** medido. Os **286** têm aritmética: o pouso da 33 publicou **61** (**57** `voxel_world.gd` + **4**
+`player.gd`), **220** dos **225** novos caem sobre os arquivos que a perna 31 escreve — `src/entities/wolf.gd`
+**105**, `src/main.gd` **94**, `src/world/vegetation.gd` **8**, `src/world/voxel_atlas.gd` **4**,
+`tests/smoke_test.gd` **3**, `src/world/block_defs.gd` **2**, `src/audio/audio_director.gd` **2**, o próprio
+status **2** (os dez alvos, com `voxel_world` **57** e `player` **9**, somam **286**) — e os **5** restantes
+são `player.gd` passando de **4** para **9**, da outra frente. `voxel_world.gd` está em **57** nos dois lados.
+**O caso que esta folha escreveu e desescreveu.** Entre as duas últimas corridas o censo deu **287**: o
+parágrafo que publica as réguas linkou a própria folha sem o `../`, e a régua devolveu um `LINK QUEBRADO`
+sobre a linha que nomeia o `_01`. O log desse veredito está na pasta de evidência com o caso impresso, porque
+sem ele o **286** do fecho seria uma alegação sem par — é o **#97** e o **#243** aplicados à régua de
+documento, e não ao gate de código. Desfeita a linha, a corrida seguinte fechou **286** outra vez e o log
+saiu byte a byte igual ao arquivado.
+**Cites: 5 522 conferidas · 57 arquivos citados inexistentes · 0 números fora** contra **5 502 / 57 / 0** às
+00:30 e **5 521** às 01:14, com a lista de `FALTA` **idêntica** nos quatro logs. A conferência mudou de método
+no caminho: a primeira foi feita com o padrão ancorado no começo da linha, que casa **0** das **57** — todas
+indentadas — e devolveu um `diff` vazio entre dois vazios. É o **#195** com rosto de régua, e a forma que
+decide é extrair as linhas pelo texto da sentinela, ordenar os dois conjuntos e difar. Os **57** continuam
+todos da classe "peça que a página declara comprar" (`src/entities/bear.gd` da 28, `docs/planos/32-…` de outra
+branch, `tests/llm_server_boot_probe.tscn` aposentada no Passo 4 da 22). **Ids, agregados porque a ferramenta
+não imprime totais: 49 folhas · 46 com ausência · 5 753 citados · 1 335 ausências · 784 tokens distintos**
+contra **5 699 / 1 316 / 775** de 00:34: **nove** tokens novos entre a primeira e a segunda corrida, cada um
+com origem lida — quatro campos/sentinela de log que a folha cita entre crases (`ASSETS_COMPLETE`, `CLIPS`,
+`limb_delta`, `material_storage`), três SHA de commit e um de asset, e `_01`, que é a **#195** com rosto desta
+escrita: a abreviação de `fauna_assets_01.log` linha acima é lida como nome de peça — e **zero** novos e
+**zero** sumidos entre a segunda, a terceira e a quarta corrida, conferido diff por diff dos três conjuntos:
+nem o parágrafo que publica os números nem o que acrescenta a quarta ponta nomeiam peça de código.
+Fica como débito com dono, e não
+feito: a re-derivação dos **220** ponteiros envelhecidos pelo código da fauna **não** é desta passada — o
+`drift`/`reanchor`/`confere` da 33 corre contra `1bd3246` na próxima, com o par de logs e o censo de
+deslocados. A folha de números com as quatro corridas — as três primeiras, a `p31_regua_ancoras_fecho2.log`
+da quarta, a `p31_regua_ancoras_pos_restauracao.log` do par de restauração e o log do link ruim —, com as
+folhas da conferência ao lado, está no fecho da seção do pouso no status.
+**O selo.** O manifesto nasce **fora** da pasta, com a lista feita por `ls -1A` e o arquivo do selo excluído
+dela própria, e é conferido **de dentro** — um manifesto que sela a si mesmo é o **#202** com rosto de selo, e
+a casa já pagou essa conta na 30b e na 33. O corte deste fecho tem **90** linhas e devolve **90** vereditos de
+conferência, **0** de falha, exit **0**, **0** CR e **0** linha fora da forma, contra as **86** entradas do
+corte que selou os quatro logs da conferência: as quatro novas são as folhas da re-corrida que este parágrafo
+exige, e é ela que fecha o **#202** nesta folha — as três réguas correm depois da emenda escrita e devolvem os
+números das linhas de cima com o diff vazio.
+
 ## Ciclo de trabalho
 
 1. **Leia o código real do assunto antes de propor a mudança.** As citações `arquivo:linha` do
@@ -2610,6 +2813,24 @@ godot --headless --path . tests/smoke_test.tscn
 godot --headless --path . --check-only --script src/entities/wolf.gd
 # capturas da galeria, em janela 1920x1080
 godot --path . .tools/shot_gallery.tscn
+```
+
+A suíte é o gate. Cada sistema tem também um runner de contrato próprio, com o censo declarado
+em `EXPECTED_CHECKS`: correr só o do arquivo que você mexeu economiza minutos, mas não substitui
+a suíte, e o censo é justamente o que pega um passo abortado por `SCRIPT ERROR` (mandato 1) —
+`OK` com contagem menor que o declarado não é verde.
+
+```sh
+# um runner por sistema; todos assumem o projeto já importado (.godot/ existe)
+godot --headless --path . --script res://tests/aether_reactions_test.gd   # percepção, rastros, matilha
+godot --headless --path . --script res://tests/fauna_world_test.gd        # cadeia alimentar e pasto
+godot --headless --path . --script res://tests/fauna_items_test.gd        # carne, cabeça, atlas
+godot --headless --path . --script res://tests/vegetation_world_test.gd   # flora: estado e desenhador
+godot --headless --path . --script res://tests/water_world_test.gd        # rio, escoamento, lâmina
+godot --headless --path . --script res://tests/block_physics_test.gd      # areia que cai
+godot --headless --path . --script res://tests/tick_journal_test.gd       # hash por tick e JSONL
+godot --headless --path . --script res://tests/simulation_rng_test.gd     # RNG da sessão e de cada bicho
+godot --headless --path . --script res://tests/audio_test.gd              # censo dos .ogg e ganho medido
 ```
 
 Medição de tempo é serial: lote com gate de timing não roda em paralelo com outra carga na
