@@ -1,0 +1,147 @@
+../../.tools/_s29_view.gd  LINK QUEBRADO
+../.tools/_align_labels30b.py  LINK QUEBRADO
+../.tools/_carga_por_janela.py  LINK QUEBRADO
+../.tools/_chk_labels.py  LINK QUEBRADO
+../.tools/_fix_new_docs30.py  LINK QUEBRADO
+../.tools/_p12_load_sampler.ps1  LINK QUEBRADO
+../.tools/_recheck_casos30.py  LINK QUEBRADO
+.tools/w_pouso26.ps1  LINK QUEBRADO
+docs/melhorias-status.md:2421-2421  BRANCO
+docs/melhorias-status.md:8851-8851  BRANCO
+src/entities/player.gd:100-100  ROTULO FORA DO CORPO [entity_provider]
+src/entities/player.gd:212-213  BRANCO
+src/entities/wolf.gd:1037-1041  ROTULO FORA DO CORPO [_scent_ground_y]
+src/entities/wolf.gd:1077-1078  ROTULO FORA DO CORPO [_dig_ok]
+src/entities/wolf.gd:1102-1102  ROTULO FORA DO CORPO [_dig_cell]
+src/entities/wolf.gd:1144-1148  ROTULO FORA DO CORPO [_dig_reset]
+src/entities/wolf.gd:1159-1210  ROTULO FORA DO CORPO [_dig_step]
+src/entities/wolf.gd:1215-1271  ROTULO FORA DO CORPO [_physics_process]
+src/entities/wolf.gd:1223-1223  BRANCO
+src/entities/wolf.gd:1223-1224  BRANCO
+src/entities/wolf.gd:1274-1274  ROTULO FORA DO CORPO [_animate]
+src/entities/wolf.gd:1300-1300  ROTULO FORA DO CORPO [take_damage]
+src/entities/wolf.gd:1324-1335  ROTULO FORA DO CORPO [die]
+src/entities/wolf.gd:1362-1362  BRANCO
+src/entities/wolf.gd:1362-1367  ROTULO FORA DO CORPO [debug_line]
+src/entities/wolf.gd:1362-1368  ROTULO FORA DO CORPO [debug_line]
+src/entities/wolf.gd:1376-1376  ROTULO FORA DO CORPO [state_dict]
+src/entities/wolf.gd:1376-1381  ROTULO FORA DO CORPO [state_dict]
+src/entities/wolf.gd:1376-1389  ROTULO FORA DO CORPO [state_dict]
+src/entities/wolf.gd:1388-1388  BRANCO
+src/entities/wolf.gd:1392-1392  ROTULO FORA DO CORPO [load_state]
+src/entities/wolf.gd:1464-1464  ROTULO FORA DO CORPO [_build_visual]
+src/entities/wolf.gd:1464-1493  ROTULO FORA DO CORPO [_build_visual]
+src/entities/wolf.gd:1469-1469  ROTULO FORA DO CORPO [_build_visual]
+src/entities/wolf.gd:484-484  BRANCO
+src/entities/wolf.gd:484-504  ROTULO FORA DO CORPO [_leaf_flee]
+src/entities/wolf.gd:494-494  ROTULO FORA DO CORPO [_leaf_flee]
+src/entities/wolf.gd:507-507  ROTULO FORA DO CORPO [_leaf_chase]
+src/entities/wolf.gd:507-520  ROTULO FORA DO CORPO [_leaf_chase]
+src/entities/wolf.gd:510-510  ROTULO FORA DO CORPO [_leaf_chase]
+src/entities/wolf.gd:514-514  ROTULO FORA DO CORPO [_leaf_chase]
+src/entities/wolf.gd:518-518  BRANCO
+src/entities/wolf.gd:525-530  ROTULO FORA DO CORPO [_hunt_pack_size]
+src/entities/wolf.gd:529-529  ROTULO FORA DO CORPO [_hunt_pack_size]
+src/entities/wolf.gd:540-545  ROTULO FORA DO CORPO [_hunt_pack_rank]
+src/entities/wolf.gd:552-555  ROTULO FORA DO CORPO [_seat_point]
+src/entities/wolf.gd:558-558  ROTULO FORA DO CORPO [_leaf_stalk]
+src/entities/wolf.gd:558-568  ROTULO FORA DO CORPO [_leaf_stalk]
+src/entities/wolf.gd:560-560  ROTULO FORA DO CORPO [_leaf_stalk]
+src/entities/wolf.gd:567-568  BRANCO
+src/entities/wolf.gd:571-609  ROTULO FORA DO CORPO [_leaf_investigate]
+src/entities/wolf.gd:574-574  ROTULO FORA DO CORPO [_leaf_investigate]
+src/entities/wolf.gd:597-597  BRANCO
+src/entities/wolf.gd:619-632  ROTULO FORA DO CORPO [_scent_seat]
+src/entities/wolf.gd:623-636  ROTULO FORA DO CORPO [_scent_seat]
+src/entities/wolf.gd:656-656  ROTULO FORA DO CORPO [_leaf_wander]
+src/entities/wolf.gd:656-674  ROTULO FORA DO CORPO [_leaf_wander]
+src/entities/wolf.gd:694-701  ROTULO FORA DO CORPO [_territory_center]
+src/entities/wolf.gd:699-699  BRANCO
+src/entities/wolf.gd:708-713  ROTULO FORA DO CORPO [_territory_rank]
+src/entities/wolf.gd:712-712  ROTULO FORA DO CORPO [_territory_rank]
+src/entities/wolf.gd:721-721  ROTULO FORA DO CORPO [_dry_ground]
+src/entities/wolf.gd:729-729  ROTULO FORA DO CORPO [_shore_point]
+src/entities/wolf.gd:729-739  ROTULO FORA DO CORPO [_shore_point]
+src/entities/wolf.gd:737-737  BRANCO
+src/entities/wolf.gd:743-754  ROTULO FORA DO CORPO [_demand_shore]
+src/entities/wolf.gd:764-768  ROTULO FORA DO CORPO [_resolve_dry_target]
+src/entities/wolf.gd:775-775  ROTULO FORA DO CORPO [_leaf_bite]
+src/entities/wolf.gd:781-781  BRANCO
+src/entities/wolf.gd:797-801  ROTULO FORA DO CORPO [_bite_turn]
+src/entities/wolf.gd:806-862  ROTULO FORA DO CORPO [_build_scorer]
+src/entities/wolf.gd:822-822  BRANCO
+src/entities/wolf.gd:851-851  BRANCO
+src/entities/wolf.gd:851-852  BRANCO
+src/entities/wolf.gd:867-867  BRANCO
+src/entities/wolf.gd:881-882  ROTULO FORA DO CORPO [_read_pack]
+src/entities/wolf.gd:887-925  ROTULO FORA DO CORPO [sim_step]
+src/entities/wolf.gd:894-905  ROTULO FORA DO CORPO [sim_step]
+src/entities/wolf.gd:920-920  BRANCO
+src/entities/wolf.gd:928-965  ROTULO FORA DO CORPO [_sense]
+src/entities/wolf.gd:928-970  ROTULO FORA DO CORPO [_sense]
+src/entities/wolf.gd:936-936  BRANCO
+src/entities/wolf.gd:944-946  ROTULO FORA DO CORPO [_sense]
+src/entities/wolf.gd:956-956  BRANCO
+src/entities/wolf.gd:972-1012  ROTULO FORA DO CORPO [_find_scent]
+src/entities/wolf.gd:972-1020  ROTULO FORA DO CORPO [_find_scent]
+src/main.gd:1028-1043  ROTULO FORA DO CORPO [_pack_put]
+src/main.gd:1028-1045  ROTULO FORA DO CORPO [_pack_put]
+src/main.gd:103-103  ROTULO FORA DO CORPO [_next_identity]
+src/main.gd:1042-1042  BRANCO
+src/main.gd:1046-1046  ROTULO FORA DO CORPO [_reap_corpses]
+src/main.gd:1046-1058  ROTULO FORA DO CORPO [_reap_corpses]
+src/main.gd:1046-1066  ROTULO FORA DO CORPO [_reap_corpses]
+src/main.gd:1097-1098  ROTULO FORA DO CORPO [_on_notice]
+src/main.gd:1128-1135  ROTULO FORA DO CORPO [_on_wolf_died]
+src/main.gd:1148-1191  ROTULO FORA DO CORPO [save_game]
+src/main.gd:1169-1169  BRANCO
+src/main.gd:1173-1173  BRANCO
+src/main.gd:1174-1174  BRANCO
+src/main.gd:1182-1182  BRANCO
+src/main.gd:1188-1188  BRANCO
+src/main.gd:1198-1198  BRANCO
+src/main.gd:1207-1207  BRANCO
+src/main.gd:1261-1261  BRANCO
+src/main.gd:1370-1370  ROTULO FORA DO CORPO [setup_water_flow]
+src/main.gd:1446-1507  ROTULO FORA DO CORPO [diagnostics]
+src/main.gd:1451-1451  BRANCO
+src/main.gd:1463-1463  BRANCO
+src/main.gd:1479-1479  BRANCO
+src/main.gd:1479-1479  ROTULO FORA DO CORPO [diagnostics]
+src/main.gd:1546-1548  ROTULO FORA DO CORPO [state_hash]
+src/main.gd:183-183  BRANCO
+src/main.gd:228-228  BRANCO
+src/main.gd:245-245  BRANCO
+src/main.gd:267-267  BRANCO
+src/main.gd:285-285  BRANCO
+src/main.gd:292-292  BRANCO
+src/main.gd:367-367  BRANCO
+src/main.gd:373-373  BRANCO
+src/main.gd:374-374  BRANCO
+src/main.gd:381-381  ROTULO FORA DO CORPO [_sim_tick]
+src/main.gd:449-455  ROTULO FORA DO CORPO [_process]
+src/main.gd:454-455  BRANCO
+src/main.gd:475-475  ROTULO FORA DO CORPO [_spawn_wolves]
+src/main.gd:553-553  BRANCO
+src/main.gd:626-630  ROTULO FORA DO CORPO [_home_columns]
+src/main.gd:637-637  ROTULO FORA DO CORPO [SPAWN_BANDS]
+src/main.gd:646-646  ROTULO FORA DO CORPO [PACK_LEASH]
+src/main.gd:653-660  ROTULO FORA DO CORPO [DEN_COUNT]
+src/main.gd:724-724  BRANCO
+src/main.gd:791-791  ROTULO FORA DO CORPO [_place_request]
+src/main.gd:828-832  ROTULO FORA DO CORPO [_entrada]
+src/main.gd:849-854  ROTULO FORA DO CORPO [_spawn_point_ok]
+src/main.gd:851-851  BRANCO
+src/main.gd:873-873  BRANCO
+src/main.gd:875-875  ROTULO FORA DO CORPO [_spawn_home_point]
+src/main.gd:948-952  ROTULO FORA DO CORPO [_volume_clear]
+src/main.gd:961-972  ROTULO FORA DO CORPO [wolves_roster]
+src/main.gd:987-987  BRANCO
+src/main.gd:988-988  BRANCO
+src/main.gd:988-996  ROTULO FORA DO CORPO [pack_of]
+src/world/block_defs.gd:193-193  ROTULO FORA DO CORPO [drop_of]
+src/world/vegetation.gd:1120-1120  ROTULO FORA DO CORPO [_estagio_da_idade]
+src/world/vegetation.gd:1155-1155  BRANCO
+src/world/vegetation.gd:1219-1219  ROTULO FORA DO CORPO [colher]
+src/world/vegetation.gd:131-131  BRANCO
+tests/smoke_test.gd:769-769  BRANCO

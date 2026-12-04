@@ -1,0 +1,239 @@
+corpus na arvore de trabalho  arquivos: 49  ponteiros conferidos: 5961  rotulos conferidos: 243  links relativos conferidos: 6671
+AGENTS.md:1065  src/main.gd:1463-1463  BRANCO
+AGENTS.md:1362  src/main.gd:1479-1479  BRANCO
+AGENTS.md:1366  src/main.gd:267-267  BRANCO
+AGENTS.md:1367  src/main.gd:285-285  BRANCO
+AGENTS.md:1367  src/main.gd:292-292  BRANCO
+AGENTS.md:1381  src/main.gd:1198-1198  BRANCO
+AGENTS.md:1552  src/main.gd:1173-1173  BRANCO
+AGENTS.md:157  src/main.gd:1479-1479  BRANCO
+AGENTS.md:1842  src/main.gd:183-183  BRANCO
+AGENTS.md:1917  .tools/w_pouso26.ps1  LINK QUEBRADO
+AGENTS.md:1919  src/world/vegetation.gd:1219-1219  BRANCO
+AGENTS.md:627  src/entities/wolf.gd:1388-1388  BRANCO
+docs/audio-provenance.md:167  src/main.gd:1207-1207  BRANCO
+docs/design/10-world-layers-and-block-physics.md:1017  src/main.gd:1169-1169  BRANCO
+docs/design/10-world-layers-and-block-physics.md:1017  src/main.gd:1198-1198  BRANCO
+docs/engine/simclock.md:108  src/main.gd:373-373  BRANCO
+docs/engine/simclock.md:109  src/main.gd:449-455  ROTULO FORA DO CORPO [_process] em 456-464
+docs/engine/simclock.md:143  src/main.gd:449-455  ROTULO FORA DO CORPO [_process] em 456-464
+docs/engine/simclock.md:164  src/main.gd:1451-1451  BRANCO
+docs/engine/simclock.md:184  src/main.gd:373-373  BRANCO
+docs/engine/simclock.md:186  src/entities/player.gd:363-363  BRANCO
+docs/engine/simclock.md:84  src/main.gd:374-374  BRANCO
+docs/melhorias-status.md:12032  src/main.gd:1479-1479  BRANCO
+docs/melhorias-status.md:12783  src/world/vegetation.gd:280-280  BRANCO
+docs/melhorias-status.md:12797  src/world/vegetation.gd:1219-1219  BRANCO
+docs/melhorias-status.md:12797  src/world/vegetation.gd:1219-1219  ROTULO FORA DO CORPO [colher] em 1283-1304
+docs/melhorias-status.md:13040  ../.tools/_recheck_casos30.py  LINK QUEBRADO
+docs/melhorias-status.md:13075  ../.tools/_fix_new_docs30.py  LINK QUEBRADO
+docs/melhorias-status.md:13077  ../.tools/_align_labels30b.py  LINK QUEBRADO
+docs/melhorias-status.md:1509  src/main.gd:873-873  BRANCO
+docs/melhorias-status.md:1688  src/main.gd:987-987  BRANCO
+docs/melhorias-status.md:1738  src/main.gd:1261-1261  BRANCO
+docs/melhorias-status.md:1762  src/entities/wolf.gd:1037-1041  ROTULO FORA DO CORPO [_scent_ground_y] em 1111-1130
+docs/melhorias-status.md:313  src/entities/wolf.gd:1388-1388  BRANCO
+docs/melhorias-status.md:3752  src/main.gd:1042-1042  BRANCO
+docs/melhorias-status.md:3811  src/main.gd:646-646  ROTULO FORA DO CORPO [PACK_LEASH] em 654-660
+docs/melhorias-status.md:3895  src/entities/wolf.gd:494-494  ROTULO FORA DO CORPO [_leaf_flee] em 546-568
+docs/melhorias-status.md:3896  src/entities/wolf.gd:510-510  ROTULO FORA DO CORPO [_leaf_chase] em 569-590
+docs/melhorias-status.md:3896  src/entities/wolf.gd:514-514  ROTULO FORA DO CORPO [_leaf_chase] em 569-590
+docs/melhorias-status.md:3897  src/entities/wolf.gd:560-560  ROTULO FORA DO CORPO [_leaf_stalk] em 620-632
+docs/melhorias-status.md:3898  src/entities/wolf.gd:574-574  ROTULO FORA DO CORPO [_leaf_investigate] em 633-684
+docs/melhorias-status.md:3910  ../.tools/_chk_labels.py  LINK QUEBRADO
+docs/melhorias-status.md:417  src/entities/wolf.gd:484-484  BRANCO
+docs/melhorias-status.md:4251  src/main.gd:626-630  ROTULO FORA DO CORPO [_home_columns] em 634-644
+docs/melhorias-status.md:4251  src/main.gd:637-637  ROTULO FORA DO CORPO [SPAWN_BANDS] em 645-645
+docs/melhorias-status.md:4252  src/main.gd:646-646  ROTULO FORA DO CORPO [PACK_LEASH] em 654-660
+docs/melhorias-status.md:4252  src/main.gd:849-854  ROTULO FORA DO CORPO [_spawn_point_ok] em 857-867
+docs/melhorias-status.md:4258  src/main.gd:653-660  ROTULO FORA DO CORPO [DEN_COUNT] em 661-668
+docs/melhorias-status.md:4334  src/entities/wolf.gd:1464-1464  ROTULO FORA DO CORPO [_build_visual] em 1533-1540
+docs/melhorias-status.md:4336  src/entities/wolf.gd:1300-1300  ROTULO FORA DO CORPO [take_damage] em 1365-1389
+docs/melhorias-status.md:4336  src/entities/wolf.gd:1392-1392  ROTULO FORA DO CORPO [load_state] em 1458-1532
+docs/melhorias-status.md:4537  src/entities/wolf.gd:764-768  ROTULO FORA DO CORPO [_resolve_dry_target] em 830-836
+docs/melhorias-status.md:4540  src/entities/wolf.gd:743-754  ROTULO FORA DO CORPO [_demand_shore] em 809-829
+docs/melhorias-status.md:4543  src/main.gd:637-637  ROTULO FORA DO CORPO [SPAWN_BANDS] em 645-645
+docs/melhorias-status.md:4544  src/main.gd:849-854  ROTULO FORA DO CORPO [_spawn_point_ok] em 857-867
+docs/melhorias-status.md:4546  src/main.gd:646-646  ROTULO FORA DO CORPO [PACK_LEASH] em 654-660
+docs/melhorias-status.md:5138  src/entities/wolf.gd:1037-1041  ROTULO FORA DO CORPO [_scent_ground_y] em 1111-1130
+docs/melhorias-status.md:5741  src/main.gd:1446-1507  ROTULO FORA DO CORPO [diagnostics] em 1562-1625
+docs/melhorias-status.md:6140  src/entities/wolf.gd:1102-1102  ROTULO FORA DO CORPO [_dig_cell] em 1176-1203
+docs/melhorias-status.md:6147  src/entities/wolf.gd:1077-1078  ROTULO FORA DO CORPO [_dig_ok] em 1151-1175
+docs/melhorias-status.md:6153  src/entities/wolf.gd:1159-1210  ROTULO FORA DO CORPO [_dig_step] em 1233-1288
+docs/melhorias-status.md:6166  src/entities/wolf.gd:1144-1148  ROTULO FORA DO CORPO [_dig_reset] em 1218-1232
+docs/melhorias-status.md:6488  ../.tools/_p12_load_sampler.ps1  LINK QUEBRADO
+docs/melhorias-status.md:6493  ../.tools/_carga_por_janela.py  LINK QUEBRADO
+docs/melhorias-status.md:6523  ../.tools/_p12_load_sampler.ps1  LINK QUEBRADO
+docs/melhorias-status.md:6525  ../.tools/_carga_por_janela.py  LINK QUEBRADO
+docs/melhorias-status.md:8398  src/main.gd:454-455  BRANCO
+docs/melhorias-status.md:940  src/entities/wolf.gd:699-699  BRANCO
+docs/melhorias-status.md:9439  docs/melhorias-status.md:8851-8851  BRANCO
+docs/melhorias-status.md:9514  src/world/voxel_atlas.gd:42-42  BRANCO
+docs/melhorias-status.md:9839  src/main.gd:1207-1207  BRANCO
+docs/planos/02-censo-multi-semente.md:27  src/main.gd:374-374  BRANCO
+docs/planos/04-budget-hot-medido.md:17  src/entities/wolf.gd:920-920  BRANCO
+docs/planos/04-budget-hot-medido.md:21  tests/smoke_test.gd:414-414  BRANCO
+docs/planos/06-decompor-main-gd.md:46  tests/smoke_test.gd:3730-3730  BRANCO
+docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:202  docs/melhorias-status.md:2421-2421  BRANCO
+docs/planos/07-af-bench-bake-off-voxel-e-doc-do-simclock.md:85  src/main.gd:1463-1463  BRANCO
+docs/planos/08-mindstore-e-mindsinspector.md:14  src/entities/wolf.gd:851-851  BRANCO
+docs/planos/08-mindstore-e-mindsinspector.md:52  src/entities/wolf.gd:956-956  BRANCO
+docs/planos/08-mindstore-e-mindsinspector.md:7  src/entities/wolf.gd:956-956  BRANCO
+docs/planos/09-bioma-cor-de-pelo-e-ether.md:50  src/entities/wolf.gd:1464-1464  ROTULO FORA DO CORPO [_build_visual] em 1533-1540
+docs/planos/09-bioma-cor-de-pelo-e-ether.md:69  src/main.gd:475-475  ROTULO FORA DO CORPO [_spawn_wolves] em 482-521
+docs/planos/09-bioma-cor-de-pelo-e-ether.md:70  src/main.gd:875-875  ROTULO FORA DO CORPO [_spawn_home_point] em 883-955
+docs/planos/09-bioma-cor-de-pelo-e-ether.md:72  src/main.gd:637-637  ROTULO FORA DO CORPO [SPAWN_BANDS] em 645-645
+docs/planos/10-alcateia-rutinas.md:101  src/entities/wolf.gd:507-507  ROTULO FORA DO CORPO [_leaf_chase] em 569-590
+docs/planos/10-alcateia-rutinas.md:102  src/entities/wolf.gd:558-558  ROTULO FORA DO CORPO [_leaf_stalk] em 620-632
+docs/planos/10-alcateia-rutinas.md:104  src/entities/wolf.gd:1215-1271  ROTULO FORA DO CORPO [_physics_process] em 1289-1347
+docs/planos/10-alcateia-rutinas.md:108  src/entities/wolf.gd:552-555  ROTULO FORA DO CORPO [_seat_point] em 614-619
+docs/planos/10-alcateia-rutinas.md:112  src/entities/wolf.gd:775-775  ROTULO FORA DO CORPO [_leaf_bite] em 837-858
+docs/planos/10-alcateia-rutinas.md:120  src/entities/wolf.gd:797-801  ROTULO FORA DO CORPO [_bite_turn] em 859-867
+docs/planos/10-alcateia-rutinas.md:121  src/entities/wolf.gd:525-530  ROTULO FORA DO CORPO [_hunt_pack_size] em 591-601
+docs/planos/10-alcateia-rutinas.md:122  src/entities/wolf.gd:540-545  ROTULO FORA DO CORPO [_hunt_pack_rank] em 602-613
+docs/planos/10-alcateia-rutinas.md:135  src/entities/wolf.gd:1376-1376  ROTULO FORA DO CORPO [state_dict] em 1442-1457
+docs/planos/10-alcateia-rutinas.md:135  src/entities/wolf.gd:1392-1392  ROTULO FORA DO CORPO [load_state] em 1458-1532
+docs/planos/10-alcateia-rutinas.md:152  src/entities/wolf.gd:571-609  ROTULO FORA DO CORPO [_leaf_investigate] em 633-684
+docs/planos/10-alcateia-rutinas.md:157  src/entities/wolf.gd:781-781  BRANCO
+docs/planos/10-alcateia-rutinas.md:173  src/entities/wolf.gd:540-545  ROTULO FORA DO CORPO [_hunt_pack_rank] em 602-613
+docs/planos/10-alcateia-rutinas.md:174  src/entities/wolf.gd:525-530  ROTULO FORA DO CORPO [_hunt_pack_size] em 591-601
+docs/planos/10-alcateia-rutinas.md:176  src/entities/wolf.gd:623-636  ROTULO FORA DO CORPO [_scent_seat] em 685-700
+docs/planos/10-alcateia-rutinas.md:193  src/main.gd:1028-1043  ROTULO FORA DO CORPO [_pack_put] em 1087-1104
+docs/planos/10-alcateia-rutinas.md:193  src/main.gd:988-988  BRANCO
+docs/planos/10-alcateia-rutinas.md:20  src/entities/wolf.gd:944-946  ROTULO FORA DO CORPO [_sense] em 1002-1045
+docs/planos/10-alcateia-rutinas.md:213  src/entities/wolf.gd:881-882  ROTULO FORA DO CORPO [_read_pack] em 954-959
+docs/planos/10-alcateia-rutinas.md:214  src/main.gd:1028-1045  ROTULO FORA DO CORPO [_pack_put] em 1087-1104
+docs/planos/10-alcateia-rutinas.md:214  src/main.gd:988-996  ROTULO FORA DO CORPO [pack_of] em 1047-1055
+docs/planos/10-alcateia-rutinas.md:261  src/main.gd:1046-1058  ROTULO FORA DO CORPO [_reap_corpses] em 1105-1125
+docs/planos/10-alcateia-rutinas.md:300  src/entities/wolf.gd:851-852  BRANCO
+docs/planos/10-alcateia-rutinas.md:38  src/entities/wolf.gd:507-507  ROTULO FORA DO CORPO [_leaf_chase] em 569-590
+docs/planos/10-alcateia-rutinas.md:39  src/entities/wolf.gd:571-609  ROTULO FORA DO CORPO [_leaf_investigate] em 633-684
+docs/planos/10-alcateia-rutinas.md:40  src/entities/wolf.gd:529-529  ROTULO FORA DO CORPO [_hunt_pack_size] em 591-601
+docs/planos/10-alcateia-rutinas.md:41  src/entities/wolf.gd:619-632  ROTULO FORA DO CORPO [_scent_seat] em 685-700
+docs/planos/10-alcateia-rutinas.md:42  src/entities/wolf.gd:656-656  ROTULO FORA DO CORPO [_leaf_wander] em 718-740
+docs/planos/10-alcateia-rutinas.md:43  src/entities/wolf.gd:712-712  ROTULO FORA DO CORPO [_territory_rank] em 774-782
+docs/planos/10-alcateia-rutinas.md:51  src/entities/wolf.gd:881-882  ROTULO FORA DO CORPO [_read_pack] em 954-959
+docs/planos/10-alcateia-rutinas.md:55  src/entities/wolf.gd:928-965  ROTULO FORA DO CORPO [_sense] em 1002-1045
+docs/planos/10-alcateia-rutinas.md:59  src/entities/wolf.gd:972-1012  ROTULO FORA DO CORPO [_find_scent] em 1046-1095
+docs/planos/10-alcateia-rutinas.md:69  src/entities/wolf.gd:806-862  ROTULO FORA DO CORPO [_build_scorer] em 868-937
+docs/planos/10-alcateia-rutinas.md:74  src/entities/wolf.gd:851-852  BRANCO
+docs/planos/10-alcateia-rutinas.md:83  src/entities/wolf.gd:656-656  ROTULO FORA DO CORPO [_leaf_wander] em 718-740
+docs/planos/10-alcateia-rutinas.md:84  src/entities/wolf.gd:721-721  ROTULO FORA DO CORPO [_dry_ground] em 783-790
+docs/planos/10-alcateia-rutinas.md:85  src/entities/wolf.gd:729-729  ROTULO FORA DO CORPO [_shore_point] em 791-808
+docs/planos/10-alcateia-rutinas.md:91  src/main.gd:875-875  ROTULO FORA DO CORPO [_spawn_home_point] em 883-955
+docs/planos/10-alcateia-rutinas.md:92  src/main.gd:791-791  ROTULO FORA DO CORPO [_place_request] em 799-835
+docs/planos/10-alcateia-rutinas.md:93  src/main.gd:637-637  ROTULO FORA DO CORPO [SPAWN_BANDS] em 645-645
+docs/planos/10-alcateia-rutinas.md:98  src/entities/wolf.gd:694-701  ROTULO FORA DO CORPO [_territory_center] em 760-773
+docs/planos/10-alcateia-rutinas.md:99  src/entities/wolf.gd:708-713  ROTULO FORA DO CORPO [_territory_rank] em 774-782
+docs/planos/11-acasalamento-filhote-e-censo.md:120  src/entities/wolf.gd:1362-1362  BRANCO
+docs/planos/11-acasalamento-filhote-e-censo.md:157  src/entities/wolf.gd:1215-1271  ROTULO FORA DO CORPO [_physics_process] em 1289-1347
+docs/planos/11-acasalamento-filhote-e-censo.md:240  src/entities/wolf.gd:1362-1362  BRANCO
+docs/planos/11-acasalamento-filhote-e-censo.md:37  src/main.gd:1198-1198  BRANCO
+docs/planos/11-acasalamento-filhote-e-censo.md:50  src/main.gd:1046-1066  ROTULO FORA DO CORPO [_reap_corpses] em 1105-1125
+docs/planos/11-acasalamento-filhote-e-censo.md:62  src/entities/wolf.gd:1464-1493  ROTULO FORA DO CORPO [_build_visual] em 1533-1540
+docs/planos/11-acasalamento-filhote-e-censo.md:63  src/entities/wolf.gd:1274-1274  ROTULO FORA DO CORPO [_animate] em 1348-1364
+docs/planos/11-acasalamento-filhote-e-censo.md:71  src/entities/wolf.gd:1362-1368  ROTULO FORA DO CORPO [debug_line] em 1428-1437
+docs/planos/11-acasalamento-filhote-e-censo.md:78  src/entities/wolf.gd:1376-1389  ROTULO FORA DO CORPO [state_dict] em 1442-1457
+docs/planos/12-bicho-cavando-voxel.md:243  src/main.gd:1174-1174  BRANCO
+docs/planos/12-bicho-cavando-voxel.md:295  src/world/block_defs.gd:193-193  ROTULO FORA DO CORPO [drop_of] em 239-243
+docs/planos/12-bicho-cavando-voxel.md:297  src/world/block_defs.gd:78-78  ROTULO FORA DO CORPO [_drop] em 90-95
+docs/planos/12-bicho-cavando-voxel.md:38  src/main.gd:1174-1174  BRANCO
+docs/planos/12-bicho-cavando-voxel.md:39  src/main.gd:1261-1261  BRANCO
+docs/planos/12-bicho-cavando-voxel.md:94  src/entities/wolf.gd:1077-1078  ROTULO FORA DO CORPO [_dig_ok] em 1151-1175
+docs/planos/13-arvore-genealogica-e-ether.md:103  src/main.gd:961-972  ROTULO FORA DO CORPO [wolves_roster] em 1020-1031
+docs/planos/13-arvore-genealogica-e-ether.md:154  src/entities/wolf.gd:972-1012  ROTULO FORA DO CORPO [_find_scent] em 1046-1095
+docs/planos/13-arvore-genealogica-e-ether.md:187  src/entities/wolf.gd:1215-1271  ROTULO FORA DO CORPO [_physics_process] em 1289-1347
+docs/planos/13-arvore-genealogica-e-ether.md:229  src/entities/wolf.gd:1300-1300  ROTULO FORA DO CORPO [take_damage] em 1365-1389
+docs/planos/13-arvore-genealogica-e-ether.md:288  src/entities/wolf.gd:1362-1367  ROTULO FORA DO CORPO [debug_line] em 1428-1437
+docs/planos/13-arvore-genealogica-e-ether.md:316  src/entities/wolf.gd:887-925  ROTULO FORA DO CORPO [sim_step] em 960-1001
+docs/planos/13-arvore-genealogica-e-ether.md:317  src/entities/wolf.gd:928-970  ROTULO FORA DO CORPO [_sense] em 1002-1045
+docs/planos/13-arvore-genealogica-e-ether.md:318  src/entities/wolf.gd:972-1020  ROTULO FORA DO CORPO [_find_scent] em 1046-1095
+docs/planos/13-arvore-genealogica-e-ether.md:324  src/main.gd:1546-1548  ROTULO FORA DO CORPO [state_hash] em 1664-1667
+docs/planos/13-arvore-genealogica-e-ether.md:46  src/main.gd:103-103  ROTULO FORA DO CORPO [_next_identity] em 106-106
+docs/planos/13-arvore-genealogica-e-ether.md:53  src/entities/wolf.gd:1469-1469  ROTULO FORA DO CORPO [_build_visual] em 1533-1540
+docs/planos/13-arvore-genealogica-e-ether.md:59  src/entities/wolf.gd:1376-1381  ROTULO FORA DO CORPO [state_dict] em 1442-1457
+docs/planos/13-arvore-genealogica-e-ether.md:81  src/entities/player.gd:100-100  ROTULO FORA DO CORPO [entity_provider] em 101-102
+docs/planos/14-convivio-da-alcateia.md:135  src/entities/player.gd:212-213  BRANCO
+docs/planos/14-convivio-da-alcateia.md:27  src/main.gd:1128-1135  ROTULO FORA DO CORPO [_on_wolf_died] em 1189-1198
+docs/planos/14-convivio-da-alcateia.md:34  src/main.gd:637-637  ROTULO FORA DO CORPO [SPAWN_BANDS] em 645-645
+docs/planos/14-convivio-da-alcateia.md:35  src/main.gd:849-854  ROTULO FORA DO CORPO [_spawn_point_ok] em 857-867
+docs/planos/14-convivio-da-alcateia.md:42  src/entities/wolf.gd:656-674  ROTULO FORA DO CORPO [_leaf_wander] em 718-740
+docs/planos/14-convivio-da-alcateia.md:44  src/entities/wolf.gd:729-739  ROTULO FORA DO CORPO [_shore_point] em 791-808
+docs/planos/14-convivio-da-alcateia.md:45  src/entities/wolf.gd:894-905  ROTULO FORA DO CORPO [sim_step] em 960-1001
+docs/planos/14-convivio-da-alcateia.md:51  src/entities/wolf.gd:484-504  ROTULO FORA DO CORPO [_leaf_flee] em 546-568
+docs/planos/14-convivio-da-alcateia.md:52  src/entities/wolf.gd:507-520  ROTULO FORA DO CORPO [_leaf_chase] em 569-590
+docs/planos/14-convivio-da-alcateia.md:53  src/entities/wolf.gd:558-568  ROTULO FORA DO CORPO [_leaf_stalk] em 620-632
+docs/planos/14-convivio-da-alcateia.md:54  src/entities/wolf.gd:571-609  ROTULO FORA DO CORPO [_leaf_investigate] em 633-684
+docs/planos/14-convivio-da-alcateia.md:55  src/entities/wolf.gd:972-1012  ROTULO FORA DO CORPO [_find_scent] em 1046-1095
+docs/planos/14-convivio-da-alcateia.md:56  src/entities/wolf.gd:1037-1041  ROTULO FORA DO CORPO [_scent_ground_y] em 1111-1130
+docs/planos/14-convivio-da-alcateia.md:64  src/main.gd:948-952  ROTULO FORA DO CORPO [_volume_clear] em 956-960
+docs/planos/14-convivio-da-alcateia.md:67  src/main.gd:1198-1198  BRANCO
+docs/planos/14-convivio-da-alcateia.md:76  src/main.gd:1097-1098  ROTULO FORA DO CORPO [_on_notice] em 1156-1159
+docs/planos/14-convivio-da-alcateia.md:86  src/entities/wolf.gd:1324-1335  ROTULO FORA DO CORPO [die] em 1390-1403
+docs/planos/14-convivio-da-alcateia.md:88  src/main.gd:1046-1066  ROTULO FORA DO CORPO [_reap_corpses] em 1105-1125
+docs/planos/16-tocas-da-alcateia.md:168  src/main.gd:851-851  BRANCO
+docs/planos/16-tocas-da-alcateia.md:91  src/entities/wolf.gd:597-597  BRANCO
+docs/planos/17-fisica-de-blocos-que-caem.md:136  src/main.gd:1148-1191  ROTULO FORA DO CORPO [save_game] em 1211-1262
+docs/planos/17-fisica-de-blocos-que-caem.md:136  src/main.gd:1174-1174  BRANCO
+docs/planos/17-fisica-de-blocos-que-caem.md:183  src/main.gd:381-381  ROTULO FORA DO CORPO [_sim_tick] em 386-455
+docs/planos/17-fisica-de-blocos-que-caem.md:316  src/main.gd:381-381  ROTULO FORA DO CORPO [_sim_tick] em 386-455
+docs/planos/19-auto-pulo-de-bloco.md:52  src/entities/player.gd:568-568  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:119  src/entities/player.gd:728-728  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:181  src/entities/wolf.gd:822-822  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:184  src/entities/wolf.gd:851-851  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:185  src/entities/wolf.gd:867-867  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:191  src/entities/wolf.gd:518-518  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:196  src/entities/wolf.gd:737-737  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:222  src/entities/wolf.gd:1388-1388  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:228  src/main.gd:828-832  ROTULO FORA DO CORPO [_entrada] em 836-846
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:39  src/entities/wolf.gd:851-851  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:391  src/entities/wolf.gd:867-867  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:414  src/entities/wolf.gd:822-822  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:435  src/entities/wolf.gd:851-851  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:438  src/entities/wolf.gd:1223-1223  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:554  src/entities/player.gd:312-313  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:590  src/main.gd:1451-1451  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:644  src/entities/wolf.gd:867-867  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:720  src/main.gd:1173-1173  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:722  src/main.gd:1198-1198  BRANCO
+docs/planos/20-mente-autonoma-de-mobs-e-ecossistema.md:917  src/main.gd:1173-1173  BRANCO
+docs/planos/22-oraculo-nativo-gdextension.md:2198  src/main.gd:228-228  BRANCO
+docs/planos/22-oraculo-nativo-gdextension.md:279  src/main.gd:245-245  BRANCO
+docs/planos/23-elevacao-visual-agua.md:110  src/entities/wolf.gd:1223-1224  BRANCO
+docs/planos/23-elevacao-visual-agua.md:116  src/audio/audio_director.gd:462-462  BRANCO
+docs/planos/23-elevacao-visual-agua.md:117  src/audio/audio_director.gd:503-503  BRANCO
+docs/planos/23-elevacao-visual-agua.md:387  src/world/voxel_atlas.gd:42-42  BRANCO
+docs/planos/23-elevacao-visual-agua.md:709  src/world/voxel_atlas.gd:42-42  BRANCO
+docs/planos/24-malha-orcamento-de-tempo.md:249  src/main.gd:1463-1463  BRANCO
+docs/planos/26-agua-viva-rio-e-escoamento.md:1015  src/main.gd:1198-1198  BRANCO
+docs/planos/26-agua-viva-rio-e-escoamento.md:242  src/world/voxel_atlas.gd:42-42  BRANCO
+docs/planos/26-agua-viva-rio-e-escoamento.md:276  src/main.gd:1479-1479  BRANCO
+docs/planos/26-agua-viva-rio-e-escoamento.md:375  src/main.gd:367-367  BRANCO
+docs/planos/26-agua-viva-rio-e-escoamento.md:390  src/main.gd:1198-1198  BRANCO
+docs/planos/27-boca-da-toca.md:106  src/main.gd:1463-1463  BRANCO
+docs/planos/27-boca-da-toca.md:22  src/main.gd:724-724  BRANCO
+docs/planos/27-boca-da-toca.md:77  src/entities/wolf.gd:1388-1388  BRANCO
+docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:135  src/main.gd:1182-1182  BRANCO
+docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:285  src/entities/wolf.gd:956-956  BRANCO
+docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:309  src/entities/player.gd:655-656  BRANCO
+docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:348  src/main.gd:1173-1173  BRANCO
+docs/planos/28-urso-do-gelo-e-o-trofeu-que-avanca.md:97  src/entities/wolf.gd:1388-1388  BRANCO
+docs/planos/29-lamina-de-agua-continua.md:439  tests/smoke_test.gd:769-769  BRANCO
+docs/planos/29-lamina-de-agua-continua.md:609  ../../.tools/_s29_view.gd  LINK QUEBRADO
+docs/planos/29-lamina-de-agua-continua.md:668  src/main.gd:1188-1188  BRANCO
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:116  src/main.gd:1370-1370  ROTULO FORA DO CORPO [setup_water_flow] em 1486-1499
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:129  src/main.gd:381-381  ROTULO FORA DO CORPO [_sim_tick] em 386-455
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:132  src/main.gd:1479-1479  BRANCO
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:132  src/main.gd:1479-1479  ROTULO FORA DO CORPO [diagnostics] em 1562-1625
+docs/planos/30-vegetacao-viva-estado-e-multimesh.md:307  src/main.gd:1198-1198  BRANCO
+docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md:202  src/entities/wolf.gd:567-568  BRANCO
+docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md:278  src/entities/wolf.gd:936-936  BRANCO
+docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md:681  src/main.gd:1046-1046  ROTULO FORA DO CORPO [_reap_corpses] em 1105-1125
+docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md:89  src/main.gd:553-553  BRANCO
+docs/planos/31-necessidades-do-lobo-e-fauna-que-fecha-a-cadeia.md:92  src/main.gd:374-374  BRANCO
+docs/planos/33-vegetacao-modelada-idade-e-vento.md:257  src/world/vegetation.gd:1264-1264  BRANCO
+docs/planos/33-vegetacao-modelada-idade-e-vento.md:277  src/world/vegetation.gd:1120-1120  ROTULO FORA DO CORPO [_estagio_da_idade] em 1161-1181
+docs/planos/33-vegetacao-modelada-idade-e-vento.md:536  src/world/vegetation.gd:1155-1155  BRANCO
+docs/planos/33-vegetacao-modelada-idade-e-vento.md:55  src/world/vegetation.gd:131-131  BRANCO
+docs/planos/README.md:135  src/main.gd:1479-1479  BRANCO
+casos objetivos: 237

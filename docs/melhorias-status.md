@@ -14150,3 +14150,46 @@ se move é o **mundo** que entra nela (`FIBRA` no chão após a quebra). Nenhum 
 **`9680fea7a8f4fcdb0637753372dd2131e22c6d26`** contra `git rev-parse refs/heads/main` =
 **`2a2dcd0126f6e6b3eedae8bca9c4be38ae7eba88`** — publicação continua palavra do dono.
 
+**As três réguas, rodadas na árvore final dos documentos deste pouso** (corpus nomeado: `git ls-files
+'*.md'` menos `docs/evidence/` e a licença de terceiro = **50** folhas). Antes dos números, os dois
+commits que a régua obrigou: o pouso abriu casos de âncora e os ponteiros foram **re-derivados por
+conteúdo** — `a0685cf` (**10** folhas, +31/−31: `voxel_body.gd:163`→`:181` em quatro folhas, os
+ajudantes `_mine_target`/`_drop`/`_progress_of` da 12, os trechos de `main.gd` que os merges de 31/34
+deslocaram, `audio_director.gd` e o rodapé da suíte) e `f99ad42` (os três links da página 31, que o
+conserto de texto visível não alcançou porque `#L603-L604` não contém a substring `603-604` — o `L`
+entre os números —, a mesma face do **#28** que a régua pegou no segundo talho). O que os quatro logs
+de clone limpo medem, cada um com o próprio cabeçalho de corpus:
+
+| ponta | casos | pares únicos | corpus |
+| --- | --- | --- | --- |
+| pré-pouso `aaa6d7b` | **237** | 161 | 49 arquivos |
+| pós-pouso `058cc9f` (antes do conserto) | **252** | — | 50 arquivos |
+| fix 1 `a0685cf` | **222** | — | 50 |
+| fecho `f99ad42` | **219** | **147** | 50 |
+
+Os **15** casos que o merge abriu (252 − 237) fecharam todos, e os dois commits resolveram **14** pares
+que já eram velhos — 161 → 147 únicos, 237 → 219 brutos, **zero caso novo** contra a base pré-pouso
+(`comm -13` vazio). Na árvore de **trabalho** a régua dá **271** casos / **171** pares únicos: os **52**
+a mais que o clone limpo concentram-se inteiro nos dois alvos sujos da frente de água
+(`src/world/voxel_world.gd`, `src/entities/player.gd`) — o **#223** com número, sem nenhum caso nas
+folhas que esta perna escreveu. **Cites**: **5554** conferidas · **61** `FALTA` · **0** números fora do
+arquivo — as 61 na classe "peça que a página declara comprar" (`bear.gd` da pauta 28,
+`water_look_test.gd`/`vegetation_wind_test.gd` gates declarados das pernas 36/35, a cena aposentada
+`llm_server_boot_probe.tscn` do **#57**, `docs/planos/32-*` que mora em outra branch, sondas
+gitignored `.tools/`). **Ids**: a régua não imprime totais, e é agregado na mão — **50** folhas ·
+**5817** identificadores citados · **1348** ausências por folha · **796** tokens distintos, **3** folhas
+sem ausência nenhuma (design 01 e 11, planos 09). O dossiê 34 tem **37** ids e **1** ausente —
+`c0df91a`, conferido com `git log`: é o SHA do commit da emenda do write-set, escrito na folha como
+precedente — classe "SHA citado, não peça de código". As famílias dos 796: nomes de peça declaradas
+(`SpeciesDef`, `DropItem`, `HotSet`), nomes de checagem de gates ainda não pousados
+(`boca_e_gated_por_obstaculo`, `torpor_e_acordar_por_eter`), SHAs de commit citados e os hashes
+SHA-256 da proveniência da 33. Os dez logs das três réguas e as três listas de pares únicos estão na
+pasta de evidência (`_b34_ancoras_{pre,pos,fix,fecho}_limpo.log`, `_b34_regua_{ancoras,cites,ids}_fecho.log`,
+`_b34_{pre,fix,wt}_n.txt`), porque testemunha que mora em `.tools/` gitignored não é testemunha — o
+**#243**. O pino continua valendo nesta ponta: `git diff --name-only 2a2dcd0 HEAD -- src tests`
+devolve **vazio** (os dois commits pós-pouso tocam só documentos), então a mesa do clone limpo acima
+descreve a árvore de hoje **por identidade de árvore**, não por re-corrida.
+
+O selo da pasta corta-se depois desta folha — `artifacts.sha256` gerado **fora** da pasta com
+`ls -1A`, conferido **de dentro** com `sha256sum -c`, o **#202** pago em vez de alegado.
+
