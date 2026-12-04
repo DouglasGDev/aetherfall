@@ -79,7 +79,7 @@ var block_spawner: FallingBlockSpawner = null
 var water_sim: WaterSim = null
 ## A vegetacao (dossie 30 §2): o estado e um `RefCounted` de arrays por coluna e o corpo visual e um
 ## no com quatro `MultiMeshInstance3D`. O campo assina `world.block_changed` no proprio `setup()`
-## (vegetation.gd:516) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
+## (o connect esta em vegetation.gd:591; o setup comeca em :566) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
 ## escoamento, perturbacao do campo. Ele nao escreve voxel: planta nao e bloco, e coluna desenhada, e
 ## por isso esta perna nao gasta id em `block_defs.gd` e nao mexe no custo de malha do dossie 24.
 var vegetation: Vegetation = null

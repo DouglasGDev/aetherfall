@@ -1772,7 +1772,7 @@ canal_no=%s/%s shader_le_custom=%s shader_le_cor=%s vento_uniform=%.2f fases_ven
 ## `plantar_boot(int(d.get("tick", 0)))` replanta.
 ##
 ## O par é a checagem, e ele existe por um motivo medido: `_idade_do_boot` **limita** pelo tick e nunca o
-## levanta ([`vegetation.gd:951-955`](../../src/world/vegetation.gd#L951)), e `max(VIDA_PASSOS) - 1` é
+## levanta ([`vegetation.gd:1476-1480`](../../src/world/vegetation.gd#L1476)), e `max(VIDA_PASSOS) - 1` é
 ## **6999** — abaixo dos 10 568 passos de `TICK_VELHO`. Correr o load velho com `plantar_boot(0)` é, por
 ## aritmética, indistinguível de correr com o tick: o mutante saiu **verde** (`36 checagens 0 falhas`,
 ## `.tools/_gate33_mut_loadtick0_velho.log`) e isso é o **#266** com número na mesa. Quem morde o carimbo no

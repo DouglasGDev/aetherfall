@@ -13,7 +13,7 @@ extends RefCounted
 ## (`VoxelConfig.world_size_x() · world_size_z()`) e um nó por planta seria exatamente o que a régua de
 ## malha desta casa não perdoa — o teto de 8 000 µs do `MESH_FRAME_BUDGET_US` (voxel_world.gd:55) já é
 ## gasto por 64 chunks. Um `PackedInt32Array` por campo, com índice `x + z · w`, é a mesma forma que o
-## banco de aeração do escoamento escolheu (`_aer` em water_sim.gd:223) por motivo igual: **um array
+## banco de aeração do escoamento escolheu (`_aer` em water_sim.gd:193) por motivo igual: **um array
 ## plano por coluna não aloca nada por planta e é o que o desenhador varre sem dicionário**.
 ##
 ## Por que o sorteio é com `RandomNumberGenerator` **semeado pela `world_seed`** e não com `randi()`: o
@@ -443,7 +443,7 @@ var _e_lamina: int = 0
 ## bloco: ele pisa a superfície, e `ground_at` dele devolve a lama **embaixo** da água. A consulta é
 ## condicionada a `_e_molhada` por um motivo de custo lido no mundo, não por gosto: `water_cells_at` só é
 ## > 0 quando `water_ready` (`voxel_world.gd:216-219` — o `not water_ready` é guarda de índice), e é
-## exatamente o ramo `water_ready` de `water_surface_y` (`voxel_world.gd:1389-1392`) que devolve
+## exatamente o ramo `water_ready` de `water_surface_y` (`voxel_world.gd:1400-1402`) que devolve
 ## `lvl − 0,12` em O(1). Fora do pronto, o outro ramo desce até o primeiro voxel de água — e nele esta
 ## linha **nunca entra**, porque coluna sem tabela tem lâmina zero.
 var _e_agua: float = -1.0
@@ -594,7 +594,7 @@ func setup(p_world: VoxelWorld) -> void:
 	p_world.soft_ocupancia = ocupa_a_caixa
 
 
-## Estado volatório, pela mesma razão declarada pelo escoamento no `clear()` dele (water_sim.gd:243): o
+## Estado volatório, pela mesma razão declarada pelo escoamento no `clear()` dele (water_sim.gd:240): o
 ## disco guarda **células de mundo**, e uma planta pendente vindo do save seria um organismo preso a uma
 ## coluna que o load acabou de reescrever. Limpar e replantar pela semente é a única leitura honesta.
 func clear() -> void:
