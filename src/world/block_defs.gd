@@ -21,6 +21,7 @@ enum Block {
 	PLANK = 20,
 	GLASS = 21,
 	BENCH = 22,
+	FIBRA = 23,
 }
 
 ## Como a face do bloco e desenhada. NAO e o mesmo eixo de `is_opaque`: a
@@ -34,7 +35,7 @@ enum Draw {
 	LIQUID = 2,
 }
 
-const COUNT: int = 23
+const COUNT: int = 24
 
 # Tiles no atlas 8x8 (index = ty * 8 + tx). 10..18 reservados pelo documento 10.
 const TILE_GRASS_TOP: int = 0
@@ -60,6 +61,10 @@ const TILE_RIVER_BROOK: int = 23
 const TILE_RIVER_CREEK: int = 24
 const TILE_RIVER_RUN: int = 25
 const TILE_RIVER_MAIN: int = 26
+# A fibra e o material que a flora solta (dossie 34 §3.4): entra depois dos tiles do
+# rio, ao fim da fila, pelo mesmo motivo deles — o pintor consome o RNG na ordem de
+# chamada, e tile no meio da sequencia re-deriva a textura de todo mundo depois dele (#68).
+const TILE_FIBRA: int = 27
 
 ## Tamanho de pilha por bloco. O Veloren nao tem numero por item: `max_amount()`
 ## devolve u32::MAX para qualquer item `is_stackable()` e 1 para o resto, e a
@@ -70,6 +75,17 @@ const TILE_RIVER_MAIN: int = 26
 ## fabricar estacoes em serie sem custo.
 const STACK_DEFAULT: int = 64
 const STACK_BENCH: int = 16
+
+## [min, max] da quantia que a lavra solta por bloco, a regra do Minecraft que o
+## dono pediu (dossie 34 §3.4). A quantidade e propriedade do MATERIAL, nao do
+## chamador: quem quebra le daqui, e nenhum lado sorteia por fora — o drop de
+## 1 literal no chamador era o que fazia toda quebra valer sempre um. Id fora da
+## tabela = faixa unitaria: o drop de hoje continua igual, e a tabela so fala
+## onde o dono pediu variacao.
+const QUANTIA := {
+	Block.GRASS: Vector2i(1, 2),
+	Block.LEAVES: Vector2i(0, 1),
+}
 
 static var _solid: PackedByteArray = PackedByteArray()
 static var _opaque: PackedByteArray = PackedByteArray()
@@ -84,6 +100,11 @@ static var _drop: PackedByteArray = PackedByteArray()
 static var _gravity: PackedByteArray = PackedByteArray()
 static var _hard: PackedFloat32Array = PackedFloat32Array()
 static var _names: PackedStringArray = PackedStringArray()
+## O sorteio da quantia de lavra (sorteia_quantia). E sortear de verdade — a
+## simulacao ao vivo nao e deterministica por mandato (AGENTS.md, regra 3), e
+## nenhum gate desta casa asseriu face de sorteio. A semente entra randomizada
+## uma vez, no guard de init_tables.
+static var _drop_rng := RandomNumberGenerator.new()
 
 
 static func init_tables() -> void:
@@ -142,6 +163,7 @@ static func init_tables() -> void:
 	_names[Block.PLANK] = "tabua"
 	_names[Block.GLASS] = "vidro"
 	_names[Block.BENCH] = "bancada"
+	_names[Block.FIBRA] = "fibra"
 	_hard[Block.COBBLESTONE] = 0.85
 	_hard[Block.PLANK] = 0.45
 	_hard[Block.BENCH] = 0.50
@@ -157,12 +179,31 @@ static func init_tables() -> void:
 	_drop[Block.STONE] = Block.COBBLESTONE
 	# grama sem ferramenta nao solta o torrao, solta terra.
 	_drop[Block.GRASS] = Block.DIRT
-	# folha nao e material de construcao: cai como nada ate existir sapling.
-	_drop[Block.LEAVES] = Block.AIR
+	# a folha solta fibra (dossie 34 §3.4): e o material que a fauna e o jogador
+	# colhem da flora. A faixa comeca em 0 (QUANTIA), entao a folha que cai como
+	# nada segue existindo — e chance de sorteio, nao o drop sumindo.
+	_drop[Block.LEAVES] = Block.FIBRA
 	# Unico bloco com gravidade nesta peca: o mundo gera areia sobre areia e a lavra do
 	# jogador pode puxar o po de baixo (dossie 17). Terra e neve ficam de fora porque
 	# nenhuma das duas tem comprador ainda -- entrada com comprador, nao por analogia.
 	_gravity[Block.SAND] = 1
+	# Uma semente por sessao, dentro do guard: o sorteio da quantia varia entre
+	# quebras, nao entre processos com semente fixa que nenhum gate compara.
+	_drop_rng.randomize()
+
+
+## Faixa de quantia que a lavra deste bloco solta (ver QUANTIA). Leitura pura:
+## o gate le dela, o chamador sorteia em cima dela.
+static func quantia_de(b: int) -> Vector2i:
+	return QUANTIA.get(b, Vector2i(1, 1))
+
+
+## A quantia efetiva de uma quebra: desenha dentro da faixa do registro.
+static func sorteia_quantia(b: int) -> int:
+	var faixa := quantia_de(b)
+	if faixa.y <= faixa.x:
+		return faixa.x
+	return _drop_rng.randi_range(faixa.x, faixa.y)
 
 
 static func is_solid(b: int) -> bool:
@@ -252,6 +293,8 @@ static func tile_for(b: int, face: int, river_band: int = -1) -> int:
 			if face == 0:
 				return TILE_BENCH
 			return TILE_WOOD_SIDE
+		Block.FIBRA:
+			return TILE_FIBRA
 		_:
 			return TILE_STONE
 
@@ -271,6 +314,7 @@ static func swatch(b: int) -> Color:
 		Block.PLANK: return Color(0.58, 0.44, 0.26)
 		Block.GLASS: return Color(0.72, 0.86, 0.92, 0.55)
 		Block.BENCH: return Color(0.50, 0.36, 0.20)
+		Block.FIBRA: return Color(0.58, 0.48, 0.30)
 		_: return Color(0.0, 0.0, 0.0, 0.0)
 
 

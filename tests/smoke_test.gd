@@ -2177,7 +2177,7 @@ func _check_mechanics() -> void:
 			"dureza=%.3f  medido=%.3f" % [h, float(n) / 60.0])
 		_check("voxel virou ar", w.get_block(tgt) == BlockDefs.Block.AIR, "voxel=%s" % tgt)
 		# o que entra no inventario e o drop do registro, nao o id que estava la:
-		# pedra vira bruta, grama vira terra, folha nao vira nada
+		# pedra vira bruta, grama vira terra, folha vira fibra (dossie 34)
 		var want := 1 if drop != BlockDefs.Block.AIR else 0
 		_check("lavra entrou no inventario como drop",
 			p.inv.count_of(drop) == drop0 + want and p.inv.item_count() == items0 + want,
