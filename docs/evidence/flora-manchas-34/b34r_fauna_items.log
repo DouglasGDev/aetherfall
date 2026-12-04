@@ -1,0 +1,97 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK ids anteriores preservados
+OK fauna ocupa ids 23..26, FIBRA entra em 27, COUNT 28
+OK 9..18 continuam reservados e nao colocaveis
+OK somente carne e alimento, inclusive nas bordas invalidas
+OK placeable cobre blocos/cabecas e recusa itens/ids invalidos
+OK carne restaura explicitamente 12 hp e 20 vigor
+OK nao alimentos nao restauram atributos
+OK nomes identificam alimento e especie
+OK carne empilha sem virar obstaculo opaco
+OK especie mapeia cabeca solida, empilhavel e recuperavel
+OK especie desconhecida retorna AIR
+OK tiles novos 27..30 nao substituem os quatro tiles do rio
+OK faces antigas conservam seu mapeamento
+OK tabelas de audio cobrem todo enum nao AIR/WATER
+OK carne enche pilhas antes de criar outra
+OK tres cabecas entram sem saldo recusado
+OK hotbar aponta o slot real da mochila
+OK consumo nao rouba unidade de outra pilha
+OK ultima unidade esvazia slot sem perder pino
+OK carne divide pela porta real do painel
+OK soltar na mochila atualiza hotbar compartilhada
+OK cabeca tambem pode ficar na mao do painel
+OK roundtrip do inventario preserva ids, quantidades, pinos, selecao e mao
+OK mao restaurada volta ao inventario sem perda
+OK add devolve saldo explicitamente recusado
+OK cabeca sem espaco e recusada, nao sumida
+OK pilha parcial recebe apenas a unidade que cabe
+OK mundo gerado real, inclusive campo de agua
+OK Player pronto, sem tick automatico ou malharia de mundo
+OK respawn e integrador estabelecem jogador vivo no piso
+OK raycast real escolhe parede e celula adjacente
+OK atlas real 8x8 de 16 px, com mipmaps
+OK tiles 0..26 preservam bytes da sequencia anterior de RNG
+OK atlas completo e deterministico
+OK cada novo item tem tile proprio, nao uma copia
+OK quatro tiles inteiros, opacos e com padrao nao uniforme
+OK rostos nas laterais, planos de pelo no topo/base e carne no proprio tile
+OK marcos de focinho, orelha rosa, galhada clara e osso da carne
+OK refeicao seleciona a pilha curta pelo pino 9
+OK faltam vida e vigor olhando para o ceu
+OK _try_place restaura 12/20 sem alvo voxel
+OK refeicao debita exatamente a ultima unidade selecionada
+OK comer nao edita mundo nem emite place
+OK novo clique e troca de slot nao burlam cooldown
+OK 0,25 s ainda nao libera refeicao
+OK 0,499 s ainda nao libera refeicao
+OK passar 0,5 s pelo update_local libera uma unidade e limita vigor
+OK clique direito real atravessa buffer e consome olhando ceu
+OK vida e vigor cheios recusam consumo sem colocar carne
+OK somente hp faltando permite comer e respeita maximo
+OK somente vigor faltando permite comer e respeita maximo
+OK vigor restaura exatamente 20 quando ha espaco
+OK vida restaura exatamente 12 mirando parede, sem colocar carne como voxel
+OK recusa por atributos cheios nao gasta unidade nem cooldown
+OK caps usam max_hp/max_energy da instancia, nao o numero 100
+OK painel aberto impede consumo mesmo chamando _try_place diretamente
+OK cursor liberado impede consumo
+OK morto nao come nem ressuscita por alimento
+OK sem mundo configurado nao consome
+OK inventario ausente nao causa consumo ou erro
+OK atributos invalidos recusam debito
+OK slot vazio nao come carne guardada em outro slot
+OK cabeca nao e comestivel e nao e colocada no ceu
+OK premissa de colocacao da cabeca 24
+OK cabeca 24 e colocada e debita uma unidade
+OK lavra real recupera a cabeca 24 pelo proprio drop
+OK cabeca 24 minerada persiste no inventario
+OK premissa de colocacao da cabeca 25
+OK cabeca 25 e colocada e debita uma unidade
+OK lavra real recupera a cabeca 25 pelo proprio drop
+OK cabeca 25 minerada persiste no inventario
+OK premissa de colocacao da cabeca 26
+OK cabeca 26 e colocada e debita uma unidade
+OK lavra real recupera a cabeca 26 pelo proprio drop
+OK cabeca 26 minerada persiste no inventario
+OK bloco antigo continua colocavel
+OK lavra de pedra conserva drop de pedra bruta
+OK colocacao ainda substitui agua
+OK slot vazio conserva aviso e nao coloca AIR
+OK celula ocupada recusa colocacao sem debitar
+OK corpo intersectando recusa colocacao sem debitar
+OK inventario cheio deixa cabeca no mundo em vez de perder drop
+OK liberar slot permite minerar a mesma cabeca antes recusada
+OK id reservado vindo do inventario nao vira voxel
+OK runner e limpeza retornaram
+OK censo de etapas 9/9
+OK nenhum erro de runtime, inclusive em chamados internos e limpeza
+OK censo fixo 88/88
+88 checagens 0 falhas
