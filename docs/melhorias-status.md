@@ -1938,8 +1938,8 @@ Por dependência, não por preferência (cada item aberto tem um dossiê de leit
     zero é indecodável pelo instrumento.** Medido na sonda de habitat: `samambaia=0` no boot **e**
     `samambaia=0` depois de 60 s com `vivas=6220` e `nascidas=2776`, enquanto a linha de recusas é global —
     oito slots indexados pelo **motivo**, sem dimensão de espécie. **Pago por esta perna:** o vetor passou a
-    ser `REC_COUNT × SP_COUNT` ([`vegetation.gd:477`](../src/world/vegetation.gd#L477) — o `_recusas.resize(...)`
-    —, com o motivo escrito no comentário de [`:420`](../src/world/vegetation.gd#L420); na árvore da 30 eram
+    ser `REC_COUNT × SP_COUNT` ([`vegetation.gd:588`](../src/world/vegetation.gd#L588) — o `_recusas.resize(...)`
+    —, com o motivo escrito no comentário de [`:504`](../src/world/vegetation.gd#L504); na árvore da 30 eram
     `:134` e `:229`), e a checagem `recusa_nomeia_toda_amostra`
     imprime o par motivo × espécie. **Dono:** perna 30 (fechado).
 34. **#206 — a divergência que a pauta publicou era do predicado da própria sonda: `surface_height` devolve o
@@ -2013,13 +2013,37 @@ Por dependência, não por preferência (cada item aberto tem um dossiê de leit
     `7df37d5:src/world/vegetation.gd:286` (`p_world.block_changed.connect(_on_block)`)
     e a linha **281** é `_due.resize(DISTURBIOS_MAX)` — dentro do arquivo, dentro da função, não-branca. Na
     árvore do pouso da 33 o par se moveu inteiro e o furo continua aberto com outro rosto: a mesma linha do
-    comentário diz hoje `(vegetation.gd:389)` e o `connect` está em
-    [`src/world/vegetation.gd:480`](../src/world/vegetation.gd#L480) — é o **#273**. É a
+    comentário dizia `(vegetation.gd:389)` e o `connect` estava em
+    `dd33348:src/world/vegetation.gd:480` — e a linha **389** daquele arquivo era um `##` em branco; é o
+    **#273**. O **#273** voltou a nascer depois dele: o `fix/flora-aquatica-sem-colisao-38` encontrou na
+    mesma linha **82** o número `(vegetation.gd:516)`, escrito por outra mão entre os dois pousos, e a
+    linha **516** de `8448289:src/world/vegetation.gd` é `var _colher_fora: int = 0` — de novo in-range,
+    de novo não-branca, de novo não o `connect`. É a
     face exata que o **#28** descreve e que nenhuma régua desta casa pega: `tools/check_doc_anchors.py` confere
     se o número cabe no arquivo, não se a frase acerta o corpo (furo #28, medido na 07c). **Dono:** a próxima
-    perna que escrever `src/main.gd`. Esta passada **não** edita: mexer em `src/` depois do pin moveria
+    perna que escrever `src/main.gd`. ~~Esta passada **não** edita: mexer em `src/` depois do pin moveria
     `src_tree=c5e01466…` e descolar cada número do pouso da árvore que o mediu — o precedente é o **#193**,
-    comentário velho deixado de propósito para não romper o carimbo.
+    comentário velho deixado de propósito para não romper o carimbo.~~ **O **#221** e o **#273** cerram com a
+    perna 38, que é essa perna:** a linha **82** diz hoje `(o connect esta em vegetation.gd:591; o setup
+    comeca em :566)`, e as duas linhas de `src/world/vegetation.gd` do HEAD são exatamente o
+    [`connect`](../src/world/vegetation.gd#L591) e o [`setup()`](../src/world/vegetation.gd#L566). Um
+    comentário é texto, não byte de código, mas o contrato da casa é número: o gate foi **re-corrido depois**
+    da emenda e devolve **`48 checagens 0 falhas 41/41 testes concluidos 39,130 s`** com `exit_engine=0`,
+    `SCRIPT ERROR` **0** e `SHADER ERROR` **0** no carimbo `gate38_c39_green_pos` desta
+    [evidência](flora-aquatica-sem-colisao-38/stamp_green_pos.txt). Os dois verdes da pasta são o
+    **#219** com sinais opostos e a régua é blob contra arquivo de trabalho: o `stamp_green.txt` carimba
+    `head=44607cee…` — o **pai** — mas roda os bytes de `8448289`, porque `runner_md5 03da5297…` e
+    `veg_md5 3dbaab8f…` são exatamente os blobs da ponta, então o **`39,235 s` dele é número da ponta**;
+    o `stamp_green_pos.txt` carimba `head=8448289…` — a ponta — mas roda a árvore de trabalho com as três
+    emendas de comentário soltas (`runner_md5 a757d254…`, `veg_md5 68f7e616…`, `main_md5 d15eecb0…`,
+    nenhum igual a blob de commit nenhum), então o **`39,130 s` dele é número do commit que esta passada
+    escreve**, e o par fechou: no commit **`41ab79a`** os três blobs de `git show HEAD:` são byte a byte os
+    três hashes do carimbo (`a757d254afc8f9943a6463986b247456` / `68f7e616ffb957e01a2503f08e5e32ca` /
+    `d15eecb0ca5ed27aa8c74144b093434b`). O `porcelain_src_tests` sai de **6** para
+    **7** pela mesma razão — o sétimo é `src/main.gd`, que nunca tinha entrado na lista. Os md5 por braço e o
+    `imported_arquivos=242` do cache entram no carimbo exatamente porque o **#222** e o **#314** pedem isso.
+    O custo do desenhador segue colhido e não asserido: `pior_us=6 701` / `us_por_quadro=600,0` contra os
+    `8 081` / `705,9` do carimbo velho, ambos folgados nos `33 300 µs` da janela.
 43. **#222 — o `STAMP runner_md5=` do pin é o md5 de um caminho fixo no driver, não do runner que o braço
     correu: os onze braços do `pin30m-7df37d5` carimbam o mesmo hash e nenhum deles é o do teste da
     vegetação.** `.tools/w_pouso26.ps1:74` escreve `$runner = $wt + '\tests\aether_reactions_test.gd'` e a
@@ -2030,8 +2054,15 @@ Por dependência, não por preferência (cada item aberto tem um dossiê de leit
     então quem quiser provar quais bytes de `tests/` produziram o `20 / 0 / 13/13` tem de volver ao par
     (`src_tree`, `tests_tree`) mais o caminho do `comando=`, não ao md5 carimbado. É a família do **#219** —
     um carimbo que descreve o instrumento em vez do que correu — com o alvo trocado: lá era o *ref* contra os
-    arquivos de trabalho, aqui é o *caminho do driver* contra o arquivo passado. **Dono:** o driver da bateria
-    — carimbar o md5 do arquivo que o `comando=` executa, por braço.
+    arquivos de trabalho, aqui é o *caminho do driver* contra o arquivo passado. ~~**Dono:** o driver da bateria
+    — carimbar o md5 do arquivo que o `comando=` executa, por braço.~~ **O furo cai na bateria da 38**: o
+    driver dela ([`_p38_greenpos.ps1`](flora-aquatica-sem-colisao-38/_p38_greenpos.ps1), copiado para a
+    evidência porque `.tools/` é gitignored — **#243**) recebe o runner por parâmetro e carimba o md5
+    **dele**, então os três braços da perna fecham `runner_md5=` **distintos** — `17a5d0f2…` no vermelho,
+    `03da5297…` no verde que rodou os bytes da ponta sob um `head=` do pai, e `a757d254…` no verde da
+    emenda, que roda a árvore do commit ainda não escrito — e cada um bate com o
+    `md5sum` do arquivo de trabalho conferido nesta passada. O `.tools/w_pouso26.ps1` continua com o
+    caminho fixo, mas é instrumento gitignored de um pouso já pineado: o contrato mora nos drivers novos.
 
 **Fichas que esta folha ainda não tem.** Os índices **#195–#201** e **#207–#213** pertencem à folha do
 dossiê 31 (fauna), viva em `.qoder/worktrees/pauta-31` e **não comitada na `main`**; a lista numerada acima
@@ -12774,34 +12805,43 @@ nomeado. Daí até o HEAD, o estado cresceu **+132** linhas em três commits (`d
 fecha em **887**; o desenhador fecha em **429**; o runner em **926**.
 
 **As constantes do estado, lidas pelo gate e não por mim** — a checagem `consts do estado tem nome e valor`
-imprime [`AMOSTRAS_POR_PASSO=96` `:92`](../src/world/vegetation.gd#L92),
-[`MUDANCAS_POR_PASSO=12` `:97`](../src/world/vegetation.gd#L97),
-[`DISTURBIOS_MAX=1024` `:102`](../src/world/vegetation.gd#L102),
-[`SUJO_MAX=4096` `:107`](../src/world/vegetation.gd#L107),
-[`BOOT_VARRIDURAS=8192` `:111`](../src/world/vegetation.gd#L111),
-[`BOOT_PLANTAS=2500` `:112`](../src/world/vegetation.gd#L112),
-[`REC_COUNT=8` `:280`](../src/world/vegetation.gd#L280) e, ao lado, o teto herdado da 24 lido **por nome** —
+imprime [`AMOSTRAS_POR_PASSO=96` `:107`](../src/world/vegetation.gd#L107),
+[`MUDANCAS_POR_PASSO=12` `:112`](../src/world/vegetation.gd#L112),
+[`DISTURBIOS_MAX=1024` `:117`](../src/world/vegetation.gd#L117),
+[`SUJO_MAX=4096` `:122`](../src/world/vegetation.gd#L122),
+[`BOOT_VARRIDURAS=8192` `:134`](../src/world/vegetation.gd#L134),
+[`BOOT_PLANTAS=2500` `:135`](../src/world/vegetation.gd#L135),
+[`REC_COUNT=8` `:328`](../src/world/vegetation.gd#L328) e, ao lado, o teto herdado da 24 lido **por nome** —
 `MESH_FRAME_BUDGET_US=8000`. Do desenhador, o teto vai **qualificado por revisão** — `TETO_POR_ESPECIE = 4096`
 em `7df37d5:src/rendering/vegetation_fx.gd:30` — e [`RESYNC_FATIA=2048` `:105`](../src/rendering/vegetation_fx.gd#L105)
 é linha de hoje.
 **Os ponteiros sem revisão são da árvore de hoje, os `=` são o que a checagem imprimiu na 30** — e a perna 33 moveu as
-seis linhas de estado para frente sem mudar valor, e mudou o de duas peças. `REC_COUNT` é **13** hoje, com os
+seis linhas de estado para frente sem mudar valor, e mudou o de duas peças. `REC_COUNT` é **14** hoje, com os
 cinco motivos novos do plantio modelado em
-[`taipa`/`nenufar`/pé sólido/fundo/cobertura `:275-279`](../src/world/vegetation.gd#L275-L279); e a constante
+[`taipa`/`nenufar`/pé sólido/fundo/cobertura `:320-324`](../src/world/vegetation.gd#L320-L324); a 33 deixou a
+constante em **13** e a 34 acrescentou o motivo da banda por corpo do nenufar
+([`REC_NENUFAR_CORPO` com a justificativa `:325-327`](../src/world/vegetation.gd#L325-L327)); e a constante
 única do desenhador **não existe mais** — no lugar dela entrou
 [`TETOS`, uma cota por espécie `(900, 328, 960, 2116, 160, 64, 12, 184, 52, 968)`](../src/rendering/vegetation_fx.gd#L96),
 dez pools contra os quatro da 30. É o **#28** na face de valor, não de linha: o número que a régua de âncoras
 confere é o do ponteiro, e um `=` transcrito de outra revisão passa por ela.
 
-**A porta do pastagem tem origem, e ainda não tem comprador.** `da2a965` escreveu
-[`colher(x, z, quem)`](../src/world/vegetation.gd#L1219) com o slot de origem nomeado na tabela
-([`:451-454`](../src/world/vegetation.gd#L451-L454): `COLHER_SRC_SONDA`, `COLHER_SRC_FAUNA`,
-`COLHER_SRC_COUNT`, `SRCOS`) e o **#205** pago — a recusa sai por **motivo × espécie**, com testemunha: `recusa
+**A porta do pastagem tem origem, e o comprador veio depois das duas pernas que ela esperava.** `da2a965` escreveu
+[`colher(x, z, quem)`](../src/world/vegetation.gd#L1633) (a linha era **1219** na árvore deste pouso) com o
+slot de origem nomeado na tabela
+([`:536-540`](../src/world/vegetation.gd#L536-L540): `COLHER_SRC_SONDA`, `COLHER_SRC_FAUNA`,
+`COLHER_SRC_JOGADOR`, `COLHER_SRC_COUNT`, `SRCOS`) e o **#205** pago — a recusa sai por **motivo × espécie**, com testemunha: `recusa
 nomeia toda amostra buckets=40/40 motivos_com_testemunha=8/8 somatorio=25982 amostradas=19200 vazias=15810`.
-`COLHER_SRC_FAUNA = 1` está reservado e **vazio** nesta árvore: `grep -rn "colher(" src` devolve só o miolo do
-próprio estado, e a única chamada externa é o gate
-([`tests/vegetation_world_test.gd:639`](../tests/vegetation_world_test.gd#L639)). Porta sem comprador é
-débito registrado, não feito — é o lugar onde a 31 pluga o pastejo.
+A frase desta seção — "`COLHER_SRC_FAUNA = 1` está reservado e **vazio** nesta árvore: `grep -rn "colher(" src`
+devolve só o miolo do próprio estado, e a única chamada externa é o gate" com o ponteiro
+`tests/vegetation_world_test.gd:639` — era **leitura daquele pouso** e deixou de ser verdade com as duas
+pernas que ela mesmo nomeava como espera: a 31 abriu a porta para o herbívoro
+([`herbivore.gd:240`](../src/entities/herbivore.gd#L240), `COLHER_SRC_FAUNA`) e a 34 para o jogador
+(**776** na árvore comitada, `_colher_alvo` com `COLHER_SRC_JOGADOR` — número escrito como prosa porque o
+`player.gd` da primária está sujo da outra frente, o **#223**). O gate acompanhou a porta: de **uma** chamada
+passou a **quatro** (`:745`, `:2529`, `:2538`, `:2799`). É o **#281**, fechado com a premissa conferida
+`git grep -n "\.colher(" HEAD -- src` = duas linhas, os dois compradores. Porta sem comprador continua sendo
+débito registrado, não feito — foi o lugar onde a 31 plugou o pastejo.
 
 **O desenhador teve vermelho, e o vermelho tem aritmética.** A primeira versão escrevia `mm.instances = n`; em
 Godot 4 a propriedade é `instance_count`, e o `FALHA` veio com a assinatura da causa: **2 566** linhas de
@@ -12898,10 +12938,18 @@ próprio harness — e `dreno_nao_passa_do_teto_com_as_pecas_atomicas`, **verde*
 frames=40/256`), que é o **#194** com o par na mesa e nenhuma linha de `tests/` movida por causa dele.
 
 **Fica aberto por esta rodada.** O **#221** (o ponteiro `(vegetation.gd:281)` no comentário de
-[`src/main.gd:82`](../src/main.gd#L82) — que na árvore de hoje imprime `(vegetation.gd:389)` —, quando o
-`connect` estava em `7df37d5:src/world/vegetation.gd:286` e está em
-[`src/world/vegetation.gd:480`](../src/world/vegetation.gd#L480); é o **#273**) e o **#222** (o
+[`src/main.gd:82`](../src/main.gd#L82) — que na árvore do pouso da 33 imprimia `(vegetation.gd:389)` —, quando o
+`connect` estava em `7df37d5:src/world/vegetation.gd:286` e estava em
+`dd33348:src/world/vegetation.gd:480`; é o **#273**) e o **#222** (o
 `STAMP runner_md5=` idêntico nos onze braços do pin, porque o driver fixa o caminho do runner de reações).
+**Os dois cerram com a perna 38:** a linha **82** de `src/main.gd` hoje diz `(o connect esta em
+vegetation.gd:591; o setup comeca em :566)`, e as duas linhas do HEAD são exatamente o
+[`connect`](../src/world/vegetation.gd#L591) e o [`setup()`](../src/world/vegetation.gd#L566); o **#222** cai
+na bateria da 38 porque o driver dela passa o runner por braço e o carimbo imprime o md5 **dele** — os três
+braços fecham `runner_md5=` **distintos** (`17a5d0f2…` no vermelho, `03da5297…` no verde que rodou os
+bytes da ponta sob `head=` do pai, `a757d254…` no verde da emenda, que roda a árvore do commit ainda não
+escrito) e cada um bate com o `md5sum` do arquivo que o
+`comando=` executa.
 
 ## O pouso da perna 30 na `main` (2026-12-02, merge **`7df37d5`**)
 
@@ -13565,12 +13613,17 @@ inexistente: API do Godot 3 passou com exit 0 duas vezes, o `SCRIPT ERROR` abort
 o trecho **ao lado** não entra no pilar da própria coluna — `929` contra `613`), **#256** (nenhuma régua de
 volume para `MultiMeshInstance3D`, `aabb=<null>`), **#259–#262** pertencem à 32, **#247** continua valendo
 para esta perna igual: o load com reconstrução em fatias tem testemunha na sonda da 30b, não aqui. E
-**#273**, que esta folha abre: [`src/main.gd:82`](../src/main.gd#L82) publica `(vegetation.gd:389)` como o
-lugar do `block_changed.connect`, e a linha **389** é um `##` em branco — o `connect` está em
-[`vegetation.gd:480`](../src/world/vegetation.gd#L480) (o `setup()` em `:461`). É o **#221** pago com um
+**#273**, que esta folha abre: [`src/main.gd:82`](../src/main.gd#L82) publicava `(vegetation.gd:389)` como o
+lugar do `block_changed.connect`, e a linha **389** era um `##` em branco — o `connect` estava em
+`dd33348:src/world/vegetation.gd:480` (o `setup()` em `dd33348:...:461`). É o **#221** pago com um
 ponteiro errado, mesmo rosto do **#193**: linha in-range e não-branca, invisível para a varredura numérica
 da casa. Esta passada **não** editou `src/` depois do pin, e o conserto é uma linha de comentário com o
-`src_tree` do pin re-medido depois. E **#274**, que a passada de régua abre e paga na mesma moeda: os dois
+`src_tree` do pin re-medido depois. **Ela veio com a perna 38**, que re-escreve a linha **82** para o
+`connect` de verdade ([`vegetation.gd:591`](../src/world/vegetation.gd#L591), `setup()` em
+[`:566`](../src/world/vegetation.gd#L566)) e re-corre o gate depois disso — o número está no carimbo
+`gate38_c39_green_pos` da [evidência da 38](flora-aquatica-sem-colisao-38/stamp_green_pos.txt), e o
+`8448289:src/main.gd:82` tinha entretanto caído em `(vegetation.gd:516)`, que é `var _colher_fora` — o
+mesmo rosto uma terceira vez. E **#274**, que a passada de régua abre e paga na mesma moeda: os dois
 instrumentos de ponteiro incluíam a folha-alvo **duas vezes** no corpus — faltava a cláusula de exclusão
 antes do `append` — e o censo impresso dizia **45** números e **123** ponteiros onde o disco tinha **38** e
 **115**. O disco nunca saiu com **+8** porque o cache da folha-alvo tornava a segunda entrada idempotente:

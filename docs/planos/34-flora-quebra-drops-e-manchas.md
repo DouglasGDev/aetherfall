@@ -43,10 +43,10 @@ são as pernas 35 e 36, e o corte de escritor está no §6.
    rasos maiores é **41,4 % / 38,4 % / 41,9 %** (`A CORPO #0..#2`) — todo corpo de água chega ao mesmo
    ~40 %, sem estrutura de vão. O histograma por corpo `[16, 7, 4, 4, 2, 4]` mostra infestação em
    corpos de todos os tamanhos. O envelope hoje é uma banda única por espécie
-   (`COBERTURA_LAD=16`/`COBERTURA_SAL=21`, `src/world/vegetation.gd:253-256`); **nenhuma régua distingue
+   (`COBERTURA_LAD=16`/`COBERTURA_SAL=21`, `src/world/vegetation.gd:289-292`); **nenhuma régua distingue
    corpo de água**, então "menos nenufar" não tem onde escrever.
 2. **"as plantas elas tem que ser quebradas tbm, droppar algo"** — a porta existe e está **sem comprador
-   em `src/`**: `colher(x, z, quem)` em [`src/world/vegetation.gd:1219`](../../src/world/vegetation.gd#L1219)
+   em `src/`**: `colher(x, z, quem)` em [`src/world/vegetation.gd:1633`](../../src/world/vegetation.gd#L1633)
    é chamada só pelo gate (`tests/vegetation_world_test.gd:639`), com `COLHER_SRC_FAUNA = 1` reservado e
    vazio. Do lado dos drops, a folha não solta nada: `drop_of(LEAVES) == AIR` é comentário literal da
    tabela ("cai como nada ate existir sapling", `src/world/block_defs.gd:161-162`) e **nenhum id de
@@ -126,7 +126,7 @@ resync_flag=false`, `realocacoes=0 riscados=0`, `alem_teto=0`.
    hoje `A AGUA_CUSTO colunas_rasas=1471 leituras_gastas=10398` (7 leituras por coluna rasa); a regra
    nova deve responder o próprio custo em leituras e não dobrar o número sem justificativa.
 2. **Manchas por área com mistura** (cláusulas 3 e 5). O espalhamento (`MUDANCAS_POR_PASSO = 12`,
-   `src/world/vegetation.gd:97`) passa a escolher **centro de mancha** e plantar em raio com densidade
+   `src/world/vegetation.gd:112`) passa a escolher **centro de mancha** e plantar em raio com densidade
    decrescente, e as espécies co-plantáveis do bioma entram na mesma mancha em proporção por espécie —
    o que mata a rede de NN e a vizinhança puramente repetida. Rejeitado "tabela persistente
    de manchas por coluna": é uma dimensão nova de estado para 16 384 colunas que o desenhador não
