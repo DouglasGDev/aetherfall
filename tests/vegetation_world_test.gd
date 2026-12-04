@@ -2675,13 +2675,15 @@ func _test_planta_quebra_e_droppa() -> bool:
 			"achados=%d/%d%s" % [achados.size(), alvos.size(), detalhe])
 
 
-## §3.5: espécies altas têm ocupância macia consultada pelo `voxel_body` no eixo horizontal. A régua
-## compara a tabela física com a que o desenhador pinta — a altura que o jogador vê é a que freia —,
-## dirige um `VoxelBody` real contra uma coluna alta com vizinha livre e espera bloqueio sem
-## aproximação, colhe pela porta já gateada e espera o mesmo corpo atravessar. O lote de µs é a
-## medição que a pauta cobra para não reabrir o braço. Toda leitura de peça nova é dinâmica
-## (`has_method`/`get`/`call`): o vermelho desta checagem tem de ser "peça ausente", nunca
-## SCRIPT ERROR no meio do runner (#254).
+## §3.5 (com a emenda do dono de 2026-12-04): **planta terrestre** alta tem ocupância macia consultada
+## pelo `voxel_body` no eixo horizontal. A régua compara a tabela física com a que o desenhador pinta —
+## na taipa, a altura que o jogador vê é a que freia; no junco e no nenufar as duas grandezas **divergem
+## de propósito** (`ALTURA_FISICA` 0,0 contra `ALTURA` desenhada 1,10), porque corpo ali é o que ele
+## recusou, e quem confere essa metade é a checagem 39, não esta —, dirige um `VoxelBody` real contra uma
+## coluna alta com vizinha livre e espera bloqueio sem aproximação, colhe pela porta já gateada e espera o
+## mesmo corpo atravessar. O lote de µs é a medição que a pauta cobra para não reabrir o braço. Toda
+## leitura de peça nova é dinâmica (`has_method`/`get`/`call`): o vermelho desta checagem tem de ser "peça
+## ausente", nunca SCRIPT ERROR no meio do runner (#254).
 func _test_planta_alta_colide() -> bool:
 	var v: Variant = _main.vegetation if _session_ok() else null
 	var mundo_ok: bool = _session_ok() \
@@ -2697,19 +2699,19 @@ func _test_planta_alta_colide() -> bool:
 	var tabelas_ok: bool = alt_fis is Array and esc_fis is Array and alt_fx is Array \
 			and tinta is Array and sp_count == (alt_fis as Array).size() \
 			and (esc_fis as Array).size() == (tinta as Array).size() \
-			and is_equal_approx(float((alt_fis as Array)[3]), 1.10) \
 			and is_equal_approx(float((alt_fis as Array)[8]), 2.00)
 	if tabelas_ok:
 		for k: int in (esc_fis as Array).size():
 			tabelas_ok = tabelas_ok and is_equal_approx(
 					float((esc_fis as Array)[k]), float((tinta as Array)[k]))
-		for k: int in [3, 8]:
-			tabelas_ok = tabelas_ok and is_equal_approx(
-					float((alt_fis as Array)[k]), float((alt_fx as Array)[k]))
+		# O espelhamento `ALTURA_FISICA == ALTURA` é exigido **só** de quem tem corpo. O junco é o
+		# caso que a emenda do dono abriu: desenhado a 1,10 m e físico a 0,0, e um espelhamento
+		# universal aqui reafirmaria a regra que a checagem 39 existe para derrubar.
+		tabelas_ok = tabelas_ok and is_equal_approx(
+				float((alt_fis as Array)[8]), float((alt_fx as Array)[8]))
 	var w: int = int(v.call("grid_w"))
 	var hg: int = int(v.call("grid_h"))
 	var taipa: int = _int_do(VEG_PATH, "V_TAIPA")
-	var junco: int = _int_do(VEG_PATH, "V_JUNCO")
 	var nada: int = _nada()
 	var step_up: float = 0.62
 	var achou: bool = false
@@ -2723,7 +2725,9 @@ func _test_planta_alta_colide() -> bool:
 		for x: int in range(w):
 			var i: int = x + z * w
 			var sp: int = int(v.call("species_at", i))
-			if sp != taipa and sp != junco:
+			# Só a taipa tem corpo depois da emenda do dono, então a candidata é ela — buscar o junco
+			# aqui seria perguntar a um zero se ele freia.
+			if sp != taipa:
 				continue
 			var st: int = clampi(int(v.call("stage_at", i)), 0, (esc_fis as Array).size() - 1)
 			var altura: float = float((alt_fis as Array)[sp]) * float((esc_fis as Array)[st])

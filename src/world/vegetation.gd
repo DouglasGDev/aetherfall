@@ -544,13 +544,18 @@ const COLHER_SRCOS: PackedStringArray = ["sonda", "fauna", "jogador"]
 ## crescimento inteiro, e não um piscar — é o "com o tempo que passa" do pedido, não um respawn de jogo.
 const REBROTE_PASSOS: int = 400
 
-## Ocupância macia (§3.5 da pauta 34): só as duas espécies que a pauta nomeia têm corpo — o junco alto
-## (1,10 m) e a taipa (2,00 m); as baixas e o nenufar (0,0) não freiam ninguém, e atravessá-las é o que
-## as diferencia de parede. A escala por estágio espelha a `TINTA` do desenhador
-## ([vegetation_fx.gd:108]) de propósito: a altura que o jogador vê é exatamente `ALTURA_FISICA ×
-## ESCALA_POR_ESTAGIO` a partir do carimbo, o estado não importa a renderização, e o gate confere as
-## duas tabelas uma contra a outra em vez de confiar no espelhamento por palavra.
-const ALTURA_FISICA: Array[float] = [0.0, 0.0, 0.0, 1.10, 0.0, 0.0, 0.0, 0.0, 2.00, 0.0, 0.0]
+## Ocupância macia (§3.5 da pauta 34, com a emenda do dono de 2026-12-04): corpo só tem planta
+## **terrestre** — hoje apenas a taipa (2,00 m). O junco saiu da tabela por palavra dele: "planta
+## aquatica, nem deixe com colisao, isso serve mais pra terrestre". Medido antes do conserto, o corpo
+## freava em 208 das 390 colunas ripárias alagadas (`planta da agua nao freia`), e um talvegue que
+## empurra o jogador para fora dele não é margem viva, é parede.
+## Zero aqui **é** o conserto completo: `ocupa_a_caixa` salta a espécie em `if alt <= 0.0`, então não
+## sobra caminho por onde o junco volte a freiar. A altura **desenhada** continua 1,10 m
+## ([vegetation_fx.gd:121]) de propósito — o pedido foi tirar a colisão, não a silhueta do junco —, e é
+## por isso que o espelhamento com a `TINTA` do desenhador ([vegetation_fx.gd:108]) só é exigido para
+## quem tem corpo: a gate confere `ALTURA_FISICA × ESCALA_POR_ESTAGIO` contra a régua desenhada na
+## taipa, e não na planta que atravessa-se andando.
+const ALTURA_FISICA: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.00, 0.0, 0.0]
 const ESCALA_POR_ESTAGIO: Array[float] = [0.45, 0.75, 1.0]
 
 
