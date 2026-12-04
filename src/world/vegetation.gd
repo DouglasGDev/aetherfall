@@ -509,6 +509,15 @@ const COLHER_SRCOS: PackedStringArray = ["sonda", "fauna", "jogador"]
 ## crescimento inteiro, e não um piscar — é o "com o tempo que passa" do pedido, não um respawn de jogo.
 const REBROTE_PASSOS: int = 400
 
+## Ocupância macia (§3.5 da pauta 34): só as duas espécies que a pauta nomeia têm corpo — o junco alto
+## (1,10 m) e a taipa (2,00 m); as baixas e o nenufar (0,0) não freiam ninguém, e atravessá-las é o que
+## as diferencia de parede. A escala por estágio espelha a `TINTA` do desenhador
+## ([vegetation_fx.gd:108]) de propósito: a altura que o jogador vê é exatamente `ALTURA_FISICA ×
+## ESCALA_POR_ESTAGIO` a partir do carimbo, o estado não importa a renderização, e o gate confere as
+## duas tabelas uma contra a outra em vez de confiar no espelhamento por palavra.
+const ALTURA_FISICA: Array[float] = [0.0, 0.0, 0.0, 1.10, 0.0, 0.0, 0.0, 0.0, 2.00, 0.0, 0.0]
+const ESCALA_POR_ESTAGIO: Array[float] = [0.45, 0.75, 1.0]
+
 
 ## Monta os arrays do grid e assina o `block_changed`. Terceira leitora do sinal em `src/` — as outras
 ## duas são a fila de gravidade (block_update_queue.gd:35) e o escoamento (water_sim.gd:232) — e assina
@@ -539,6 +548,9 @@ func setup(p_world: VoxelWorld) -> void:
 	_colher.resize(COLHER_SRC_COUNT)
 	_rng.seed = p_world.gen.world_seed
 	p_world.block_changed.connect(_on_block)
+	# A consulta macia do voxel_body aponta para ca pelo mesmo motivo do connect acima: quem tem o
+	# estado e o registra, e o mundo so carrega o Callable — sem tipo Vegetation no VoxelWorld.
+	p_world.soft_ocupancia = ocupa_a_caixa
 
 
 ## Estado volatório, pela mesma razão declarada pelo escoamento no `clear()` dele (water_sim.gd:243): o
@@ -1661,6 +1673,32 @@ func ground_at(i: int) -> int:
 ## usar isto sem referência ao `VoxelWorld`.
 func base_y(i: int) -> float:
 	return _base[i]
+
+
+## A caixa do corpo encontra uma planta que freia. O `voxel_body` chega por `VoxelWorld.soft_ocupa`
+## (o `Callable` é preenchido aqui no `setup()`, junto do `block_changed` — o campo se registra
+## sozinho, ninguém pendura ele em outro nó). Convenção de borda espelhada do `aabb_hits_solid`
+## (voxel_world.gd): a face rente à divisória é livre, pelo mesmo epsilon do sólido. A base é o
+## carimbo `base_y`, não `_chao + 1` — é a altura que o desenhador pinta e o jogador vê.
+func ocupa_a_caixa(box: AABB) -> bool:
+	var lo_x := floori(box.position.x)
+	var hi_x := floori(box.end.x - 0.0001)
+	var lo_z := floori(box.position.z)
+	var hi_z := floori(box.end.z - 0.0001)
+	for z in range(lo_z, hi_z + 1):
+		for x in range(lo_x, hi_x + 1):
+			if x < 0 or z < 0 or x >= _w or z >= _h:
+				continue
+			var i: int = x + z * _w
+			var sp: int = _sp[i]
+			var alt: float = ALTURA_FISICA[sp]
+			if alt <= 0.0:
+				continue
+			var h: float = alt * ESCALA_POR_ESTAGIO[clampi(_st[i], 0, ESTAGIOS - 1)]
+			var base: float = _base[i]
+			if box.position.y < base + h and box.end.y > base:
+				return true
+	return false
 
 
 func umidade_at(x: int, z: int) -> int:

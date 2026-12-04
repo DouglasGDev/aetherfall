@@ -1269,6 +1269,16 @@ func is_water_xyz(x: int, y: int, z: int) -> bool:
 	return get_block_xyz(x, y, z) == BlockDefs.Block.WATER
 
 
+## Consulta de corpo macio (plantas altas da vegetação, §3.5 da pauta 34): o campo se registra em
+## `Vegetation.setup()`. Sem registro não há corpo macio nenhum — plantas não colidem, que é o
+## estado de sempre desta classe de consulta no corpo.
+var soft_ocupancia: Callable = Callable()
+
+
+func soft_ocupa(box: AABB) -> bool:
+	return soft_ocupancia.is_valid() and bool(soft_ocupancia.call(box))
+
+
 func aabb_hits_solid(box: AABB) -> bool:
 	var lo := Vector3i(
 		floori(box.position.x), floori(box.position.y), floori(box.position.z))

@@ -132,8 +132,9 @@ const TESTS: Array[StringName] = [
 	&"_test_rebrote_nao_volta_pequeno",
 	&"_test_quantia_sai_da_tabela",
 	&"_test_planta_quebra_e_droppa",
+	&"_test_planta_alta_colide",
 ]
-# 5 abertura + 37 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 38 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -281,7 +282,13 @@ const TESTS: Array[StringName] = [
 # (junco/musso/taipa) devolvem FIBRA com quantia `estagio + 1` (a idade precifica a colheita, §4.4), e a
 # porta do jogador (`_colher_alvo`) mata a planta e paga o inventário — o pé sai do campo e a fibra
 # entra na pilha, na mesma chamada.
-const EXPECTED_CHECKS: int = 45
+# A trigésima oitava é a **ocupância macia** (§3.5): espécies altas têm corpo, consultado pelo
+# `voxel_body` no eixo horizontal. A régua compara a tabela física (`ALTURA_FISICA`) com a tabela que o
+# desenhador pinta (`ALTURA`/`TINTA`) — a altura que o jogador vê é exatamente a que freia —, dirige um
+# `VoxelBody` real contra uma coluna alta (junco estágio ≥ 1 ou taipa) com vizinha livre e espera bloqueio
+# sem aproximação, colhe a planta pela porta já gateada e espera o mesmo corpo atravessar. O lote de µs
+# é a medição que a pauta cobra para não reabrir o braço.
+const EXPECTED_CHECKS: int = 46
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -2652,6 +2659,155 @@ func _test_planta_quebra_e_droppa() -> bool:
 				str(colheu), str(morreu), str(pagou)]
 	return _check(ok_tudo, "planta quebra e droppa",
 			"achados=%d/%d%s" % [achados.size(), alvos.size(), detalhe])
+
+
+## §3.5: espécies altas têm ocupância macia consultada pelo `voxel_body` no eixo horizontal. A régua
+## compara a tabela física com a que o desenhador pinta — a altura que o jogador vê é a que freia —,
+## dirige um `VoxelBody` real contra uma coluna alta com vizinha livre e espera bloqueio sem
+## aproximação, colhe pela porta já gateada e espera o mesmo corpo atravessar. O lote de µs é a
+## medição que a pauta cobra para não reabrir o braço. Toda leitura de peça nova é dinâmica
+## (`has_method`/`get`/`call`): o vermelho desta checagem tem de ser "peça ausente", nunca
+## SCRIPT ERROR no meio do runner (#254).
+func _test_planta_alta_colide() -> bool:
+	var v: Variant = _main.vegetation if _session_ok() else null
+	var mundo_ok: bool = _session_ok() \
+			and _world.has_method("soft_ocupa") and _world.get("soft_ocupancia") is Callable
+	if not (v != null and mundo_ok and _names_in(v, ["ocupa_a_caixa"]) == 1):
+		return _check(false, "planta alta colide",
+				"peca ausente: ocupancia macia incompleta")
+	var alt_fis: Variant = _mapa(VEG_PATH).get("ALTURA_FISICA", null)
+	var esc_fis: Variant = _mapa(VEG_PATH).get("ESCALA_POR_ESTAGIO", null)
+	var alt_fx: Variant = _mapa(FX_PATH).get("ALTURA", null)
+	var tinta: Variant = _mapa(FX_PATH).get("TINTA", null)
+	var sp_count: int = _int_do(VEG_PATH, "SP_COUNT")
+	var tabelas_ok: bool = alt_fis is Array and esc_fis is Array and alt_fx is Array \
+			and tinta is Array and sp_count == (alt_fis as Array).size() \
+			and (esc_fis as Array).size() == (tinta as Array).size() \
+			and is_equal_approx(float((alt_fis as Array)[3]), 1.10) \
+			and is_equal_approx(float((alt_fis as Array)[8]), 2.00)
+	if tabelas_ok:
+		for k: int in (esc_fis as Array).size():
+			tabelas_ok = tabelas_ok and is_equal_approx(
+					float((esc_fis as Array)[k]), float((tinta as Array)[k]))
+		for k: int in [3, 8]:
+			tabelas_ok = tabelas_ok and is_equal_approx(
+					float((alt_fis as Array)[k]), float((alt_fx as Array)[k]))
+	var w: int = int(v.call("grid_w"))
+	var hg: int = int(v.call("grid_h"))
+	var taipa: int = _int_do(VEG_PATH, "V_TAIPA")
+	var junco: int = _int_do(VEG_PATH, "V_JUNCO")
+	var nada: int = _nada()
+	var step_up: float = 0.62
+	var achou: bool = false
+	var p_col := Vector2i(-1, -1)
+	var a_col := Vector2i(-1, -1)
+	var g_p: int = -1
+	var h_planta: float = 0.0
+	for z: int in range(hg):
+		if achou or not tabelas_ok:
+			break
+		for x: int in range(w):
+			var i: int = x + z * w
+			var sp: int = int(v.call("species_at", i))
+			if sp != taipa and sp != junco:
+				continue
+			var st: int = clampi(int(v.call("stage_at", i)), 0, (esc_fis as Array).size() - 1)
+			var altura: float = float((alt_fis as Array)[sp]) * float((esc_fis as Array)[st])
+			# A planta tem de passar do step_up (0,62 m): mais baixa que isso a caixa levantada
+			# do passo automático já a limpa e o corpo passa por cima — não é este o caso.
+			if altura <= step_up:
+				continue
+			var g: int = int(v.call("ground_at", i))
+			# Sob copa o `_e_topo` desce abaixo do terreno (`62` colunas divergentes medidas na
+			# pauta 33) — o corpo e a caixa macia têm de ler o mesmo piso nos dois lados, então
+			# exigimos terreno aberto: o chão do campo é o do mundo.
+			if g != _world.gen.surface_height(x, z):
+				continue
+			if _world.is_water_xyz(x, g + 1, z):
+				continue
+			for viz: Vector2i in [Vector2i(x + 1, z), Vector2i(x - 1, z),
+					Vector2i(x, z + 1), Vector2i(x, z - 1)]:
+				if not bool(v.call("in_bounds", viz.x, viz.y)):
+					continue
+				var j: int = viz.x + viz.y * w
+				if int(v.call("species_at", j)) != nada:
+					continue
+				# O `_chao` do campo só é escrito no plantio (`_chao[i] = _e_topo`) e zera no
+				# `_matar` — coluna sem planta vale 0 —, então o chão da vizinha tem de vir do
+				# mundo (`surface_height`), que é o que também decide a água.
+				var g_a: int = _world.gen.surface_height(viz.x, viz.y)
+				if g_a != g or _world.is_water_xyz(viz.x, g_a + 1, viz.y):
+					continue
+				p_col = Vector2i(x, z)
+				a_col = viz
+				g_p = g
+				h_planta = altura
+				achou = true
+				break
+			if achou:
+				break
+	var ok_bloq: bool = false
+	var ok_pass: bool = false
+	var min_bloq: float = INF
+	var min_pass: float = INF
+	var colhida: int = -1
+	var livre: bool = false
+	var us_med: int = -1
+	if achou:
+		# O alvo é a altura do **centro** do corpo (pés + altura/2 = 0,9): medir contra os pés
+		# fazia a distância vertical de 0,9 m dominar as duas réguas — o `min_pass=0.90` da
+		# primeira corrida era o corpo parado em cima do alvo, não longe dele. A direção fica
+		# horizontal: componente Y no `dir` zeraria o empurrão do eixo X/Z.
+		var alvo := Vector3(float(p_col.x) + 0.5, float(g_p) + 1.9, float(p_col.y) + 0.5)
+		var inicio := Vector3(float(a_col.x) + 0.5, float(g_p) + 1.0, float(a_col.y) + 0.5)
+		var dir := Vector3(alvo.x - inicio.x, 0.0, alvo.z - inicio.z).normalized()
+		var corpo := VoxelBody.new()
+		corpo.setup(_world, inicio, Vector3(0.6, 1.8, 0.6))
+		var bloqueou: bool = false
+		for _k: int in 40:
+			corpo.apply_gravity(0.05)
+			corpo.velocity.x = dir.x * 2.0
+			corpo.velocity.z = dir.z * 2.0
+			corpo.move_and_collide(0.05)
+			bloqueou = bloqueou or corpo.blocked_horizontal
+			min_bloq = minf(min_bloq, (corpo.center() - alvo).length())
+		ok_bloq = bloqueou and min_bloq > 0.35
+		# O custo da consulta, medido com a planta viva e o corpo pressionado contra ela: é o
+		# número que decide se a pauta reabre o braço da ocupância no corpo.
+		var t0: int = Time.get_ticks_usec()
+		for _k: int in 1000:
+			_world.call("soft_ocupa", corpo.aabb())
+		us_med = Time.get_ticks_usec() - t0
+		colhida = int(v.call("colher", p_col.x, p_col.y, _int_do(VEG_PATH, "COLHER_SRC_JOGADOR")))
+		livre = int(v.call("species_at", p_col.x + p_col.y * w)) == nada
+		corpo.setup(_world, inicio, Vector3(0.6, 1.8, 0.6))
+		corpo.velocity = Vector3.ZERO
+		var travou: bool = false
+		var chegou: bool = false
+		for _k: int in 40:
+			corpo.apply_gravity(0.05)
+			corpo.velocity.x = dir.x * 2.0
+			corpo.velocity.z = dir.z * 2.0
+			corpo.move_and_collide(0.05)
+			min_pass = minf(min_pass, (corpo.center() - alvo).length())
+			# Atravessar a coluna é chegar ao centro dela; seguir adiante é outra pergunta
+			# — o terreno além pode ter degrau ou outra planta alta, e `blocked_horizontal`
+			# de lá não é defeito da ocupância macia desta coluna.
+			if Vector2(corpo.center().x - alvo.x, corpo.center().z - alvo.z).length() < 0.10:
+				chegou = true
+				break
+			travou = travou or corpo.blocked_horizontal
+		ok_pass = livre and not travou and chegou and min_pass < 0.35
+	var us_consulta: float = float(us_med) / 1000.0
+	var ok_tudo: bool = tabelas_ok and achou and ok_bloq and ok_pass
+	# O parêntese não é cosmético: `%` prende-se ao literal da direita antes do `+`, e o
+	# desequilíbrio devolve a própria string de formato (a terceira corrida da 26 imprimiu
+	# `%d` em vez de número pelo mesmo mecanismo).
+	return _check(ok_tudo, "planta alta colide",
+			("tabela=%s achou=%s altura=%.2f bloq=%s min_bloq=%.2f passou=%s min_pass=%.2f"
+					+ " colhida=%d livre=%s us1000=%d us_consulta=%.3f")
+					% [str(tabelas_ok), str(achou), h_planta, str(ok_bloq), min_bloq,
+					str(ok_pass), min_pass, colhida, str(livre), us_med, us_consulta])
 
 
 # ---------------------------------------------------------------------- harness
