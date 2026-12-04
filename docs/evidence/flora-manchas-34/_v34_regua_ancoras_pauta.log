@@ -1,0 +1,12 @@
+corpus na arvore de trabalho  arquivos: 50  ponteiros conferidos: 5965  rotulos conferidos: 242  links relativos conferidos: 6657
+AGENTS.md:1915  .tools/w_pouso26.ps1  LINK QUEBRADO
+docs/melhorias-status.md:12923  ../.tools/_recheck_casos30.py  LINK QUEBRADO
+docs/melhorias-status.md:12958  ../.tools/_fix_new_docs30.py  LINK QUEBRADO
+docs/melhorias-status.md:12960  ../.tools/_align_labels30b.py  LINK QUEBRADO
+docs/melhorias-status.md:3793  ../.tools/_chk_labels.py  LINK QUEBRADO
+docs/melhorias-status.md:6371  ../.tools/_p12_load_sampler.ps1  LINK QUEBRADO
+docs/melhorias-status.md:6376  ../.tools/_carga_por_janela.py  LINK QUEBRADO
+docs/melhorias-status.md:6406  ../.tools/_p12_load_sampler.ps1  LINK QUEBRADO
+docs/melhorias-status.md:6408  ../.tools/_carga_por_janela.py  LINK QUEBRADO
+docs/planos/29-lamina-de-agua-continua.md:609  ../../.tools/_s29_view.gd  LINK QUEBRADO
+casos objetivos: 10
