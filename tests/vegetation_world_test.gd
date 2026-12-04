@@ -54,7 +54,8 @@ const VEG_METHODS: Array[String] = [
 	"setup", "clear", "plantar_boot", "step", "in_bounds", "colher", "grid_w", "grid_h",
 	"species_at", "stage_at", "vigor_at", "age_at", "ground_at", "base_y", "umidade_at", "sonda",
 	"live_total", "dirty_count", "dirty_at", "dirty_clear", "resync_needed", "resync_done",
-	"census", "stats", "recusas", "recusa_lider"]
+	"census", "stats", "recusas", "recusa_lider",
+	"planta_no_pe", "material_da_colheita", "quantia_da_colheita"]
 const FX_METHODS: Array[String] = [
 	"setup", "frame", "diagnostics", "species_of", "instances_of", "tetos", "teto_soma",
 	"instancias_totais", "resync_em_andamento"]
@@ -129,8 +130,10 @@ const TESTS: Array[StringName] = [
 	&"_test_mancha_tem_forma",
 	&"_test_mancha_mistura",
 	&"_test_rebrote_nao_volta_pequeno",
+	&"_test_quantia_sai_da_tabela",
+	&"_test_planta_quebra_e_droppa",
 ]
-# 5 abertura + 35 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 37 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -265,7 +268,20 @@ const TESTS: Array[StringName] = [
 # **mesma** espécie em estágio ≥ 1 (a memória guardou o estágio, não o zero), `rebrotes_estagio0 == 0`
 # — o piso `maxi(1, st)` é a promessa do estado, e a régua cobra que ele exista — e o prazo cumprido
 # (`passos >= alvo`, com o alvo derivado do mesmo período de amostragem da checagem 11).
-const EXPECTED_CHECKS: int = 43
+#
+# A trigésima sexta (`quantia sai da tabela`) é a primeira metade do §3.4: a lavra de **cada** id
+# quebrável devolve a quantia que `quantia_de` lê da tabela — e não mais o `1` cravado. Duas cláusulas
+# com provas diferentes: a lavra real (o `_mine_target` do jogador da sessão, bloco posto um a um numa
+# coluna própria) devolve `got` dentro da faixa do bloco **quebrado**, e o literal do chamador antigo
+# (`inv.add(drop, 1)`) sai do corpo de `player.gd` — a prosa que menciona o literal não conta, que é a
+# régua do `_cor_do_script`.
+#
+# A trigésima sétima (`planta quebra e droppa`) é a porta da colheita: a leitura `planta_no_pe` âncora a
+# planta no chão que ela pisa (a mira para no `ground_at` dela), as três espécies altas da pauta
+# (junco/musso/taipa) devolvem FIBRA com quantia `estagio + 1` (a idade precifica a colheita, §4.4), e a
+# porta do jogador (`_colher_alvo`) mata a planta e paga o inventário — o pé sai do campo e a fibra
+# entra na pilha, na mesma chamada.
+const EXPECTED_CHECKS: int = 45
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -2520,6 +2536,122 @@ func _test_rebrote_nao_volta_pequeno() -> bool:
 				int(st2.get("rebrotes_estagio0", -1)), int(st2.get("regen_guardadas", -1)),
 				int(st2.get("regen_pendentes", -1)), passos, alvo,
 				int(h.get("espera", -1)), int(h.get("folga", -1)), float(h.get("ms", -1.0))])
+
+
+# ------------------------------------------------- 34 §3.4: quantia e colheita
+
+## A lavra de **cada** id quebrável devolve a quantia que `quantia_de` lê da tabela, e o literal
+## cravado do chamador antigo sai do corpo do jogador. O palco é o mundo real da sessão: um bloco de
+## cada id posto numa coluna própria e lavrado pelo `_mine_target` do jogador — não por um atalho do
+## gate. A faixa é a do bloco **quebrado** (grama solta terra na faixa dela, folha solta fibra na
+## dela), e a quantia é sorteada, então a checagem confere o intervalo lido, nunca um número cravado.
+## Uma checagem só: a guarda de sessão e a veredito final são a mesma linha de censo.
+func _test_quantia_sai_da_tabela() -> bool:
+	if not _session_ok() or _main.player == null or _main.player.inv == null:
+		return _check(false, "quantia sai da tabela", "sessao ou inventario ausente")
+	var p: Player = _main.player
+	var ok_literal: bool = (not _cor_do_script("res://src/entities/player.gd")
+			.contains("inv.add(drop, 1)"))
+	var ok_sorteio: bool = true
+	var total_ids: int = 0
+	var ok_ids: int = 0
+	var soma: int = 0
+	var sem_drop: int = 0
+	var detalhe: String = ""
+	var item0: int = p.inv.item_count()
+	for b: int in range(BlockDefs.COUNT):
+		if not BlockDefs.is_solid(b) or BlockDefs.hardness(b) <= 0.0:
+			continue
+		if BlockDefs.drop_of(b) == AIR:
+			sem_drop += 1
+			continue
+		total_ids += 1
+		var faixa := BlockDefs.quantia_de(b)
+		var sorteio := BlockDefs.sorteia_quantia(b)
+		ok_sorteio = ok_sorteio and sorteio >= faixa.x and sorteio <= faixa.y
+		var pos := Vector3i(
+			8 + (b & 15) * 6,
+			mini(_world.gen.surface_height(8 + (b & 15) * 6, 8 + (b >> 4) * 6) + 1,
+				VoxelConfig.CHUNK_SIZE_Y - 2),
+			8 + (b >> 4) * 6)
+		var posto: bool = _world.set_block(pos, b)
+		var drop: int = BlockDefs.drop_of(b)
+		var antes: int = p.inv.count_of(drop)
+		var itens0: int = p.inv.item_count()
+		p.target_voxel = pos
+		p._mine_target()
+		var got: int = p.inv.count_of(drop) - antes
+		var lavrou: bool = _world.get_block(pos) == AIR
+		soma += got
+		if posto and lavrou and got >= faixa.x and got <= faixa.y \
+				and p.inv.item_count() == itens0 + got:
+			ok_ids += 1
+		else:
+			detalhe += " %d:posto=%s lavrou=%s got=%d faixa=%s" % [
+				b, str(posto), str(lavrou), got, str(faixa)]
+	return _check(ok_ids == total_ids and total_ids > 0 and ok_literal and ok_sorteio
+			and p.inv.item_count() == item0 + soma,
+			"quantia sai da tabela",
+			"ids=%d/%d literal_fora=%s sorteio=%s pilha=%d->%d soma=%d sem_drop=%d%s" % [
+				ok_ids, total_ids, str(not ok_literal), str(ok_sorteio),
+				item0, p.inv.item_count(), soma, sem_drop, detalhe])
+
+
+## A porta da colheita: a leitura `planta_no_pe` âncora a planta no chão que ela pisa (a mira para no
+## `ground_at` dela), e as três espécies altas da pauta (junco/musso/taipa) devolvem FIBRA com quantia
+## `estagio + 1` — a idade precifica a colheita (§4.4). A porta do jogador mata a planta e paga o
+## inventário na mesma chamada. A guarda de contrato vem **antes** de qualquer chamada dinâmica: o
+## runner não aborta num teste falso (`_run` continua após um `false`), e um método ausente viraria
+## SCRIPT ERROR em silêncio em vez de vermelho por nome.
+func _test_planta_quebra_e_droppa() -> bool:
+	var alvos: Dictionary = {
+		_int_do(VEG_PATH, "V_JUNCO"): "junco",
+		_int_do(VEG_PATH, "V_MUSSO"): "musso",
+		_int_do(VEG_PATH, "V_TAIPA"): "taipa"}
+	var novos: Array[String] = ["planta_no_pe", "material_da_colheita", "quantia_da_colheita"]
+	var v: Variant = _main.vegetation if _session_ok() else null
+	var p: Player = _main.player if _session_ok() else null
+	if not (v != null and _names_in(v, novos) == novos.size()
+			and p != null and p.inv != null and p.has_method("_colher_alvo")):
+		return _check(false, "planta quebra e droppa",
+				"peca ausente: contrato da colheita incompleto")
+	var nada: int = _nada()
+	var fibra: int = BlockDefs.Block.FIBRA
+	var w: int = int(v.call("grid_w"))
+	var achados: Dictionary = {}
+	for z: int in range(int(v.call("grid_h"))):
+		for x: int in range(w):
+			var i: int = x + z * w
+			var sp: int = int(v.call("species_at", i))
+			if alvos.has(sp) and not achados.has(sp):
+				achados[sp] = Vector2i(x, z)
+	var ok_tudo: bool = achados.size() == alvos.size()
+	var detalhe: String = ""
+	for sp: int in achados:
+		var px: int = (achados[sp] as Vector2i).x
+		var pz: int = (achados[sp] as Vector2i).y
+		var idx: int = px + pz * w
+		var pe: Vector2i = v.call("planta_no_pe", px, pz)
+		var g: int = int(v.call("ground_at", idx))
+		var ancorada: Vector2i = v.call("planta_no_pe", px, pz, g)
+		var errada: Vector2i = v.call("planta_no_pe", px, pz, g + 64)
+		var mat: int = int(v.call("material_da_colheita", int(pe.x)))
+		var q: int = int(v.call("quantia_da_colheita", int(pe.y)))
+		p.target_voxel = Vector3i(px, g, pz)
+		var fibra_antes: int = p.inv.count_of(fibra)
+		var colheu: bool = p.call("_colher_alvo")
+		var morreu: bool = int(v.call("species_at", idx)) == nada
+		var pagou: bool = p.inv.count_of(fibra) == fibra_antes + q
+		var ok_sp: bool = int(pe.x) == sp and int(pe.y) >= 0 and ancorada == pe \
+				and int(errada.x) == nada and mat == fibra and q == int(pe.y) + 1 \
+				and q <= BlockDefs.stack_max(mat) and colheu and morreu and pagou
+		ok_tudo = ok_tudo and ok_sp
+		if not ok_sp:
+			detalhe += " %s:pe=%s anc=%s err=%s mat=%d q=%d colheu=%s morreu=%s pagou=%s" % [
+				_sp_nome(sp), str(pe), str(ancorada), str(errada), mat, q,
+				str(colheu), str(morreu), str(pagou)]
+	return _check(ok_tudo, "planta quebra e droppa",
+			"achados=%d/%d%s" % [achados.size(), alvos.size(), detalhe])
 
 
 # ---------------------------------------------------------------------- harness

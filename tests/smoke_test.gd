@@ -2165,6 +2165,13 @@ func _check_mechanics() -> void:
 		var drop0 := p.inv.count_of(drop)
 		var mined0 := int(main.stats["mined"])
 		var items0 := p.inv.item_count()
+		# se o boot plantou no pé da mira, colher antes de lavrar: o ramo novo
+		# da lavra (dossie 34 §3.4) intercepta a planta no primeiro quadro do
+		# segurar, e esta checagem mede a lavra pura, nao a colheita.
+		if main.vegetation != null:
+			var pe: Vector2i = main.vegetation.planta_no_pe(tgt.x, tgt.z, tgt.y)
+			if pe.x != Vegetation.V_NADA:
+				main.vegetation.colher(tgt.x, tgt.z, Vegetation.COLHER_SRC_JOGADOR)
 		Input.action_press("break_block")
 		var n := 0
 		while int(main.stats["mined"]) == mined0 and n < 400:
@@ -2176,12 +2183,19 @@ func _check_mechanics() -> void:
 		_check("tempo de mineracao == dureza", absf(float(n) / 60.0 - h) < 0.034,
 			"dureza=%.3f  medido=%.3f" % [h, float(n) / 60.0])
 		_check("voxel virou ar", w.get_block(tgt) == BlockDefs.Block.AIR, "voxel=%s" % tgt)
-		# o que entra no inventario e o drop do registro, nao o id que estava la:
-		# pedra vira bruta, grama vira terra, folha vira fibra (dossie 34)
-		var want := 1 if drop != BlockDefs.Block.AIR else 0
+		# o que entra no inventario e o drop do registro com a quantia sorteada
+		# da tabela (dossie 34 §3.4): a faixa e do BLOCO quebrado, nao do drop —
+		# grama solta 1..2 terra, folha 0..1 fibra, o resto 1. O valor e sorteado,
+		# entao a checagem confere a faixa lida, nunca um numero cravado.
+		var faixa := Vector2i(0, 1)
+		if drop != BlockDefs.Block.AIR:
+			faixa = BlockDefs.quantia_de(was)
+		var got := p.inv.count_of(drop) - drop0
 		_check("lavra entrou no inventario como drop",
-			p.inv.count_of(drop) == drop0 + want and p.inv.item_count() == items0 + want,
-			"bloco=%d  drop=%d  pilha=%d->%d" % [was, drop, drop0, p.inv.count_of(drop)])
+			got >= faixa.x and got <= faixa.y and p.inv.item_count() == items0 + got,
+			"bloco=%d  drop=%d  faixa=%s  pilha=%d->%d  itens=%d->%d"
+				% [was, drop, str(faixa), drop0, p.inv.count_of(drop),
+				items0, p.inv.item_count()])
 
 	# Corpo do jogador: um modelo por vista. Em 3a pessoa o rig inteiro esta em
 	# cena e o view model sai do quadro; em 1a e ao contrario — a camera mora no
@@ -2731,6 +2745,14 @@ func _check_build_setup() -> void:
 	_lava_target = p.target_voxel
 	w.set_block(_lava_target, BlockDefs.Block.STONE)
 	_aim(p, -0.9)
+	# mesma vara da lavra pura: planta no pé da mira interceptaria um quadro
+	# do progresso com a colheita (dossie 34 §3.4)
+	if main.vegetation != null:
+		var pe2: Vector2i = main.vegetation.planta_no_pe(
+			_lava_target.x, _lava_target.z, _lava_target.y)
+		if pe2.x != Vegetation.V_NADA:
+			main.vegetation.colher(
+				_lava_target.x, _lava_target.z, Vegetation.COLHER_SRC_JOGADOR)
 	Input.action_press("break_block")
 	for i in 20:
 		p.update_local(1.0 / 60.0)

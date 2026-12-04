@@ -1563,6 +1563,39 @@ func colher(x: int, z: int, quem: int) -> int:
 	return sp
 
 
+## A leitura que a colheita do jogador precisa: a espécie e o estágio da planta no pé da mira. O `y` é a
+## âncora de mira — a planta só vale se a mira parou no chão dela (`ground_at`), porque o raio da câmera
+## para no primeiro sólido: para as espécies de solo é o próprio chão, e para o nenufar (não-sólido) a
+## mira atravessa a lâmina e para na lama embaixo, que é o `ground_at` dele. Sem âncora (`y = -1`) a
+## leitura não confere altura — é a porta que a fauna 31b usa, que não mira nada. Ausência sai como
+## `Vector2i(V_NADA, 0)`, lida como ausência, nunca como erro.
+func planta_no_pe(x: int, z: int, y: int = -1) -> Vector2i:
+	if not in_bounds(x, z):
+		return Vector2i(V_NADA, 0)
+	var i: int = x + z * _w
+	var sp: int = _sp[i]
+	if sp == V_NADA:
+		return Vector2i(V_NADA, 0)
+	if y >= 0 and y != _chao[i]:
+		return Vector2i(V_NADA, 0)
+	return Vector2i(sp, _st[i])
+
+
+## O material que cada espécie solta ao ser colhida. Toda a flora vira FIBRA por decisão da pauta
+## (§4.4): é o mesmo material que quebrar folha solta, e material por espécie teria que nascer como id
+## de bloco novo — e os ids 9..18 seguem reservados pelo documento 10.
+func material_da_colheita(sp: int) -> int:
+	return BlockDefs.Block.FIBRA if sp != V_NADA else BlockDefs.Block.AIR
+
+
+## A quantia que a colheita paga: é a idade que o dono pediu que precificasse a colheita
+## ("dependendo do tempo ... ja nascer com x tamanho pra estimar idade"), então o estágio manda —
+## estagio + 1 (1..3). Determinístico por decisão: idade é estado medido, não sorteio; o sorteio fica
+## na lavra de bloco, onde a tabela do material manda.
+func quantia_da_colheita(estagio: int) -> int:
+	return clampi(estagio + 1, 1, ESTAGIOS)
+
+
 # ------------------------------------------------------------------ leitura do desenhador e da suíte
 
 func grid_w() -> int:

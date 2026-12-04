@@ -92,6 +92,9 @@ const REGEN_RATE: float = 1.2
 
 var world: VoxelWorld = null
 var body: VoxelBody = VoxelBody.new()
+## O campo vivo, entregue pelo main no setup. Nulo é legal (harness antigo chama
+## setup com dois argumentos) e desliga a colheita sem desligar a lavra.
+var vegetation: Vegetation = null
 var camera: Camera3D = Camera3D.new()
 var avatar: PlayerAvatar = PlayerAvatar.new()
 ## O braco que a lente de 1a pessoa ve: filho da camera, entao segue cada
@@ -186,9 +189,10 @@ static func _wire_cube(h: float) -> ArrayMesh:
 	return m
 
 
-func setup(p_world: VoxelWorld, p_spawn: Vector3) -> void:
+func setup(p_world: VoxelWorld, p_spawn: Vector3, p_veg: Vegetation = null) -> void:
 	world = p_world
 	spawn_point = p_spawn
+	vegetation = p_veg
 	body.setup(p_world, p_spawn, DIMS_STAND)
 	# O atlas e um so para os dois corpos: o cubo na mao do rig de 3a pessoa e o
 	# cubo na frente da lente saem das mesmas tiles, entao o bloco que o jogador
@@ -711,6 +715,10 @@ func _apply_actions(delta: float) -> void:
 			# golpe basico devolve vigor, como o ataque basico do Veloren recupera stamina
 			energy = minf(energy + ATTACK_ENERGY, max_energy)
 			attacked.emit(_target_entity, ATTACK_DAMAGE)
+		elif target_valid and _colher_alvo():
+			# a planta no pé da mira morreu na chamada; no próximo quadro o ramo
+			# de lavra retoma, mirando o chão que ela pisava
+			pass
 		elif target_valid:
 			_mining_accum += delta
 			if _mining_accum >= target_hardness:
@@ -723,13 +731,18 @@ func _apply_actions(delta: float) -> void:
 
 
 ## Lavrar de verdade: o drop e o que o registro diz (`BlockDefs.drop_of`), nao o
-## bloco que estava la, e ele so sai do mundo depois de o inventario prometer
-## espaco. No Veloren o que nao cabia voltava para o mundo como entidade de item
-## (inventory_manip.rs); sem entidade ainda, o bloco continua no lugar.
+## bloco que estava la, e a quantia e a faixa sorteada da tabela
+## (`BlockDefs.sorteia_quantia`, dossie 34 §3.4 — grama solta 1..2 terra, folha
+## 0..1 fibra, o resto 1). O bloco so sai do mundo depois de o inventario
+## prometer espaco para a quantia inteira — prometer espaco e depois soltar
+## metade seria lavrar com o inventario cheio. No Veloren o que nao cabia
+## voltava para o mundo como entidade de item (inventory_manip.rs); sem
+## entidade ainda, o bloco continua no lugar.
 func _mine_target() -> void:
 	var b := world.get_block(target_voxel)
 	var drop := BlockDefs.drop_of(b)
-	if drop != BlockDefs.Block.AIR and inv.space_for(drop, 1) <= 0:
+	var q := BlockDefs.sorteia_quantia(b)
+	if drop != BlockDefs.Block.AIR and inv.space_for(drop, q) < q:
 		_mining_accum = 0.0
 		notice.emit("inventario cheio: %s nao tem onde entrar"
 			% BlockDefs.display_name(drop))
@@ -737,9 +750,30 @@ func _mine_target() -> void:
 	if world.set_block(target_voxel, BlockDefs.Block.AIR):
 		_mining_accum = 0.0
 		_swing_arms()
-		inv.add(drop, 1)
+		inv.add(drop, q)
 		block_broken.emit(target_voxel, b)
 		acted.emit("break", Vector3(target_voxel) + Vector3(0.5, 0.5, 0.5))
+
+
+## Colher a planta no pé da mira. A checagem de espaço vem ANTES de `colher`:
+## matar a planta é efeito colateral da porta, e colher com o inventário cheio
+## mataria sem pagar — a planta fica, e o aviso de inventário cheio continua
+## sendo o da lavra, sem um por quadro nesta porta.
+func _colher_alvo() -> bool:
+	if vegetation == null:
+		return false
+	var alvo := vegetation.planta_no_pe(target_voxel.x, target_voxel.z, target_voxel.y)
+	if alvo.x == Vegetation.V_NADA:
+		return false
+	var material := vegetation.material_da_colheita(alvo.x)
+	var q := vegetation.quantia_da_colheita(alvo.y)
+	if material == BlockDefs.Block.AIR or inv.space_for(material, q) < q:
+		return false
+	vegetation.colher(target_voxel.x, target_voxel.z, Vegetation.COLHER_SRC_JOGADOR)
+	inv.add(material, q)
+	acted.emit("colher", Vector3(target_voxel) + Vector3(0.5, 0.5, 0.5))
+	_swing_arms()
+	return true
 
 
 func _try_place() -> void:
