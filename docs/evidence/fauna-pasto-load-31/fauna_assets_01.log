@@ -1,0 +1,59 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+USER_DATA=C:/Users/dougl/AppData/Roaming/AetherfallTests/fauna31-17eaf375
+MODEL kind=wolf tris=1962 source=[P: (-0.5326, -0.010203, -2.561191), S: (1.0652, 2.681013, 5.553089)] fitted=[P: (-0.129479, 0.0, -0.675), S: (0.258959, 0.651776, 1.35)]
+CLIPS kind=wolf bones=51 leg=18 clips=["AnimalArmature|Attack", "AnimalArmature|Death", "AnimalArmature|Eating", "AnimalArmature|Gallop", "AnimalArmature|Gallop_Jump", "AnimalArmature|Idle", "AnimalArmature|Idle_2", "AnimalArmature|Idle_2_HeadLow", "AnimalArmature|Idle_HitReact_Left", "AnimalArmature|Idle_HitReact_Right", "AnimalArmature|Jump_ToIdle", "AnimalArmature|Walk", "Attack", "Death", "Eating", "Gallop", "Gallop_Jump", "Idle", "Idle_2", "Idle_2_HeadLow", "Idle_HitReact_Left", "Idle_HitReact_Right", "Jump_ToIdle", "Walk"]
+ANIM kind=wolf limb_delta=0.005304 clip=Walk
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+MODEL kind=rabbit tris=1000 source=[P: (-161.716, -318.438, -285.608), S: (323.432, 587.621, 680.811)] fitted=[P: (-0.130644, 0.0, -0.275), S: (0.261288, 0.474715, 0.55)]
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+MODEL kind=deer tris=3667 source=[P: (-1.309842, 0.009703, -3.035868), S: (2.703926, 5.452991, 4.837487)] fitted=[P: (-0.321398, 0.0, -0.575), S: (0.642795, 1.296322, 1.15)]
+CLIPS kind=deer bones=38 leg=10 clips=["AnimalArmature|Attack_Headbutt", "AnimalArmature|Attack_Kick", "AnimalArmature|Death", "AnimalArmature|Eating", "AnimalArmature|Gallop", "AnimalArmature|Gallop_Jump", "AnimalArmature|Idle", "AnimalArmature|Idle_2", "AnimalArmature|Idle_Headlow", "AnimalArmature|Idle_HitReact_Left", "AnimalArmature|Idle_HitReact_Right", "AnimalArmature|Jump_toIdle", "AnimalArmature|Walk", "Attack_Headbutt", "Attack_Kick", "Death", "Eating", "Gallop", "Gallop_Jump", "Idle", "Idle_2", "Idle_Headlow", "Idle_HitReact_Left", "Idle_HitReact_Right", "Jump_toIdle", "Walk"]
+ANIM kind=deer limb_delta=0.004734 clip=Walk
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://.tools/fauna_assets_probe.gd:25)
+ASSETS_COMPLETE

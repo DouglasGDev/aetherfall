@@ -1,0 +1,12 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-31m pids=49412,57720,45868,31168
+AMOSTRA t=01:59:00 load=50% ram_livre=10212/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=103% ram=127MB alheias= [git:52392=145%] [QuantumEngine:14228=98%]
+AMOSTRA t=01:59:02 load=39% ram_livre=10213/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=98% ram=132MB alheias= [QuantumEngine:14228=103%] [MsMpEng:5568=41%]
+AMOSTRA t=01:59:04 load=37% ram_livre=10225/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=102% ram=145MB alheias= [git:53796=205%] [QuantumEngine:14228=102%]
+AMOSTRA t=01:59:06 load=46% ram_livre=10241/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=100% ram=152MB alheias= [git:53796=164%] [QuantumEngine:14228=95%]
+AMOSTRA t=01:59:08 load=46% ram_livre=10192/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=96% ram=155MB alheias= [git:53796=151%] [QuantumEngine:14228=106%]
+AMOSTRA t=01:59:11 load=38% ram_livre=10185/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=94% ram=160MB alheias= [git:53796=194%] [QuantumEngine:14228=104%]
+AMOSTRA t=01:59:13 load=30% ram_livre=10201/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=97% ram=165MB alheias= [git:53796=219%] [QuantumEngine:14228=102%]
+AMOSTRA t=01:59:15 load=31% ram_livre=10160/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=102% ram=171MB alheias= [git:53796=210%] [QuantumEngine:14228=97%]
+AMOSTRA t=01:59:17 load=25% ram_livre=10173/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=96% ram=171MB alheias= [git:53796=158%] [QuantumEngine:14228=91%]
+AMOSTRA t=01:59:19 load=40% ram_livre=10127/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=86% ram=171MB alheias= [CrossDeviceService:10872=147%] [git:53796=137%] [QuantumEngine:14228=96%]
+AMOSTRA t=01:59:21 load=35% ram_livre=10138/32687 MB pid=45868:pid cpu=0% ram=7MB pid=31168:pid cpu=102% ram=171MB alheias= [git:53796=164%] [QuantumEngine:14228=87%]

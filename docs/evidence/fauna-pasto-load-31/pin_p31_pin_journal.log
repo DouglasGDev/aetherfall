@@ -1,0 +1,41 @@
+﻿[21:55:22] SERIE pin31m-1bd3246 comecou -- clone limpo de 1bd3246c5d310f00b1fd116101de0b64cc9aa20f (merge --no-ff da feat/fauna-cadeia-alimentar-31)
+[21:55:22] PASSO import inicio (timeout 420s, amostras 60)
+[21:55:42]   POUSO arm=import com_pid=6 cegas=0 tot=6 log=C:\tmp\p31_pin\import_runner.log
+[21:55:42] RODAPE import: [0m
+[21:55:42] PASSO fauna inicio (timeout 420s, amostras 160)
+[21:55:47]   POUSO arm=fauna com_pid=0 cegas=0 tot=0 log=C:\tmp\p31_pin\fauna_runner.log
+[21:55:47] RODAPE fauna: 198 checagens 0 falhas 18/18 etapas concluidas
+[21:55:47] PASSO faunaitem inicio (timeout 360s, amostras 60)
+[21:55:51]   POUSO arm=faunaitem com_pid=0 cegas=0 tot=0 log=C:\tmp\p31_pin\faunaitem_runner.log
+[21:55:51] RODAPE faunaitem: 88 checagens 0 falhas
+[21:55:51] PASSO vegetacao inicio (timeout 420s, amostras 160)
+[21:56:19]   POUSO arm=vegetacao com_pid=10 cegas=0 tot=10 log=C:\tmp\p31_pin\vegetacao_runner.log
+[21:56:19] RODAPE vegetacao: 39 checagens 0 falhas 32/32 testes concluidos 25.028 s
+[21:56:19] PASSO suite inicio (timeout 480s, amostras 160)
+[21:57:27]   POUSO arm=suite com_pid=31 cegas=0 tot=31 log=C:\tmp\p31_pin\suite_runner.log
+[21:57:27] RODAPE suite: == 290 checagens  2 falhas  65.4 s de teste ==
+[21:57:27] PASSO reacoes inicio (timeout 540s, amostras 160)
+[21:58:17]   POUSO arm=reacoes com_pid=22 cegas=0 tot=22 log=C:\tmp\p31_pin\reacoes_runner.log
+[21:58:17] RODAPE reacoes: 330 checagens 10 falhas 46.348 s
+[21:58:17] PASSO agua inicio (timeout 420s, amostras 140)
+[21:58:56]   POUSO arm=agua com_pid=17 cegas=0 tot=17 log=C:\tmp\p31_pin\agua_runner.log
+[21:58:56] RODAPE agua: 36 checagens 0 falhas 29/29 testes concluidos 36.753 s
+[21:58:56] PASSO blocos inicio (timeout 420s, amostras 100)
+[21:59:25]   POUSO arm=blocos com_pid=11 cegas=0 tot=11 log=C:\tmp\p31_pin\blocos_runner.log
+[21:59:25] RODAPE blocos: 16 checagens 0 falhas 9/9 testes concluidos 25.789 s
+[21:59:25] PASSO bakeoffA inicio (timeout 420s, amostras 60)
+[21:59:39]   POUSO arm=bakeoffA com_pid=5 cegas=0 tot=5 log=C:\tmp\p31_pin\bakeoffA_runner.log
+[21:59:39] RODAPE bakeoffA: 12 checagens 0 falhas 12.019 s
+[21:59:39] PASSO bakeoffC inicio (timeout 420s, amostras 60)
+[21:59:54]   POUSO arm=bakeoffC com_pid=5 cegas=0 tot=5 log=C:\tmp\p31_pin\bakeoffC_runner.log
+[21:59:54] RODAPE bakeoffC: 12 checagens 0 falhas 11.794 s
+[21:59:54] PASSO rng inicio (timeout 300s, amostras 40)
+[22:00:00]   POUSO arm=rng com_pid=1 cegas=0 tot=1 log=C:\tmp\p31_pin\rng_runner.log
+[22:00:00] RODAPE rng: 27 checagens 0 falhas 3.507 s
+[22:00:00] PASSO journal inicio (timeout 360s, amostras 60)
+[22:00:10]   POUSO arm=journal com_pid=2 cegas=1 tot=3 log=C:\tmp\p31_pin\journal_runner.log
+[22:00:10] RODAPE journal: 128 checagens 0 falhas 7/7 testes concluidos 7.429 s
+[22:00:10] PASSO audio inicio (timeout 360s, amostras 60)
+[22:00:21]   POUSO arm=audio com_pid=3 cegas=0 tot=3 log=C:\tmp\p31_pin\audio_runner.log
+[22:00:21] RODAPE audio: 84 checagens  0 falhas  7.918 s
+[22:00:21] SERIE pin31m-1bd3246 terminou

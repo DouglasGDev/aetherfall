@@ -1,0 +1,3 @@
+AMOSTRA t=- proj=C:\Aetherfall\.qoder\worktrees\fauna-31 pids=25952,29784,55240,43396
+AMOSTRA t=01:44:36 load=21% ram_livre=10225/32687 MB pid=55240:pid cpu=0% ram=7MB pid=43396:pid cpu=102% ram=127MB alheias= [QuantumEngine:14228=97%] [CrossDeviceService:10872=61%]
+AMOSTRA t=01:44:38 load=44% ram_livre=10200/32687 MB pid=55240:pid cpu=0% ram=7MB pid=43396:pid cpu=103% ram=132MB alheias= [CrossDeviceService:10872=77%] [QuantumEngine:14228=72%]

@@ -1,0 +1,6 @@
+AMOSTRA t=- proj=C:\tmp\aetherfall-pin-31m pids=55180,55052,24744,54684
+AMOSTRA t=01:59:43 load=37% ram_livre=10195/32687 MB pid=24744:pid cpu=0% ram=7MB pid=54684:pid cpu=95% ram=126MB alheias= [git:51860=180%] [QuantumEngine:14228=90%]
+AMOSTRA t=01:59:45 load=32% ram_livre=10155/32687 MB pid=24744:pid cpu=0% ram=7MB pid=54684:pid cpu=92% ram=131MB alheias= [git:51860=174%] [QuantumEngine:14228=102%]
+AMOSTRA t=01:59:47 load=75% ram_livre=10123/32687 MB pid=24744:pid cpu=0% ram=7MB pid=54684:pid cpu=102% ram=145MB alheias= [git:51860=159%] [QuantumEngine:14228=107%]
+AMOSTRA t=01:59:49 load=60% ram_livre=10168/32687 MB pid=24744:pid cpu=0% ram=7MB pid=54684:pid cpu=103% ram=145MB alheias= [git:51860=149%] [QuantumEngine:14228=98%]
+AMOSTRA t=01:59:52 load=32% ram_livre=10161/32687 MB pid=24744:pid cpu=0% ram=7MB pid=54684:pid cpu=89% ram=145MB alheias= [git:51860=157%] [QuantumEngine:14228=99%]
