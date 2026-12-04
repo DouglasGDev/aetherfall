@@ -192,7 +192,7 @@ o merge é serializado, cada perna **re-rome o gate** na árvore resultante.
 
 | Perna | Branch | Arquivos que só ela escreve |
 | --- | --- | --- |
-| **34 (esta)** | `feat/flora-quebra-e-manchas-34` | `src/world/vegetation.gd`, `src/world/block_defs.gd`, `src/entities/player.gd`, `src/main.gd` (pontos do bloco do campo), `tests/vegetation_world_test.gd`, `src/ui/hud.gd` (só a linha de flora do F3, se o gate pedir) |
+| **34 (esta)** | `feat/flora-quebra-e-manchas-34` | `src/world/vegetation.gd`, `src/world/block_defs.gd`, `src/entities/player.gd`, `src/main.gd` (pontos do bloco do campo), `tests/vegetation_world_test.gd`, `src/ui/hud.gd` (só a linha de flora do F3, se o gate pedir), `src/entities/voxel_body.gd` e `src/world/voxel_world.gd` — a consulta de ocupância macia do §3.5 mora no corpo (`_hits_soft` no eixo horizontal) e o `Callable` que o mundo carrega se registra em `Vegetation.setup()`, que é onde o campo já se liga ao `block_changed` sozinho; o `main.gd` não é tocado por essa metade. Emendado antes da primeira linha de C4, no precedente `c0df91a` |
 | **35 (brisa/folha)** | `feat/brisa-e-folha-visivel-35` | `src/rendering/vegetation_fx.gd` (vento no `vertex()`, folha visível, e o **consumidor do progresso contínuo** do §3.3 no tom — a des-estepagem visual é dela porque o desenhador é dela), `tests/vegetation_wind_test.gd` (novo) |
 | **36 (água)** | `feat/agua-que-reage-ao-ambiente-36` | `src/world/water_surface.gd`, `tests/water_look_test.gd` (novo) |
 
