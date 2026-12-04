@@ -1,0 +1,41 @@
+divisao das cites, paridade de cabecalho mesa/export e a premissa da arvore do fecho
+medido em: 2026-12-04T17:10:12Z UTC
+
+--- 1. premissa: o que os commits mexem depois de 762c154 (raiz = C:/Aetherfall) ---
+HEAD_curto=2245e9c  762c154_eh_ancestor=sim
+git diff --name-only 762c154 2245e9c:
+   AGENTS.md
+   docs/melhorias-status.md
+git diff --numstat 762c154 2245e9c:
+   7	6	AGENTS.md
+   7	5	docs/melhorias-status.md
+git diff --name-only 762c154 2245e9c -- src tests = []
+git status --porcelain -- AGENTS.md docs/melhorias-status.md (escrita por outra mao, apos o 2245e9c):
+    M AGENTS.md
+    M docs/melhorias-status.md
+git status --porcelain -- src tests (os quatro sujos da frente da agua):
+    M src/entities/player.gd
+    M src/rendering/water_fx.gd
+    M src/world/voxel_world.gd
+    M tests/water_world_test.gd
+mtimes: AGENTS.md=2026-12-04 12:58:53.746861700 -0400 status=2026-12-04 12:52:26.811184600 -0400
+datas dos commits: 762c154=2026-12-04 12:30:55 -0400 2245e9c=2026-12-04 12:35:43 -0400
+
+--- 2. cabecalho identico, rodape diferente: a mesa julgava o arquivo sujo ---
+mesa2 : corpus na arvore de trabalho  arquivos: 50  ponteiros conferidos: 6067  rotulos conferidos: 253  links relativos conferidos: 6775 | casos objetivos: 268
+762   : corpus na arvore de trabalho  arquivos: 50  ponteiros conferidos: 6067  rotulos conferidos: 253  links relativos conferidos: 6775 | casos objetivos: 217
+CABECALHO_IDENTICO (mesmo corpus, mesmos 6067/253/6775, vereditos 268 vs 217)
+
+--- 3. divisao das 176 cites ausentes em 762c154 ---
+FALTA_total=176  FALTA_tools=123  FALTA_fora_tools=53
+alvos_distintos_fora_tools=26
+top_alvos (contagem, alvo):
+         7 src/core/sim/tick_clock.gd
+         6 src/entities/bear.gd
+         5 tests/llm_server_boot_probe.tscn
+         4 src/ai/llm_server_host.gd
+         3 tests/wolf_multiseed_census_test.gd
+         3 src/core/sim/entity_store.gd
+FALTA_total_em_50f0fae=176  fora_tools=53  alvos=26
+CONJUNTO_DE_ALVOS_IDENTICO_entre_50f0fae_e_762c154
+conferidas: 50f0fae=citacoes com numero de linha conferidas: 5537 | 762c154=citacoes com numero de linha conferidas: 5585

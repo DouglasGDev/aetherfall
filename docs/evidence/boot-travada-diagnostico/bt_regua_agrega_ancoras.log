@@ -1,0 +1,15 @@
+casos_parseados=218 rodape_log=218 batem=True
+  classe BRANCO = 90
+  classe ROTULO FORA DO CORPO = 115
+  classe LINK QUEBRADO = 13
+  classe FORA DO ARQUIVO = 0
+por alvo:
+  src/entities/wolf.gd = 105
+  src/main.gd = 94
+  tests/vegetation_world_test.gd = 2
+  src/entities/player.gd = 2
+  src/world/block_defs.gd = 1
+  tests/smoke_test.gd = 1
+link quebrado por familia:
+  .tools (gitignored) = 10
+  evidence/flora-aquatica-sem-colisao-38 (nao rastreado) = 3

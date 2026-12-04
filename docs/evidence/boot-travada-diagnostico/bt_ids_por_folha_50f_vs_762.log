@@ -1,0 +1,5 @@
+folhas_a=50 folhas_b=50 citados_a=5849 citados_b=5872 ausencias_a=1364 ausencias_b=1380
+  AGENTS.md: citados 451->459 (+8) ausencias 118->125 (+7)
+     novos[7]: a366306, af03ef12004d2c767b446f03ab2bbdb81d62a7d2, ba7b8f6cd5574ef109b1b4f69087ce0d7972430f, c5e1c40, imported_arquivos, loading_editor_layout, reimport
+  docs/melhorias-status.md: citados 1256->1271 (+15) ausencias 402->411 (+9)
+     novos[9]: a366306, ba7b8f6, ba7b8f6cd5574ef109b1b4f69087ce0d7972430f, c5e1c40, imported_arquivos, loading_editor_layout, porcelain, preload_reimporting_scene, reimport

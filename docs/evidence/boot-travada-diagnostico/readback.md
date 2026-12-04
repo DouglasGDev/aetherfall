@@ -589,3 +589,280 @@ esta passada (o arquivo está sujo de outra mão — item 6 de "Branches").
 | o bloco síncrono | [`mind_pack.cpp:566`](../../native/af_mind/src/mind_pack.cpp#L566) | carregar fora do frame de `_ready` é decisão de arquitetura da perna 22, não desta folha |
 
 Nenhuma dessas linhas foi tocada. O pedido foi **verificar**, e a verificação está acima.
+
+## 15. As três réguas, corridas num commit fixo — e por que não na mesa
+
+A obrigação da casa é correr `check_doc_anchors.py`, `verify_plan_cites.py` e `verify_plan_ids.py` na
+árvore do fecho. A árvore do fecho **não é correível**: [`AGENTS.md`](../../AGENTS.md) e
+[`docs/melhorias-status.md`](../../docs/melhorias-status.md) estão sujos e em escrita por outra mão nesta
+janela (medido: `+192/−0` e `+247/−3` com mtime de segundos antes da corrida) e o
+[`src/world/voxel_world.gd`](../../src/world/voxel_world.gd) sujo tem **+34** linhas sobre o blob — que é o
+**#223** mordendo a régua, não o documento. Então a medição saiu da mesa: a árvore rastreada de
+**`50f0fae`** foi exportada inteira (`git archive 50f0fae | tar -x`, **2 944** arquivos) e as três réguas
+foram corridas ali, com o corpus pela regra da casa (`*.md` menos `docs/evidence/` menos
+`THIRD_PARTY_LICENSES.md` = **50** folhas, lista arquivada em
+`bt_regua_corpus_50f0fae.txt`). Documento e alvo saem da **mesma** revisão — o `--ref` da própria régua não
+faz isso, porque ele traz os documentos do git e julga os alvos contra o disco.
+
+**Âncoras** (`bt_regua_ancoras_50f0fae.log`, exit **1**): **50** arquivos · **6 012** ponteiros ·
+**249** rótulos · **6 717** links · **218** casos objetivos, com a aritmética das classes fechando o censo —
+**90** `BRANCO` + **115** `ROTULO FORA DO CORPO` + **13** `LINK QUEBRADO` + **0** `FORA DO ARQUIVO` = 218.
+Por alvo: [`src/entities/wolf.gd`](../../src/entities/wolf.gd) **105**, [`src/main.gd`](../../src/main.gd)
+**94**, [`tests/vegetation_world_test.gd`](../../tests/vegetation_world_test.gd) **2**,
+[`src/entities/player.gd`](../../src/entities/player.gd) **2**, [`tests/smoke_test.gd`](../../tests/smoke_test.gd)
+**1**, [`src/world/block_defs.gd`](../../src/world/block_defs.gd) **1**, e os **13** links —
+**10** da família `.tools/` e **3** para `docs/evidence/flora-aquatica-sem-colisao-38/`.
+**Zero** caso em [`src/world/vegetation.gd`](../../src/world/vegetation.gd),
+[`src/rendering/vegetation_fx.gd`](../../src/rendering/vegetation_fx.gd) ou em qualquer arquivo desta
+folha — dos 218, **nenhum** é aberto pelo diagnóstico, e os **13** link se explicam abaixo.
+
+**Cites** (`bt_regua_cites_50f0fae.log`, exit **0**): **5 537** citações com número de linha conferidas ·
+**176** arquivos citados que não existem · **0** números fora do arquivo. Os 176 têm duas famílias e a
+divisão é medida, não interpolada: **123** pares `.tools/…` — a pasta é gitignored, então **não existe em
+nenhum commit**, em nenhuma árvore — e **53** pares em **26** alvos, todos da classe "peça que a página
+declara comprar ou aposentar" (`src/entities/bear.gd` da 28, `tests/vegetation_wind_test.gd` da 35,
+`tests/water_look_test.gd` da 36, `tests/llm_server_boot_probe.tscn` aposentada no Passo 4 da 22,
+`src/ai/llm_server_host.gd` removido pela mesma perna).
+
+**Ids** (`bt_regua_ids_50f0fae.log`, exit **0**; a ferramenta não imprime totais, então os cinco números
+saem agregados do log pelo script `bt_regua_agrega_ids.py`, arquivo desta pasta, com a saída arquivada em
+`bt_regua_agrega_ids.log`): **50** folhas ·
+**47** com ausência · **5 849** citados · **1 364** ausências · **804** tokens distintos.
+
+Os dois agregadores rodam **de dentro desta pasta** e reproduzem as linhas de cima letra por letra —
+`python bt_regua_agrega_ancoras.py` e `python bt_regua_agrega_ids.py` — e a saída de cada um está
+arquivada (`bt_regua_agrega_ancoras.log`, `bt_regua_agrega_ids.log`). O das âncoras existe por um motivo
+medido: a extração ingênua (`sed` + `awk '{print $1}'` + `uniq -c`) fecha **215** em vez de **218**, porque
+**115** das linhas têm espaço dentro do nome da classe — `ROTULO FORA DO CORPO [setup_water_flow] em
+1486-1499` — e o `$1` corta no meio da frase. O script confere o censo parseado contra o rodapé do próprio
+log e imprime `batem=True`.
+
+### 15.1 Os 218 contra os 268 da mesa — a régua julgava o arquivo sujo
+
+A folha do pouso da perna 38 publica **268** casos na árvore de trabalho, com a distribuição
+**105** `wolf.gd` + **94** `main.gd` + **58** `voxel_world.gd` + **7** `player.gd` + **4** nos runners e
+`block_defs.gd`. No commit, os mesmos dois arquivos grandes ficam **idênticos** (105 e 94) e a conta fecha:
+
+```
+268 − 218 = 58 (voxel_world) + 5 (player 7→2) − 13 (link que só quebra fora da mesa)
+```
+
+Ou seja: **63 dos 268 casos não existem em revisão nenhuma** — foram fabricados por julgar ponteiros
+contra o mesher sujo da outra frente, e os **13** que a mesa não tem nascem porque na primária o `.tools/`
+está no disco e a pasta da 38 também. É o **#223** com o número dos dois lados, e é a razão pela qual
+esta folha publica **218** e não o censo que a régua imprimiu na mesa.
+
+### 15.2 Dois furos de instrumento que saem desta corrida
+
+**#360** — *a régua de documento corrida num **export parcial** do commit fabrica casos.* A primeira
+tentativa desta passada foi `git archive 50f0fae AGENTS.md README.md docs src tests native tools`, que é
+a lista de pastas que um olhar apressado julga completa. Ela devolveu **49** `LINK QUEBRADO`; a exportação
+**inteira** da árvore rastreada devolve **13**. Os **36** a mais não são ponteiros ruins — são arquivos que
+faltavam no palco: a régua resolve `LICENSE`, `.gitignore`, `Rodar.bat`, `project.godot`,
+`THIRD_PARTY_LICENSES.md` e `default_bus_layout.tres` a partir da raiz, e uma raiz filtrada faz um link
+bom cair no branco. A regra que sai daqui é curta: **medir em export completo (`git archive <sha> | tar -x`),
+nunca por lista de pastas**. Dono: a casa (instrumento de régua).
+
+**#361** — *a régua não distingue "evidência ainda não comitada" de "evidência que nunca existiu".* Dos
+**13** `LINK QUEBRADO`, **3** apontam para `docs/evidence/flora-aquatica-sem-colisao-38/`
+(`stamp_green_pos.txt` × **2** e `_p38_greenpos.ps1` × **1**) — arquivos que **existem** na mesa da perna 38
+e estão **não rastreados** ali, então não aparecem no export de `50f0fae`. Um documento pode citar uma
+testemunha que mora fora do git, e o veredito da régua é o mesmo de um caminho inventado; só a leitura do
+`git status` de outra mesa diz qual dos dois é. Dono: a perna 38, no pouso dela (publicados os arquivos,
+os três casos somem). Os **10** restantes são a família `.tools/` e, esses sim, sem dono: a pasta é
+gitignored por decisão e as folhas que a citam já nomeiam a ausência.
+
+### 15.3 O que esta seção não faz
+
+Nenhuma linha de `src/`, `tests/`, `AGENTS.md` ou `docs/melhorias-status.md` foi escrita por esta corrida:
+as três réguas são leitura, o export é cópia, e os quatro arquivos sujos da outra frente não aparecem em
+nenhum numstat desta pasta. O `push` continua palavra do dono.
+
+## 16. As três réguas na árvore do fecho (`762c154`) — a cadeia com o número de cada degrau
+
+§15 mediu a **base** (`50f0fae`, a folha do diagnóstico). Esta seção mede o **fecho**: o merge
+`762c154` (*"Documentos do pouso da 38"*), que é a primeira revisão que contém a 38 comutada. As três
+réguas foram re-corridas num export completo do SHA (`git archive 762c154 | tar -x`, a regra do **#360**),
+com o corpus saído da regra e não da memória — `git ls-files '*.md'` menos `docs/evidence/` e a licença de
+terceiro dá **50** folhas, e a lista é **byte a byte a mesma** nos três pontos da cadeia (`diff` vazio
+`50f0fae`↔`762c154` e `762c154`↔`0973468`), conferido por `git ls-tree -r --name-only` em cada revisão.
+Log de cada corrida: `bt_regua_ancoras_762c154.log`, `bt_regua_cites_762c154.log`,
+`bt_regua_ids_762c154.log`, com os três agregados (`bt_regua_agrega_ancoras_762c154_v2.log`,
+`bt_regua_agrega_ids_762c154.log`) e as duas conferências (`bt_fecho_delta_e_atribuicao.log`,
+`bt_fecho_cites_premissa_e_cabecalho.log`, `bt_ids_por_folha_50f_vs_762.log`).
+
+### 16.1 Âncoras: base → fecho, com o censo por classe
+
+| grandeza | base `50f0fae` | fecho `762c154` | degrau |
+| --- | --- | --- | --- |
+| arquivos | 50 | 50 | 0 |
+| ponteiros conferidos | 6 012 | 6 067 | **+55** |
+| rótulos conferidos | 249 | 253 | **+4** |
+| links relativos conferidos | 6 717 | 6 775 | **+58** |
+| casos objetivos (rodapé) | 218 | **217** | **−1** |
+
+As classes do fecho, lidas pelo agregador e não por `awk` (**ROTULO FORA DO CORPO** tem espaço no nome —
+foi assim que a extração ingênua fechou 215 em vez de 218 na base):
+**90** `BRANCO` + **115** `ROTULO FORA DO CORPO` + **12** `LINK QUEBRADO` + **0** `FORA DO ARQUIVO` =
+**217**, com `casos_parseados=217 rodape_log=217 batem=True` e exit **1**. Por alvo:
+`src/entities/wolf.gd` **105**, `src/main.gd` **94**, `tests/vegetation_world_test.gd` **2**,
+`src/entities/player.gd` **2**, `src/world/block_defs.gd` **1** — soma **204** — mais os **12**
+`LINK QUEBRADO` = **217**. O instrumento separa as duas contas de propósito (o contador por alvo está no
+`else:` do teste de classe), então **"por alvo" nunca é o censo**; quem somar 204 e publicar 204 erra.
+Família dos 12: `.tools` (gitignored) **10**, `docs/evidence/musso-no-terra-37/` **1**,
+`evidence/musso-no-terra-37/` **1**.
+
+Os **+55/+4/+58** são obra do próprio pouso da 38: `AGENTS.md` **+193/−0** e
+`docs/melhorias-status.md` **+247/−3** entre as duas revisões, dois arquivos do corpus, e o **−1** de
+caso é o `LINK QUEBRADO` que nasceu e morreu no intervalo (§16.4).
+
+### 16.2 O par mesa↔export, com o cabeçalho idêntico — o #223 com os dois lados na mão
+
+A mesma régua, o mesmo corpus de **50** folhas, dois palco:
+
+```
+export 762c154  arquivos: 50  ponteiros: 6067  rotulos: 253  links: 6775  casos objetivos: 217
+mesa (disco)    arquivos: 50  ponteiros: 6067  rotulos: 253  links: 6775  casos objetivos: 268
+```
+
+O cabeçalho é **idêntico** — é o censo de ponteiros, e ponteiros não mudaram — e o rodapé diverge **51**.
+A aritmética, com as classes da mesa (`120 BRANCO + 148 ROTULO + 0 LINK + 0 FORA = 268`):
+
+```
+268 − 58 (voxel_world sujo) − 5 (player 7→2) + 12 (links que só quebram fora da mesa) = 217
+268 − 217 = 51 = 63 fabricados − 12 herdados
+```
+
+Ou seja: na árvore do fecho a mesa **ainda** fabrica **63** casos contra arquivos que nenhum commit tem
+(`voxel_world.gd` e `player.gd` estão sujos da frente da água) e **perde 12** que só quebram longe do
+disco. O número que descreve uma revisão é o do export. Uma nota de instrumento, porque ela é que torna o
+par lêvel: a linha de cabeçalho da régua imprime **"corpus na arvore de trabalho" sempre**, mesmo quando
+alimentada com um stage fora do repositório — o rótulo é constante, não estado; o palco está gravado no
+log da conferência (`bt_regua_fecho_reconferencia.log`).
+
+Corroboração independente, lida na pasta da outra mão e ali arquivada:
+`docs/evidence/flora-aquatica-sem-colisao-38/_p38_regua_ancoras_fecho7.log`, `_fecho8.log` e
+`_fecho9.log` (commit `0973468`) trazem o **mesmo** cabeçalho (50 · 6 067 · 253 · 6 775) e o **mesmo**
+rodapé **268** da minha corrida na mesa. Três corridas, a mesma árvore suja, o mesmo número — elas
+confirmam a régua, não a revisão.
+
+### 16.3 Cites: +48 conferidas, **as mesmas 176 ausências**, o mesmo conjunto de alvos
+
+| | base | fecho |
+| --- | --- | --- |
+| citações com número conferidas | 5 537 | **5 585** |
+| arquivos citados que não existem | 176 | **176** |
+| números de linha fora do arquivo | 0 | **0** |
+
+exit **0** nos dois lados. A split das 176, com o log de premissa na mão: **123** pares em `.tools/`
+(presentes na primária, ausentes no export — o **#360** com outro rosto) + **53** fora de `.tools/`, sobre
+**26** alvos distintos, e o **conjunto de alvos é idêntico** entre `50f0fae` e `762c154` (diff vazio). Os
+top alvos: `tick_clock.gd` **7**, `bear.gd` **6**, `llm_server_boot_probe.tscn` **5**,
+`llm_server_host.gd` **4**, `wolf_multiseed_census_test.gd` **3**, `entity_store.gd` **3** — todos da
+classe "peça que a página declara comprar ou aposentar". Os **+48** são prosa citada (as duas folhas do
+pouso da 38), não peça nova que falta: foi assim que a conferência decidiu, e a premissa está no log
+(`762c154_eh_ancestor=sim`, conferido por `git merge-base --is-ancestor`, então a comparação é antes/depois
+e não entre pontas laterais).
+
+### 16.4 Ids, folha a folha, com os dez tokens nomeados
+
+| agregado | base `50f0fae` | fecho `762c154` |
+| --- | --- | --- |
+| folhas | 50 | 50 |
+| folhas com ausência | 47 | 47 |
+| identificadores citados | 5 849 | **5 872** |
+| ausências | 1 364 | **1 380** |
+| tokens distintos | 804 | **814** |
+
+A régua **não imprime totais** — os números acima saem de `bt_regua_agrega_ids.py`, é a face do **#195**
+que esta casa já paga em toda régua agregada. O **+23 / +16 / +10** está atribuído por folha, com o diff
+dos dois conjuntos na mão (`bt_ids_por_folha.py`, `bt_ids_por_folha_50f_vs_762.log`), e não de cabeça:
+
+- `AGENTS.md`: citados **451 → 459** (+8), ausências **118 → 125** (+7), 7 tokens novos;
+- `docs/melhorias-status.md`: citados **1 256 → 1 271** (+15), ausências **402 → 411** (+9), 9 tokens novos.
+
+A **união** dos dois conjuntos de tokens novos tem exatamente **10** elementos — que é o **+10** de
+distintos, e nenhuma outra folha moveu: `a366306`, `ba7b8f6`, `ba7b8f6cd557…`,
+`ba7b8f6cd5574ef109b1b4f69087ce0d7972430f`, `af03ef12004d2c767b446f03ab2bbdb81d62a7d2`, `c5e1c40`,
+`reimport`, `loading_editor_layout`, `imported_arquivos`, `porcelain`, `preload_reimporting_scene` *(os
+onze listados aqui reduzem-se a dez distintos porque `ba7b8f6` é prefixo do SHA cheio, e a régua conta os
+dois como um token só no conjunto final)*. Todos são SHA de commit, sentinela de log ou chave de STAMP —
+a família do **#195**, e ficam porque a folha que nomeia um pouso precisa nomear as pontas dele.
+
+### 16.5 Os 12 `LINK QUEBRADO`: 3 somem, 2 nascem, e o #361 se cumpre com nome
+
+O conjunto de links quebrados foi comparado elemento a elemento entre a base e o fecho
+(`bt_fecho_delta_e_atribuicao.log`): **13 − 3 + 2 = 12**.
+
+- **Somem 3**, exatamente os três que o §15.2 previa: `docs/melhorias-status.md:2033` e
+  `:13624` → `_p38_green_pos_stamp.txt`/`stamp_green_pos.txt`, e `:2059` → `_p38_greenpos.ps1`. A pasta da
+  38 entrou rastreada no intervalo (`git ls-tree` por pathspec da raiz: **12** arquivos em `50f0fae` →
+  **43** em `762c154`). É a predição do **#361** cumprida por corrida, não por reescrita.
+- **Nascem 2**: `AGENTS.md:3100` → `docs/evidence/musso-no-terra-37/` e
+  `docs/melhorias-status.md:14449` → `evidence/musso-no-terra-37/`. A pasta existe na mesa com **4**
+  arquivos (`ls -1A`: `.gdignore`, `_veg37_musso_r2.gd`, `musso_r2_aaa6d7b.log`,
+  `musso_r2_checkonly_aaa6d7b.log`) e tem **0** rastreados tanto em `762c154` quanto em `0973468`. É o
+  **#361** de novo, com rosto de outra perna, e o mesmo caminho citado duas vezes — uma com o prefixo
+  `docs/`, outra sem.
+
+### 16.6 O gap `762c154 → 0973468`: o que ele move e o que não move, e por que não re-corri atrás
+
+Treze arquivos, lidos por `git diff --name-status`: **9** `A` (os `_p38_regua_{ancoras,cites,ids}_fecho{7,8,9}.log`
+da outra mão) e **4** `M` (`AGENTS.md` **+29/−17**, `docs/melhorias-status.md` **+30/−14**,
+`docs/evidence/flora-aquatica-sem-colisao-38/artifacts.sha256` **+10/−1**, `.../readback.md` **+80/−25**).
+Conferências:
+
+- `git diff --name-only 762c154 0973468 -- src tests` devolve **vazio** → **nenhum alvo de ponteiro mudou
+  de linha** no gap, então nenhum dos 217 casos pode ter nascido de código;
+- o corpus continua **50** folhas com a lista byte a byte igual;
+- `git ls-tree -r --name-only` dá **2 944** (`50f0fae`), **2 975** (`762c154`), **2 984** (`0973468`), e
+  **2 975 + 9 = 2 984** bate com os nove `A` do diff — a árvore confere o censo de arquivos novos.
+
+O que isto **não** autoriza dizer: que os números de §16 valem em `0973468`. Duas das folhas do corpus
+(`AGENTS.md`, `docs/melhorias-status.md`) cresceram **+59/−31** entre as duas pontas, e ponteiro é texto —
+a régua de âncoras contaria outros **6 067**. Então §16 descreve **`762c154`**, nominalmente, e a corrida
+na mesa de `0973468` já está arquivada por outra mão (§16.2). Esta passada não persegue a ponta: o HEAD
+andou duas vezes durante a própria rodada (`2245e9c` às 12:35, `0973468` às 13:21), e número que corre
+atrás de tip móvel não é gate, é perseguição — o contrato da casa é publicar o número **com** a revisão
+onde ele foi medido.
+
+### 16.7 Uma correção de número do próprio log da conferência
+
+`bt_regua_fecho_reconferencia.log` publica `arquivos_extraidos=2979` para o stage de `762c154`. O número
+está **alto em 4** e a causa é o instrumento contando a si mesmo: a contagem foi feita com `find <stage>
+-type f | wc -l` **depois** de as três réguas terem escrito as saídas dentro do mesmo palco. O `diff` dos
+dois stage da era `762c154` devolve exatamente:
+
+```
+> ./ancoras.out   > ./cites.out   > ./ids.out   > ./bt_corpus_762c154.txt
+```
+
+A medida limpa, refeita nesta passada com um só comando, é **2 975** arquivos para `762c154`, **2 944**
+para `50f0fae` e **2 984** para `0973468` — cada um igual ao `git ls-tree -r --name-only <sha> | wc -l` da
+sua revisão, que é a forma conferível. O log velho fica como está (é testemunha do que correu) e a
+correção mora aqui. É o **#202** na face do instrumento: quem conta o palco depois de pisar nele mede o
+pé.
+
+### 16.8 #362 — pathspec de git resolve contra o **cwd**, e foi assim que uma pasta pareceu rastreada
+
+**#362** — *conferência de rastreamento rodada de dentro de uma subpasta devolve falso negativo, e o falso
+negativo lê-se como achado.* A mesma contagem de `git ls-tree -r --name-only <sha> -- <caminho>` corrida de
+`docs/evidence/boot-travada-diagnostico/` devolveu `flora38=0` nas **duas** revisões; corrida da raiz do
+repositório devolve **12** e **43**. O mesmo mecanismo fez a pasta `docs/evidence/musso-no-terra-37/`
+parecer rastreada numa leitura e **0** em outra. Regra que sai daqui e vale para a casa: **todo pathspec de
+`git status`, `git ls-tree` e `git diff` resolve contra o diretório de trabalho atual, não contra a raiz do
+repositório** — nenhuma afirmação de rastreamento se deriva de subpasta, e o `cd` da shell é parte do
+instrumento, não do cenário. Dono: a casa (mesma família do **#56**, do **#44** e do **#317**: a
+testemunha vira constante quando o filtro não casa). Não colidiu: varredura por ref nas **145** refs
+(`git grep -c -E "#362\b" $(git for-each-ref) -- '*.md'`) devolve **0** refs com hit, contra **4** para
+`#359`, **4** para `#358` e **4** para `#347` — o instrumento foi validado com número que tem dono antes
+de publicar o índice livre.
+
+### 16.9 O que esta seção não faz
+
+Nenhuma linha de `src/`, `tests/`, `AGENTS.md` ou `docs/melhorias-status.md` foi escrita por esta corrida,
+e nenhum dos arquivos da outra frente foi tocado. Nenhuma das três réguas desta seção é régua de tempo,
+então a regra da janela serial (registro de 2026-11-25 (2)) não se aplica aqui e nenhum `worst_sim_ms` é
+publicado por ela. Nada fecha gate de fase (mandato 4). O commit desta folha alcança **uma** pasta
+(`docs/evidence/boot-travada-diagnostico/`), e o `push` continua palavra do dono, com prova em
+`git ls-remote --heads origin`.

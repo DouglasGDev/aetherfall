@@ -1,0 +1,14 @@
+casos_parseados=268 rodape_log=268 batem=True
+  classe BRANCO = 120
+  classe ROTULO FORA DO CORPO = 148
+  classe LINK QUEBRADO = 0
+  classe FORA DO ARQUIVO = 0
+por alvo:
+  src/entities/wolf.gd = 105
+  src/main.gd = 94
+  src/world/voxel_world.gd = 58
+  src/entities/player.gd = 7
+  tests/vegetation_world_test.gd = 2
+  src/world/block_defs.gd = 1
+  tests/smoke_test.gd = 1
+link quebrado por familia:

@@ -1,0 +1,27 @@
+delta de casos e atribuicao do crescimento entre 50f0fae e 762c154 (medido na arvore exportada, nao na mesa)
+medido em: 2026-12-04T17:07:13Z UTC
+
+--- 1. conjuntos LINK QUEBRADO (ordenados, espacos colapsados) ---
+origem: bt_regua_ancoras_50f0fae.log e bt_regua_ancoras_762c154.log (export completo de cada commit)
+em_50f0fae=13  em_762c154=12
+somem (a pasta da 38 passou a ser rastreada no intervalo):
+  docs/melhorias-status.md:13624 flora-aquatica-sem-colisao-38/stamp_green_pos.txt LINK QUEBRADO
+  docs/melhorias-status.md:2033 flora-aquatica-sem-colisao-38/stamp_green_pos.txt LINK QUEBRADO
+  docs/melhorias-status.md:2059 flora-aquatica-sem-colisao-38/_p38_greenpos.ps1 LINK QUEBRADO
+nascem (folha citando pasta nao rastreada):
+  AGENTS.md:3100 docs/evidence/musso-no-terra-37/ LINK QUEBRADO
+  docs/melhorias-status.md:14449 evidence/musso-no-terra-37/ LINK QUEBRADO
+
+--- 2. numstat 50f0fae..762c154 (o que explica +55 ponteiros) ---
+arquivos=33 novos_da_38=31 AGENTS.md=193/0 melhorias-status.md=247/3
+
+--- 3. rastreamento das duas pastas de evidencia (pathspec resolvido da RAIZ) ---
+nota de instrumento: rodado de dentro de outra pasta, o mesmo comando devolveu flora38=0 nos dois
+commits, porque o pathspec de git ls-tree e git status resolve contra o cwd, nao contra a raiz.
+50f0fae flora38_rastreados=12 musso37_rastreados=0
+762c154 flora38_rastreados=43 musso37_rastreados=0
+na mesa, docs/evidence/musso-no-terra-37/ tem 4 entradas:
+   .gdignore
+   _veg37_musso_r2.gd
+   musso_r2_aaa6d7b.log
+   musso_r2_checkonly_aaa6d7b.log

@@ -1,0 +1,21 @@
+reconferencia das tres re-gruas na arvore de 762c154 (export completo, nao a mesa)
+medido em: 2026-12-04T16:57:16Z UTC
+export: git archive 762c154 | tar -x  ->  arquivos extraidos = 2979
+git ls-tree -r --name-only 50f0fae  = 2944
+git ls-tree -r --name-only 762c154  = 2975
+corpus passado as re-gruas = bt_corpus_762c154.txt  (50 linhas, byte identico a bt_regua_corpus_50f0fae.txt)
+exit_ancoras=1  exit_cites=0  exit_ids=0
+--- linhas de censo da corrida nova ---
+corpus na arvore de trabalho  arquivos: 50  ponteiros conferidos: 6067  rotulos conferidos: 253  links relativos conferidos: 6775
+casos objetivos: 217
+citacoes com numero de linha conferidas: 5585
+arquivos citados que nao existem: 176
+numeros de linha fora do arquivo: 0
+--- md5 da corrida nova ---
+a5dd28d8141c9fbc06b3bd60d81dd6cb *ancoras.out
+06b6a40df025f221ad98d0ebc1f35e8e *cites.out
+d34c5f9f1a1f7385ba0acf173ef4814b *ids.out
+--- conferencia contra os logs arquivados ---
+IDENTICO bt_regua_ancoras_762c154.log
+IDENTICO bt_regua_cites_762c154.log
+IDENTICO bt_regua_ids_762c154.log

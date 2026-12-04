@@ -1,0 +1,11 @@
+entradas_velhas=29 entradas_novas=37
+novas=8 perdidas=0 movidas=1 intactas=28
++ bt_regua_agrega_ancoras.log 76fcb160b457
++ bt_regua_agrega_ancoras.py dc13fe35e29c
++ bt_regua_agrega_ids.log 7a52a0391100
++ bt_regua_agrega_ids.py 2b11e8fdaf84
++ bt_regua_ancoras_50f0fae.log dee40d355c60
++ bt_regua_cites_50f0fae.log 08da41e39a66
++ bt_regua_corpus_50f0fae.txt 55d537ea3507
++ bt_regua_ids_50f0fae.log 440ac4db31cf
+~ readback.md 2c09158e4c2c -> d4c658f3e259
