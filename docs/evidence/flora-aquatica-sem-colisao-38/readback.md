@@ -360,14 +360,15 @@ cair só o rodapé, o mutante não provou nada.
 ## §8 As três réguas, com o corpus nomeado
 
 O corpus sai da regra, não da memória: `git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro
-dá **50** folhas, e `git ls-files -o --exclude-standard '*.md'` dá **1** — esta folha, que a regra exclui.
-A mesma lista de não rastreadas chegou a dar **2** numa janela desta passada, com a folha de outra mão ainda
-solta na mesa; o pouso dela — **50f0fae**, trinta arquivos, todos sob a pasta que a regra corta — é que
-devolveu o censo a **1**. As duas faces são medidas, não interpoladas, e a segunda é a que vale na árvore
-desta folha. Nada entra contado à mão. Nenhuma engine foi corrida nesta passada: os **19** arquivos do merge
-são o que se mede, e o que se mede neles é prosa.
+dá **50** folhas, e `git ls-files -o --exclude-standard '*.md'` dá **vazio**. A lista de não rastreadas tem
+**três** faces medidas nesta passada, não interpoladas: **2** na janela em que a folha de outra mão ainda
+estava solta na mesa, **1** depois do pouso dela (**50f0fae**, trinta arquivos todos sob a pasta que a regra
+corta), e **vazio** na árvore deste fecho — porque esta folha entrou **rastreada** no commit dos documentos
+da perna (**762c154**) e deixou de ser suja. O censo de **50** é hoje o de rastreados, e nada é contado à mão.
+Nenhuma engine foi corrida nesta passada: os **19** arquivos do merge são o que se mede, e o que se mede neles
+é prosa.
 
-**Âncoras** — sete corridas, cada uma com log na pasta:
+**Âncoras** — dez corridas, cada uma com log na pasta:
 
 | corrida | corpus | ponteiros | rótulos | links | casos |
 | --- | --- | --- | --- | --- | --- |
@@ -377,18 +378,28 @@ são o que se mede, e o que se mede neles é prosa.
 | `_p38_regua_ancoras_fecho3.log` | idem, depois de escritas as réguas nas duas folhas | 6 067 | 253 | 6 775 | **268** |
 | `_p38_regua_ancoras_fecho4.log` | idem, depois desta escrita — a re-corrida que fecha o **#202** | 6 067 | 253 | 6 775 | **268** |
 | `_p38_regua_ancoras_fecho5.log` | idem, depois das emendas do pouso alheio | 6 067 | 253 | 6 775 | **268** |
-| `_p38_regua_ancoras_fecho6.log` | idem, depois das correções de contagem nesta folha — a corrida que selo e push fecham | 6 067 | 253 | 6 775 | **268** |
+| `_p38_regua_ancoras_fecho6.log` | idem, depois das correções de contagem nesta folha | 6 067 | 253 | 6 775 | **268** |
+| `_p38_regua_ancoras_fecho7.log` | idem, a re-corrida do meio da emenda do vão | 6 067 | 253 | 6 775 | **268** |
+| `_p38_regua_ancoras_fecho8.log` | idem, depois das emendas do vão e do corpus — a corrida que selo e o segundo empurrão fecham | 6 067 | 253 | 6 775 | **268** |
+| `_p38_regua_ancoras_fecho9.log` | idem, depois da emenda dos três empurrões — a corrida que selo e push fecham desta vez | 6 067 | 253 | 6 775 | **268** |
 
-Os cinco últimos logs têm o mesmo md5 (`f6669cd9…`), então a re-corrida não é uma nova medição que
+Os oito últimos logs têm o mesmo md5 (`f6669cd9…`), então a re-corrida não é uma nova medição que
 *coincide*: é o mesmo byte a byte, com a lista dos **268** casos saindo vazia no `diff`. O `diff` das
-cinco folhas de cites arquivadas (`_p38_regua_cites_fecho.log`, `_p38_regua_cites_fecho3.log`,
-`_p38_regua_cites_fecho4.log`, `_p38_regua_cites_fecho5.log` e `_p38_regua_cites_fecho6.log`) também é vazio
-— mesmo md5 `f0307796…` — e as quatro de ids (`_p38_regua_ids_fecho3.log` a `_p38_regua_ids_fecho6.log`)
-fecham com o md5 `b78d0c28…`, o `fecho` ficando em `e250af6f…` porque é o log anterior à linha que citou a
-função do mesher. A última corrida das três réguas foi
+oito folhas de cites arquivadas (`_p38_regua_cites_fecho.log`, `_p38_regua_cites_fecho3.log`,
+`_p38_regua_cites_fecho4.log`, `_p38_regua_cites_fecho5.log`, `_p38_regua_cites_fecho6.log`,
+`_p38_regua_cites_fecho7.log`, `_p38_regua_cites_fecho8.log` e `_p38_regua_cites_fecho9.log`) também é vazio —
+mesmo md5 `f0307796…` — e as sete de ids (`_p38_regua_ids_fecho3.log` a `_p38_regua_ids_fecho9.log`) fecham com
+o md5 `b78d0c28…`, o
+`fecho` ficando em `e250af6f…` porque é o log anterior à linha que citou a função do mesher. A última corrida
+das três réguas foi
 corrida **depois** de escrita desta folha, e é a régua que mede a regra do corpus: `docs/evidence/` está
 fora das **50** folhas, então o que aqui se escreve não move ponteiro, caso, cite nem id nenhum — e o
-commit de outra mão que pousou nesta janela, por estar todo dentro da pasta cortada, também não.
+commit de outra mão que pousou nesta janela, por estar todo dentro da pasta cortada, também não. A oitava, a
+nona e a décima corridas têm outra serventia: rodam depois das quatro emendas que esta passada fez **dentro**
+do corpus — a do vão de commits na folha de pouso, a da face do readback rastreado, a da própria cadeia de dez
+e a dos três empurrões na folha de publicação — e os nove logs novos (três corridas de cada régua) saem byte a
+byte iguais aos do `fecho6`. Corrigir número não
+moveu ponteiro, rótulo, link, caso nem token, e isso é medido, não afirmado.
 
 A aritmética das classes fecha o censo nos dois lados: o `pre` tinha **3** `LINK QUEBRADO` + **120**
 `BRANCO` + **148** `ROTULO FORA DO CORPO` = 271; o `fecho2` tem **0** + **120** + **148** = 268. Os três
@@ -433,9 +444,10 @@ quatro pares dos gates das irmãs — `tests/vegetation_wind_test.gd` e `tests/w
 `AGENTS.md` e dois na página 34 — **não** são desta folha, e nenhum alvo novo nasceu da prosa da 38.
 
 **Ids**, agregados porque a ferramenta não imprime totais
-([`_p38_regua_ids_fecho.log`](../flora-aquatica-sem-colisao-38/_p38_regua_ids_fecho.log) e
-[`_p38_regua_ids_fecho3.log`](../flora-aquatica-sem-colisao-38/_p38_regua_ids_fecho3.log)): **50** folhas ·
-**47** com ausência · **5 872** citados · **1 379** ausências · **813** tokens distintos. O **+1** de citados
+([`_p38_regua_ids_fecho.log`](../flora-aquatica-sem-colisao-38/_p38_regua_ids_fecho.log),
+[`_p38_regua_ids_fecho3.log`](../flora-aquatica-sem-colisao-38/_p38_regua_ids_fecho3.log) e o fecho9,
+re-agregado por folha com a mesma aritmética): **50** folhas · **47** com ausência · **5 872** citados ·
+**1 379** ausências · **813** tokens distintos. O **+1** de citados
 entre as duas corridas é a própria folha de status: `docs/melhorias-status.md` sai de **1 270** para
 **1 271** porque a frase do **#223** passou a citar em crase o nome da função do mesher, que **existe** na
 árvore — o `diff` dos dois logs devolve **uma** linha alterada e nenhuma linha de `AUSENTES`, então
@@ -445,6 +457,24 @@ que a 38 acrescenta é de instrumento, não de peça: os tokens novos desta folh
 carimbo (`porcelain_src_tests`, `imported_arquivos`) — a régua lê tudo isso como nome de arquivo de código,
 porque a única forma de a casa dizer "isto é um identificador" é estar entre crases. Fica na lista porque a
 folha que nomeia precisa nomear o que mediu.
+
+**A quinta emenda, com a prova em vez do log.** Depois do nono par arquivado, o status ainda recebeu três
+correções: o número do selo (**48** para **51**, que é o corte desta pasta), a contagem da cadeia (**nove**
+para **dez** corridas) e o bloco que nomeia as três últimas. Elas não têm log novo, e o motivo é conferível.
+Primeiro, a estrutura: as três trocam número por número e prosa por prosa, e a varredura dos três conjuntos
+que as ferramentas lêem neste arquivo — links markdown, padrões `arquivo:NNN` e nomes entre crases — devolve
+**1 504** links, **739** ponteiros e **7 027** crases **nos dois lados** do corte, com **zero** item novo e
+**zero** sumido. Segundo, a régua: re-corrida uma vez fora da pasta, fecha **50 · 6 067 · 253 · 6 775** com
+**268** casos, **5 617 / 61 / 0** de cites e **50 · 47 · 5 872 · 1 379 · 813** de ids — as mesmas somas do
+`fecho9`, nenhuma grandeza movida. Terceiro, o efeito de linha: o bloco cresceu **uma** linha (o status sai
+de **14 507** para **14 508**) e o desvio começa na **14 493**; o ponteiro mais fundo que aponta para este
+arquivo dentro das **50** folhas do corpus é a linha **12 124**, e o mais fundo fora dele é o `14 340` desta
+folha — **153** linhas acima do corte. Nada mira o trecho que se moveu, então nenhum `#LNNNN` do repositório
+descola. A conferência não virou arquivo selado por aritmética, não por pressa: um log a mais põe a pasta em
+**53** e o selo em **52**, o que obriga a reescrever os dois números logo abaixo e o da folha de publicação —
+e a folha reescrita volta a medir depois de si mesma, que é o **#202** em espiral. A testemunha é esta
+folha, que está entre os **51** arquivos do selo: o que ela imprime é a conferência, e o hash dela entra no
+`artifacts.sha256`.
 
 ### O selo da pasta
 
@@ -468,13 +498,21 @@ grep -cE '^[0-9a-f]{64} [ *][^[:space:]]+$' artifacts.sha256
 tr -cd '\r' < artifacts.sha256 | wc -c
 ```
 
-O corte deste fecho tem **42** linhas e devolve **42** vereditos de conferência, **0** falhas, exit **0**,
-**0** CR e **0** linha fora da forma de sessenta e quatro hex mais o nome. Os **42** são os arquivos da pasta
-menos o selo: `.gdignore`, os três instrumentos `.ps1`, as **sete** folhas de âncoras, as **cinco** de
-cites, as **cinco** de ids, os **quinze** logs de gate/pin/pouso/import, esta folha e os **cinco** carimbos
-`stamp_*.txt`. As três réguas acima foram corridas **depois** das correções de contagem nesta folha, e o selo
-foi cortado depois delas — a ordem é escrita, não presumida, porque a última re-carga do `_fecho6` é byte a
-byte igual à anterior e por isso não descola o hash que o selo registra.
+O corte deste fecho tem **51** linhas e devolve **51** vereditos de conferência, **0** falhas, exit **0**,
+**0** CR e **0** linha fora da forma de sessenta e quatro hex mais o nome. Os **51** são os arquivos da pasta
+menos o selo — a pasta tem **52**, e o que falta na própria lista é ele mesmo: `.gdignore`, os três instrumentos `.ps1`, as **dez** folhas de âncoras, as **oito** de
+cites, as **oito** de ids, os **quinze** logs de gate/pin/pouso/import, esta folha e os **cinco** carimbos
+`stamp_*.txt` (1+3+10+8+8+15+1+5 = 51). As três réguas acima foram corridas **depois** das correções de
+contagem nesta folha, e o selo foi cortado depois delas — a ordem é escrita, não presumida, porque a última
+re-carga do `_fecho9` é byte a byte igual à do `_fecho6` e por isso não descola o hash que o selo registra.
+Comparado lista a lista contra o corte do pouso, que é arquivo rastreado (`git show` do `artifacts.sha256`
+em `2245e9c`, **42** linhas): **9** entradas novas — as três corridas de cada uma das três réguas — **0**
+perdidas e **1** com valor movido, que é esta própria folha, e os outros **42** byte a byte como estavam. É a
+aritmética do censo: 42 + 9 = 51, com o nome de cada novo saindo do `diff` dos dois conjuntos e não da memória.
+Depois deste corte a folha ainda ganhou linha, e o hash dela voltou a se mover — o que não descola as réguas
+por um motivo conferível e não por re-corrida: o filtro do corpus devolve **50** nomes e **zero** deles caem
+em `docs/evidence/flora-aquatica-sem-colisao-38`, então esta pasta não entra na mesa que as três ferramentas
+lêem; o selo, sim, é re-cortado por ser a conferência desta pasta.
 
 ### Como re-correr as réguas
 
@@ -485,4 +523,21 @@ python tools/check_doc_anchors.py                      # le a arvore de trabalho
 python tools/check_doc_anchors.py --ref ba7b8f6        # corpus do commit, alvos do disco
 python tools/verify_plan_cites.py $(cat /tmp/corpus.txt)
 python tools/verify_plan_ids.py   $(cat /tmp/corpus.txt)   # nao imprime totais: agregue por folha
+```
+
+A agregação de ids que publica **50 · 47 · 5 872 · 1 379 · 813**, com a aritmética no instrumento e não na
+cabeça — a linha de ausência lista os tokens separados por vírgula, então contar é dividir por vírgula, e não
+ler um número que a ferramenta nunca imprime:
+
+```python
+import re
+blocks = re.split(r"(?m)^== ", open(LOG, encoding="utf-8", errors="replace").read())[1:]
+folhas = len(blocks); com = cit = aus = 0; toks = set()
+for b in blocks:
+    cit += int(re.search(r"identificadores citados em backticks: (\d+)", b).group(1))
+    m = re.search(r"AUSENTES em src/, tests/ e native/: (.+)", b)
+    if m:
+        t = [x.strip() for x in m.group(1).split(",") if x.strip()]
+        aus += len(t); com += 1; toks.update(t)
+print(folhas, com, cit, aus, len(toks))
 ```

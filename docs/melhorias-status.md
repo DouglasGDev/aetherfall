@@ -14250,10 +14250,18 @@ O selo da pasta corta-se depois desta folha — `artifacts.sha256` gerado **fora
 ## O pouso da perna 38 na `main` (2026-12-04, merge **`ba7b8f6`**)
 
 **Autorização e natureza da perna.** A palavra do dono para publicar é a mesma que abriu a perna,
-*"deposi que arrrumar deltahes minimos, sobe pro git e push e merge pra main"*, e ela se cumpriu: o `push`
-levou a ponta remota de **9680fea7a8f4fcdb0637753372dd2131e22c6d26** ao commit dos documentos desta perna
-(**762c1545dda7424c54232c983d129951bb7ce43b**), e o push seguinte — o da emenda que escreve esta linha —
-fecha o vão. A prova é a leitura de `git ls-remote --heads origin`, nunca o exit do `push`. A perna é de
+*"deposi que arrrumar deltahes minimos, sobe pro git e push e merge pra main"*, e ela se cumpriu em três
+empurrões: o primeiro levou a ponta remota de **9680fea7a8f4fcdb0637753372dd2131e22c6d26** ao commit dos
+documentos desta perna (**762c1545dda7424c54232c983d129951bb7ce43b**), o segundo levou a emenda que re-correu
+as réguas na árvore da emenda (**2245e9c82f152459cabd880cea03f4ea04265e8f**), e o terceiro — o do commit que
+carrega esta folha — fecha o vão, com a leitura de `git ls-remote --heads origin main` devolvendo a mesma
+ponta de `git rev-parse refs/heads/main` e **gap zero**; prova que é a leitura, nunca o exit do `push`. O vão
+de **56** commits (**12** na lista `--first-parent`) que a primeira versão desta folha publicava estava medido
+contra a ponta anterior ao pouso da 38; conferido contra o commit dos documentos é **57** e **13**, e contra a
+emenda é **58** e **14** — os **26** arquivos de `src`/`tests` entre a ponta velha e cada uma dessas três não
+se movem, porque os três commits só escrevem documento e evidência. O elo seguinte da contagem é o commit que
+escreve esta frase, e o SHA dele não cabe aqui: um total que inclui o commit que o escreve não converge, que é
+a face do **#202** que a casa já mediu na união das pautas. É o **#274** com rosto de publicação. A perna é de
 **defeito/qualidade sobre peça já pousada** — como a 19, a 29, a 30b e a 33 — e por isso **nenhuma posição
 de fila se move**. O pedido que a abriu é a palavra dele sobre a planta da água:
 *"planta aquatica, nem deixe com colisao, isso serve mais pra terrestre"*.
@@ -14457,16 +14465,17 @@ os sete commits, os seis ponteiros, os dois mutantes, as duas sentinelas do **#3
 está em [`docs/evidence/flora-aquatica-sem-colisao-38/`](evidence/flora-aquatica-sem-colisao-38/readback.md).
 O selo corta-se **depois** desta escrita e **fora** da pasta: a lista sai de `ls -1A`, com o próprio arquivo
 de selo excluído dela, e a conferência roda **de dentro**, com `sha256sum -c` na pasta. O corte deste fecho tem
-**42** linhas e devolve **42** vereditos de conferência, **0** falhas, exit **0**, **0** CR e **0** linha fora
-da forma de sessenta e quatro hex mais o nome — os **42** são a pasta inteira menos o selo, e é por isso que o
-nome dele não aparece na própria lista: um manifesto que sela a si mesmo é o **#202** com rosto de selo.
+**51** linhas e devolve **51** vereditos de conferência, **0** falhas, exit **0**, **0** CR e **0** linha fora
+da forma de sessenta e quatro hex mais o nome — os **51** são a pasta inteira, menos o selo, e é por isso que
+o nome dele não aparece na própria lista: um manifesto que sela a si mesmo é o **#202** com rosto de selo.
 
 **As três réguas, rodadas na árvore que já contém as duas folhas deste registro.** O corpus sai da regra:
 `git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro dá **50** folhas e
-`git ls-files -o --exclude-standard '*.md'` dá **1** — o readback da pasta, que a regra exclui, então nada é
-contado à mão. A mesma lista deu **2** numa janela desta passada, com a folha de outra mão ainda solta; o
-pouso dela (**50f0fae**, trinta arquivos todos sob a pasta cortada) devolveu **1**, e as duas faces são
-medidas. **Âncoras** com sete corridas arquivadas: a base `--ref ba7b8f6` (as folhas do merge, alvos do
+`git ls-files -o --exclude-standard '*.md'` dá **vazio** — o readback da pasta entrou rastreado no commit dos
+documentos desta perna (**762c154**), então deixou de ser suja e o censo de **50** é só o de rastreados; nada
+é contado à mão. A lista de sujas tem três faces medidas e não interpoladas: **2** na janela em que a folha de
+outra mão ainda estava solta, **1** depois do pouso dela (**50f0fae**, trinta arquivos todos sob a pasta
+cortada), **vazio** nesta árvore. **Âncoras** com dez corridas arquivadas: a base `--ref ba7b8f6` (as folhas do merge, alvos do
 disco) fecha **50 · 6 012 · 249 · 6 717** com **271** casos objetivos, dos quais **3** `LINK QUEBRADO`; a
 árvore de trabalho com as duas folhas fecha **50 · 6 067 · 253 · 6 775** com **268**, e **0** `LINK QUEBRADO`.
 A aritmética fecha por classe (271 = 3 + 120 + 148; 268 = 0 + 120 + 148) e o `diff` das duas listas ordenadas
@@ -14474,8 +14483,13 @@ devolve exatamente as três linhas retiradas — três ponteiros que **esta** pr
 `evidence/`, nas linhas 2033, 2059 e 13624 desta folha. Um quarto caso nasceu e morreu dentro da mesma
 passada: a tabela de seis ponteiros escrevia o número do desenhador como texto solto, o padrão de `arquivo:NNN`
 nu da régua **herda o último caminho visto na linha** e o caso saiu apontando para o estado — é o **#195** com
-rosto de ponteiro, e a folha o re-escreveu com caminho qualificado. Dos **268** restantes, **105** caem em
-`src/entities/wolf.gd`, **94** em `src/main.gd`, **58** em `src/world/voxel_world.gd`, **7** em
+rosto de ponteiro, e a folha o re-escreveu com caminho qualificado. As três últimas corridas da cadeia — a
+oitava, a nona e a décima (logs fecho7, fecho8 e fecho9) — rodam **depois** das emendas desta folha (a do vão,
+medido contra a ponta errada, e a da face do corpus) e fecham os mesmos **50 · 6 067 · 253 · 6 775** com
+**268** casos, com os nove logs byte a byte iguais aos do fecho6: é a prova de que corrigir número não moveu
+ponteiro, rótulo, link, caso nem token — e ela vale para o resto desta escrita, que troca **48** por **51** e
+**nove** por **dez** sem acrescentar link, padrão de arquivo nem nome entre crases. Dos **268** restantes,
+**105** caem em `src/entities/wolf.gd`, **94** em `src/main.gd`, **58** em `src/world/voxel_world.gd`, **7** em
 `src/entities/player.gd` e **4** se dividem entre o runner da flora, o da suíte e `block_defs.gd`; os três
 arquivos de código que a 38 escreve têm **zero** caso, e os **58 + 7** do mesher e do corpo são o **#223**
 com número — os dois arquivos estão sujos na mesa pela outra frente, e é por isso que a linha do

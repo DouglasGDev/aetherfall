@@ -3104,23 +3104,31 @@ janela. A
 folha de números — as duas mesas, os sete commits, as sete corridas, os seis ponteiros, os dois mutantes e
 as duas fichas — está em
 [`docs/evidence/flora-aquatica-sem-colisao-38/readback.md`](docs/evidence/flora-aquatica-sem-colisao-38/readback.md).
-A publicação, autorizada por ele, se confere com `git ls-remote --heads origin main`: o `push` levou a ponta
-remota de **9680fea7a8f4fcdb0637753372dd2131e22c6d26** ao commit dos documentos desta perna
-(**762c1545dda7424c54232c983d129951bb7ce43b**), e o push seguinte — o da emenda que escreve esta linha —
-fecha o vão. Medido antes do push, o vão era de **56** commits (**12** deles na lista `--first-parent`, os
-quatro pousos **33, 31, 34 e 38** com os documentos deles mais a folha da outra mão) sobre **26** arquivos de
-`src`/`tests`, que a emenda não toca. A prova, depois dele, é a mesma leitura: ponta remota igual a
-`git rev-parse refs/heads/main`, **gap zero**. Nenhum gate de fase se fecha aqui (mandato 4).
+A publicação, autorizada por ele, se confere com `git ls-remote --heads origin main`: ela já tem **três**
+empurrões nesta perna, e não dois como esta folha escrevia. O primeiro levou a ponta remota de
+**9680fea7a8f4fcdb0637753372dd2131e22c6d26** ao commit dos documentos desta perna
+(**762c1545dda7424c54232c983d129951bb7ce43b**); o segundo levou-a ao commit do fecho do vão
+(**2245e9c82f152459cabd880cea03f4ea04265e8f**), que é a ponta remota e a local enquanto esta linha é
+escrita; o terceiro — o do commit que carrega esta folha — é o que fecha o vão desta vez, com a leitura
+devolvendo a mesma ponta de `git rev-parse refs/heads/main` e **gap zero**. Os vãos saem
+medidos, um por ponta, e não interpolados do anterior: **57** commits (**13** na lista `--first-parent`)
+contra o commit dos documentos e **58** (**14**) contra o do fecho — a folha que fecha a sequência é a
+décima quinta. Os **26** arquivos de `src`/`tests` deste pouso não se movem em nenhuma das pontas
+(o diff nomeando arquivos entre elas devolve **vazio**), porque os três commits só escrevem documento. O
+SHA do commit que carrega esta frase fica fora dela de propósito: um total que inclui o commit que o
+escreve não converge, que é o **#202**. É o **#274** com rosto de publicação: número de vão que não nomeia
+a ponta em que foi medido envelhece no commit seguinte. Nenhum gate de fase se fecha aqui (mandato 4).
 
 **As três réguas, rodadas na árvore que já contém as duas folhas deste registro.** O corpus sai da regra,
 não da memória: `git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro dá **50** folhas e
-`git ls-files -o --exclude-standard '*.md'` dá **1** — o readback da pasta nova, que a regra exclui, então
-nada é contado à mão. A mesma lista chegou a dar **2** numa janela desta passada, com a folha de outra mão
-ainda não comitada; o pouso dela (**50f0fae**) é o que devolveu o censo a **1**, e as duas faces são
-medidas, não interpoladas. **Âncoras**: **50** arquivos · **6 067** ponteiros · **253** rótulos · **6 775** links
-e **268** casos objetivos com **0** `LINK QUEBRADO`. A cadeia tem sete corridas com log arquivado — **271** na
-base `--ref ba7b8f6` (com **3** `LINK QUEBRADO`), **269** no primeiro fecho, **268** nos cinco fechos
-seguintes, todos os cinco com o md5 do log byte a byte igual — e nenhum degrau é ruído: o **−3** são três ponteiros de evidência que esta mão escreveu sem o prefixo do caminho e
+`git ls-files -o --exclude-standard '*.md'` dá **vazio** — a folha de readback da pasta nova entrou
+rastreada no commit dos documentos desta perna (**762c154**) e deixou de ser suja: o censo de **50** é hoje
+o de rastreados, e nada é contado à mão. A lista de sujas tem três faces medidas, não interpoladas — **2**
+na janela em que a folha da outra mão ainda estava solta, **1** depois do pouso dela (**50f0fae**),
+**vazio** nesta árvore. **Âncoras**: **50** arquivos · **6 067** ponteiros · **253** rótulos · **6 775** links
+e **268** casos objetivos com **0** `LINK QUEBRADO`. A cadeia tem dez corridas com log arquivado — **271** na
+base `--ref ba7b8f6` (com **3** `LINK QUEBRADO`), **269** no primeiro fecho, **268** nos oito fechos
+seguintes, os oito com o md5 do log byte a byte igual — e nenhum degrau é ruído: o **−3** são três ponteiros de evidência que esta mão escreveu sem o prefixo do caminho e
 cerrou, conferidos pelo `diff` das duas listas ordenadas, que devolve exatamente essas três linhas; o **−1**
 é o caso que a própria tabela de ponteiros criou por herança de caminho — o **#195** com rosto de ponteiro,
 pago com a linha re-escrita por caminho qualificado. Dos **268**, **105** caem em `src/entities/wolf.gd`,
@@ -3134,13 +3142,16 @@ porque a ferramenta não imprime totais: **50** folhas · **47** com ausência �
 própria folha de status, que ao escrever em crase o nome da função do mesher passou a citar uma
 peça que **existe**, sem tocar ausências nem tokens: o `diff` dos dois agregados muda **uma** linha
 (`docs/melhorias-status.md` de **1 270** para **1 271** citados) e o conjunto de tokens ausentes sai vazio
-nos dois lados. A re-corrida das três depois desta escrita fecha a
-mesma soma com a lista de casos byte a byte igual. A distribuição por alvo, as sete corridas, o par de listas
+nos dois lados. A oitava, a nona e a décima corridas rodam **depois** das emendas desta folha — a do vão, a da face do
+corpus, a desta própria cadeia e a dos três empurrões — e os nove logs das três saem com o md5 igual ao do
+fecho6, o que é a
+prova de que corrigir número não moveu ponteiro, rótulo, link, caso nem token. A distribuição por alvo, as dez corridas,
+o par de listas
 e o diff das duas corridas de ids estão em §8 da folha de números desta perna. **O selo.** A prova de que a
 pasta é uma mesa e não um punhado de arquivos soltos: o manifesto nasce **fora** dela com a lista feita por
 `ls -1A` e com o próprio arquivo de selo **excluído** da lista, e é conferido **de dentro**, com `sha256sum -c`
-rodando na pasta. O corte deste fecho tem **42** linhas e devolve **42** vereditos de conferência, **0** falhas,
-exit **0**, **0** CR e **0** linha fora da forma de sessenta e quatro hex mais o nome — os **42** são a pasta
+rodando na pasta. O corte deste fecho tem **51** linhas e devolve **51** vereditos de conferência, **0** falhas,
+exit **0**, **0** CR e **0** linha fora da forma de sessenta e quatro hex mais o nome — os **51** são a pasta
 inteira menos o selo, e é por isso que o nome dele não aparece na própria lista: um manifesto que sela a si
 mesmo é o **#202** com rosto de selo.
 
