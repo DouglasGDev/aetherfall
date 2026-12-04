@@ -209,7 +209,7 @@ func _ready() -> void:
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
-	player.setup(world, spawn_point())
+	player.setup(world, spawn_point(), vegetation)
 	player.entity_provider = Callable(self, "targets_under_crosshair")
 	player.bench_provider = Callable(self, "bench_positions")
 	player.block_broken.connect(_on_block_broken)

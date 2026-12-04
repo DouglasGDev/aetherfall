@@ -73,6 +73,16 @@ var _slot_havia := false
 var _slot_devolvido := false
 var _scratch: VoxelWorld = null
 var _scratch_root: Node3D = null
+## Triângulos da sessão no boot, antes de qualquer janela de simulação. As duas
+## checagens de malha comparam o espelho contra ESTE número, não contra o fim da
+## janela real: um lobo que cava na janela muda o mundo legítimamente (dossiê 12) e
+## esse delta é gameplay, não não-determinismo de malharia. Medido pela testemunha
+## `.tools/_b34_dig_witness.gd` na árvore da 34: o lobo 1 arma o cavar em (51,31,24)
+## no tick 19 e o conclui dentro da janela de 150 quadros — a sessão sai de 219.696
+## para 219.700 com `edits=0->1`, duas corridas idênticas, enquanto o espelho segue
+## no pino. Ler a sessão depois da janela seria afirmar "nenhum lobo altera terreno
+## em 7,5 s de simulação", que nunca foi a premissa da checagem.
+var _tri_boot := 0
 var _spawn := Vector3.ZERO
 var _heights := {}
 ## Posicoes de lar por IDENTIDADE, nao por indice do array (dossie 11 §2, o nono
@@ -408,6 +418,7 @@ func _check_boot() -> void:
 	# lado de fora da rodada, e o número da banda de tempo continua valendo.
 	_check("suite nao levanta modelo", not main.has_llm_host(),
 			"display=%s  llm=%s" % [DisplayServer.get_name(), str(d["llm"])])
+	_tri_boot = int(d["triangles"])
 	print("       geracao %.1f ms   malharia %.1f ms" % [d["gen_ms"], d["mesh_ms"]])
 	for w in main.wolves:
 		_spawn_pos[w.identity] = w.global_position
@@ -602,7 +613,13 @@ func _check_meshing() -> void:
 	_scratch.generate_meshes_all()
 	var ms := float(Time.get_ticks_usec() - t) / 1000.0
 	var tri_a := _scratch.triangle_count()
-	var tri_b := int(main.diagnostics()["triangles"])
+	# A sessao e lida no BOOT (`_tri_boot`, capturado em `_check_boot` com `meshes==64`
+	# ja asserido) e nao no fim da janela real: um lobo que cava na janela muda o mundo
+	# por gameplay legitima (dossie 12) e a igualdade que esta checagem paga e a
+	# malharia do terreno gerado, nao o mundo pos-janela. Testemunha do cavar dentro
+	# dos 150 quadros: `.tools/_b34_dig_witness.gd` (lobo 1, celula (51,31,24), tick 19,
+	# sessao 219.696 -> 219.700, duas corridas identicas).
+	var tri_b := _tri_boot
 	var same := true
 	for k in _heights:
 		var parts: PackedStringArray = String(k).split(",")
@@ -2168,6 +2185,13 @@ func _check_mechanics() -> void:
 		var drop0 := p.inv.count_of(drop)
 		var mined0 := int(main.stats["mined"])
 		var items0 := p.inv.item_count()
+		# se o boot plantou no pé da mira, colher antes de lavrar: o ramo novo
+		# da lavra (dossie 34 §3.4) intercepta a planta no primeiro quadro do
+		# segurar, e esta checagem mede a lavra pura, nao a colheita.
+		if main.vegetation != null:
+			var pe: Vector2i = main.vegetation.planta_no_pe(tgt.x, tgt.z, tgt.y)
+			if pe.x != Vegetation.V_NADA:
+				main.vegetation.colher(tgt.x, tgt.z, Vegetation.COLHER_SRC_JOGADOR)
 		Input.action_press("break_block")
 		var n := 0
 		while int(main.stats["mined"]) == mined0 and n < 400:
@@ -2179,12 +2203,19 @@ func _check_mechanics() -> void:
 		_check("tempo de mineracao == dureza", absf(float(n) / 60.0 - h) < 0.034,
 			"dureza=%.3f  medido=%.3f" % [h, float(n) / 60.0])
 		_check("voxel virou ar", w.get_block(tgt) == BlockDefs.Block.AIR, "voxel=%s" % tgt)
-		# o que entra no inventario e o drop do registro, nao o id que estava la:
-		# pedra vira bruta, grama vira terra, folha nao vira nada
-		var want := 1 if drop != BlockDefs.Block.AIR else 0
+		# o que entra no inventario e o drop do registro com a quantia sorteada
+		# da tabela (dossie 34 §3.4): a faixa e do BLOCO quebrado, nao do drop —
+		# grama solta 1..2 terra, folha 0..1 fibra, o resto 1. O valor e sorteado,
+		# entao a checagem confere a faixa lida, nunca um numero cravado.
+		var faixa := Vector2i(0, 1)
+		if drop != BlockDefs.Block.AIR:
+			faixa = BlockDefs.quantia_de(was)
+		var got := p.inv.count_of(drop) - drop0
 		_check("lavra entrou no inventario como drop",
-			p.inv.count_of(drop) == drop0 + want and p.inv.item_count() == items0 + want,
-			"bloco=%d  drop=%d  pilha=%d->%d" % [was, drop, drop0, p.inv.count_of(drop)])
+			got >= faixa.x and got <= faixa.y and p.inv.item_count() == items0 + got,
+			"bloco=%d  drop=%d  faixa=%s  pilha=%d->%d  itens=%d->%d"
+				% [was, drop, str(faixa), drop0, p.inv.count_of(drop),
+				items0, p.inv.item_count()])
 
 	# Corpo do jogador: um modelo por vista. Em 3a pessoa o rig inteiro esta em
 	# cena e o view model sai do quadro; em 1a e ao contrario — a camera mora no
@@ -2734,6 +2765,14 @@ func _check_build_setup() -> void:
 	_lava_target = p.target_voxel
 	w.set_block(_lava_target, BlockDefs.Block.STONE)
 	_aim(p, -0.9)
+	# mesma vara da lavra pura: planta no pé da mira interceptaria um quadro
+	# do progresso com a colheita (dossie 34 §3.4)
+	if main.vegetation != null:
+		var pe2: Vector2i = main.vegetation.planta_no_pe(
+			_lava_target.x, _lava_target.z, _lava_target.y)
+		if pe2.x != Vegetation.V_NADA:
+			main.vegetation.colher(
+				_lava_target.x, _lava_target.z, Vegetation.COLHER_SRC_JOGADOR)
 	Input.action_press("break_block")
 	for i in 20:
 		p.update_local(1.0 / 60.0)

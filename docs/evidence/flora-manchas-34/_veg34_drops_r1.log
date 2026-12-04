@@ -1,0 +1,39 @@
+MED_RUN local=2026-12-03T20:07:25-04:00 utc=2026-12-04T00:07:25+00:00 head=2cf1fbd2f908e69c5c7fe93a5c0940e26ab0b7b9 src_tree=7b3d8860755a4e546ad78fa7c795a466b92d81a7 tests_tree=6a4731447fb02a238803af8b25237a5d4bb9157d porcelain_src_tests=0
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SONDA34D sem=20261203
+A BLOCO id=0 nome=[ar] dureza=0.00 drop=0 drop_nome=[ar] pilha=0
+A BLOCO id=1 nome=[grama] dureza=0.38 drop=2 drop_nome=[terra] pilha=64
+A BLOCO id=2 nome=[terra] dureza=0.35 drop=2 drop_nome=[terra] pilha=64
+A BLOCO id=3 nome=[pedra] dureza=0.95 drop=19 drop_nome=[pedra bruta] pilha=64
+A BLOCO id=4 nome=[areia] dureza=0.30 drop=4 drop_nome=[areia] pilha=64
+A BLOCO id=5 nome=[neve] dureza=0.25 drop=5 drop_nome=[neve] pilha=64
+A BLOCO id=6 nome=[madeira] dureza=0.55 drop=6 drop_nome=[madeira] pilha=64
+A BLOCO id=7 nome=[folhas] dureza=0.22 drop=0 drop_nome=[ar] pilha=64
+A BLOCO id=8 nome=[agua] dureza=0.05 drop=0 drop_nome=[ar] pilha=0
+A BLOCO id=9 nome=[] dureza=0.40 drop=9 drop_nome=[] pilha=64
+A BLOCO id=10 nome=[] dureza=0.40 drop=10 drop_nome=[] pilha=64
+A BLOCO id=11 nome=[] dureza=0.40 drop=11 drop_nome=[] pilha=64
+A BLOCO id=12 nome=[] dureza=0.40 drop=12 drop_nome=[] pilha=64
+A BLOCO id=13 nome=[] dureza=0.40 drop=13 drop_nome=[] pilha=64
+A BLOCO id=14 nome=[] dureza=0.40 drop=14 drop_nome=[] pilha=64
+A BLOCO id=15 nome=[] dureza=0.40 drop=15 drop_nome=[] pilha=64
+A BLOCO id=16 nome=[] dureza=0.40 drop=16 drop_nome=[] pilha=64
+A BLOCO id=17 nome=[] dureza=0.40 drop=17 drop_nome=[] pilha=64
+A BLOCO id=18 nome=[] dureza=0.40 drop=18 drop_nome=[] pilha=64
+A BLOCO id=19 nome=[pedra bruta] dureza=0.85 drop=19 drop_nome=[pedra bruta] pilha=64
+A BLOCO id=20 nome=[tabua] dureza=0.45 drop=20 drop_nome=[tabua] pilha=64
+A BLOCO id=21 nome=[vidro] dureza=0.10 drop=21 drop_nome=[vidro] pilha=64
+A BLOCO id=22 nome=[bancada] dureza=0.50 drop=22 drop_nome=[bancada] pilha=16
+A CENSO tabela ids=23 coletaveis=21 com_drop=20 remaps=2
+A RESERVA banda=9..18 nomes_vazios=10/10 count=23
+A CHAMADOR inv.add(drop, 1) em src/entities/player.gd:740 (HEAD 2cf1fbd) — a quantia e literal, nao de tabela
+A VERDADE remap_pedra=true remap_grama=true agua=true folha_nada=true ar_nao_coletavel=true bancada=true count=true secoes=2/2
+A FIM drops=OK marcas=["tabela", "reserva"]
+EXIT=0

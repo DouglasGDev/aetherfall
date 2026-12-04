@@ -2571,6 +2571,128 @@ documentos (`git diff --name-only dd33348 HEAD -- src tests` devolve **vazio** n
 o **39 / 0 / 32/32 / 32,705 s** do clone limpo de `dd33348` descreve a árvore de hoje **por identidade de
 árvore**, não por re-corrida — nada aqui foi re-medido, e nada desta folha é `push`.
 
+**Registro de 2026-12-03 (2), autorizada pelo dono na própria conversa — a flora que quebra, os drops com
+quantia e as manchas por área. Nenhuma linha de `src/` ou `tests/` foi escrita por este registro.** O
+pedido do dono chega em oito cláusulas, copiadas da fala dele porque cada uma vira checagem com número:
+*"tem muita vitoria regia na agua, tem que ser menos"*; *"as platnas elas tem que ser quebradas tbm,
+droppar algo"*; *"ta repetindo muito e vc ve a planta crescendo na frente e depois quando volta ela ta
+pequena ou sumiu, nao faz muito sentido, tem que ser algo como com o tempo que passa pra nao dar na
+cara"*; *"os matos nao ser por blocos mas por area, misturar sacou? nao quero deixar a entender que é por
+quadrado, ele tem que ser uma parte realista e a outra que nem minecraft"*; *"trabalhar os drops de
+blocos (no caso os materiais que quebro), pra ter a quantia que sai de material que nem no minecraft"*;
+*"ta legal a flora mas tem que melhorar mais, ter colisao com certos tipos de planta, as mais altas,
+enfim eu conseguir pegar o material dela"*; *"trabalhar da fauna as que cresce por causa de tal bloco,
+os tipos por causa de tal bloco... preciso que pareça vivo"*. E os dois pedidos de irmãs, que viram
+pernas paralelas e não escopo desta: *"coloca outro agente pra desenhar as brisas de ar e passar pelas
+plantas e elas movimentarem, usar o physics pra trabalhar essas ideias de interacao no ambiente e blocos
+de folha"* — dono o agente `brisa-35`, branch `feat/brisa-e-folha-visivel-35` — e *"pede pra um agente
+trabalhar mais a agua... cor de agua, passe profundidade pela cor, dependendo do bloco fica mais
+cristalina... mas a mesma agua mudar conforme o ambiente"* — dono o agente `agua-36`, branch
+`feat/agua-que-reage-ao-ambiente-36`. Entra no "dentro" como
+[`docs/planos/34-flora-quebra-drops-e-manchas.md`](docs/planos/34-flora-quebra-drops-e-manchas.md),
+branch `feat/flora-quebra-e-manchas-34`, dono o agente `flora-34`, **em worktree separado**
+(`.qoder/worktrees/flora-34`) aberto da `main` em `2cf1fbd` — a mesma ponta que a 33 pousou. Prova de
+que a folha nasce antes do código: `git rev-list --count main..HEAD` devolve **0** e
+`git status --porcelain -- src tests` devolve **vazio** nesta árvore.
+
+**Três instrumentos rodaram antes de qualquer decisão, e nenhum número abaixo é de cabeça** — os dois
+verdes e o repro de quatro corridas estão arquivados em `docs/evidence/flora-manchas-34/` com o próprio
+`.gd` ao lado (a testemunha que mora em pasta gitignored não é testemunha, é o **#243**). O repro
+(`_veg34_repro.gd`, r1–r4) devolve `nenufar=510/2321 (22%)` e `musso=924 (40%)` no censo do boot, e
+`voltou_pequena=25 (13.4%)` com `por_estagio=[25,0,0]` e `atraso_medio_quadros=1038.5` sobre 186 mortes —
+é o **#277**. O nenufar não tem régua por corpo de água: **41,4/38,4/41,9 %** de cobertura uniforme em
+todo corpo raso, **188/384** solitários, histograma de corpo `[16,7,4,4,2,4]` — **#275**. A flora é rede,
+não mancha: `NN_hist [0,1544,75,4,0,0]` — **95,1 %** dos vizinhos mais próximos a exatamente 2 células —,
+solitárias `flor_amarela 78,9 % / taipa 78,1 % / flor_vermelha 68,8 %`, pares iguais **82,6 %** e
+`janela_so_repetida=1096` — **#276**. O instrumento de manchas (`_veg34_manchas.gd`, 557 linhas) fecha
+verde `A FIM manchas=OK`. Os drops não têm quantia nem material: `drop_of` responde **qual** id, nunca
+**quantos**; `inv.add(drop, 1)` é literal no chamador (`player.gd:740` HEAD); `LEAVES` cai para `AIR`
+sem largar nada; **nenhum** material de planta existe (`9..18` vazios, `COUNT=23`) — **#279**, medido
+pelo `_veg34_drops.gd` que fecha verde `A CENSO tabela ids=23 coletaveis=21 com_drop=20 remaps=2` e
+`A FIM drops=OK`. E o "sumiu sem garantia": **161** colunas vazias com **174** aptas, semeadura por
+chance a **0,117** leituras/coluna/s (~8,5 s por leitura) — **#278**.
+
+**As cinco decisões do §3, cada uma com o braço rejeitado nomeado:** o nenufar passa a ter régua **por
+corpo de água** (banda ~20 % por corpo, com mínimo de células) e não por coluna; as manchas viram
+**semente por área** com mistura de espécies no bairro (rejeitado manter por quadrado — é literalmente a
+queixa); o rebrote guarda **memória de estágio** e volta em ≥ 1 (rejeitado estágio 0, o repro o mediu);
+os drops ganham tabela `QUANTIA[id] = [min, max]` e **id de material vegetal ≥ 23** — os `9..18`
+continuam reservados pelo doc 10 — com linha em `STEP_FAMILY` e em `MATERIAL_FAMILY` por exaustão do
+[`tests/audio_test.gd:126-135`](tests/audio_test.gd#L126-L135) e tile **≥ 27** no atlas (#68, a ordem do
+RNG dos pintores); e a colisão macia das espécies altas + a compra da `colher()` com
+`COLHER_SRC_JOGADOR` — `COLHER_SRC_COUNT` sobe **2 → 3**, porque a dimensão de fauna (`COLHER_SRC_FAUNA`)
+fica **reservada e sem chamador** (**#281**): a perna 34 abre a porta, a perna 31 é a compradora
+declarada. O **#280** (planta não colide, `colher()` sem comprador em `src/`) é a face de abertura do
+mesmo par. O **#282** (o tom salta **66,7 %** entre estágios numa única leitura) é dividido em duas
+metades com dono: estado (progresso contínuo entre estágios, perna 34 §3.3) e desenho (a interpolação
+visual, perna 35, que é a compradora do campo que a 34 publica). O **#283** (a régua "perto do jogador"
+da repro não tem testemunha **com janela**) tem dono nesta perna e prova no pouso — sonda em janela, como
+a 23 e a 33.
+
+**O índice de furo é conferido por ref, não por `ls`** (a regra de 2026-11-26, o **#243** da numeração):
+`#275–#284` com **zero** hits e zero verbos em **132** refs; os hits `#285–#295` pertencem a
+`feat/brisa-e-folha-visivel-35` e `feat/agua-que-reage-ao-ambiente-36` — **nenhuma colisão**. As três
+pernas lançadas pelo dono neste dia fazem o merge **nesta ordem — 34 → 35 → 36** — com re-rome de gate na
+árvore resultante de cada pouso, porque as três escrevem `src/main.gd`. O write-set da 34 é lido em
+arquivo, não em intenção: `src/world/vegetation.gd`, `src/world/block_defs.gd`, `src/entities/player.gd`,
+`src/main.gd`, `src/ui/hud.gd` (só se o gate pedir) e `tests/vegetation_world_test.gd`. **Emenda de
+write-set, registrada antes de qualquer linha de código (mandato 4):** o §3.4 da pauta ordena **tile do
+atlas ≥ 27 ao fim da fila** — o pintor do id novo entra em `src/world/voxel_atlas.gd`, **depois** dos
+quatro do rio, porque o #68 diz que os 64 tiles têm ordem de RNG e inserir no meio re-deriva os tiles de
+todos os blocos depois — e exige **linha em `STEP_FAMILY` e em `MATERIAL_FAMILY` reusando família
+existente** — o id novo entra em `src/audio/audio_director.gd` (:66 e :82), porque a checagem de exaustão
+(`tests/audio_test.gd:126-135`) morde **todo bloco sólido sem classe de lavra e sem família de passo**.
+Nenhum dos dois arquivos estava nem no write-set nem na lista de proibição da pauta — a lacuna é da
+folha, corrigida aqui antes do código. **Não** encosta
+em `src/rendering/vegetation_fx.gd` (35), `src/world/water_surface.gd` (36), `src/entities/wolf.gd`,
+`src/ai/`, `native/`, `src/world/world_gen.gd` nem `src/world/voxel_world.gd` (sujo da outra frente, não
+é desta perna). A fila serializada continua **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 31 → 28 → 13** —
+esta é perna de qualidade sobre peça pousada (como a 19, a 29, a 30b e a 33) e **não pega elo novo**.
+
+**Consequência de versão, declarada agora (§6 da pauta):** [`Channel.COUNT`](src/world/aether_field.gd#L9)
+continua **3**, [`FORMAT_VERSION`](src/persistence/tick_journal.gd#L4) continua **1**, `GEN_VERSION`
+([`src/world/world_gen.gd:26`](src/world/world_gen.gd#L26)) intocado e a projeção do `TickJournal` não é
+tocada — nenhuma planta nem drop entra na projeção. `BlockDefs.COUNT` sobe (**23 → 24+**): os hashes de
+**mundo** não se movem por isso (nenhum bloco novo é gerado no mundo), a checagem de famílias de áudio
+confere por exaustão e recebe as linhas novas, e os hashes do journal **continuam valendo**. Os pinos de
+geometria (`REF_BODY_SHA`, triângulos) não se movem: planta não é bloco e a malha do mundo é intocada —
+a expectativa declarada é que uma corrida com quebra e drops **reproduza** o `corpo_sha256=5d23b65e…` do
+pouso da 29; se se mover, o defeito é desta perna. O gate da perna é o runner da casa da flora
+([`tests/vegetation_world_test.gd`](tests/vegetation_world_test.gd)), censo **39 → 39+N**, cada checagem
+nova com vermelho, verde e mutante — oito nomes já escritos no §7 da pauta (`nenufar tem corpo e nao
+rede`, `mancha tem forma`, `mancha mistura`, `rebrote nao volta pequeno`, `quantia sai da tabela`,
+`planta quebra e droppa`, `planta alta colide`, `drops nao movem a malha nem o mundo`), cada um com a
+base medida que ataca. Nenhum gate de fase se fecha aqui (mandato 4) e `push` continua palavra do dono,
+com prova em `git ls-remote --heads origin`.
+
+**As três réguas, rodadas nesta árvore de worktree, com o corpus nomeado e corrigido nesta passada**
+(`git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro, **mais** as folhas sujas que a
+primeira corrida deixou de fora — a pauta desta perna não é rastreada, então `git ls-files` só não a
+contava; o corpus fechado é o par `ls-files` + `ls-files -o --exclude-standard`, **50** folhas): âncoras
+**50** arquivos · **5 965** ponteiros · **242** rótulos · **6 657** links e **10** casos objetivos,
+**nenhum** nascido desta passada — os dez são os ponteiros `../.tools/…` preexistentes que resolvem na
+árvore primária e quebram aqui porque o `.tools/` é gitignored e não acompanha o worktree (a casa já
+mediu esta classe no pouso da 24: **79** casos no clone contra **74** na primária); cites **5 496**
+conferidas · **176** ausências — **123** pares `.tools/` (presentes na primária, ausentes no worktree) e
+**53** pares de **26** alvos todos da classe "peça que a página declara comprar ou aposentar"
+(`src/entities/bear.gd`, `tests/llm_server_boot_probe.*`, `tests/load_pack_fase4_test.gd`, os caminhos
+`[TARGET]` de `docs/design/*`, a página 32 que só existe na branch
+`feat/relogio-clima-ceu-32`, e os dois gates das irmãs `tests/vegetation_wind_test.gd` e
+`tests/water_look_test.gd`, escritos nas branches 35 e 36) — e **0** números fora do arquivo; ids
+**5 735** citados · **1 338** ausências em **47** das **50** folhas · **812** tokens distintos, com os
+nomes novos desta pauta (`COLHER_SRC_JOGADOR`, `fracao_mista`, `janela_so_repetida`) nessa lista porque
+a folha os nomeia antes de existirem (`QUANTIA` não entra — não está em backticks na pauta). A cadeia de
+corridas, cada degrau com log arquivado: cites **5 478**/**172** e ids **5 702**/**1 332** em **46** das
+**49** folhas · **808** tokens na primeira (corpus sem a folha suja) → **5 496**/**174** e
+**5 734**/**1 337** · **811** tokens no fecho (corpus corrigido, parágrafo ainda velho) → **5 496**/**176**
+e **5 735**/**1 338** · **812** tokens nesta corrida final, **depois** do parágrafo reescrito — as duas
+ausências de cites a mais são o próprio parágrafo nomeando os dois gates das irmãs, e é o **#202** medido:
+número publicado é número medido na árvore que o escreve. Os logs do fecho estão em
+`docs/evidence/flora-manchas-34/` — o **#243**: testemunha que mora em pasta
+gitignored não é testemunha —, e o selo da pasta corta-se no pouso do código, não agora (o **#202**).
+Nenhuma linha de `src/` ou `tests/` existe nesta árvore além de zero:
+`git diff --name-only main...HEAD -- src tests` devolve **vazio** no commit desta folha.
+
 **Registro de 2026-12-04 — o código da perna 31 pousa na `main` local, e a cadeia alimentar ganha carne,
 cabeça e cicatriz.** Nada aqui é exceção de ordem nem gate de fase, e **não houve `push`**: a autorização do
 pouso local é a palavra dele — *"pode colocar na main por favor"* — e o pedido que abriu a perna é o dele,

@@ -92,8 +92,12 @@ func _test_defs() -> bool:
 	for key in legacy:
 		stable = stable and BlockDefs.Block.get(key, -1) == legacy[key]
 	_check(stable, "ids anteriores preservados")
-	_check(BlockDefs.Block.MEAT == 23 and HEADS == [24, 25, 26] and BlockDefs.COUNT == 27,
-			"fauna ocupa ids 23..26, COUNT 27")
+	# O re-rome da 34 moveu FIBRA para 27: a fauna continua dona de 23..26 e o
+	# teto do enum subiu de 27 para 28 — a checagem segue o enum de verdade,
+	# nao o teto que valia no pouso da 31.
+	_check(BlockDefs.Block.MEAT == 23 and HEADS == [24, 25, 26]
+			and BlockDefs.Block.FIBRA == 27 and BlockDefs.COUNT == 28,
+			"fauna ocupa ids 23..26, FIBRA entra em 27, COUNT 28")
 	var reserved := true
 	for b in range(9, 19):
 		reserved = reserved and not BlockDefs.Block.values().has(b) and not BlockDefs.is_placeable(b)

@@ -1,0 +1,2 @@
+Pasta de evidência: os .log e .png daqui não são recurso de jogo.
+Sem este arquivo o importador do Godot varre a pasta e todo clone limpo imprime arquivos novos.

@@ -83,14 +83,18 @@ func _collide_axis(axis: int, amount: float) -> void:
 	var inc: float = amount / float(steps)
 	for _s in steps:
 		var test := _translated(axis, inc)
-		if not world.aabb_hits_solid(test):
+		if not world.aabb_hits_solid(test) and not _hits_soft(test, axis):
 			_apply(axis, inc)
 			continue
-		# auto step-up: so em movimento horizontal, com pe no chao e espaco livre acima
+		# auto step-up: so em movimento horizontal, com pe no chao e espaco livre acima. A ocupancia
+		# macia entra na caixa levantada, nao na elegibilidade solida: planta mais baixa que o
+		# step_up nao alcaca a banda levantada e o corpo passa por cima; planta alta alcaca e o passo
+		# e bloqueado SEM levantar o pe -- levantar e so depois bloquear faria o corpo oscilar contra
+		# a taipa a cada frame, e o re-teste de baixo roda na mesma banda que esta caixa conferiu.
 		if axis != 1 and on_ground and step_up > 0.0:
 			var raised := test
 			raised.position.y += step_up
-			if not world.aabb_hits_solid(raised):
+			if not world.aabb_hits_solid(raised) and not _hits_soft(raised, axis):
 				feet_pos.y += step_up
 				if not world.aabb_hits_solid(_translated(axis, inc)):
 					_apply(axis, inc)
@@ -103,6 +107,20 @@ func _collide_axis(axis: int, amount: float) -> void:
 			1: velocity.y = 0.0
 			2: velocity.z = 0.0
 		return
+
+
+## Ocupancia macia (plantas altas, §3.5 da pauta 34): freia so eixo horizontal. Cair sobre a planta
+## nao para -- ela nao e plataforma -- e o resgate vertical e o escape_embedded consultam so solido,
+## porque uma planta nao segura corpo enterrado. O Callable mora no mundo e e preenchido pelo
+## proprio campo em setup(); sem registro nao ha corpo macio nenhum. O corpo que JA esta dentro da
+## coluna (rebrote sob quem ficou parado, planta crescendo em volta) fica livre: consultado sempre,
+## ele nunca sai -- a caixa transladada continua sobreposta enquanto dentro --, o mesmo "planta nao
+## segura corpo" do escape_embedded. Entrar de fora continua bloqueando: a caixa pre-movimento limpa
+## passa pela consulta do teste.
+func _hits_soft(box: AABB, axis: int) -> bool:
+	if axis == 1 or world.soft_ocupa(aabb()):
+		return false
+	return world.soft_ocupa(box)
 
 
 ## A caixa testada tem de ser a caixa aplicada. Em X o volume era ralado

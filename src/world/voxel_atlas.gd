@@ -39,6 +39,10 @@ static func build_texture() -> Texture2D:
 	_wolf_head(img, BlockDefs.TILE_WOLF_HEAD, rng)
 	_rabbit_head(img, BlockDefs.TILE_RABBIT_HEAD, rng)
 	_deer_head(img, BlockDefs.TILE_DEER_HEAD, rng)
+	# O tile da fibra (dossie 34 §3.4) segue a mesma lei: pintor ao fim da fila,
+	# porque inserir antes dos existentes mudaria o RNG e a textura de todos os
+	# blocos depois dele (#68).
+	_fibra(img, BlockDefs.TILE_FIBRA, rng)
 
 	# O engine nao tem formato sRGB em runtime (4.7): a textura e amostrada como
 	# linear, entao os colores escritos acima (valores sRGB de tela) precisam virar
@@ -426,3 +430,20 @@ static func _seal_border(img: Image, tile: int) -> void:
 		img.set_pixel(ox + k, oy + TILE - 1, bot[k])
 		img.set_pixel(ox, oy + k, left[k])
 		img.set_pixel(ox + TILE - 1, oy + k, right[k])
+
+
+## Fibra (dossie 34 §3.4): feixes de fio claro sobre palha seca, mesmo vocabulario
+## dos pintores de cima — ruido de base mais tufos verticais. Fecha com a borda
+## selada pelo mesmo motivo do #68: a media do mip nao sabe onde o tile termina.
+static func _fibra(img: Image, tile: int, rng: RandomNumberGenerator) -> void:
+	_noise_fill(img, tile, Color(0.58, 0.48, 0.30), 0.06, rng)
+	for i in 22:
+		var x: int = rng.randi_range(0, TILE - 1)
+		var y: int = rng.randi_range(0, TILE - 2)
+		var h: int = rng.randi_range(2, 5)
+		var claro: bool = rng.randf() > 0.5
+		for k in h:
+			if y + k < TILE:
+				var c := Color(0.72, 0.62, 0.40) if claro else Color(0.44, 0.35, 0.20)
+				_px(img, tile, x, y + k, c)
+	_seal_border(img, tile)

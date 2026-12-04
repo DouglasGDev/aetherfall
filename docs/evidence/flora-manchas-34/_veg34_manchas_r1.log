@@ -1,0 +1,52 @@
+MED_RUN local=2026-12-03T20:04:36-04:00 utc=2026-12-04T00:04:36+00:00 head=2cf1fbd2f908e69c5c7fe93a5c0940e26ab0b7b9 src_tree=7b3d8860755a4e546ad78fa7c795a466b92d81a7 tests_tree=6a4731447fb02a238803af8b25237a5d4bb9157d porcelain_src_tests=0
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SONDA34B vizinhos=8 baldes=[1, 2, 4, 9, 24] nulos=5 sem=20261203
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+A boot espera_quadros=1 tick=2 grade=128x128 colunas=16384 vivas=1623
+A POP vivas_lidas=1623 soma_das_especies=1623 topo2=1037 (63.9%) capim=277 samambaia=106 junco=59 musso=653 flor_vermelha=61 flor_amarela=24 flor_roxa=4 taipa=41 cogumelo=14 nenufar=384
+A POP_CONFERE sonda=1623 census=1623 live_total=1623 bate=true
+A MANCHA sp=capim celulas=277 comps=63 media=4.40 maior=45 solitarias=22 (34.9%) em_mancha_ge4=21 hist_1_2_3a4_5a9_10a24_25+=[22, 13, 12, 11, 3, 2]
+A MANCHA sp=samambaia celulas=106 comps=35 media=3.03 maior=12 solitarias=19 (54.3%) em_mancha_ge4=9 hist_1_2_3a4_5a9_10a24_25+=[19, 2, 6, 6, 2, 0]
+A MANCHA sp=junco celulas=59 comps=27 media=2.19 maior=10 solitarias=14 (51.9%) em_mancha_ge4=4 hist_1_2_3a4_5a9_10a24_25+=[14, 8, 2, 2, 1, 0]
+A MANCHA sp=musso celulas=653 comps=103 media=6.34 maior=144 solitarias=48 (46.6%) em_mancha_ge4=28 hist_1_2_3a4_5a9_10a24_25+=[48, 16, 16, 11, 7, 5]
+A MANCHA sp=flor_vermelha celulas=61 comps=32 media=1.91 maior=13 solitarias=22 (68.8%) em_mancha_ge4=4 hist_1_2_3a4_5a9_10a24_25+=[22, 5, 3, 1, 1, 0]
+A MANCHA sp=flor_amarela celulas=24 comps=19 media=1.26 maior=3 solitarias=15 (78.9%) em_mancha_ge4=0 hist_1_2_3a4_5a9_10a24_25+=[15, 3, 1, 0, 0, 0]
+A MANCHA sp=flor_roxa celulas=4 comps=2 media=2.00 maior=2 solitarias=0 (0.0%) em_mancha_ge4=0 hist_1_2_3a4_5a9_10a24_25+=[0, 2, 0, 0, 0, 0]
+A MANCHA sp=taipa celulas=41 comps=32 media=1.28 maior=3 solitarias=25 (78.1%) em_mancha_ge4=0 hist_1_2_3a4_5a9_10a24_25+=[25, 5, 2, 0, 0, 0]
+A MANCHA sp=cogumelo celulas=14 comps=4 media=3.50 maior=6 solitarias=1 (25.0%) em_mancha_ge4=2 hist_1_2_3a4_5a9_10a24_25+=[1, 0, 2, 1, 0, 0]
+A MANCHA sp=nenufar celulas=384 comps=71 media=5.41 maior=58 solitarias=22 (31.0%) em_mancha_ge4=25 hist_1_2_3a4_5a9_10a24_25+=[22, 15, 11, 12, 9, 2]
+A AGREGACAO pares_vizinhos=2224 pares_iguais_obs=1837 fracao_obs=0.826 nulo_medio=572.2 nulo_intervalo=[554,594] indice=3.210
+A MISTURA vivas=1623 vizinhos_vivos_por_pe=2.74 pares_iguais_viz8=3674 pares_diversos=774 fracao_mista=0.174 especies_distintas_no_bairro=0.34 janela_so_repetida=1096 janela_vazia=79
+A NN_hist distancia=[1,2,3,4,5,>=6] [0, 1544, 75, 4, 0, 0]
+A CORPO #0 rasa=413 aptas=399 nenufar=165 cobertura=41.4% nn_min=1 nn_medio=1.04 nn_max=3.00
+A CORPO #1 rasa=185 aptas=185 nenufar=71 cobertura=38.4% nn_min=1 nn_medio=1.11 nn_max=7.00
+A CORPO #2 rasa=164 aptas=155 nenufar=65 cobertura=41.9% nn_min=1 nn_medio=1.00 nn_max=1.00
+A CORPO #3 rasa=104 aptas=0 nenufar=0 cobertura=0.0% nn_min=0 nn_medio=0.00 nn_max=0.00
+A CORPO #4 rasa=102 aptas=0 nenufar=0 cobertura=0.0% nn_min=0 nn_medio=0.00 nn_max=0.00
+A AGUA rasa=1471 corpos=37 com_nenufar=21 aptas_tot=921 nenufar_vivo=384 cobertura=41.7% nenufar_por_corpo_com=18.29 nenufar_por_celula_rasa=0.261
+A AGUA histograma_ninfas_por_corpo_0_1_2a4_5a8_9a16_17+=[16, 7, 4, 4, 2, 4]
+A AGUA_RECUSAS solo=512 nenufar fora da lamina rasa a vista=3 fora do envelope de cobertura=35
+A AGUA_CUSTO colunas_rasas=1471 leituras_gastas=10398 (delta de stats.leituras)
+A VERDADE pop_campo=true pop_censo=true manchas_cobrem=true corpos_cobrem=true viz8_igual_2xviz4=true iguais_le_vizinhos=true mistura_igual_vivas=true secoes=4/4
+A VERDADE detalhe vivas=1623 soma_especies=1623 soma_census=1623 celulas_manchas=1623 celulas_corpos=1471 rasa=1471 obs=1837 viz8=3674 vizinhos=2224
+A NENUFAR censo=384 em_corpo_raso=384 fora_de_corpo=0 (viva em coluna que nao e mais lamina rasa) solitarias=188
+A FIM manchas=OK marcas=["pop", "manchas", "mistura", "corpos"]
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0

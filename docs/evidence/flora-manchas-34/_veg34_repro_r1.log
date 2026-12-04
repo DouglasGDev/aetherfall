@@ -1,0 +1,45 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SONDA34A passos_alvo=600 teto_quadros=6000 faixa=[8, 16, 32]
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+A boot espera_quadros=1 tick=2 vivas=1623 pools=10 instancias=1623 tetos=5744 resyncs=0
+A TINTA [0.45, 0.75, 1.0] ALTURA=11 ESTAGIOS=3 crescer=[0, 200, 320, 260, 240, 180, 180, 180, 420, 140, 220] vida=[0, 4000, 6000, 7000, 5000, 3000, 3000, 3000, 6000, 1200, 4800]
+A JANELA quadros=3895 passos_de_sim=600 tempo_s=30.00 quadros_por_passo=6.49 vivas=1623->2321
+A EVENTOS mortes=0 nascimentos=0 trocas=0 saltos_cima=0 saltos_baixo=0 maior_salto=0 bases_recarimbadas=0
+A REPOSTA total=0 por_estagio=[0, 0, 0] imediata=0 atraso_medio_quadros=n/a voltou_pequena=0 (0.0% das mortes)
+A PERTO do jogador faixas=[8, 16, 32] mortes_perto=0 saltos_perto=0 reposta_perto=0 vivas_lidas=2321
+A CORPO viva_sem_slot_pico=0 quadros_com_resync=0/3895 resyncs=0->0 realocacoes=0 alem_teto=0 reescritos=0 deficit=0
+A MORTES_LIDAS colunas=0 reocupadas_mesmo_quadro=0 ainda_aptas=0 sem_corpo_no_fim=0
+A CAUSA POR RECUSA (nenhuma)
+A DELTA stats nascidas=624 crescidas=550 espalhadas=260 mortas_idade=174 mortas_seca=0 mortas_disturbio=12 mortas_pastos=0 podadas=0 transbordos=0 colhidas=0 amostradas=57600 amostras_vazias=50380 leituras=148637
+A FILA due=0/1024 sujo=0/4096 resync_flag=false podadas=0 transbordos=0
+A CENSO fim capim=489 samambaia=163 junco=108 musso=924 flor_vermelha=63 flor_amarela=17 flor_roxa=4 taipa=32 cogumelo=11 nenufar=510
+A CICLO sp=capim crescer_s=10.0 vida_s=200.0 estagios_na_vida=21 altura_m=0.50 salto_de_escala_0→1=66.7%
+A CICLO sp=samambaia crescer_s=16.0 vida_s=300.0 estagios_na_vida=19 altura_m=0.70 salto_de_escala_0→1=66.7%
+A CICLO sp=junco crescer_s=13.0 vida_s=350.0 estagios_na_vida=27 altura_m=1.10 salto_de_escala_0→1=66.7%
+A CICLO sp=musso crescer_s=12.0 vida_s=250.0 estagios_na_vida=21 altura_m=0.65 salto_de_escala_0→1=66.7%
+A CICLO sp=flor_vermelha crescer_s=9.0 vida_s=150.0 estagios_na_vida=17 altura_m=0.50 salto_de_escala_0→1=66.7%
+A CICLO sp=flor_amarela crescer_s=9.0 vida_s=150.0 estagios_na_vida=17 altura_m=0.45 salto_de_escala_0→1=66.7%
+A CICLO sp=flor_roxa crescer_s=9.0 vida_s=150.0 estagios_na_vida=17 altura_m=0.55 salto_de_escala_0→1=66.7%
+A CICLO sp=taipa crescer_s=21.0 vida_s=300.0 estagios_na_vida=15 altura_m=2.00 salto_de_escala_0→1=66.7%
+A CICLO sp=cogumelo crescer_s=7.0 vida_s=60.0 estagios_na_vida=9 altura_m=0.22 salto_de_escala_0→1=66.7%
+A CICLO sp=nenufar crescer_s=11.0 vida_s=240.0 estagios_na_vida=22 altura_m=0.08 salto_de_escala_0→1=66.7%
+A AMOSTRAGEM colunas=16384 vazias=14063 amostras_por_seg=1920 leituras_por_coluna_por_seg=0.117 mudancas_por_seg=240
+A FIM
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

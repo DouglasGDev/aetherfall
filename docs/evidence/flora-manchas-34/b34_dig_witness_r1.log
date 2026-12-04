@@ -1,0 +1,31 @@
+ERROR: Condition "!FileAccess::exists(path)" is true. Returning: ERR_FILE_NOT_FOUND
+   at: open_dynamic_library (platform/windows/os_windows.cpp:483)
+ERROR: GDExtension dynamic library not found: 'res://native/af_mind/af_mind.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/af_mind/af_mind.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DIGW janela=150 steering=200
+spawn banda 1 (16-46 m de jogador): lar aceito a 48.3 m do jogador
+toca 0 fundada: centro a 48.3 m do jogador, separacao minima nova (e a primeira)
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.9 m do jogador
+toca 1 fundada: centro a 43.9 m do jogador, separacao minima 49.7 m
+spawn banda 1 (16-46 m de jogador): lar aceito a 43.0 m do jogador
+toca 2 fundada: centro a 43.0 m do jogador, separacao minima 55.9 m
+spawn mordaca (4-18 m de toca): lar aceito a 47.3 m do jogador
+spawn mordaca (4-18 m de toca): lar aceito a 59.1 m do jogador
+DIGW boot espera_quadros=1 tick=2 tri=219696 edits=0
+DIGW lobo0 pos=(20.51532, 50.0, 59.26447)
+DIGW lobo1 pos=(53.24171, 31.08702, 22.10335)
+DIGW lobo2 pos=(58.20218, 54.0, 100.3526)
+DIGW lobo3 pos=(25.49807, 51.0, 46.47887)
+DIGW lobo4 pos=(39.88388, 31.08702, 10.74122)
+DIGW arma lobo1 tick=19 f=51 s=-1 celula=(51, 31, 24) material=2 intent=patrol blocked=true pos=(52.38214, 31.17134, 22.83176) edits=0
+DIGW edit(janela) (51, 31, 24) -> gravado=0 agora=0
+DIGW arma lobo1 tick=45 f=128 s=-1 celula=(51, 31, 25) material=2 intent=investigate blocked=true pos=(52.37671, 31.22994, 23.76828) edits=1
+DIGW janela_fim quadros=150 tri=219696->219700 edits=0->1 primeiro_edit_no_quadro=95
+DIGW steering_fim lobo0 reach=8.53 tri=219700->219700 edits=1->1
+DIGW FIM armadas=2 edits_fim=1 tri_fim=219700
+DIGW arma 1@38368
+DIGW arma 1@38369
