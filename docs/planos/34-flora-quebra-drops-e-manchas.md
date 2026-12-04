@@ -89,6 +89,11 @@ são as pernas 35 e 36, e o corte de escritor está no §6.
    — hoje nenhuma espécie colide: o corpo (`src/entities/voxel_body.gd`) não consulta vegetação, e a
    porta de colher não tem comprador (cláusula 2). As "mais altas" do mundo, por `ALTURA` do desenhador,
    são `junco`, `taipa` e o `musso` maturado.
+   **Emenda de 2026-12-04, palavra do dono:** *"planta aquatica, nem deixe com colisao, isso serve mais
+   pra terrestre"*. Das três altas, o junco é ripário e nasce em coluna alagada, então ele saiu da
+   ocupância; o `musso` nunca teve corpo. O que a cláusula pede passa a ser **as mais altas terrestres**
+   — hoje só a taipa — e a metade arrancada tem checagem própria na perna 38 (`planta da agua nao freia`,
+   com o controle da taipa seca na mesma régua, para o verde não vir de consulta solta).
 8. **"trablahr da fauna as que cresce por causa de tal bloco"** — o campo já declara a dimensão e a
    dimensão está vazia: `COLHER_SRC_COUNT = 2` com `COLHER_SRC_FAUNA = 1` reservado e **nenhum** chamador
    (`git grep -n "colher(" src` devolve só a definição e o gate). O "quem come o quê" por bloco não tem
@@ -183,6 +188,17 @@ resync_flag=false`, `realocacoes=0 riscados=0`, `alem_teto=0`.
    voxel": mexeria no mesher e pagaria o orçamento da 24 — um chunk remalhado custa 45–152 ms medidos
    (dossiê 24), e nenhuma planta é bloco. Reabre se a ocupância no corpo custar mais que o teto do passo
    de física sem medição própria.
+   **Emenda de 2026-12-04 (perna 38): a metade do junco foi desfeita por palavra do dono** — *"planta
+   aquatica, nem deixe com colisao, isso serve mais pra terrestre"*. `ALTURA_FISICA[3]` voltou a **0,0**
+   e o corpo macio fica só na taipa, a única alta terrestre. Zero na tabela **é** o conserto completo, e
+   isso foi lido no corpo de `ocupa_a_caixa` antes de escrever: o `if alt <= 0.0: continue` salta a
+   espécie, então não sobra caminho por onde o junco volte a freiar — rejeitado o braço "perguntar se a
+   coluna é água na consulta", que meteria uma leitura de mundo não-cacheada no caminho quente cujo custo
+   a própria gate publica (`us_consulta=1,822` no verde) — e rejeitado zerar a `ALTURA` **desenhada**,
+   porque o pedido foi tirar a colisão, não a silhueta do junco: ela continua 1,10 m
+   ([vegetation_fx.gd:121](../../src/rendering/vegetation_fx.gd#L121)) de propósito. Consequência para a
+   régua: o espelhamento `ALTURA_FISICA == ALTURA` do desenhador, que a checagem 38 cobrava em toda
+   espécie, passa a ser cobrado **só em quem tem corpo**, e a checagem nova é quem morde o contrário.
 
 ## 4. O corte de três escritores, registrado antes da linha (item 6 de "Branches")
 
@@ -195,6 +211,7 @@ o merge é serializado, cada perna **re-rome o gate** na árvore resultante.
 | **34 (esta)** | `feat/flora-quebra-e-manchas-34` | `src/world/vegetation.gd`, `src/world/block_defs.gd`, `src/entities/player.gd`, `src/main.gd` (pontos do bloco do campo), `tests/vegetation_world_test.gd`, `src/ui/hud.gd` (só a linha de flora do F3, se o gate pedir), `src/entities/voxel_body.gd` e `src/world/voxel_world.gd` — a consulta de ocupância macia do §3.5 mora no corpo (`_hits_soft` no eixo horizontal) e o `Callable` que o mundo carrega se registra em `Vegetation.setup()`, que é onde o campo já se liga ao `block_changed` sozinho; o `main.gd` não é tocado por essa metade. Emendado antes da primeira linha de C4, no precedente `c0df91a` |
 | **35 (brisa/folha)** | `feat/brisa-e-folha-visivel-35` | `src/rendering/vegetation_fx.gd` (vento no `vertex()`, folha visível, e o **consumidor do progresso contínuo** do §3.3 no tom — a des-estepagem visual é dela porque o desenhador é dela), `tests/vegetation_wind_test.gd` (novo) |
 | **36 (água)** | `feat/agua-que-reage-ao-ambiente-36` | `src/world/water_surface.gd`, `tests/water_look_test.gd` (novo) |
+| **38 (emenda da cláusula 7)** | `fix/flora-aquatica-sem-colisao-38` | os mesmos dois arquivos da 34 que a emenda toca — `src/world/vegetation.gd` (a `ALTURA_FISICA` com o junco zerado) e `tests/vegetation_world_test.gd` (checagem 38 estreitada + a 39 nova, censo 47 → 48) — e **nada** em `voxel_body.gd` nem `voxel_world.gd`: a consulta `_hits_soft` → `soft_ocupa` → `ocupa_a_caixa` já estava escrita e é ela que o zero desliga. Não é quarto escritor paralelo: a 34 pousou antes, e o "três" do título continua o corte da rodada |
 
 `src/entities/wolf.gd` não é escrito por nenhuma das três. O que **34 entrega e 35 consome**: o estado
 publica o progresso dentro do estágio (leitor novo ao lado de `age_at`), e o tom do desenhador deixa de
@@ -279,7 +296,11 @@ da base que cada uma ataca:
    pouso).
 6. `planta quebra e droppa` — colher de cada espécie alta devolve o material novo com quantia por
    espécie/idade ≤ pilha.
-7. `planta alta colide` — o corpo do jogador não atravessa a ocupância macia das espécies altas.
+7. `planta alta colide` — o corpo do jogador não atravessa a ocupância macia das espécies altas
+   **terrestres**. Emendada na perna 38 (palavra do dono, 2026-12-04): a régua estreitou para a taipa e o
+   espelhamento com a altura desenhada passou a ser cobrado só dela; o `junco`, ripário, saiu das duas
+   metades. A cláusula que ele derruba tem checagem própria — `planta da agua nao freia`, com a taipa
+   **seca** como controle na mesma régua, porque sem o controle uma consulta solta também fica verde.
 8. `drops nao movem a malha nem o mundo` — `triangles` e `REF_BODY_SHA` intactos no bake-off, canais=3.
 
 O que o gate **não** fecha: gate de fase nenhum (mandato 4), e os vermelhos de sempre que não são desta
