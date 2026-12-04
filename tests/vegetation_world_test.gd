@@ -133,8 +133,9 @@ const TESTS: Array[StringName] = [
 	&"_test_quantia_sai_da_tabela",
 	&"_test_planta_quebra_e_droppa",
 	&"_test_planta_alta_colide",
+	&"_test_drops_nao_movem_a_malha_nem_o_mundo",
 ]
-# 5 abertura + 38 checagens do gate + 3 fechamento. Toda checagem nova move este número.
+# 5 abertura + 39 checagens do gate + 3 fechamento. Toda checagem nova move este número.
 #
 # A décima segunda não estava contada no §7 quando a página foi escrita: `disturbio_mata_a_coluna` é a
 # checagem que o §5 do **mesmo** dossiê exige (braço: lavra do jogador no topo de coluna viva) e que a
@@ -288,7 +289,7 @@ const TESTS: Array[StringName] = [
 # `VoxelBody` real contra uma coluna alta (junco estágio ≥ 1 ou taipa) com vizinha livre e espera bloqueio
 # sem aproximação, colhe a planta pela porta já gateada e espera o mesmo corpo atravessar. O lote de µs
 # é a medição que a pauta cobra para não reabrir o braço.
-const EXPECTED_CHECKS: int = 46
+const EXPECTED_CHECKS: int = 47
 
 const AIR: int = BlockDefs.Block.AIR
 
@@ -2808,6 +2809,102 @@ func _test_planta_alta_colide() -> bool:
 					+ " colhida=%d livre=%s us1000=%d us_consulta=%.3f")
 					% [str(tabelas_ok), str(achou), h_planta, str(ok_bloq), min_bloq,
 					str(ok_pass), min_pass, colhida, str(livre), us_med, us_consulta])
+
+
+## §7 item 8, no literal dele: `drops nao movem a malha nem o mundo` — `triangles` intacto na
+## janela, `canais=3`; o `REF_BODY_SHA` do item é testemunha do **bake-off** (bateria), não do
+## runner — aqui o equivalente runner-level é a janela de `world.edits`. Dois braços, cada um
+## nomeando quem pode escrever: a **colheita** de plantas (o caminho inteiro do drop de flora,
+## `_colher_alvo` → `colher` + `inv.add`) escreve **zero** edições, zero fila de malha e o
+## triângulo do mundo não se move; a **lavra** de um bloco escreve **exatamente uma** edição —
+## a do próprio mine (`_mine_target`) — porque o drop (a quantia do registro) entra no
+## inventário e não no mundo. Uma segunda edição na janela da lavra seria o drop escrevendo
+## terreno, que é exatamente o que o item recusa.
+func _test_drops_nao_movem_a_malha_nem_o_mundo() -> bool:
+	var v: Variant = _main.vegetation if _session_ok() else null
+	var p: Player = _main.player if _session_ok() else null
+	if not (v != null and p != null and p.inv != null and p.has_method("_colher_alvo")):
+		return _check(false, "drops nao movem a malha nem o mundo",
+				"peca ausente: jogador ou campo ausente na sessao")
+	var fibra: int = BlockDefs.Block.FIBRA
+	var nada: int = _nada()
+	var w: int = int(v.call("grid_w"))
+
+	# --- braço 1: colher plantas pelo caminho do jogador (o drop de flora inteiro) ---
+	var e0: int = _world.edits.size()
+	var m0: int = _world.pending_meshes()
+	var t0: int = _world.triangle_count()
+	var fibra0: int = p.inv.count_of(fibra)
+	var colhidas: int = 0
+	var mortas: int = 0
+	for k: int in 2:
+		var i: int = _coluna_viva(v, k)
+		if i < 0:
+			continue
+		var px: int = i % w
+		var pz: int = i / w
+		var g: int = int(v.call("ground_at", i))
+		p.target_voxel = Vector3i(px, g, pz)
+		if bool(p.call("_colher_alvo")):
+			colhidas += 1
+			if int(v.call("species_at", i)) == nada:
+				mortas += 1
+	var e1: int = _world.edits.size()
+	var m1: int = _world.pending_meshes()
+	var t1: int = _world.triangle_count()
+	var fibra1: int = p.inv.count_of(fibra)
+	# `t0 > 0` é a guarda do instrumento: triângulo zero significaria mundo sem malha, e a
+	# igualdade não provava nada. A fila de malha é lida junto porque um remesh no meio da
+	# janela poderia mover o triângulo sem escrever edição nenhuma — a janela é das duas.
+	var ok_colheita: bool = colhidas > 0 and mortas == colhidas and fibra1 > fibra0 \
+			and e1 == e0 and m1 == m0 and t1 == t0 and t0 > 0
+
+	# --- braço 2: lavrar UM bloco pelo caminho real (mira nos pés, segurar break) — a
+	# janela passa a admitir a edição do mine, e só ela: o drop da quantia vai para o
+	# inventário e não escreve o mundo. O bloco é o que a mira achar, lido do registro.
+	var e2: int = _world.edits.size()
+	var mine0: int = int(_main.stats["mined"])
+	p.pitch = -0.9
+	p.update_local(1.0 / 60.0)
+	p.update_local(1.0 / 60.0)
+	if not p.target_valid:
+		return _check(false, "drops nao movem a malha nem o mundo",
+				("colheita ok=%s (%d plantas, fibra %d->%d, edits %d->%d, fila %d->%d, tri %d->%d)"
+						+ " mas a mira nos pes nao achou bloco")
+						% [str(ok_colheita), colhidas, fibra0, fibra1, e0, e1, m0, m1, t0, t1])
+	var tgt: Vector3i = p.target_voxel
+	var was: int = _world.get_block(tgt)
+	var drop: int = BlockDefs.drop_of(was)
+	var drop0: int = p.inv.count_of(drop)
+	var alvo0: Vector2i = v.call("planta_no_pe", tgt.x, tgt.z, tgt.y)
+	if alvo0.x != nada:
+		# a planta no pé da mira morre na lavra (ramo novo da §3.4 intercepta primeiro);
+		# colher antes para a janela medir a lavra pura — planta morta não escreve edição.
+		p.target_voxel = tgt
+		p.call("_colher_alvo")
+	Input.action_press("break_block")
+	var passos: int = 0
+	while int(_main.stats["mined"]) == mine0 and passos < 400:
+		p.update_local(1.0 / 60.0)
+		passos += 1
+	Input.action_release("break_block")
+	var minerou: bool = int(_main.stats["mined"]) == mine0 + 1
+	var ar: bool = _world.get_block(tgt) == BlockDefs.Block.AIR
+	var got: int = p.inv.count_of(drop) - drop0
+	var faixa := BlockDefs.quantia_de(was)
+	var delta: int = _world.edits.size() - e2
+	# O drop do inventário ser 0 é o caso honesto do registro (folha pode soltar 0..1):
+	# a cláusula de faixa lê `quantia_de` do bloco quebrado, e o que a janela recusa é a
+	# SEGUNDA edição — a lavra escreve uma, o drop não escreve nenhuma.
+	var ok_lavra: bool = minerou and ar and delta == 1 and got >= faixa.x and got <= faixa.y
+	return _check(ok_colheita and ok_lavra and AetherField.Channel.COUNT == 3,
+			"drops nao movem a malha nem o mundo",
+			("colheita=%d/%d fibra=%d->%d edits=%d->%d fila=%d->%d tri=%d->%d"
+					+ " | lavra bloco=%d drop=%d faixa=%s got=%d passos=%d edits_lavra=+%d ar=%s"
+					+ " canais=%d")
+					% [colhidas, mortas, fibra0, fibra1, e0, e1, m0, m1, t0, t1,
+					was, drop, str(faixa), got, passos, delta, str(ar),
+					AetherField.Channel.COUNT])
 
 
 # ---------------------------------------------------------------------- harness
