@@ -14035,3 +14035,118 @@ diff vazio contra o log que ela confirma. Que os **86** continuam dentro dos **9
 duas listas: nada da pasta foi reescrito entre os dois cortes, só acrescentado — e é assim que a testemunha de
 uma corrida continua sendo arquivo, não `pid` vivo.
 
+## O pouso da perna 34 na `main` (2026-12-04, merge **`2a2dcd0`**)
+
+A perna fecha a queixa da flora que a 33 modelou mas não deixou **tocável**: planta alta tem corpo que freia
+o jogador, planta quebrada droppa **quantia** sorteada da tabela (`FIBRA` = id 27, `COUNT` 28) e não mais um
+literal `1`, a mancha vira **rede por área** com duas réguas medidas (forma e mistura), e a porta `colher()`
+que a 30 abriu sem comprador ganha a **terceira origem** — o jogador — ao lado da fauna que o pouso da 31
+ trouxe. Nada aqui é pauta nova: `git merge --no-ff feat/flora-quebra-e-manchas-34` →
+**`2a2dcd0126f6e6b3eedae8bca9c4be38ae7eba88`** (`Fri Dec 4 04:25:21 2026 -0400`), pais **`aaa6d7b`** e
+**`dc0ad4f`**, **97 arquivos, +12 122/−51**, dos quais **11** de `src`/`tests`:
+`audio_director.gd`, `player.gd`, `voxel_body.gd`, `main.gd`, `block_defs.gd`, `vegetation.gd`,
+`voxel_atlas.gd`, `voxel_world.gd`, `fauna_items_test.gd`, `smoke_test.gd`, `vegetation_world_test.gd`.
+As árvores do pouso são `git rev-parse 2a2dcd0:src` = **`c0499ee7c78415174721818da9995cc4693b8507`** e
+`:tests` = **`9a3d4d8407a24931f35bd75e3c9424dc405dbf55`**, **iguais** às da ponta medida —
+`git diff --name-only dc0ad4f 2a2dcd0 -- src tests` devolve **vazio**, então os números pineados descrevem a
+`main` de hoje por identidade de árvore. A cadeia tem **16** commits: `997fdec` pauta → `c0df91a` emenda do
+write-set (`voxel_atlas.gd` pelo **#68** e `audio_director.gd` pela exaustão do `audio_test`) → `6d135ac`
+gate nascendo vermelho → `18cde83` estado → `652bac2` registro → `d870c3d` jogador → `aeaee45` testemunhas
+→ `13606c3` emenda do write-set do C4 → `67d7b34` C4 → `702c01e`/`6029717` fecho do item 8 → `dc12edf`/`2161504`
+testemunhas → `a285778` **re-rome da 31** → `b07ed03` censo da fauna → `dc0ad4f` testemunhas do re-rome.
+
+**O pouso passou por dentro do trabalho da outra frente, e a casa ganha o costume com número.** Os dois
+arquivos sujos da frente de água na árvore primária — `src/entities/player.gd` e `src/world/voxel_world.gd` —
+estão **ambos** no write-set deste merge, e o `git merge` recusou-se atomicamente (`error: Your local changes
+... would be overwritten by merge`, exit 2) sem tocar nada. A ida-e-volta foi reversível e conferida por
+byte: o diff sujo dos dois arquivos foi salvo em patch (**88** linhas), o stash foi **nomeado** —
+`git stash push -m "frente-agua-inflight-pouso-b34-20261204" -- src/entities/player.gd
+src/world/voxel_world.gd` —, o merge rodou, a **mesma entrada** foi reaplicada com `git stash apply
+stash@{0}` (**auto-merge nas duas, zero conflito**) e o patch pós-aplicação comparado contra o salvo: as
+únicas diferenças são os hashes de blob e os offsets dos hunks (`451→455`, `491→495`) — o merge inseriu
+**4** linhas antes na região de `player.gd` —, o **conteúdo** dos hunks é idêntico, e só a **minha** entrada
+foi descartada (`git stash drop stash@{0}` por nome), a de 2026-11-25 da outra mão (`pin-fase4b-22-leaf`)
+intacta em `stash@{0}`. O trabalho da frente de água — `water_flow_ms` em `player.gd` e o seu leitor em
+`voxel_world.gd` — sobreviveu byte a byte e segue sujo na árvore, não comitado por esta folha.
+
+**O gate fechou em 47 checagens com vermelho, verde e mutante por dente** (a cadeia do censo:
+5 setup + 39 da 33 + **4** novas da 34 = 48 → o item 8 subiu uma: **47**, `40/40` testes). Os quatro dentes
+novos, cada um com a linha literal do pin:
+
+```
+OK quantia sai da tabela ids=25/25 literal_fora=false sorteio=true pilha=128->154 soma=26 sem_drop=0
+OK planta quebra e droppa achados=3/3
+OK planta alta colide tabela=true achou=true altura=1.50 bloq=true min_bloq=0.80 passou=true min_pass=0.00 colhida=8 livre=true us1000=1176 us_consulta=1.176
+OK drops nao movem a malha nem o mundo colheita=2/2 fibra=7->13 edits=25->25 fila=7->7 tri=219696->219696 | lavra bloco=1 drop=2 faixa=(1, 2) got=2 passos=23 edits_lavra=+1 ar=true canais=3
+```
+
+As duas réguas de mancha por área — o par que a pauta pediu contra o "por quadrado" — fecham com teto
+**medido**, não herdado: `mancha tem forma … indice=3.075 piso=3.05 (palco 3.391) solitarias=132
+comps=282 share=0.468` e `mancha mistura … fm=0.205 piso=0.20 (palco 0.122 x1.64, teto medido CO=100
+0.229) janela_vazia=28 janela_de_uma=1598 jr=0.567 teto=0.60 (palco 0.729 x0.82)`. A consulta de corpo
+macio custa **1,176 µs** por mil chamadas de voxel — o preço de planta colidir — e `us_consulta=1.176`
+ é a testemunha de que a porta não fica no caminho do mesher.
+
+**O número pineado é o do clone limpo do merge** (`C:/tmp/aetherfall-pin-34m`, `--import` frio com
+**0** `SCRIPT ERROR`, STAMP por braço com `porcelain_src_tests=0`, `dll=ausente` = furo **#38**):
+
+| braço | resultado | tempo |
+| --- | --- | --- |
+| gate da vegetação | **47 / 0 / 40/40** | 38,875 s |
+| suíte | **290 / 2** (ambas do **#38**) | 76,0 s |
+| reações | **330 / 9** (8× nomes do **#38** + censo `330/367`) | 57,795 s |
+| fauna mundo | **198 / 0 / 18/18** | — |
+| fauna itens | **88 / 0** | — |
+| água | **36 / 0 / 29/29** | 45,658 s |
+| blocos | **16 / 0 / 9/9** | 31,798 s |
+| bake-off A | **12 / 0**, `composta=10603.09` | 14,668 s |
+| bake-off C | **12 / 0**, `composta=10716.69` | 14,755 s |
+| RNG | **27 / 0** | 3,788 s |
+| journal | **128 / 0 / 7/7** | 8,580 s |
+| áudio | **84 / 0** | 8,478 s |
+
+**Nenhum vermelho é desta perna e nenhum intermitente mordeu.** Os **11** vermelhos do pin são todos o
+**#38** (`motivo=extensao ausente: AfMindOracle nao esta na ClassDB nesta arvore`, a `.dll` de `native/`
+coberta pelo `bin/` do `.gitignore`, com o censo `330/367` por consequência). O dreno sai **verde** na
+mesma régua que vermelhizou duas janelas atrás — `worst_frame_ms=15.45 teto_dreno_ms=31.34 budget=8.00
+nivel=16.86` contra a janela de **33,30** — e o BT não tripou em braço nenhum (`trips=0`, pico **257** µs
+no rodapé de matilha): é a família **#194**/**#20** seguindo intermitente por janela, sem teto movido. Os
+dois bake-offs carregam `corpo_sha256=5d23b65ebea293e376d53e0f7b9710173568f36981e541a928aa8640cbe67034`
+**idêntico** — o corpo do pouso da 29 intacto, `tri=219696` preservado pela checagem do item 8 — e as
+duas compostas (**10 603,09** / **10 716,69**) ficam sob o teto **11 313,03**, com a dispersão entre
+janelas do **#60**/**#62** continuando maior que a folga do critério.
+
+**O diagnóstico da suíte fecha o circuito da cadeia em números vivos**: `colher_fauna:1`,
+`colher_jogador:1`, `colher_sonda:0`, `colhidas=2` — as **três** origens da porta com as duas primeiras
+compradas; fauna viva `deer:3 rabbit:5 population:8 grazed:1` — o pasto que o pouso da 31 entregou
+consumindo a flora que esta perna deixou colhível; `realocacoes=0` — o conserto da 30b segurando sob a
+nova porta de corpo macio; `triangles=219772` (a flora em cena somando os 76 do mundo).
+
+**Os furos, com o que cada um recebeu.** Pela varredura por verbo em **132** refs, `#275–#284` eram livres
+e **os hits `#285–#295` pertencem às pernas 35 e 36** (dossiê 34 §"índice de furos"). **#275** pago (o
+nenufar sai da cobertura uniforme pelo corpo próprio), **#276** pago (as duas réguas de mancha acima),
+**#277** pago (a idade sobrevive ao rebrote — o "cresce na frente, volta pequeno"), **#278** pago (a
+semeadura com testemunha por recusa), **#279** pago (a tabela `QUANTIA` e o sorteio), **#280** pago (o
+corpo macio e a origem do jogador em `colher()`), **#281** **fecha pelo pouso da 31** — o comprador que
+não existia quando a pauta o escreveu é [herbivore.gd:240](../src/entities/herbivore.gd#L240)
+(`colher(..., COLHER_SRC_FAUNA)`), e a tabela hoje tem `COLHER_SRC_COUNT=3`
+([vegetation.gd:536-540](../src/world/vegetation.gd#L536-L540)) — **#282** pago na metade do estado (o
+tom por idade saiu da constante), com a metade do desenho morando na perna 35, e **#283** fica **aberto
+com dono nesta perna**: **nenhuma sonda em janela correu** nesta rodada — as quatro checagens do gate são
+headless, e a cláusula de honestidade da casa é declarar a falta, não fingir a prova. **#284** de folga.
+Erratum carregado, não emendado: a mensagem de `67d7b34` publica `AALTURA_FISICA` onde o nome do estado
+é `ALTURA_FISICA` — um duplo-A que nenhum veredito muda, corrigido aqui e não por `--amend` para não
+descolar o SHA citado.
+
+**Fila e versão.** A perna é de **qualidade sobre peça pousada** — como a 19, a 29, a 30b e a 33 — e a
+fila serializada continua **22 (Fase 4b → Fase 5) → 27 → 18 → 20 → 28 → 13**, sem elo novo; as pernas
+**35** (`feat/brisa-e-folha-visivel-35`) e **36** (`feat/agua-que-reage-ao-ambiente-36`) seguem a ordem
+**34 ✅ → 35 → 36** e **re-romam o gate** nesta árvore (item 5 de "Branches"). `Channel.COUNT`
+([aether_field.gd:9](../src/world/aether_field.gd#L9)) continua **3**, `FORMAT_VERSION`
+([tick_journal.gd:4](../src/persistence/tick_journal.gd#L4)) **1**, `GEN_VERSION`
+([world_gen.gd:26](../src/world/world_gen.gd#L26)) **7** e a projeção do `TickJournal` intocada — o que
+se move é o **mundo** que entra nela (`FIBRA` no chão após a quebra). Nenhum gate de fase se fecha aqui
+(mandato 4). **`push` não aconteceu**: `git ls-remote --heads origin main` devolve
+**`9680fea7a8f4fcdb0637753372dd2131e22c6d26`** contra `git rev-parse refs/heads/main` =
+**`2a2dcd0126f6e6b3eedae8bca9c4be38ae7eba88`** — publicação continua palavra do dono.
+
