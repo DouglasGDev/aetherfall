@@ -3104,12 +3104,13 @@ janela. A
 folha de números — as duas mesas, os sete commits, as sete corridas, os seis ponteiros, os dois mutantes e
 as duas fichas — está em
 [`docs/evidence/flora-aquatica-sem-colisao-38/readback.md`](docs/evidence/flora-aquatica-sem-colisao-38/readback.md).
-A publicação, autorizada por ele, se confere com `git ls-remote --heads origin main`: medido **antes** deste
-commit, a ponta remota está em **`9680fea7a8f4fcdb0637753372dd2131e22c6d26`** contra
-`git rev-parse refs/heads/main` = **`50f0fae25c77c1016b6fedf03e39d3235553347d`**, um gap de **56** commits
-(**12** deles na lista `--first-parent`, os quatro pousos **33, 31, 34 e 38** com os documentos deles mais a
-folha da outra mão) sobre **26** arquivos de `src`/`tests`. O `push` e a prova dele vêm no commit seguinte,
-que é o que fecha o gap em **zero**. Nenhum gate de fase se fecha aqui (mandato 4).
+A publicação, autorizada por ele, se confere com `git ls-remote --heads origin main`: o `push` levou a ponta
+remota de **9680fea7a8f4fcdb0637753372dd2131e22c6d26** ao commit dos documentos desta perna
+(**762c1545dda7424c54232c983d129951bb7ce43b**), e o push seguinte — o da emenda que escreve esta linha —
+fecha o vão. Medido antes do push, o vão era de **56** commits (**12** deles na lista `--first-parent`, os
+quatro pousos **33, 31, 34 e 38** com os documentos deles mais a folha da outra mão) sobre **26** arquivos de
+`src`/`tests`, que a emenda não toca. A prova, depois dele, é a mesma leitura: ponta remota igual a
+`git rev-parse refs/heads/main`, **gap zero**. Nenhum gate de fase se fecha aqui (mandato 4).
 
 **As três réguas, rodadas na árvore que já contém as duas folhas deste registro.** O corpus sai da regra,
 não da memória: `git ls-files '*.md'` menos `docs/evidence/` e a licença de terceiro dá **50** folhas e

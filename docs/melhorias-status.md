@@ -14249,11 +14249,13 @@ O selo da pasta corta-se depois desta folha — `artifacts.sha256` gerado **fora
 
 ## O pouso da perna 38 na `main` (2026-12-04, merge **`ba7b8f6`**)
 
-**Autorização e natureza da perna.** Não houve `push` neste fechamento — a palavra do dono para publicar
-é a mesma que abriu a perna, *"deposi que arrrumar deltahes minimos, sobe pro git e push e merge pra
-main"*, e ela se cumpre ao fim desta passada; a prova dela é `git ls-remote --heads origin`, nunca o exit
-do `push`. A perna é de **defeito/qualidade sobre peça já pousada** — como a 19, a 29, a 30b e a 33 — e por
-isso **nenhuma posição de fila se move**. O pedido que a abriu é a palavra dele sobre a planta da água:
+**Autorização e natureza da perna.** A palavra do dono para publicar é a mesma que abriu a perna,
+*"deposi que arrrumar deltahes minimos, sobe pro git e push e merge pra main"*, e ela se cumpriu: o `push`
+levou a ponta remota de **9680fea7a8f4fcdb0637753372dd2131e22c6d26** ao commit dos documentos desta perna
+(**762c1545dda7424c54232c983d129951bb7ce43b**), e o push seguinte — o da emenda que escreve esta linha —
+fecha o vão. A prova é a leitura de `git ls-remote --heads origin`, nunca o exit do `push`. A perna é de
+**defeito/qualidade sobre peça já pousada** — como a 19, a 29, a 30b e a 33 — e por isso **nenhuma posição
+de fila se move**. O pedido que a abriu é a palavra dele sobre a planta da água:
 *"planta aquatica, nem deixe com colisao, isso serve mais pra terrestre"*.
 
 **A identidade do merge, medida contra o pai certo.** `git merge --no-ff fix/flora-aquatica-sem-colisao-38`
