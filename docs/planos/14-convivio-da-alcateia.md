@@ -65,7 +65,7 @@ Citações contra a `main` em `eb6ec8d`; a árvore de trabalho já trazia a 10 e
   após 24 tentativas cai **em silêncio** no centro ([`:502-503`](../../src/main.gd#L502-L503)), o
   pior ponto possível num 128×128 ([`:10-11`](../../src/world/voxel_config.gd#L10-L11)) com margem
   sobrando. O `load` põe o jogador onde estava ([`:1198`](../../src/main.gd#L1198)) e a matilha segue
-  no centro fixo. [`line_of_sight`](../../src/world/voxel_world.gd#L1364-L1372) (DDA) só é lida pelo
+  no centro fixo. [`line_of_sight`](../../src/world/voxel_world.gd#L1374-L1382) (DDA) só é lida pelo
   portão de 30 m da percepção ([wolf.gd:922](../../src/entities/wolf.gd#L922)) — nunca no spawn.
 - **Dois tipos de aviso numa fila só**
   ([`show_message`](../../src/ui/hud.gd#L162-L165), fade `:220-222`): na abertura da perna a fila tinha
@@ -78,7 +78,7 @@ Citações contra a `main` em `eb6ec8d`; a árvore de trabalho já trazia a 10 e
   save/load `:1153`/`:1155`/`:1161`/`:1165`/`:1179`/`:1280`, craft
   [hud.gd:625](../../src/ui/hud.gd#L625)/`:627`.
 - **O que substitui o texto, lido e não assumido:** passos posicionais
-  ([`_wolves_stride`](../../src/audio/audio_director.gd#L574-L588)), latido ≤ 14 m em `hunt` e uivo
+  ([`_wolves_stride`](../../src/audio/audio_director.gd#L580-L594)), latido ≤ 14 m em `hunt` e uivo
   com cooldown global de 18 s ([`_vocalize`](../../src/audio/audio_director.gd#L592-L612);
   `BARK_RANGE` `:41`/`HOWL_COOLDOWN` `:43`/`HOWL_RANGE` 70 m `:126`, em
   [:35-43](../../src/audio/audio_director.gd#L35-L43)),

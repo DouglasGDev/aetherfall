@@ -343,7 +343,7 @@ nenhuma alocação nova no caminho quente além do `Dictionary` do blackboard qu
 **O que já funciona e não pode ser duplicado:** o diretor de áudio decide sozinho, por leitura.
 `_vocalize(wolf, st, delta)` ([audio_director.gd:592-609](../../src/audio/audio_director.gd#L592-L609))
 toca latido quando `intent == "hunt"` e perto do jogador ([`:597-601`](../../src/audio/audio_director.gd#L597-L601)),
-e para tudo que não seja `patrol`/`investigate` ([`:603-604`](../../src/audio/audio_director.gd#L603-L604));
+e para tudo que não seja `patrol`/`investigate` ([`:609-610`](../../src/audio/audio_director.gd#L603-L604));
 o uivo sai com cooldown global anti-coros `_howl_cd` ([`:188`](../../src/audio/audio_director.gd#L188),
 decrementado em [`:250`](../../src/audio/audio_director.gd#L250) no `_physics_process`
 [`:230-231`](../../src/audio/audio_director.gd#L230-L231)) contra `HOWL_COOLDOWN 18,0`
@@ -371,7 +371,7 @@ só conhece `"break"`/`"place"`. Rotear uivo por ali seria escrever duas linhas 
 e uma em `main.gd` — arquivos que esta perna não reclama. **Fica como débito nomeado, furo #211.**
 
 **A consequência que o repouso tem sobre o uivo, e é um efeito colateral real:** o portão
-[`audio_director.gd:603-604`](../../src/audio/audio_director.gd#L603-L604) é uma **lista enumerada de
+[`audio_director.gd:609-610`](../../src/audio/audio_director.gd#L603-L604) é uma **lista enumerada de
 intents**. Um lobo com `intent == "rest"` cai fora dela e para de uivar — silencioso, sem erro, sem
 checagem vermelha. A decisão escrita antes do código é uma de duas: **ou** o `rest` entra na lista
 do diretor (duas linhas em `audio_director.gd`, com a checagem do §7 contando uivos por intent),
@@ -685,7 +685,7 @@ cinco furos desta leitura, renumerados sobre **#206**, o folga e o furo aberto p
   regex de citação; espécie nova tem suas citações lidas como forjadas. Dono: 20 (é a dona da base
   e do `mind.kind`), **oferecido** à 31b se a 20 pousar sem ele.
 - **#211** — o gate de uivo é uma lista enumerada de intents
-  ([audio_director.gd:603-604](../../src/audio/audio_director.gd#L603-L604)), e o `acted` do lobo
+  ([audio_director.gd:609-610](../../src/audio/audio_director.gd#L603-L604)), e o `acted` do lobo
   ([wolf.gd:16](../../src/entities/wolf.gd#L16)) não tem **nenhum** consumidor em `src/` — só o do
   jogador é conectado ([main.gd:214](../../src/main.gd#L214)). Intent novo silencia criatura sem
   erro nem checagem. Dono: 31a, pago por decisão escrita, não por código alheio.

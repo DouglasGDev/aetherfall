@@ -36,7 +36,7 @@ o prazo mais curto que esta casa já mediu: quatro minutos entre duas leituras.
    [`EXPECTED_CHECKS: int = 367`](../../tests/aether_reactions_test.gd#L162).
 4. **O rascunho não depende de trabalho não commitado.** Toda API de mundo que ele chama mora em `ce29250`:
    [`get_block_xyz`](../../src/world/voxel_world.gd#L1116),
-   [`surface_height`](../../src/world/voxel_world.gd#L1373),
+   [`surface_height`](../../src/world/voxel_world.gd#L1383),
    [`water_q_at`](../../src/world/voxel_world.gd#L256),
    [`river_band`](../../src/world/world_gen.gd#L951),
    [`biome_at`](../../src/world/world_gen.gd#L994),

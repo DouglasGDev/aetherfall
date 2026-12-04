@@ -34,7 +34,7 @@ este item (h), não pelo script de re-derivação.
 | `_leaf_investigate` `571-609` e `_scent_ground_y` `1037-1041` | Conferem por conteúdo, não só por faixa (re-derivadas na árvore da perna 16, que acrescentou linhas ao arquivo: eram `499-527` e `928-936`): o estado parado é `_move_target = body.feet_pos` / `_speed = 0,0` ([`:586-587`](../../src/entities/wolf.gd#L586-L587)) e o chão vem da varredura **para baixo** na coluna da célula ([`:1026-1029`](../../src/entities/wolf.gd#L1026-L1029)) |
 | "WORK é assinatura exclusiva do jogador" | **Quebrada de propósito pelo item (d)** — e era **esta** página que decidia a quebra, como o §3.3.(i) do dossiê 10 registrou ([`docs/planos/10-alcateia-rutinas.md`](10-alcateia-rutinas.md)). O imprint do `acted` do `Player` continua onde estava ([main.gd:1072-1077](../../src/main.gd#L1072-L1077)); agora existe um segundo, o da pata: `_imprint(..., Channel.WORK, DIG_WORK)` em [wolf.gd:1209](../../src/entities/wolf.gd#L1209), com `DIG_WORK := 0,42` em [`:138`](../../src/entities/wolf.gd#L138) — **o mesmo número** do `break` do jogador ([main.gd:1075](../../src/main.gd#L1075)), sem canal novo e sem valor próprio. A checagem 3 mediu os dois braços: `pata=0,420000 jogador=0,420000`, mesma célula de Éter, `canal=work`, `forca=0,147000` e o mesmo `intent` no passo seguinte dos dois lados — **a curva de utilidade não distingue a origem**, que é exatamente o que "o outro predador está trabalhando aqui" pedia |
 | "o imprint do lobo" (não existia como caminho nomeado) | Hoje existe e já tem viés de bioma: `_imprint` do lobo ([wolf.gd:419-421](../../src/entities/wolf.gd#L419-L421), legado da perna 09), com o comentário **já escrito** de que "cavar nao troca o clima da coluna" ([`:417-418`](../../src/entities/wolf.gd#L417-L418)). O WORK do bicho usa esse caminho, não um novo |
-| "5 lobos (12 com o censo do dossiê 11)" | O censo variável pousou: `CENSUS_CAP := 12` ([main.gd:18](../../src/main.gd#L18)) e idade/fase andam no relógio da sessão dentro do `sim_step` ([wolf.gd:899-904](../../src/entities/wolf.gd#L899-L904)). **Isso muda quem cava**: um filhote na fase 0 mede 0,45 do corpo adulto ([`:89`](../../src/entities/wolf.gd#L89), `DIMS` adulto em [`:96`](../../src/entities/wolf.gd#L96)) e o alcance do degrau é derivado de `dims` ([voxel_body.gd:163](../../src/entities/voxel_body.gd#L163)) — o §3.2 decide por quem o predicado fala |
+| "5 lobos (12 com o censo do dossiê 11)" | O censo variável pousou: `CENSUS_CAP := 12` ([main.gd:18](../../src/main.gd#L18)) e idade/fase andam no relógio da sessão dentro do `sim_step` ([wolf.gd:899-904](../../src/entities/wolf.gd#L899-L904)). **Isso muda quem cava**: um filhote na fase 0 mede 0,45 do corpo adulto ([`:89`](../../src/entities/wolf.gd#L89), `DIMS` adulto em [`:96`](../../src/entities/wolf.gd#L96)) e o alcance do degrau é derivado de `dims` ([voxel_body.gd:181](../../src/entities/voxel_body.gd#L181)) — o §3.2 decide por quem o predicado fala |
 | "`record := true` por decisão explícita" | Continua a decisão, mas as linhas do save mudaram: a lista é gravada em [main.gd:1155-1157](../../src/main.gd#L1155-L1157) com a chave `"edits"` em [`:1174`](../../src/main.gd#L1174) e reaplicada no load em [`:1216-1219`](../../src/main.gd#L1216-L1219) |
 | (nada sobre bancadas) | As bancadas do jogador são uma **lista derivada do mundo** alimentada só pelos sinais do `Player` ([main.gd:212-213](../../src/main.gd#L212-L213), [`:1080-1089`](../../src/main.gd#L1080-L1089), lida por `bench_positions()` [`:1093-1094`](../../src/main.gd#L1093-L1094)) e só se reconstrói no load ([`:1334-1338`](../../src/main.gd#L1334-L1338), chamado em [`:1261`](../../src/main.gd#L1261)). Um lobo removendo uma bancada deixaria a lista apontando para ar na sessão viva — é o **furo #22**, e o §3.2 o fecha por construção |
 | (nada sobre o journal) | As edições **entram** na projeção do hash: `world.edits.keys()` ordenados ([tick_journal.gd:17](../../src/persistence/tick_journal.gd#L17), gravados em [`:21`](../../src/persistence/tick_journal.gd#L21)) e `wolf.intent` também ([`:35`](../../src/persistence/tick_journal.gd#L35)). Uma corrida com cavar **não** reproduz os hashes publicados — §6 |
@@ -55,8 +55,8 @@ nasce vermelho justamente por causa disso. A premissa se decide por estado de mu
 Recorte que a premissa **não** cobre, e o código já entrega: a lavra contínua do jogador existe —
 segurar `break_block` soma `_mining_accum` por frame até a dureza
 ([player.gd:706-717](../../src/entities/player.gd#L706-L717), o reset de alvo em
-[`_progress_of`](../../src/entities/player.gd#L696-L702)), e o drop do registro entra direto no
-inventário ([`_mine_target`](../../src/entities/player.gd#L729-L744), com a recusa de espaço em
+[`_progress_of`](../../src/entities/player.gd#L700-L706)), e o drop do registro entra direto no
+inventário ([`_mine_target`](../../src/entities/player.gd#L742-L757), com a recusa de espaço em
 `:680-684`). As três promessas já são checadas
 ([smoke_test.gd:2668-2676](../../tests/smoke_test.gd#L2668-L2676): "segurar break minerou", "tempo de
 mineracao == dureza", "lavra entrou no inventario como drop"). **Mexer nisso é violar o mandato
@@ -185,7 +185,7 @@ divide os 50 ms com a matilha ([main.gd:382-384](../../src/main.gd#L382-L384),
 `reach` que o degrau calcula. Escrito assim, é uma função só: `_dig_cell` pergunta
 `body.step_reach()` ([wolf.gd:1090-1095](../../src/entities/wolf.gd#L1090-L1095)) e
 `can_step_over` consome a mesma chamada ([voxel_body.gd:180](../../src/entities/voxel_body.gd#L180),
-corpo em [`:162-163`](../../src/entities/voxel_body.gd#L162-L163)) — não uma raycast nova, não "o bloco
+corpo em [`:180-181`](../../src/entities/voxel_body.gd#L180-L181)) — não uma raycast nova, não "o bloco
 na ponta do nariz", e **nenhum segundo número parecido** que envelheça sozinho quando `dims` mudar.
 
 **Material:** `SNOW`, `SAND`, `DIRT`, `GRASS` **e** `not world.edits.has(pos)`. As duas metades fazem
@@ -231,7 +231,7 @@ o próximo load ([main.gd:1080-1089](../../src/main.gd#L1080-L1089), [`:1093-109
 - **NÃO entra: "pisar neve/areia patrulhando".** É cosmeticamente tentador e custa um remesh por
   passo de patrulha, sem premissa que ele decida. Vira linha de backlog no status.
 - **Quem cave: quem alcança.** O predicado do degrau é derivado de `dims`
-  ([voxel_body.gd:163](../../src/entities/voxel_body.gd#L163)) e o corpo de um filhote é 0,45 do adulto
+  ([voxel_body.gd:181](../../src/entities/voxel_body.gd#L181)) e o corpo de um filhote é 0,45 do adulto
   ([wolf.gd:89](../../src/entities/wolf.gd#L89)). O §3.1 não pergunta fase, e é por isso que a regra de
   quem cave tem de ser **a do alcance do corpo**, não uma exceção por idade: se o predicado diz que o
   bicho passa por cima, ele pula; se diz que não passa **e** o corpo alcança a célula, ele cava.
@@ -293,8 +293,8 @@ Não existe inventário de criatura nem entidade de item no chão (o drop do jog
 `inv`, [player.gd:740](../../src/entities/player.gd#L740)). O bloco cavado **desaparece** — isso é
 honesto e precisa estar escrito, não fingido. O acesso existe no registro
 ([`drop_of`](../../src/world/block_defs.gd#L193), lido por
-[`_mine_target`](../../src/entities/player.gd#L729-L742)) e a regra dele é "por regra o bloco cai como ele
-mesmo" ([`_drop`](../../src/world/block_defs.gd#L78), preenchido em [`:108`](../../src/world/block_defs.gd#L108)) —
+[`_mine_target`](../../src/entities/player.gd#L742-L755)) e a regra dele é "por regra o bloco cai como ele
+mesmo" ([`_drop`](../../src/world/block_defs.gd#L107-L112), preenchido em [`:108`](../../src/world/block_defs.gd#L108)) —
 um **único** comprador hoje, o do jogador; dar ao bicho o segundo comprador é P2, não este lote.
 
 ## 4. Custo — as quatro perguntas

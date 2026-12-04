@@ -197,7 +197,7 @@ nunca consultado devolve a **mesma** sequência de `intent`, e isso já é cobra
   [`:1034`](../../src/entities/wolf.gd#L1034) de quando ele **não** serve; a visada custa e por isso
   é condicionada a 30 m ([`:934`](../../src/entities/wolf.gd#L934)). O alcance do degrau **já é uma
   função do corpo** — `step_reach() = max(dims.x, dims.z) * 0,5 + 0,6`
-  ([voxel_body.gd:162-163](../../src/entities/voxel_body.gd#L162-L163)) com o comentário dizendo que
+  ([voxel_body.gd:180-181](../../src/entities/voxel_body.gd#L180-L181)) com o comentário dizendo que
   é ela que filhote e adulto devem ler — o que encolhe o §3.1: o que falta não é o *reach*, é o
   **ápice** comparado a ele. Não existe **pathfinding**
   nenhum: grep de `NavigationAgent` / A\* em `src/` devolve zero, e o comentário de
@@ -238,7 +238,7 @@ nunca consultado devolve a **mesma** sequência de `intent`, e isso já é cobra
   (DEEPSLATE 9, GRAVEL 10, LAVA 11, BEDROCK 12, POWDER_SNOW 13, ANVIL 14, ROCK_LOOSE 15,
   TORCH 16, PLANT 17, SLAB 18). **Leitura de 2026-11-26, com a régua na mão:** a 17 pousou **sem**
   gastar o 18 — `grep -rn "SLAB\|PLANT" src` devolve três ocorrências, nenhuma delas um id do registro
-  ([voxel_body.gd:173](../../src/entities/voxel_body.gd#L173) é o comentário "se um dia existir SLAB",
+  ([voxel_body.gd:191](../../src/entities/voxel_body.gd#L191) é o comentário "se um dia existir SLAB",
   e as outras duas são constantes de emissor de chuva em
   [rain_fx.gd:38-39](../../src/rendering/rain_fx.gd#L38-L39)); a 18 ainda não abriu, e o que ela
   acrescentou à fila foi o `PLANT` 17. O que a 17 gastou de `block_defs` foi a **tabela de
@@ -296,7 +296,7 @@ nunca consultado devolve a **mesma** sequência de `intent`, e isso já é cobra
 Exigência: uma função que responda, com número, "a coluna que eu quero alcançar está dentro do
 que este corpo sobe?". **A árvore de `7d44230` já tem metade disso, e a metade que tem é uma
 cláusula contra a página.** `step_reach()`
-([voxel_body.gd:162-163](../../src/entities/voxel_body.gd#L162-L163)) devolve
+([voxel_body.gd:180-181](../../src/entities/voxel_body.gd#L180-L181)) devolve
 `maxf(dims.x, dims.z) * 0.5 + 0.6`, e o comentário de
 ([`:156-161`](../../src/entities/voxel_body.gd#L156-L161)) diz por escrito que quem decide qual
 célula está na frente — "o pulo daqui e a escavacao do lobo" — tem de ler **este** número "e nao um
@@ -351,7 +351,7 @@ geometria:
 2. **degrau com altura entre as duas** (talude com bloco solto a 1,5 m): hoje o `can_step_over`
    de `+1.0` devolve falso e o lobo **empurra a parede** sem nunca saber que não alcança;
 3. **corpo menor** (filhote, ave em pouso): o alcance **horizontal** já muda com `dims`
-   ([voxel_body.gd:162-163](../../src/entities/voxel_body.gd#L162-L163)) e o **vertical não** —
+   ([voxel_body.gd:180-181](../../src/entities/voxel_body.gd#L180-L181)) e o **vertical não** —
    `STEP_JUMP` é constante de espécie ([wolf.gd:101](../../src/entities/wolf.gd#L101)), aplicada
    igualmente ao filhote de corpo 0,45 (`PHASE_SCALE` [`:89`](../../src/entities/wolf.gd#L89)) e ao
    adulto. Então hoje o ápice é por **espécie**, não por **corpo** — e é exatamente aí que a tabela
@@ -430,7 +430,7 @@ lida:
 | Campo | De onde sai hoje |
 |---|---|
 | `dims`, `speed`, `step_jump`, `apice` | `DIMS` [wolf.gd:96](../../src/entities/wolf.gd#L96), `STEP_JUMP` [`:101`](../../src/entities/wolf.gd#L101), gravidade [voxel_body.gd:17](../../src/entities/voxel_body.gd#L17) |
-| `reach`, altura da sonda | `step_reach()` [voxel_body.gd:162-163](../../src/entities/voxel_body.gd#L162-L163) — **já existe, já é a pergunta única**; a vertical do §3.1 é a que falta |
+| `reach`, altura da sonda | `step_reach()` [voxel_body.gd:180-181](../../src/entities/voxel_body.gd#L180-L181) — **já existe, já é a pergunta única**; a vertical do §3.1 é a que falta |
 | `tries`, `cautela` | base `personality` [mind.gd:31-35](../../src/ai/mind.gd#L31-L35), banda sorteada [`:67-69`](../../src/ai/mind.gd#L67-L69), **deriva por experiência** [`:87-95`](../../src/ai/mind.gd#L87-L95) → a tabela declara base e banda, não valor final |
 | `agressao`, `forca` (o "mais agressivos, mais fortes" do pedido) | agressão é `temperament("aggression")` [mind.gd:72](../../src/ai/mind.gd#L72), lido nas folhas em [wolf.gd:813](../../src/entities/wolf.gd#L813), [`:825`](../../src/entities/wolf.gd#L825), [`:851`](../../src/entities/wolf.gd#L851) — **e já tem porta de escala**: `bite_damage()` devolve `BITE_DAMAGE * PHASE_SCALE[phase]` ([` :342-343`](../../src/entities/wolf.gd#L342-L343), `BITE_DAMAGE := 8.5` em [`:24`](../../src/entities/wolf.gd#L24)) e `max_hp()` a mesma conta ([`:334`](../../src/entities/wolf.gd#L334)). **Força de espécie entra por esse multiplicador, não por uma constante nova.** O dano do jogador é outro número: `ATTACK_DAMAGE := 14.0` ([player.gd:51](../../src/entities/player.gd#L51)) |
 | `habitat` | `biome_of` [world_gen.gd:978](../../src/world/world_gen.gd#L978), `biome_at` [`:994`](../../src/world/world_gen.gd#L994), `surface_block` [`:1014`](../../src/world/world_gen.gd#L1014), com o `enum Biome` de quatro valores [`:214`](../../src/world/world_gen.gd#L214) |
@@ -664,7 +664,7 @@ e `surface_block` ([`:1014`](../../src/world/world_gen.gd#L1014)) — a 09 trans
 |---|---|---|---|
 | 1 | **galinha** (TEMPERATE, junto de bancada/estrutura do jogador) | `Biome.TEMPERATE` [`:214`](../../src/world/world_gen.gd#L214); `surface_block` devolve GRASS/DIRT/SAND conforme a coluna [`:1014`](../../src/world/world_gen.gd#L1014) | corpo que **não** usa `VoxelBody` inteira (pastejo em superfície plana), fuga com raio curto, drop de `FEATHER` |
 | 2 | **pato** (WETLAND, lâmina d'água) | `Biome.WETLAND` [`:214`](../../src/world/world_gen.gd#L214); água é id 8 ([block_defs.gd:19](../../src/world/block_defs.gd#L19)) e `SEA_LEVEL` existe em `VoxelConfig` | o **nado** já tem número no lobo (`SWIM_RISE` [wolf.gd:147](../../src/entities/wolf.gd#L147), corpo [`:1224-1229`](../../src/entities/wolf.gd#L1224-L1229)) — a ave reusa a pergunta de superfície líquida, não escreve flutuabilidade nova |
-| 3 | **passarada** (céu, qualquer bioma aberto) | topo da coluna `surface_height` ([voxel_world.gd:1373](../../src/world/voxel_world.gd#L1373)); poleiro em `LEAVES` id 7 ([block_defs.gd:18](../../src/world/block_defs.gd#L18)) | **voo** não existe em lugar nenhum (§3.6); o bando é *steering* puro fora do horizonte |
+| 3 | **passarada** (céu, qualquer bioma aberto) | topo da coluna `surface_height` ([voxel_world.gd:1383](../../src/world/voxel_world.gd#L1383)); poleiro em `LEAVES` id 7 ([block_defs.gd:18](../../src/world/block_defs.gd#L18)) | **voo** não existe em lugar nenhum (§3.6); o bando é *steering* puro fora do horizonte |
 | 4 | **lobo** (matilha com toca, 09→16→27) | `SPAWN_BANDS` [main.gd:637](../../src/main.gd#L637), `_spawn_point_ok()` [`:849`](../../src/main.gd#L849), `_dens` [`:149`](../../src/main.gd#L149) | já pago — é o degrau de referência, não tarefa |
 | 5 | **urso** (FROZEN, caverna própria, hiberna) | `Biome.FROZEN` [`:214`](../../src/world/world_gen.gd#L214), neve id 5 ([block_defs.gd:16](../../src/world/block_defs.gd#L16)) | **dossiê 28**, não esta página |
 
@@ -683,7 +683,7 @@ referência do nó leria estado de mundo a partir do render, e é o contrário d
 **A casa já tem a porta, e ela tem nome:** o padrão `Callable` entregue por `main.gd` —
 `wolves_provider` ([audio_director.gd:164](../../src/audio/audio_director.gd#L164), consumido em
 [` :575`](../../src/audio/audio_director.gd#L575)), `bench_provider`
-([player.gd:115](../../src/entities/player.gd#L115), lido em [` :231`](../../src/entities/player.gd#L231)),
+([player.gd:115](../../src/entities/player.gd#L115), lido em [` :235`](../../src/entities/player.gd#L235)),
 `roster_provider` ([mind_oracle.gd:64](../../src/ai/mind_oracle.gd#L64)) — e o comentário do próprio
 `Weather` nomeia a regra: "pela mesma porta do `llm_status_provider`: **leitura, nunca o objeto do
 lado de lá**" ([weather.gd:100-101](../../src/rendering/weather.gd#L100-L101)). A 20 escolhe o
@@ -848,7 +848,7 @@ godot --headless --path . tests/smoke_test.tscn
    que paga o **furo #24** (§2 desta página: `setup()` → `_build_tree()` por lobo, nenhum `.tres`).
 9. **`passaro_nao_anda_no_chao`** e **`passaro_pousa_em_copa`** — `y` médio acima do topo da coluna
    lido pela régua do mundo em execução (`surface_height`
-   [voxel_world.gd:1373](../../src/world/voxel_world.gd#L1373); a homônima de geração em
+   [voxel_world.gd:1383](../../src/world/voxel_world.gd#L1383); a homônima de geração em
    [world_gen.gd:312](../../src/world/world_gen.gd#L312) é a do terreno antes das edições, e a
    diferença entre as duas é justamente `world.edits`) e o poleiro é célula de `LEAVES` id 7
    ([block_defs.gd:18](../../src/world/block_defs.gd#L18)).
@@ -987,7 +987,7 @@ reuso falhou (`clearance()`, a base comum, a crença por célula, o bando, os id
 arquétipo ao lado do `tree_stats()` do lobo, e o `worst_sim_ms` de referência publicado **com a
 janela amostrada** (§4, última pergunta). (b) §3.1 + §3.2 com as checagens 1 e 2, e o predicado
 `clearance()` **no corpo** — braço (a) do §3.1, ao lado de `step_reach()`
-([voxel_body.gd:162-163](../../src/entities/voxel_body.gd#L162-L163)), não no lobo. (c) §3.3 com 3 e
+([voxel_body.gd:180-181](../../src/entities/voxel_body.gd#L180-L181)), não no lobo. (c) §3.3 com 3 e
 4 — a crença por célula escrita por `reinforce`, e **nenhuma curva nova**: o UCB1 do §3.11 já é o
 comprador da troca de tática. (d) §3.4 com 5 e 6. (e) §3.5 — a tabela do que muda de espécie (número
 de tentativas, raio de fuga, `agressao/forca`) com 7 e 8; aqui `arvore_por_arquetype` paga o

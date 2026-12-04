@@ -388,7 +388,7 @@ estado, então não têm linha aqui — o que tem linha é o instrumento e o cus
   riacho. **(c) O jogador:** `_request_step_jump(wish)`
   ([player.gd:588-594](../src/entities/player.gd#L588-L594)) escreve o **mesmo** `_jump_buffer` que a
   barra de espaço escreve em `_input`, chamado de dentro do `update_local`
-  ([:383](../src/entities/player.gd#L383)) — tecla e auto-pulo no mesmo frame somam um salto, nunca
+  ([:387](../src/entities/player.gd#L387)) — tecla e auto-pulo no mesmo frame somam um salto, nunca
   dois, porque `_apply_vertical` é o único caminho que vira `JUMP_SPEED`. As recusas são as que já
   seguram outros comportamentos daqui: painel, água, planar, rolamento, agachar. Vermelho por
   ablação de runtime (um toggle, nenhum arquivo de gameplay editado): `y_max=51,001 ganho=-0,000 m
@@ -442,7 +442,7 @@ estado, então não têm linha aqui — o que tem linha é o instrumento e o cus
   nasce — deixou de ser fallback silencioso. Vermelho do sorteio velho: `dentro=1 visiveis=3 de 5`
   (lobo1 a 16,8 m com `los=true`) e reposto a 25,9 m visível; verde: `dentro=0 visiveis=0 de 5`,
   reposto a 39,3 m com `los=false`. O censo passou de premissa a invariante
-  (`lobos + fila == teto`, [smoke_test.gd:396](../tests/smoke_test.gd#L396)) e os sítios que
+  (`lobos + fila == teto`, [smoke_test.gd:406](../tests/smoke_test.gd#L406)) e os sítios que
   indexavam `wolves[i]` a mão ganharam guarda com nome — índice caído é checagem vermelha, não
   `SCRIPT ERROR`. **(e) Política de aviso:** saem as duas únicas frases de criatura que existiam
   ("uma nova matilha entrou no vale", "o lobo caiu o sangue fica no eter"); fica
@@ -635,7 +635,7 @@ estado, então não têm linha aqui — o que tem linha é o instrumento e o cus
   de CTRL, que apontava para um intervalo que não continha nenhuma das duas ações.
 - **Suíte deixada de ser rolagem de dados** (furo #6 abaixo, agora com causa medida). O passo de
   golpe herdava estado da simulação ao vivo por três portas, e as três foram fechadas: o alvo é
-  escolhido entre os vivos ([smoke_test.gd:3584-3585](../tests/smoke_test.gd#L3584-L3585),
+  escolhido entre os vivos ([smoke_test.gd:3623](../tests/smoke_test.gd#L3623),
   `_alive_wolf()`), a premissa do jogador é montada pelas transições do próprio jogo —
   `respawn_at` e `close_panel`, não campo escrito à mão
   ([smoke_test.gd:3636-3643](../tests/smoke_test.gd#L3636-L3643)) — e o resto da matilha é
@@ -3009,7 +3009,7 @@ assinatura que o próprio comentário de `escape_embedded` descreve.
 
 O conserto não relaxa o teste nem aperta o corpo: a caixa testada passa a ser a caixa aplicada. O
 contato rente já era tolerado pelo epsilon de `aabb_hits_solid`
-([`voxel_world.gd:1276`](../src/world/voxel_world.gd#L1276)), que trata face em cima da divisória
+([`voxel_world.gd:1286`](../src/world/voxel_world.gd#L1286)), que trata face em cima da divisória
 como livre — foi medido `face_x=62.9995`, encostado e não encaixado.
 
 ### O que isso muda nos rastros
@@ -5131,7 +5131,7 @@ descreve onde uma peça se encaixa vale o que valia no dia em que foi lida. Nada
      por `intent` entrar no hash do journal — o braço B re-derivaria uma checagem já gateada da 11;
   4. **quem cava é decidido pelo alcance do corpo**: `PHASE_SCALE` 0,45 no filhote
      ([src/entities/wolf.gd:89](../src/entities/wolf.gd#L89)) e o `reach` derivado de `dims`
-     ([src/entities/voxel_body.gd:163](../src/entities/voxel_body.gd#L163)); nenhuma linha
+     ([src/entities/voxel_body.gd:181](../src/entities/voxel_body.gd#L181)); nenhuma linha
      `if fase == ADULTO`.
   E o item (b) da página antiga foi re-baseado: "WORK + BLOOD difundem com menos barreira" não é
   falsificável, então o observável passou a ser o `y` que

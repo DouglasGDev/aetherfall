@@ -203,7 +203,7 @@ lobo do mapa por causa de outro bicho. O agregado continua sem medição (§8, d
   grid, nenhuma alocação. A porta nova no gerador é uma **leitura nomeada** que devolve as colunas
   FROZEN com vazio reincidente na banda `h−12 … h−CARVE_CRUST` e uma face lateral livre na superfície.
   Custo da passada única de boot: a grade de 4 em 4 do §5 do dossiê 09 tem 1 024 colunas
-  ([tests/smoke_test.gd:1752-1753](../../tests/smoke_test.gd#L1752-L1753)); a passada usa o **mesmo
+  ([tests/smoke_test.gd:1769](../../tests/smoke_test.gd#L1769)); a passada usa o **mesmo
   stride** e no máximo 8 profundidades por coluna ≈ 8 200 chamadas de ruído, uma vez, antes de qualquer
   tick. O número é impresso (`candidatos`, `tempo_ms`) e o teto de aceitação é o do boot publicado da
   malharia (4 225–4 977 ms com a janela congelada, [AGENTS.md](../../AGENTS.md) "O que doeu nas

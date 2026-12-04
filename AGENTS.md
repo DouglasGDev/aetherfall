@@ -518,7 +518,7 @@ então cavar entra como **terceiro** ramo do mesmo `if` (fork A), e a alternativ
 `Selector` (fork B) só se abre com o A vermelho porque `intent` é hashiado pelo journal. (4) **Quem cava
 é decidido pelo alcance do corpo**, não por fase: `PHASE_SCALE` dá 0,45 ao filhote
 ([src/entities/wolf.gd:89](src/entities/wolf.gd#L89)) e o `reach` do degrau vem de `dims`
-([src/entities/voxel_body.gd:163](src/entities/voxel_body.gd#L163)). Disso saem dois furos novos, ambos
+([src/entities/voxel_body.gd:181](src/entities/voxel_body.gd#L181)). Disso saem dois furos novos, ambos
 com dono escrito antes de qualquer linha: **#22**, a lista de bancadas é alimentada só pelos sinais do
 `Player`, então um bicho que removesse uma `BENCH` deixaria `bench_positions()` apontando para o ar até o
 próximo load — fechado **por construção** pela cláusula `not world.edits.has(pos)` do §3.2, com a

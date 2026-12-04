@@ -106,7 +106,7 @@ como código (§3.6, §4).
 ([voxel_body.gd:55](../../src/entities/voxel_body.gd#L55)), e `box_in_water` varre as células cobertas
 pela caixa ([voxel_world.gd:1285-1294](../../src/world/voxel_world.gd#L1285-L1294)). O jogador lê o campo
 para nadar e para a respiração ([player.gd:538](../../src/entities/player.gd#L538),
-[:589](../../src/entities/player.gd#L589), [:645](../../src/entities/player.gd#L645)) e o lobo para
+[:589](../../src/entities/player.gd#L589), [:649](../../src/entities/player.gd#L649)) e o lobo para
 empuxo, velocidade e o cronômetro de nado ([wolf.gd:1223-1224](../../src/entities/wolf.gd#L1223-L1224),
 [:1230](../../src/entities/wolf.gd#L1230), [:1265](../../src/entities/wolf.gd#L1265)).
 
