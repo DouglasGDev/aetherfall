@@ -79,7 +79,7 @@ var block_spawner: FallingBlockSpawner = null
 var water_sim: WaterSim = null
 ## A vegetacao (dossie 30 §2): o estado e um `RefCounted` de arrays por coluna e o corpo visual e um
 ## no com quatro `MultiMeshInstance3D`. O campo assina `world.block_changed` no proprio `setup()`
-## (vegetation.gd:389) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
+## (vegetation.gd:516) e passa a ser a **terceira** leitora do sinal em `src/` -- fila de gravidade,
 ## escoamento, perturbacao do campo. Ele nao escreve voxel: planta nao e bloco, e coluna desenhada, e
 ## por isso esta perna nao gasta id em `block_defs.gd` e nao mexe no custo de malha do dossie 24.
 var vegetation: Vegetation = null
@@ -1245,6 +1245,12 @@ func save_game() -> void:
 		},
 		"wolves": minds,
 		"fauna": fauna.state_dict() if fauna != null else {},
+		# Dossie 31 §3.4: a UNICA metade do campo que vira disco e a cicatriz de dente -- o estado
+		# "esta coluna ja foi comida", que nao sobrevive ao replantio por semente. As plantas em si
+		# continuam replantadas pelo `plantar_boot()` de baixo, pela razao escrita la. Vetor de
+		# inteiros, pelo mesmo motivo das tocas logo acima: o disco e JSON e um objeto sem leitor
+		# entra como null.
+		"vegetacao": vegetation.state_dict() if vegetation != null else {},
 		"dens": dens,
 	}
 	var res := SaveManager.write_slot(SLOT, data)
@@ -1281,6 +1287,14 @@ func load_game() -> void:
 	if not saved_fauna is Dictionary or (fauna != null and not fauna.valid_state(saved_fauna)):
 		hud.show_message("save com fauna invalida: nada mudado")
 		return
+	# Dossie 31 §3.4: a mesma porta da fauna, pela mesma razao -- um load cortado no meio e pior que
+	# nenhum load, e truncar a cicatriz em silencio faria uma coluna comida voltar a ter planta sem
+	# ninguem ter pedido. `valid_state()` so le o disco: nenhuma celula do campo e tocada aqui, entao
+	# a recusa devolve o mundo exatamente como estava antes do "carregar".
+	var saved_veg: Variant = d.get("vegetacao", {})
+	if not saved_veg is Dictionary or (vegetation != null and not vegetation.valid_state(saved_veg)):
+		hud.show_message("save com vegetacao invalida: nada mudado")
+		return
 	var identities := {}
 	for e: Dictionary in saved:
 		identities[int(e["identity"])] = true
@@ -1305,19 +1319,26 @@ func load_game() -> void:
 	if water_sim != null:
 		water_sim.clear()
 	# Dossie 30 §4: o mesmo portao, pelo mesmo motivo e com a mesma razao de ser: o disco guarda celulas
-	# de mundo e NAO guarda vegetacao (decisao da pauta, nao esquecimento -- nao ha chave "vegetacao" no
-	# save). Uma planta da sessao anterior sobre o grid restaurado flutuaria ou enterraria, porque
-	# `apply_edits` move o cho sem emitir sinal. O `clear()` devolve o campo ao zero e pede a re-sincronia
-	# em fatia; o `plantar_boot()` replanta pela semente do mundo, que e o caminho honesto.
+	# de mundo e nao guarda as plantas -- uma planta da sessao anterior sobre o grid restaurado flutuaria
+	# ou enterraria, porque `apply_edits` move o cho sem emitir sinal. O `clear()` devolve o campo ao zero
+	# e pede a re-sincronia em fatia; o `plantar_boot()` replanta pela semente do mundo, que e o caminho
+	# honesto.
 	#
 	# Dossie 33 §6: o `tick` vai por argumento e lido do **disco**, nao do relogio. `clock.tick` so e
 	# restaurado mais abaixo na mesma funcao (`clock.tick = int(d.get("tick", 0))`) e o carimbo de idade
 	# precisa do valor de antes do plantio -- e ler `d["tick"]` e ler exatamente o mesmo numero, pela
 	# mesma porta. Sem ele o campo replantado nasceria com a idade de um mundo novo, que e o "as plantas
 	# nao evoluem" que o dono viu.
+	#
+	# Dossie 31 §3.4: depois dos dois vem a cicatriz de dente, e a ORDEM e o ponto. `clear()` zera a
+	# lista, `plantar_boot()` replanta (e `_pôr()` sara a coluna que voltou a ter planta) e so entao o
+	# disco re-importa as colunas comidas, matando o que o sorteio fez nascer onde o rebanho ja mordeu.
+	# Importar antes do plantio entregaria a marca a um `_pôr()` que a apagaria, e o pasto do dono
+	# reapareceria inteiro no load seguinte -- que e exatamente a queixa "a planta volta do nada".
 	if vegetation != null:
 		vegetation.clear()
 		vegetation.plantar_boot(int(d.get("tick", 0)))
+		vegetation.load_state(saved_veg)
 	var p: Dictionary = d.get("player", {})
 	player.feet_to_spawn(Vector3(float(p["feet"][0]), float(p["feet"][1]), float(p["feet"][2])))
 	player.yaw = float(p.get("yaw", 0.0))

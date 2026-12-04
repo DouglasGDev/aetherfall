@@ -6,8 +6,9 @@ const TESTS: Array[StringName] = [
 	&"_test_nonfood", &"_test_flee", &"_test_arena", &"_test_predator",
 	&"_test_cub", &"_test_carcass", &"_test_loot", &"_test_hash",
 	&"_test_state", &"_test_invalid_state", &"_test_respawn_legacy", &"_test_budget",
+	&"_test_pasto_sobrevive_ao_load",
 ]
-const EXPECTED_CHECKS: int = 173
+const EXPECTED_CHECKS: int = 198
 const DT: float = SimClock.STEP
 const PHYSICS_DT: float = 1.0 / 60.0
 const ARENA_Y: int = VoxelConfig.CHUNK_SIZE_Y - 8
@@ -18,6 +19,9 @@ const LOOT_IDS: Array[int] = [
 const CORRUPTIONS: Array[String] = [
 	"duplicate", "nan", "infinity", "corpse", "mind", "belief",
 	"queue_species", "queue_time", "version", "velocity",
+]
+const PASTO_CORRUPTOES: Array[String] = [
+	"duplicada", "fora_do_grid", "fracionaria", "maior_que_o_teto", "nao_array", "versao",
 ]
 
 class RuntimeErrors extends Logger:
@@ -829,6 +833,215 @@ func _test_budget() -> bool:
 	print("fauna custo MEDIDO sem teto de maquina: ticks=200 physics_frames=600 sim_us=%d worst_sim_us=%d physics_us=%d decisions=%d" % [
 		simulation_us, worst_us, physics_us, rabbit.decisions])
 	return true
+
+
+## A 30 decidiu que o campo renasce por semente e nao grava planta nenhuma, e essa decisao continua
+## de pe. O que ela deixava fora era o FATO de ter sido comido: o bicho voltava com a fome gasta num
+## campo inteiro de novo, que e o mandato 1 com rosto de save. Esta etapa cobra as tres pontas da
+## cicatriz -- sai do colher, atravessa o JSON, sobrevive ao replantio na ordem certa.
+func _test_pasto_sobrevive_ao_load() -> bool:
+	var w: int = _vegetation.grid_w()
+	var antes: Dictionary = _vegetation.stats()
+	var cels: Array[Vector2i] = _cels_vivas(6)
+	var indices: Array = []          # Array nao tipado: state_dict devolve Array liso
+	var especie_antes: Array = []
+	var voltas: Array = []
+	var virou_nada: bool = true
+	for cel: Vector2i in cels:
+		var i: int = cel.x + cel.y * w
+		especie_antes.append(_vegetation.species_at(i))
+		voltas.append(_vegetation.colher(cel.x, cel.y, Vegetation.COLHER_SRC_FAUNA))
+		indices.append(i)
+		virou_nada = virou_nada and _vegetation.species_at(i) == Vegetation.V_NADA
+	var marcas_1: Array = _scar_marcas(_scar_dict("state_dict"))
+	var cobertas: bool = true        # igualdade nao vale: testes anteriores ja marcaram colunas
+	for i: int in indices:
+		cobertas = cobertas and marcas_1.has(i)
+	var depois: Dictionary = _vegetation.stats()
+	_check(cels.size() == 6 and voltas == especie_antes and virou_nada and cobertas
+		and int(depois.get("pasto", -1)) == int(antes.get("pasto", -1)) + 6,
+		"dente de fauna marca exatamente as colunas colhidas", {
+		"colunas": indices, "especies": especie_antes, "voltas": voltas,
+		"marcas": marcas_1.size(), "pasto": [antes.get("pasto", -1), depois.get("pasto", -1)]})
+	_check(int(depois.get("colher_fauna", -1)) == int(antes.get("colher_fauna", -1)) + 6
+		and int(depois.get("colhidas", -1)) == int(antes.get("colhidas", -1)) + 6
+		and int(depois.get("mortas_pastos", -1)) == int(antes.get("mortas_pastos", -1)) + 6
+		and int(depois.get("colher_sonda", -1)) == int(antes.get("colher_sonda", -1)),
+		"colheita da fauna conta na origem, no total e na causa da morte", {
+		"fauna": [antes.get("colher_fauna", -1), depois.get("colher_fauna", -1)],
+		"colhidas": [antes.get("colhidas", -1), depois.get("colhidas", -1)],
+		"mortas_pastos": [antes.get("mortas_pastos", -1), depois.get("mortas_pastos", -1)],
+		"sonda": [antes.get("colher_sonda", -1), depois.get("colher_sonda", -1)]})
+	var cicatriz: Dictionary = _scar_dict("state_dict")
+	var esperadas: Array = _scar_marcas(cicatriz)
+	_vegetation.clear()
+	_vegetation.plantar_boot(_clock.tick)
+	_check(_scar_marcas(_scar_dict("state_dict")).is_empty() and _cels_vivas(1).size() == 1,
+		"replantio por semente sozinho perde o fato de ter sido comido", {
+		"cicatriz": _scar_marcas(_scar_dict("state_dict")).size(), "vivas": _vegetation.live_total()})
+	_scar_void("load_state", cicatriz)
+	var marcas_4: Array = _scar_marcas(_scar_dict("state_dict"))
+	_check(marcas_4 == esperadas and marcas_4.size() >= 6,
+		"cicatriz sobrevive ao replantio quando volta do disco", {
+		"esperadas": esperadas.size(), "lidas": marcas_4.size()})
+	var alvos: Array[Vector2i] = _cels_vivas(6)
+	var indices_vivos: Array = []
+	for cel: Vector2i in alvos:
+		indices_vivos.append(cel.x + cel.y * w)
+	var vivas_antes: int = _vegetation.live_total()
+	var mortas_antes: int = int(_vegetation.stats().get("mortas_pastos", -1))
+	var pasto_antes: int = int(_vegetation.stats().get("pasto", -1))
+	_scar_void("load_state", {"version": 1, "pasto": indices_vivos})
+	var matou: bool = true
+	for cel: Vector2i in alvos:
+		matou = matou and _vegetation.species_at(cel.x + cel.y * w) == Vegetation.V_NADA
+	var st5: Dictionary = _vegetation.stats()
+	_check(alvos.size() == 6 and matou
+		and int(st5.get("mortas_pastos", -1)) == mortas_antes + 6
+		and int(st5.get("pasto", -1)) == pasto_antes + 6
+		and _vegetation.live_total() == vivas_antes - 6,
+		"importacao sobre coluna viva mata a planta e marca a cicatriz", {
+		"colunas": indices_vivos, "mortas": [mortas_antes, st5.get("mortas_pastos", -1)],
+		"pasto": [pasto_antes, st5.get("pasto", -1)], "vivas": [vivas_antes, _vegetation.live_total()]})
+	var alvos2: Array[Vector2i] = _cels_vivas(6)
+	var indices_json: Array = []
+	for cel: Vector2i in alvos2:
+		indices_json.append(cel.x + cel.y * w)
+	var parser := JSON.new()
+	var erro: Error = parser.parse(JSON.stringify({"version": 1, "pasto": indices_json}))
+	var decoded: Variant = parser.data
+	var dec: Array = decoded.get("pasto", []) if decoded is Dictionary else []
+	# `Array ==` no 4.7 e rigido pelo tipo do elemento: o disco devolve float e a igualdade profunda
+	# contra o array de int sai falsa, embora cada elemento comparado solto seja igual. Medido em
+	# docs/evidence/fauna-pasto-load-31/_p31_json_eq2.gd (int_vs_float=false, float_vs_float=true, el_direto=true). O que o save
+	# carrega e o numero da coluna, nao a etiqueta do numero, entao a checagem compara valores.
+	var dec_int: Array = []
+	for v: Variant in dec:
+		dec_int.append(int(v))
+	_check(erro == OK and decoded is Dictionary and dec_int == indices_json and dec.size() == 6
+		and (dec[0] is float) and _scar_bool("valid_state", decoded),
+		"cicatriz passa pelo JSON do disco vinda de numeros flutuantes", {
+		"error": erro, "tipos": typeof(dec[0]) if dec.size() > 0 else -1,
+		"lidas": dec.size(), "bruta": dec == indices_json, "valores": dec_int == indices_json,
+		"aceita": _scar_bool("valid_state", decoded)})
+	_vegetation.clear()
+	_vegetation.plantar_boot(_clock.tick)
+	_scar_void("load_state", decoded)
+	var marcas_7: Array = _scar_marcas(_scar_dict("state_dict"))
+	_check(marcas_7 == indices_json and marcas_7.size() == 6,
+		"JSON do disco re marca a cicatriz inteira depois do replantio", {
+		"esperadas": indices_json, "lidas": marcas_7})
+	var bruto: String = FileAccess.get_file_as_string("res://src/main.gd")
+	var i_clear: int = bruto.find("\t\tvegetation.clear()")
+	var i_boot: int = bruto.find("\t\tvegetation.plantar_boot(", maxi(i_clear, 0))
+	var i_load: int = bruto.find("\t\tvegetation.load_state(", maxi(i_boot, 0))
+	_check(i_clear >= 0 and i_boot > i_clear and i_load > i_boot,
+		"cicatriz importa depois do plantio no load do jogo", {
+		"clear": i_clear, "plantar_boot": i_boot, "load_state": i_load})
+	var marcas_9: Array = _scar_marcas(_scar_dict("state_dict"))
+	var vivas_9: int = _vegetation.live_total()
+	_check(marcas_9.size() == 6 and _scar_bool("valid_state", {}),
+		"disco antigo sem a chave e entrada valida", {"cicatriz": marcas_9.size()})
+	_scar_void("load_state", {})
+	var marcas_10: Array = _scar_marcas(_scar_dict("state_dict"))
+	_check(marcas_10.size() == 6 and marcas_10 == marcas_9 and _vegetation.live_total() == vivas_9,
+		"disco antigo sem a chave nao toca o campo", {"antes": marcas_9.size(), "depois": marcas_10.size()})
+	var base_marcas: Array = _scar_marcas(_scar_dict("state_dict"))
+	for tipo: String in PASTO_CORRUPTOES:
+		var primeira: Variant = base_marcas[0] if base_marcas.size() > 0 else 3
+		var ruim: Dictionary = {"version": 1, "pasto": base_marcas.duplicate()}
+		match tipo:
+			"duplicada":
+				ruim["pasto"] = [primeira, primeira]
+			"fora_do_grid":
+				ruim["pasto"] = [w * _vegetation.grid_h()]
+			"fracionaria":
+				ruim["pasto"] = [3.5]
+			"maior_que_o_teto":
+				ruim["pasto"] = range(int(_vegetation.stats().get("pasto_max", 8)) + 1)
+			"nao_array":
+				ruim["pasto"] = "campo"
+			"versao":
+				ruim["version"] = 2
+		_check(base_marcas.size() == 6 and not _scar_bool("valid_state", ruim),
+			"cicatriz corrupta recusada: " + tipo, {
+			"marcas": base_marcas.size(), "tamanho": _tam_pasto(ruim), "version": ruim["version"]})
+		_scar_void("load_state", ruim)
+		var depois_ruim: Array = _scar_marcas(_scar_dict("state_dict"))
+		_check(base_marcas.size() == 6 and depois_ruim.size() == 6 and depois_ruim == base_marcas,
+			"recusa nao toca o campo: " + tipo, {"antes": base_marcas.size(), "depois": depois_ruim.size()})
+	var teto: int = int(_vegetation.stats().get("pasto_max", -1))
+	_check(teto > 0 and _scar_bool("valid_state", {"version": 1, "pasto": range(teto)}),
+		"teto de pasto vem do campo e aceita o proprio tamanho", {"teto": teto})
+	_vegetation.clear()
+	_vegetation.plantar_boot(_clock.tick)
+	var cheio_antes: int = int(_vegetation.stats().get("pasto_cheio", -1))
+	_scar_void("load_state", {"version": 1, "pasto": range(teto)})
+	var st24: Dictionary = _vegetation.stats()
+	_check(teto > 0 and int(st24.get("pasto", -1)) == teto
+		and _scar_marcas(_scar_dict("state_dict")).size() == teto
+		and int(st24.get("pasto_cheio", -1)) == cheio_antes,
+		"importacao na medida do teto preenche sem estourar", {
+		"teto": teto, "pasto": st24.get("pasto", -1), "cheio": [cheio_antes, st24.get("pasto_cheio", -1)]})
+	var sobra: Array[Vector2i] = _cels_vivas(1, teto)
+	if not sobra.is_empty():
+		_vegetation.colher(sobra[0].x, sobra[0].y, Vegetation.COLHER_SRC_FAUNA)
+	var st25: Dictionary = _vegetation.stats()
+	_check(teto > 0 and sobra.size() == 1 and int(st25.get("pasto", -1)) == teto
+		and int(st25.get("pasto_cheio", -1)) == cheio_antes + 1,
+		"pasto acima do teto conta, nao silencia", {
+		"teto": teto, "pasto": st25.get("pasto", -1),
+		"cheio": [cheio_antes, st25.get("pasto_cheio", -1)],
+		"celula": sobra[0] if sobra.size() > 0 else Vector2i(-1, -1)})
+	return true
+
+
+# As portas da cicatriz vao por has_method + call: na arvore antes da perna o chamada direta de um
+# metodo inexistente e erro de PARSE num tipo conhecido, e o runner inteiro morria antes de imprimir
+# o vermelho -- o mandato 1 exige que a falha seja lida, nao que ela apague a suite.
+func _scar_dict(metodo: String) -> Dictionary:
+	if not _vegetation.has_method(metodo):
+		return {}
+	var lido: Variant = _vegetation.call(metodo)
+	return lido if lido is Dictionary else {}
+
+
+func _scar_bool(metodo: String, argumento: Variant) -> bool:
+	if not _vegetation.has_method(metodo):
+		return false
+	return bool(_vegetation.call(metodo, argumento))
+
+
+func _scar_void(metodo: String, argumento: Variant) -> void:
+	if _vegetation.has_method(metodo):
+		_vegetation.call(metodo, argumento)
+
+
+func _scar_marcas(estado: Variant) -> Array:
+	var marcas: Variant = estado.get("pasto") if estado is Dictionary else null
+	return marcas if marcas is Array else []
+
+
+## Devolve a dupla (x, z) e nao o indice plano: a porta `colher` pede coordenada, e `i / w` para
+## voltar atras seria divisao inteira silenciosa dentro do gate.
+func _cels_vivas(quantas: int, piso_de_indice: int = 0) -> Array[Vector2i]:
+	var w: int = _vegetation.grid_w()
+	var out: Array[Vector2i] = []
+	for z: int in _vegetation.grid_h():
+		for x: int in w:
+			var i: int = x + z * w
+			if i < piso_de_indice:
+				continue
+			if _vegetation.species_at(i) != Vegetation.V_NADA:
+				out.append(Vector2i(x, z))
+				if out.size() >= quantas:
+					return out
+	return out
+
+
+func _tam_pasto(ruim: Dictionary) -> int:
+	var p: Variant = ruim.get("pasto")
+	return p.size() if p is Array else -1
 
 
 func _non_temperate_column() -> Vector2i:
